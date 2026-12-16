@@ -35,7 +35,7 @@
 
 ## CI 与发版
 
-- 发版 job 只在 `koko123as/LineCat` 的 tag 推送时触发；Homebrew cask 为 `mewbox.rb`（推到 `koko123as/homebrew-tap`），F-Droid 推到 `koko123as/MewBox-fdroid-repo`（`0c2e099b`）。
+- 发版 job 只在 `koko123as/fk-box` 的 tag 推送时触发；Homebrew cask 为 `mewbox.rb`（推到 `koko123as/homebrew-tap`），F-Droid 推到 `koko123as/MewBox-fdroid-repo`（`0c2e099b`）。
 - 产物命名 `MewBox-<版本>-<平台>...`，预发布使用 `vX.Y.Z-pre.N` tag。
 - Telegram 推送失败时仍清理被取代的旧预发布（`5ccb4de1`）。
 - changelog 按 `chore(release): vX.Y.Z` 提交定位版本范围（`05c02afa`）。

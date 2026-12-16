@@ -7,12 +7,12 @@ cask "mewbox" do
     sha256 arm:   "ARM_SHA256",
            intel: "AMD_SHA256"
 
-    url "https://github.com/koko123as/LineCat/releases/download/v#{version}/MewBox-#{version}-macos-#{arch}.dmg"
+    url "https://github.com/koko123as/fk-box/releases/download/v#{version}/MewBox-#{version}-macos-#{arch}.dmg"
   end
 
   name "MewBox"
   desc "Multi-platform proxy client based on the Concord core"
-  homepage "https://github.com/koko123as/LineCat"
+  homepage "https://github.com/koko123as/fk-box"
 
   livecheck do
     url :url

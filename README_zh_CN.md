@@ -8,11 +8,11 @@
 
 [English](README.md) · **简体中文**
 
-[![Release](https://img.shields.io/github/v/release/koko123as/LineCat?style=flat-square&label=release)](https://github.com/koko123as/LineCat/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/koko123as/LineCat/total?style=flat-square&logo=github)](https://github.com/koko123as/LineCat/releases)
-[![License](https://img.shields.io/github/license/koko123as/LineCat?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/koko123as/fk-box?style=flat-square&label=release)](https://github.com/koko123as/fk-box/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/koko123as/fk-box/total?style=flat-square&logo=github)](https://github.com/koko123as/fk-box/releases)
+[![License](https://img.shields.io/github/license/koko123as/fk-box?style=flat-square)](LICENSE)
 
-[官网](https://koko123as.github.io/LineCat/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
+[官网](https://koko123as.github.io/fk-box/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 </div>
 
@@ -36,8 +36,8 @@
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/koko123as/LineCat/releases/latest) 获取最新版本，或打开
-[官网](https://koko123as.github.io/LineCat/zh#download)，它会自动为你的设备选好安装包。
+从 [GitHub Releases](https://github.com/koko123as/fk-box/releases/latest) 获取最新版本，或打开
+[官网](https://koko123as.github.io/fk-box/zh#download)，它会自动为你的设备选好安装包。
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
@@ -48,7 +48,7 @@
 
 <p>
   <a href="https://koko123as.github.io/MewBox-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/koko123as/LineCat/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
+  <a href="https://github.com/koko123as/fk-box/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
 **Homebrew**
@@ -95,7 +95,7 @@ adb shell am start -a season.us.ci.box.action.TOGGLE
 以及通过 rustup 安装的 [Rust](https://rustup.rs/)。桌面端需要在对应系统上构建，Android 在任意系统上都能构建。
 
 ```bash
-git clone --recursive https://github.com/koko123as/LineCat.git
+git clone --recursive https://github.com/koko123as/fk-box.git
 cd MewBox
 flutter pub get
 dart run tool/package.dart android   # 或 windows、macos、linux
@@ -115,12 +115,12 @@ dart run tool/package.dart android   # 或 windows、macos、linux
 ## 支持
 
 给仓库点一个 Star 是支持项目最简单的方式。问题讨论、Bug 与功能建议请提交到
-[GitHub Issues](https://github.com/koko123as/LineCat/issues)。
+[GitHub Issues](https://github.com/koko123as/fk-box/issues)。
 
-<a href="https://star-history.com/#koko123as/LineCat&Date">
+<a href="https://star-history.com/#koko123as/fk-box&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=koko123as/LineCat&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=koko123as/LineCat&type=Date" width="640">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=koko123as/fk-box&type=Date&theme=dark">
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=koko123as/fk-box&type=Date" width="640">
   </picture>
 </a>
 

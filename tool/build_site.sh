@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="${SITE_REPOSITORY:-koko123as/LineCat}"
+repo="${SITE_REPOSITORY:-koko123as/fk-box}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="${1:-$root/build/site}"
 
@@ -41,6 +41,6 @@ else
   cp "$root/CHANGELOG.md" "$out/CHANGELOG.md"
 fi
 
-node "$root/tool/render_site.mjs" "$out" "${SITE_URL:-https://koko123as.github.io/LineCat}"
+node "$root/tool/render_site.mjs" "$out" "${SITE_URL:-https://koko123as.github.io/fk-box}"
 
 echo "site assembled in $out"

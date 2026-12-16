@@ -8,11 +8,11 @@ A multi-platform proxy client based on the Concord core. Simple to use, open sou
 
 **English** · [简体中文](README_zh_CN.md)
 
-[![Release](https://img.shields.io/github/v/release/koko123as/LineCat?style=flat-square&label=release)](https://github.com/koko123as/LineCat/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/koko123as/LineCat/total?style=flat-square&logo=github)](https://github.com/koko123as/LineCat/releases)
-[![License](https://img.shields.io/github/license/koko123as/LineCat?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/koko123as/fk-box?style=flat-square&label=release)](https://github.com/koko123as/fk-box/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/koko123as/fk-box/total?style=flat-square&logo=github)](https://github.com/koko123as/fk-box/releases)
+[![License](https://img.shields.io/github/license/koko123as/fk-box?style=flat-square)](LICENSE)
 
-[Website](https://koko123as.github.io/LineCat) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+[Website](https://koko123as.github.io/fk-box) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
 
 </div>
 
@@ -40,8 +40,8 @@ A multi-platform proxy client based on the Concord core. Simple to use, open sou
 
 ## Download
 
-Get the latest build from [GitHub Releases](https://github.com/koko123as/LineCat/releases/latest), or open the
-[website](https://koko123as.github.io/LineCat#download), which picks the right file for your device.
+Get the latest build from [GitHub Releases](https://github.com/koko123as/fk-box/releases/latest), or open the
+[website](https://koko123as.github.io/fk-box#download), which picks the right file for your device.
 
 | Platform | Packages | Notes |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Get the latest build from [GitHub Releases](https://github.com/koko123as/LineCat
 
 <p>
   <a href="https://koko123as.github.io/MewBox-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/koko123as/LineCat/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
+  <a href="https://github.com/koko123as/fk-box/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
 **Homebrew**
@@ -104,7 +104,7 @@ You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release b
 host, except Android, which builds anywhere.
 
 ```bash
-git clone --recursive https://github.com/koko123as/LineCat.git
+git clone --recursive https://github.com/koko123as/fk-box.git
 cd MewBox
 flutter pub get
 dart run tool/package.dart android   # or windows, macos, linux
@@ -124,12 +124,12 @@ Run `dart run tool/package.dart --help` for the remaining options, such as `--ta
 ## Support
 
 Starring the repository is the easiest way to support the project. Questions, bugs and feature requests go to
-[GitHub Issues](https://github.com/koko123as/LineCat/issues).
+[GitHub Issues](https://github.com/koko123as/fk-box/issues).
 
-<a href="https://star-history.com/#koko123as/LineCat&Date">
+<a href="https://star-history.com/#koko123as/fk-box&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=koko123as/LineCat&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=koko123as/LineCat&type=Date" width="640">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=koko123as/fk-box&type=Date&theme=dark">
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=koko123as/fk-box&type=Date" width="640">
   </picture>
 </a>
 

@@ -445,7 +445,7 @@ take `--dry-run`, which prints the message or the releases it would delete:
 
 ```bash
 dart tool/publish.dart --dry-run telegram v0.9.5-pre.1
-gh api --paginate 'repos/koko123as/LineCat/releases?per_page=100' | jq -s add > releases.json
+gh api --paginate 'repos/koko123as/fk-box/releases?per_page=100' | jq -s add > releases.json
 dart tool/publish.dart --dry-run prune v0.9.5-pre.1 --releases releases.json
 ```
 
@@ -486,7 +486,7 @@ listed in `SHA256SUMS`; 0.9.4 fetches `MewBox-dev-<v>-*` names listed in `MewBox
 ```bash
 v=0.9.5
 cd "$(mktemp -d)"
-gh release download "v$v" -R koko123as/LineCat \
+gh release download "v$v" -R koko123as/fk-box \
   -p "MewBox-$v-android-arm64.apk" -p "MewBox-$v-android-armv7.apk" -p "MewBox-$v-android-amd64.apk" \
   -p "MewBox-$v-windows-amd64-setup.exe" -p "MewBox-$v-windows-arm64-setup.exe"
 cp "MewBox-$v-android-arm64.apk" "MewBox-$v-android-arm64-v8a.apk"
@@ -501,7 +501,7 @@ done
 shasum -a 256 "MewBox-dev-$v-android-arm64.apk" "MewBox-dev-$v-android-armv7.apk" \
   "MewBox-dev-$v-android-amd64.apk" "MewBox-dev-$v-windows-amd64-setup.exe" \
   "MewBox-dev-$v-windows-arm64-setup.exe" > "MewBox-dev-$v-SHA256SUMS"
-gh release upload "v$v" -R koko123as/LineCat \
+gh release upload "v$v" -R koko123as/fk-box \
   "MewBox-$v-android-arm64-v8a.apk" "MewBox-$v-android-armeabi-v7a.apk" "MewBox-$v-android-x86_64.apk" \
   SHA256SUMS "MewBox-dev-$v"-*
 ```

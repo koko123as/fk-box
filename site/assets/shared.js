@@ -1,7 +1,7 @@
 globalThis.MewBoxSite = (() => {
   'use strict';
 
-  const REPO = 'https://github.com/koko123as/LineCat';
+  const REPO = 'https://github.com/koko123as/fk-box';
   const FIRST_PAGE = 6;
   const MAX_STAGGER = 16;
   const TYPE_BY_TITLE = {

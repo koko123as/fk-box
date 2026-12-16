@@ -122,7 +122,7 @@ function context(payloadIssue) {
         created_at: '2026-11-21T00:00:00Z',
         ...payloadIssue,
       },
-      repository: { html_url: 'https://github.com/koko123as/LineCat' },
+      repository: { html_url: 'https://github.com/koko123as/fk-box' },
     },
   };
 }
