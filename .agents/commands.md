@@ -149,39 +149,34 @@ Localizations in `lib/l10n/` come from the ARB files in `arb/` through Flutter's
 flutter gen-l10n
 ```
 
-App and tray icons are generated, not hand-edited. The artwork is `assets_source/images/icon/app_source.png`
-(a cat face on a pink, violet and blue plate); its cat was traced once into the `#cat` path of
-`assets_source/images/icon/glyph.svg`, and its plate fitted as five radial gradients over a near-white base,
-`PLATE_BASE` and `PLATE_BLOBS` in `tool/generate_app_icons.py`. Edit those two; the script needs Python 3 with
-Pillow, cairosvg, fontTools and brotli and renders everything else:
+App and tray icons are generated, not hand-edited. The artwork is
+`assets_source/images/icon/mewbox-icon-source.png` (a cat in a cardboard box on a near-white square);
+`tool/generate_mewbox_icons.py` cuts its background away with a flood fill from the edges, centres the art on
+its box and scales it by the circle around its farthest pixel, and renders every app and launcher icon from
+it on a white plate. Replace that PNG to change the icon; the script needs Python 3 with Pillow, cairosvg,
+fontTools and brotli:
 
 ```bash
 pip install pillow cairosvg fonttools brotli
-python3 tool/generate_app_icons.py        # app icons, glyph and status SVGs, Android drawables, every tray icon
+python3 tool/generate_mewbox_icons.py     # app icons, glyph and status SVGs, Android drawables, every tray icon
 dart run tool/generate_status_icons.dart  # tray icons only, from the status SVGs (needs rsvg-convert)
 ```
 
-The cat's box is centred on (120, 120) of the 240 unit glyph square and 232 units wide; in the artwork it is
-895/1076 of the plate's width (`CAT_SHARE`). `assets_source/images/icon/app.svg` is the whole icon on the macOS
-1024 grid, for reference.
-
 | Output | Layout |
 | --- | --- |
-| `assets/images/icon.png`, `assets/images/icon.ico`, `windows/runner/resources/app_icon.ico` | the rounded plate with the cat on a clear canvas, 92% of it from 32 px up and edge to edge below |
-| macOS `Runner/AppIcon.icon` | the plate's colours and the cat as two full-bleed layers on the 824 px plate of the 1024 template, glass, specular and shadow off; macOS shapes the plate |
-| `site/icon.png`, the site's apple-touch icon | the same two layers flattened at 180 px, opaque and square |
-| Android adaptive layers | `ic_launcher_plate`, a vector drawable of the plate's gradients whose square is the visible 72 dp; `ic_launcher_art` inset so the cat is 59.9 dp wide and inside the 66 dp safe circle |
-| Android monochrome layer | the cat path at the same size |
-| Android TV foreground and TV launcher rasters | the cat 64 dp wide on the full-bleed plate |
-| Play Store image | the plate edge to edge at 512 px, the cat at its artwork share |
-| Pre-O `ic_launcher` and `ic_launcher_round` | the rounded plate in the 152 of 192 px keyline, and the adaptive circle at 176, both with a 2 px shadow |
+| `assets/images/icon.png`, `assets/images/icon.ico`, `windows/runner/resources/app_icon.ico` | the art, its circle 80% of a rounded white plate with a hairline edge, on a clear canvas; the plate is 92% of it from 32 px up and edge to edge below |
+| macOS `Runner/AppIcon.icon` | a white plate layer and the art layer (its circle 80% of the 824 px plate) on the 1024 template, glass, specular and shadow off; macOS shapes the plate |
+| `site/icon.png`, the site's apple-touch icon | the art on white at 180 px, opaque and square |
+| Android adaptive layers | `ic_launcher_plate`, a white vector; `ic_launcher_art` inset so the art's circle is 64 dp across, inside the 66 dp safe circle |
+| Android monochrome layer | `ic_launcher_monochrome_art`, the art's dark brown lines alone, inset the same way |
+| Android TV foreground and TV launcher rasters | the same 64 dp art, on white edge to edge for the rasters |
+| Play Store image | white edge to edge at 512 px, the art's circle 80% of it |
+| Pre-O `ic_launcher` and `ic_launcher_round` | the rounded white plate in the 152 of 192 px keyline, and the adaptive circle at 176, both with a 2 px shadow |
 | TV `ic_banner` | the rounded plate 104 px at the left and the name in Instrument Sans |
 
-Small sizes thicken the cat's lines (`bold_for`) so they stay readable. The splash screen draws
-`ic_launcher_foreground` on `ic_launcher_background`, the plate's middle colour; in dark mode on an icon
-background of that colour, since the cat is black.
+The splash screen draws `ic_launcher_foreground` on `ic_launcher_background` (white).
 
-`glyph.svg` and `status_1`–`status_3.svg` are the cat alone, thickened by 6 units, and tell running, stopped
+`glyph.svg` (the cat glyph kept from the previous icon) and `status_1`–`status_3.svg` are that cat alone, thickened by 6 units, and tell running, stopped
 and TUN apart only by their gradient; `status_4` (safe mode) keeps its own artwork. The script writes the tray
 PNGs with Flutter `2.0x/`–`4.0x/` variants to `assets/images/tray/unix/`, multi-size tray `.ico` files to
 `assets/images/tray/windows/`, and the black template `status_1` from `glyph.svg` to `assets/images/tray/macos/`

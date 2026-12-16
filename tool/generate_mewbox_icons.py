@@ -3,58 +3,54 @@
 
 Sources (see .agents/commands.md, "App and tray icons"):
 
-* the cat: the `#cat` path in assets_source/images/icon/glyph.svg, traced
-  once from assets_source/images/icon/app_source.png. Its bounding box is
-  centred on (120, 120) of a 240 unit square and is 232 units wide.
-* the plate: PLATE_BASE and PLATE_BLOBS below, the pink, cyan, violet and blue
-  glow of the artwork fitted as five radial gradients over a near-white base,
-  in plate units where the plate's square runs from -1 to 1 on both axes.
+* the artwork: assets_source/images/icon/mewbox-icon-source.png, a cat in a
+  cardboard box on a near-white square. Its background is cut away by a flood
+  fill from the edges; the art is centred on its box and scaled by the circle
+  around its farthest pixel, so a launcher's circle or squircle mask never
+  clips an ear or the box.
+* the themed (monochrome) icon: the artwork's dark brown lines alone.
+* the tray and notification glyph: the `#cat` path in
+  assets_source/images/icon/glyph.svg, kept from the previous icon until a
+  glyph is drawn from the new artwork.
 
 Needs Python 3 with Pillow, cairosvg, fontTools and brotli:
 
     pip install pillow cairosvg fonttools brotli
-    python3 tool/generate_app_icons.py
+    python3 tool/generate_mewbox_icons.py
 """
 
 from __future__ import annotations
 
 import io
 import json
+import math
 import re
 import struct
 import tempfile
 from pathlib import Path
 
 import cairosvg
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'assets_source/images/icon'
+ART_SOURCE = SRC / 'mewbox-icon-source.png'
 RES = ROOT / 'android/app/src/main/res'
 SERVICE_RES = ROOT / 'android/service/src/main/res'
 MAC_ICON = ROOT / 'macos/Runner/AppIcon.icon'
 
-PLATE_BASE = '#FFFDFC'
-# (x, y, radius, color, alpha at the centre, alpha half way out); alpha falls
-# to 0 at the radius.
-PLATE_BLOBS = [
-    (-0.9930, -0.3908, 1.9733, '#FCB7F9', 0.8373, 0.6684),
-    (0.7268, -0.6959, 1.1767, '#00B0FC', 0.4204, 0.2963),
-    (-0.4499, 1.1955, 1.5659, '#3A00F7', 0.4902, 0.1610),
-    (0.9923, 1.5661, 1.5747, '#0D7AF7', 0.5562, 0.3616),
-    (0.0606, 0.1336, 1.2032, '#FAFCFD', 0.8820, 0.7469),
-]
-# The plate's colour at its centre, for the splash screen.
-PLATE_MIDDLE = '#F5F3FC'
-# The plate's corner radius as a share of half its side.
-PLATE_CORNER = 0.47
-CAT_COLOR = '#100F14'
-# The cat's width as a share of the plate's side, as in the artwork.
-CAT_SHARE = 895 / 1076
+PLATE = '#FFFFFF'
+# A source pixel brighter than this in every channel, and reachable from the
+# edge through such pixels, is background.
+BACKGROUND_MIN = 236
+# Source pixels darker than this luminance are the artwork's brown lines,
+# fully opaque in the monochrome icon below LINE_FULL.
+LINE_MAX = 140
+LINE_FULL = 105
 
 # Tray and notification colours, each a horizontal gradient across the cat.
 GLYPH_COLORS = {
-    # running: the plate's pink, violet and blue, deepened to read on any bar
+    # running: pink, violet and blue, deepened to read on any bar
     'glyph': ['#EE6AD6', '#A277F2', '#47A6F5'],
     'status_1': ['#666C7E', '#7C8090', '#9D9FAE'],  # stopped
     'status_2': ['#EE6AD6', '#A277F2', '#47A6F5'],  # running
@@ -66,13 +62,21 @@ GLYPH_COLORS = {
 GLYPH_BOLD = 6
 
 # Android adaptive icons: 108 dp layers whose middle 72 dp show, a 66 dp safe
-# circle. The plate's square is the visible 72 dp.
+# circle. The art's enclosing circle is ART_DP across, just inside it.
 ADAPTIVE_DP = 108.0
 VISIBLE_DP = 72.0
-PHONE_CAT_DP = VISIBLE_DP * CAT_SHARE
-TV_CAT_DP = 64.0
+SAFE_DP = 66.0
+ART_DP = 64.0
+# The art's enclosing circle as a share of a plate's side on rasters that are
+# not masked by a launcher (Play Store, desktop, banner, pre-O icons).
+PLATE_ART = ART_DP / VISIBLE_DP
+STORE_ART = 0.80
+DESKTOP_ART = 0.80
+# The plate's corner radius as a share of half its side.
+PLATE_CORNER = 0.47
+# Pixels of the square art bitmap shipped in drawable-xxxhdpi (a 64 dp circle
+# at 4x is 256 px; 720 leaves room for larger splash and TV draws).
 ART_PX = 720
-ART_CAT_SHARE = 0.96
 
 DENSITIES = {'mdpi': 1.0, 'hdpi': 1.5, 'xhdpi': 2.0, 'xxhdpi': 3.0, 'xxxhdpi': 4.0}
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
@@ -96,44 +100,114 @@ def fmt(v: float, digits: int = 4) -> str:
     return '0' if s in ('-0', '') else s
 
 
-# --- SVG building -----------------------------------------------------------
+# --- the artwork --------------------------------------------------------------
 
 
-def plate_layers(cx: float, cy: float, half: float, area: tuple, uid: str) -> tuple:
-    """Gradient defs and rects drawing the plate centred at (cx, cy)."""
-    x, y, w, h = area
-    defs, rects = [], [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{PLATE_BASE}"/>']
-    for i, (bx, by, r, color, a0, a1) in enumerate(PLATE_BLOBS):
-        gid = f'{uid}b{i}'
-        defs.append(
-            f'<radialGradient id="{gid}" gradientUnits="userSpaceOnUse" '
-            f'cx="{fmt(cx + bx * half)}" cy="{fmt(cy + by * half)}" r="{fmt(r * half)}">'
-            f'<stop offset="0" stop-color="{color}" stop-opacity="{fmt(a0)}"/>'
-            f'<stop offset="0.5" stop-color="{color}" stop-opacity="{fmt(a1)}"/>'
-            f'<stop offset="1" stop-color="{color}" stop-opacity="0"/>'
-            '</radialGradient>'
-        )
-        rects.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{gid})"/>')
-    return ''.join(defs), ''.join(rects)
+def cut_out(src: Image.Image) -> Image.Image:
+    """The artwork with its background made clear and its edge kept soft."""
+    rgb = src.convert('RGB')
+    w, h = rgb.size
+    r, g, b = rgb.split()
+    darkest = ImageChops.darker(ImageChops.darker(r, g), b)
+    light = darkest.point(lambda v: 255 if v >= BACKGROUND_MIN else 0)
+    # Flood the light pixels connected to the border with grey 128.
+    pad = Image.new('L', (w + 2, h + 2), 255)
+    pad.paste(light, (1, 1))
+    ImageDraw.floodfill(pad, (0, 0), 128)
+    outside = pad.crop((1, 1, w + 1, h + 1)).point(lambda v: 255 if v == 128 else 0)
+    # Inside: opaque. Outside: alpha by how far the pixel is from white, so
+    # the anti-aliased rim stays; faint noise in the background drops to 0.
+    rim = darkest.point(lambda v: 0 if v >= 253 else min(255, round((255 - v) * 255 / (255 - 200))))
+    alpha = ImageChops.composite(rim, Image.new('L', (w, h), 255), outside)
+    out = rgb.convert('RGBA')
+    out.putalpha(alpha)
+    return out
 
 
-def cat_use(cx: float, cy: float, width: float, fill: str = CAT_COLOR, bold: float = 0) -> str:
-    """The cat `width` wide centred on (cx, cy); `bold` thickens its lines by
-    that many glyph units, for sizes where they would fall under 1.5 px."""
-    k = width / 232
-    stroke = (f' stroke="{fill}" stroke-width="{fmt(bold)}" stroke-linejoin="round"'
-              if bold else '')
-    return (
-        f'<path transform="translate({fmt(cx - 120 * k)} {fmt(cy - 120 * k)}) scale({fmt(k, 6)})" '
-        f'fill="{fill}"{stroke} d="{CAT}"/>'
-    )
+def enclosing_circle(alpha: Image.Image) -> tuple:
+    """(cx, cy, r): the centre of the alpha's visible box and the distance from
+    it to the farthest visible pixel, so the art sits centred and its every
+    pixel is inside the circle."""
+    box = alpha.point(lambda v: 255 if v > 0 else 0).getbbox()
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    px = alpha.load()
+    r2 = 0.0
+    for y in range(box[1], box[3]):
+        xs = [x for x in range(box[0], box[2]) if px[x, y]]
+        if not xs:
+            continue
+        dy = abs(y + 0.5 - cy) + 0.5
+        for x in (xs[0], xs[-1]):
+            dx = abs(x + 0.5 - cx) + 0.5
+            r2 = max(r2, dx * dx + dy * dy)
+    return cx, cy, math.sqrt(r2) + 2
 
 
-def bold_for(cat_px: float) -> float:
-    """Extra line width, in glyph units, keeping the cat's lines readable:
-    its own lines are 15.5 units, under 1.5 px once the cat is under 22 px."""
-    line_px = 15.5 * cat_px / 232
-    return 0 if line_px >= 1.5 else min(8.0, (1.5 - line_px) * 232 / cat_px)
+def square_art(img: Image.Image, circle: tuple, px: int) -> Image.Image:
+    """The art on a clear `px` square whose inscribed circle is its enclosing
+    circle."""
+    cx, cy, r = circle
+    box = (round(cx - r), round(cy - r), round(cx + r), round(cy + r))
+    # crop pads with clear pixels where the circle leaves the source.
+    return img.crop(box).resize((px, px), Image.LANCZOS)
+
+
+def monochrome(src: Image.Image, cut: Image.Image) -> Image.Image:
+    """The artwork's dark lines as black with alpha, clear elsewhere."""
+    lum = src.convert('L')
+    lines = lum.point(lambda v: 0 if v >= LINE_MAX else
+                      255 if v <= LINE_FULL else round((LINE_MAX - v) * 255 / (LINE_MAX - LINE_FULL)))
+    lines = ImageChops.multiply(lines, cut.getchannel('A'))
+    out = Image.new('RGBA', src.size, (0, 0, 0, 0))
+    out.putalpha(lines)
+    return out
+
+
+def on_plate(art: Image.Image, size: int, plate: float, art_share: float,
+             shape: str = 'bleed') -> Image.Image:
+    """`art` (a square whose inscribed circle holds the artwork) centred on a
+    white plate of side `plate` in a clear `size` canvas, its circle
+    `art_share` of the plate across. shape: 'bleed', 'rounded' or 'circle'."""
+    ss = 4  # supersample the plate's edge
+    big = Image.new('RGBA', (size * ss, size * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    c = size * ss / 2
+    half = plate * ss / 2
+    box = (c - half, c - half, c + half - 1, c + half - 1)
+    if shape == 'rounded':
+        d.rounded_rectangle(box, radius=PLATE_CORNER * half, fill=PLATE)
+    elif shape == 'circle':
+        d.ellipse(box, fill=PLATE)
+    else:
+        d.rectangle((0, 0, size * ss, size * ss), fill=PLATE)
+    out = big.resize((size, size), Image.LANCZOS)
+    a = max(1, round(plate * art_share))
+    off = round((size - a) / 2)
+    out.alpha_composite(art.resize((a, a), Image.LANCZOS), (off, off))
+    return out
+
+
+def outlined(img: Image.Image, plate: float, shape: str) -> Image.Image:
+    """A hairline around a white plate so it reads on a white desktop."""
+    size = img.width
+    ss = 4
+    ring = Image.new('RGBA', (size * ss, size * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ring)
+    c = size * ss / 2
+    half = plate * ss / 2
+    box = (c - half, c - half, c + half - 1, c + half - 1)
+    width = max(ss, round(size * ss / 256))
+    if shape == 'rounded':
+        d.rounded_rectangle(box, radius=PLATE_CORNER * half, outline=(122, 81, 72, 46), width=width)
+    else:
+        d.ellipse(box, outline=(122, 81, 72, 46), width=width)
+    ring = ring.resize((size, size), Image.LANCZOS)
+    out = img.copy()
+    out.alpha_composite(ring)
+    return out
+
+
+# --- SVG building -------------------------------------------------------------
 
 
 def svg_doc(w: float, h: float, body: str, defs: str = '') -> str:
@@ -146,31 +220,6 @@ def svg_doc(w: float, h: float, body: str, defs: str = '') -> str:
 def render(svg: str, w: int, h: int | None = None) -> Image.Image:
     png = cairosvg.svg2png(bytestring=svg.encode(), output_width=w, output_height=h or w)
     return Image.open(io.BytesIO(png)).convert('RGBA')
-
-
-def icon_svg(size: float, plate: float, shape: str, cat: bool = True,
-             plate_on: bool = True, cat_share: float = CAT_SHARE) -> str:
-    """A square canvas with the plate of side `plate` in its middle.
-
-    shape: 'rounded' clips to the plate's rounded square, 'circle' to the
-    plate's inscribed circle, 'bleed' paints the plate's colours edge to edge.
-    """
-    c = size / 2
-    half = plate / 2
-    clip = ''
-    if shape == 'rounded':
-        r = PLATE_CORNER * half
-        clip = (f'<clipPath id="clip"><rect x="{fmt(c - half)}" y="{fmt(c - half)}" '
-                f'width="{fmt(plate)}" height="{fmt(plate)}" rx="{fmt(r)}"/></clipPath>')
-    elif shape == 'circle':
-        clip = f'<clipPath id="clip"><circle cx="{fmt(c)}" cy="{fmt(c)}" r="{fmt(half)}"/></clipPath>'
-    defs, rects = plate_layers(c, c, half, (0, 0, size, size), 'p')
-    body = ''
-    if plate_on:
-        body += f'<g clip-path="url(#clip)">{rects}</g>' if clip else rects
-    if cat:
-        body += cat_use(c, c, plate * cat_share, bold=bold_for(plate * cat_share))
-    return svg_doc(size, size, body, defs + clip)
 
 
 def shadowed(img: Image.Image, dy: float, blur: float, opacity: float) -> Image.Image:
@@ -219,47 +268,6 @@ def ico_bytes(images: list) -> bytes:
         out += struct.pack('<BBBBHHII', d, d, 0, 0, 1, 32, len(png), offset)
         offset += len(png)
     return out + b''.join(pngs)
-
-
-def desktop_icon(size: int) -> Image.Image:
-    plate = size * (DESKTOP_PLATE if size >= 32 else 1.0)
-    return render(icon_svg(size, plate, 'rounded'), size)
-
-
-def vector_plate() -> str:
-    """ic_launcher_plate: the plate's colours over the whole 108 dp layer."""
-    half = VISIBLE_DP / ADAPTIVE_DP * 120
-    paths = [
-        '    <path android:pathData="M0,0h240v240h-240z"\n'
-        f'        android:fillColor="#FF{PLATE_BASE[1:].upper()}" />\n'
-    ]
-    for bx, by, r, color, a0, a1 in PLATE_BLOBS:
-        argb = lambda a: f'#{round(a * 255):02X}{color[1:].upper()}'  # noqa: E731
-        paths.append(
-            '    <path android:pathData="M0,0h240v240h-240z">\n'
-            '        <aapt:attr name="android:fillColor">\n'
-            '            <gradient\n'
-            '                android:type="radial"\n'
-            f'                android:centerX="{fmt(120 + bx * half, 2)}"\n'
-            f'                android:centerY="{fmt(120 + by * half, 2)}"\n'
-            f'                android:gradientRadius="{fmt(r * half, 2)}">\n'
-            f'                <item android:offset="0" android:color="{argb(a0)}" />\n'
-            f'                <item android:offset="0.5" android:color="{argb(a1)}" />\n'
-            f'                <item android:offset="1" android:color="{argb(0)}" />\n'
-            '            </gradient>\n'
-            '        </aapt:attr>\n'
-            '    </path>\n'
-        )
-    return (
-        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        '    xmlns:aapt="http://schemas.android.com/aapt"\n'
-        '    android:width="108dp"\n'
-        '    android:height="108dp"\n'
-        '    android:viewportWidth="240"\n'
-        '    android:viewportHeight="240">\n'
-        f'{"".join(paths)}'
-        '</vector>\n'
-    )
 
 
 def vector_cat(width_units: float, fill: str, *, size: str = '108dp',
@@ -353,28 +361,38 @@ def banner_font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def main() -> None:
-    comment = ('MewBox cat glyph, traced from app_source.png: its box is centred on (120, 120) and 232 '
-               'units wide. The Android drawables ic.xml, ic_service.xml and ic_launcher_monochrome.xml '
-               'carry the same path.')
+    comment = ('Tray and notification cat glyph (kept from the previous icon): its box is centred on '
+               '(120, 120) and 232 units wide. The Android drawables ic.xml and ic_service.xml carry the '
+               'same path.')
     for name, colors in GLYPH_COLORS.items():
         note = comment if name == 'glyph' else "glyph.svg's geometry; the state shows only in the colors."
         write(SRC / f'{name}.svg', glyph_svg(name, colors, note))
 
-    # app.svg: the whole icon as one picture, 1024 square on the macOS grid.
-    write(SRC / 'app.svg', icon_svg(1024, 824, 'rounded'))
+    src = Image.open(ART_SOURCE).convert('RGB')
+    cut = cut_out(src)
+    circle = enclosing_circle(cut.getchannel('A'))
+    art = square_art(cut, circle, ART_PX)
+    mono = square_art(monochrome(src, cut), circle, ART_PX)
 
-    # Desktop: the rounded plate alone on a clear canvas.
+    def desktop_icon(size: int) -> Image.Image:
+        plate = size * (DESKTOP_PLATE if size >= 32 else 1.0)
+        img = on_plate(art, size, plate, DESKTOP_ART, 'rounded')
+        return outlined(img, plate, 'rounded') if size >= 32 else img
+
+    # Desktop: the rounded white plate on a clear canvas.
     write(ROOT / 'assets/images/icon.png', png_bytes(desktop_icon(1024)))
     ico = ico_bytes([desktop_icon(s) for s in ICO_SIZES])
     for path in ('assets/images/icon.ico', 'windows/runner/resources/app_icon.ico'):
         write(ROOT / path, ico)
 
-    # macOS Icon Composer layers: the plate's colours and the cat, both full
-    # bleed on the 1024 canvas whose plate macOS draws 824 wide.
+    # macOS Icon Composer layers: a white plate and the art, both on the 1024
+    # canvas whose plate macOS draws 824 wide.
     write(MAC_ICON / 'Assets/plate.png',
-          png_bytes(render(icon_svg(1024, 824, 'bleed', cat=False), 1024), opaque=True))
-    write(MAC_ICON / 'Assets/art.png',
-          png_bytes(render(icon_svg(1024, 824, 'bleed', plate_on=False), 1024)))
+          png_bytes(Image.new('RGB', (1024, 1024), PLATE), opaque=True))
+    mac_art = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+    a = round(824 * DESKTOP_ART)
+    mac_art.alpha_composite(art.resize((a, a), Image.LANCZOS), ((1024 - a) // 2, (1024 - a) // 2))
+    write(MAC_ICON / 'Assets/art.png', png_bytes(mac_art))
     write(MAC_ICON / 'icon.json', json.dumps({
         'groups': [
             {'layers': [{'glass': False, 'image-name': f'{n}.png', 'name': n}],
@@ -386,55 +404,60 @@ def main() -> None:
     }, indent=2) + '\n')
 
     # Site apple-touch icon: opaque and square; iOS rounds it.
-    write(ROOT / 'site/icon.png',
-          png_bytes(render(icon_svg(180, 180 * 824 / 1024, 'bleed'), 180), opaque=True))
+    write(ROOT / 'site/icon.png', png_bytes(on_plate(art, 180, 180, STORE_ART), opaque=True))
 
-    # Android adaptive layers.
-    write(RES / 'drawable/ic_launcher_plate.xml', vector_plate())
-    art = render(svg_doc(ART_PX, ART_PX, cat_use(ART_PX / 2, ART_PX / 2, ART_PX * ART_CAT_SHARE)), ART_PX)
+    # Android adaptive layers: a white background and the art inset so its
+    # enclosing circle is ART_DP across, inside the 66 dp safe circle.
+    write(RES / 'drawable/ic_launcher_plate.xml',
+          '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+          '    android:width="108dp"\n'
+          '    android:height="108dp"\n'
+          '    android:viewportWidth="108"\n'
+          '    android:viewportHeight="108">\n'
+          '    <path android:pathData="M0,0h108v108h-108z"\n'
+          f'        android:fillColor="#FF{PLATE[1:].upper()}" />\n'
+          '</vector>\n')
     write(RES / 'drawable-xxxhdpi/ic_launcher_art.webp', webp_bytes(art))
-    for name, cat_dp in (('ic_launcher_foreground', PHONE_CAT_DP), ('ic_launcher_foreground_tv', TV_CAT_DP)):
-        art_dp = cat_dp / ART_CAT_SHARE
-        inset = (ADAPTIVE_DP - art_dp) / 2 / ADAPTIVE_DP * 100
+    write(RES / 'drawable-xxxhdpi/ic_launcher_monochrome_art.webp', webp_bytes(mono))
+    inset = (ADAPTIVE_DP - ART_DP) / 2 / ADAPTIVE_DP * 100
+    for name, drawable in (('ic_launcher_foreground', 'ic_launcher_art'),
+                           ('ic_launcher_foreground_tv', 'ic_launcher_art'),
+                           ('ic_launcher_monochrome', 'ic_launcher_monochrome_art')):
         write(RES / f'drawable/{name}.xml',
               '<inset xmlns:android="http://schemas.android.com/apk/res/android"\n'
-              '    android:drawable="@drawable/ic_launcher_art"\n'
+              f'    android:drawable="@drawable/{drawable}"\n'
               f'    android:inset="{fmt(inset)}%" />\n')
-    write(RES / 'drawable/ic_launcher_monochrome.xml',
-          vector_cat(PHONE_CAT_DP / ADAPTIVE_DP * 240, '#FF000000'))
     write(RES / 'values/ic_launcher_background.xml',
           '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-          f'    <color name="ic_launcher_background">{PLATE_MIDDLE}</color>\n</resources>\n')
+          f'    <color name="ic_launcher_background">{PLATE}</color>\n</resources>\n')
 
-    # Pre-O launcher icons: the full rounded plate in the 152 of 192 square
+    # Pre-O launcher icons: the rounded plate in the 152 of 192 square
     # keyline, and the adaptive icon's circle at 176 of 192, each shadowed.
     for density, scale in DENSITIES.items():
         size = round(48 * scale)
         u = size / 192
-        square = render(icon_svg(size, 152 * u, 'rounded'), size)
+        square = on_plate(art, size, 152 * u, PLATE_ART, 'rounded')
         write(RES / f'mipmap-{density}/ic_launcher.webp',
               webp_bytes(shadowed(square, 2 * u, 2 * u, .45)))
-        circle_cat = PHONE_CAT_DP / VISIBLE_DP
-        rnd = render(icon_svg(size, 176 * u, 'circle', cat_share=circle_cat), size)
+        rnd = on_plate(art, size, 176 * u, ART_DP / VISIBLE_DP, 'circle')
         write(RES / f'mipmap-{density}/ic_launcher_round.webp',
               webp_bytes(shadowed(rnd, 2 * u, 2 * u, .38)))
         tv = round(80 * scale)
-        tv_img = render(icon_svg(tv, tv * VISIBLE_DP / ADAPTIVE_DP, 'bleed',
-                                 cat_share=TV_CAT_DP / VISIBLE_DP), tv)
+        tv_img = on_plate(art, tv, tv, ART_DP / ADAPTIVE_DP)
         write(RES / f'mipmap-television-{density}/ic_launcher.webp', webp_bytes(tv_img, opaque=True))
 
-    # Play Store: 512 square, the plate edge to edge; Play rounds the corners.
+    # Play Store: 512 square, white edge to edge; Play rounds the corners.
     write(ROOT / 'android/app/src/main/ic_launcher-playstore.png',
-          png_bytes(render(icon_svg(512, 512, 'bleed'), 512), opaque=True))
+          png_bytes(on_plate(art, 512, 512, STORE_ART), opaque=True))
 
     # TV banner: the icon left, the name right.
     banner = Image.new('RGBA', (320, 180), '#F5F5F5')
-    banner.alpha_composite(render(icon_svg(104, 104, 'rounded'), 104), (18, 38))
+    banner.alpha_composite(outlined(on_plate(art, 104, 104, PLATE_ART, 'rounded'), 104, 'rounded'), (18, 38))
     draw = ImageDraw.Draw(banner)
     font = banner_font(34)
     text = 'MewBox'
     l, t, r, b = draw.textbbox((0, 0), text, font=font)
-    draw.text((136 + (172 - (r - l)) / 2 - l, 90 - (t + b) / 2), text, font=font, fill='#1C1B1F')
+    draw.text((136 + (172 - (r - l)) / 2 - l, 90 - (t + b) / 2), text, font=font, fill='#5A3C35')
     write(RES / 'mipmap-xhdpi/ic_banner.png', png_bytes(banner, opaque=True))
 
     # Notification and quick settings tile drawables.

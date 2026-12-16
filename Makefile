@@ -69,7 +69,7 @@ l10n: ## Regenerate lib/l10n from the ARB files
 	flutter gen-l10n
 
 icons: ## Regenerate the app icons and every tray icon (needs pillow, cairosvg, fonttools, brotli)
-	python3 tool/generate_app_icons.py
+	python3 tool/generate_mewbox_icons.py
 
 status-icons: ## Regenerate the tray icons only
 	dart run tool/generate_status_icons.dart
