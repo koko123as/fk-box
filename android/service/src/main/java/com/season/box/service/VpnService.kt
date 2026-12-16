@@ -120,6 +120,7 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
     }
 
     override fun openTunnel(options: VpnOptions): Tunnel {
+        TunEngines.selected?.let { return it.open(this, options) }
         val fd = with(Builder()) {
             addAddressAndRoutes(options)
             addDnsServers(options)

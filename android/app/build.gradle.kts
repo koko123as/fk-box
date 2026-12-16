@@ -84,6 +84,10 @@ android {
         // Unit tests live under android/tests/ instead of each module's src/test.
         getByName("test").java.setSrcDirs(listOf("../tests/app"))
         getByName("test").kotlin.setSrcDirs(listOf("../tests/app"))
+        // The sing-box bridge needs libbox; a build without it answers that it is unavailable.
+        val singBoxSources = if (findProject(":singbox") != null) "src/singbox/kotlin" else "src/nosingbox/kotlin"
+        getByName("main").java.srcDir(singBoxSources)
+        getByName("main").kotlin.srcDir(singBoxSources)
     }
 }
 

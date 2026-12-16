@@ -1,0 +1,222 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:mew_box/common/exception.dart';
+
+const singBoxTunTag = 'tun-in';
+
+const _clashKeys = {
+  'proxies',
+  'proxy-groups',
+  'proxy-providers',
+  'rule-providers',
+};
+
+final _shareLink = RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://');
+
+/// What the app adds to a profile before sing-box runs it.
+final class SingBoxInjection {
+  final int clashApiPort;
+  final String clashApiSecret;
+  final String logLevel;
+  final String? cacheFilePath;
+
+  /// Adds the TUN inbound Android's VpnService opens if the profile has none.
+  final bool platformTun;
+  final List<String> includePackages;
+  final List<String> excludePackages;
+
+  const SingBoxInjection({
+    required this.clashApiPort,
+    required this.clashApiSecret,
+    this.logLevel = 'info',
+    this.cacheFilePath,
+    this.platformTun = false,
+    this.includePackages = const [],
+    this.excludePackages = const [],
+  });
+}
+
+final class SingBoxConfig {
+  final String json;
+  final String clashApiController;
+  final String clashApiSecret;
+
+  /// The `clash_mode` values route and DNS rules match, as written.
+  final List<String> clashModes;
+
+  const SingBoxConfig({
+    required this.json,
+    required this.clashApiController,
+    required this.clashApiSecret,
+    required this.clashModes,
+  });
+
+  bool get hasModeSwitch => clashModes.isNotEmpty;
+}
+
+Map<String, Object?> parseSingBoxProfile(String source) {
+  final text = source.trim();
+  if (text.isEmpty) {
+    throw const MessageException('配置为空');
+  }
+  if (_shareLink.hasMatch(text)) {
+    throw const MessageException('不支持分享链接，请使用 sing-box 原生 JSON 配置');
+  }
+  final Object? value;
+  try {
+    value = jsonDecode(text);
+  } on FormatException catch (error) {
+    throw MessageException('配置不是有效的 sing-box JSON：${error.message}');
+  }
+  if (value is! Map<String, Object?>) {
+    throw const MessageException('sing-box 配置的顶层必须是 JSON 对象');
+  }
+  if (value.keys.any(_clashKeys.contains)) {
+    throw const MessageException('不支持 Clash 配置，请使用 sing-box 原生 JSON 配置');
+  }
+  return value;
+}
+
+/// Objects merge key by key; anything else, arrays included, replaces what is
+/// there, and a `null` in [override] removes the key.
+Map<String, Object?> mergeSingBoxJson(
+  Map<String, Object?> base,
+  Map<String, Object?> override,
+) {
+  final merged = <String, Object?>{...base};
+  for (final MapEntry(:key, :value) in override.entries) {
+    final current = merged[key];
+    if (value == null) {
+      merged.remove(key);
+    } else if (value is Map<String, Object?> &&
+        current is Map<String, Object?>) {
+      merged[key] = mergeSingBoxJson(current, value);
+    } else {
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
+
+List<String> findClashModes(Map<String, Object?> config) {
+  final modes = <String>{};
+  void visit(Object? rules) {
+    if (rules is! List) return;
+    for (final rule in rules) {
+      if (rule is! Map) continue;
+      final mode = rule['clash_mode'];
+      if (mode is String && mode.isNotEmpty) modes.add(mode);
+      visit(rule['rules']);
+    }
+  }
+
+  for (final section in ['route', 'dns']) {
+    final value = config[section];
+    if (value is Map) visit(value['rules']);
+  }
+  return modes.toList()..sort();
+}
+
+SingBoxConfig buildSingBoxConfig({
+  required String profile,
+  String? override,
+  required SingBoxInjection injection,
+}) {
+  var config = parseSingBoxProfile(profile);
+  if (override != null && override.trim().isNotEmpty) {
+    config = mergeSingBoxJson(config, _parseOverride(override));
+  }
+  final controller = '127.0.0.1:${injection.clashApiPort}';
+  config = mergeSingBoxJson(config, {
+    'log': {'level': injection.logLevel},
+    'experimental': {
+      'clash_api': {
+        'external_controller': controller,
+        'secret': injection.clashApiSecret,
+      },
+      'cache_file': {
+        'enabled': true,
+        'store_selected': true,
+        'path': ?injection.cacheFilePath,
+      },
+    },
+  });
+  if (injection.platformTun) {
+    config['inbounds'] = _withPlatformTun(config['inbounds'], injection);
+  }
+  return SingBoxConfig(
+    json: const JsonEncoder.withIndent('  ').convert(config),
+    clashApiController: controller,
+    clashApiSecret: injection.clashApiSecret,
+    clashModes: findClashModes(config),
+  );
+}
+
+Map<String, Object?> _parseOverride(String source) {
+  final Object? value;
+  try {
+    value = jsonDecode(source);
+  } on FormatException catch (error) {
+    throw MessageException('覆写不是有效的 JSON：${error.message}');
+  }
+  if (value is! Map<String, Object?>) {
+    throw const MessageException('覆写的顶层必须是 JSON 对象');
+  }
+  return value;
+}
+
+List<Object?> _withPlatformTun(Object? inbounds, SingBoxInjection injection) {
+  if (inbounds != null && inbounds is! List) {
+    throw const MessageException('inbounds 必须是数组');
+  }
+  final list = <Object?>[...?inbounds as List?];
+  var hasTun = false;
+  for (var i = 0; i < list.length; i++) {
+    final inbound = list[i];
+    if (inbound is Map<String, Object?> && inbound['type'] == 'tun') {
+      hasTun = true;
+      list[i] = _withPackages(inbound, injection);
+    }
+  }
+  if (!hasTun) {
+    final tun = <String, Object?>{
+      'type': 'tun',
+      'tag': singBoxTunTag,
+      'address': ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
+      'auto_route': true,
+      'strict_route': true,
+    };
+    list.insert(0, _withPackages(tun, injection));
+  }
+  return list;
+}
+
+Map<String, Object?> _withPackages(
+  Map<String, Object?> inbound,
+  SingBoxInjection injection,
+) {
+  final result = {...inbound};
+  result.remove('include_package');
+  result.remove('exclude_package');
+  if (injection.includePackages.isNotEmpty) {
+    result['include_package'] = injection.includePackages;
+  } else if (injection.excludePackages.isNotEmpty) {
+    result['exclude_package'] = injection.excludePackages;
+  }
+  return result;
+}
+
+String newClashApiSecret({Random? random}) {
+  final source = random ?? Random.secure();
+  final bytes = List<int>.generate(24, (_) => source.nextInt(256));
+  return base64Url.encode(bytes).replaceAll('=', '');
+}
+
+Future<int> pickLoopbackPort() async {
+  final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  final port = socket.port;
+  await socket.close();
+  return port;
+}

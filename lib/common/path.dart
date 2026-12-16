@@ -74,6 +74,14 @@ class AppPath {
     return join(executableDirPath, '$appHelperService$executableExtension');
   }
 
+  String get singBoxPath {
+    return join(executableDirPath, 'sing-box$executableExtension');
+  }
+
+  Future<String> get singBoxDirPath async {
+    return join(await homeDirPath, 'sing-box');
+  }
+
   Future<String> get downloadDirPath async {
     final directory = await _downloadDir.value;
     return directory?.path ?? await homeDirPath;
