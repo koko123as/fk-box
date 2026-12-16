@@ -1,6 +1,7 @@
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
@@ -35,7 +36,10 @@ void main() {
 
   setUp(() {
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        coreIdleProvider.overrideWithValue(false),
+        profilesProvider.overrideWith(TestProfiles.new),
+      ],
     );
     globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(1200, 1000);

@@ -32,7 +32,11 @@ Stream<T> followRuns<C extends Object, T>({
     if (controller.isPaused) feed?.pause();
   }
 
+  // Synchronous, so a listener that cancels on an event does so while [open]'s
+  // stream still sits at the yield that sent it, rather than after it went on
+  // to wait for the next event.
   controller = StreamController<T>(
+    sync: true,
     onListen: () {
       runs = changes.listen((_) => follow());
       follow();
@@ -40,8 +44,9 @@ Stream<T> followRuns<C extends Object, T>({
     onPause: () => feed?.pause(),
     onResume: () => feed?.resume(),
     onCancel: () async {
+      final cancelling = feed?.cancel();
       await runs?.cancel();
-      await feed?.cancel();
+      await cancelling;
       await controller.close();
     },
   );

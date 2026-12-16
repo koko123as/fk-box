@@ -645,6 +645,7 @@ void main() {
     }) {
       final container = ProviderContainer(
         overrides: [
+          coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
           profilesProvider.overrideWith(() => TestProfiles(profiles)),
           profileRulesProvider.overrideWith2(
             (_) => rules == null

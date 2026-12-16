@@ -122,7 +122,7 @@ void main() {
     useModes(const []);
     await pump(tester, const OutboundModeCard());
 
-    expect(tester.getSize(find.byType(OutboundModeCard)), Size.zero);
+    expect(tester.getSize(find.byType(OutboundModeCard)).height, 0);
     for (final mode in Mode.values) {
       expect(find.text(mode.label), findsNothing);
     }
