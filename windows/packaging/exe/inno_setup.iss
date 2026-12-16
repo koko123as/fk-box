@@ -185,8 +185,8 @@ end;
 // windows/runner/Runner.rc.
 procedure RemoveUserData;
 begin
-  DelTree(ExpandConstant('{userappdata}\com.season\cat'), True, True, True);
-  DelTree(ExpandConstant('{localappdata}\com.season\cat'), True, True, True);
+  DelTree(ExpandConstant('{userappdata}\com.season\box'), True, True, True);
+  DelTree(ExpandConstant('{localappdata}\com.season\box'), True, True, True);
   RemoveDir(ExpandConstant('{userappdata}\com.season'));
   RemoveDir(ExpandConstant('{localappdata}\com.season'));
 end;

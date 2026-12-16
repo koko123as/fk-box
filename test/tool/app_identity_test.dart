@@ -45,7 +45,7 @@ void main() {
 
   test('Windows names the installer, folders and data directory', () {
     const companyDirectory = 'com.season';
-    const productDirectory = 'cat';
+    const productDirectory = 'box';
     const binary = appName;
     expect(
       _read('windows/CMakeLists.txt'),
