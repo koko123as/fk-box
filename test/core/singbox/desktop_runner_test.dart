@@ -119,10 +119,7 @@ void main() {
   });
 
   test('reload fails while sing-box is not running', () async {
-    await expectLater(
-      runner().reload('{}'),
-      throwsA(isA<MessageException>()),
-    );
+    await expectLater(runner().reload('{}'), throwsA(isA<MessageException>()));
   });
 
   test('stop ends the process with SIGTERM', () async {
