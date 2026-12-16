@@ -1,9 +1,9 @@
-package com.season.cat
+package com.season.box
 
-import com.season.cat.core.CoreCallException
-import com.season.cat.core.CoreClient
-import com.season.cat.core.FrameReceiver
-import com.season.cat.core.FrameTransport
+import com.season.box.core.CoreCallException
+import com.season.box.core.CoreClient
+import com.season.box.core.FrameReceiver
+import com.season.box.core.FrameTransport
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

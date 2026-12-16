@@ -262,7 +262,7 @@ void main() {
       await useAppPaths(home);
       globalState.packageInfo = PackageInfo(
         appName: 'SeasonCat',
-        packageName: 'com.season.cat',
+        packageName: 'com.season.box',
         version: '1.0.0',
         buildNumber: '1',
       );

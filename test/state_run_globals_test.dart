@@ -9,7 +9,7 @@ import 'package:riverpod/riverpod.dart';
 
 final _packageInfo = PackageInfo(
   appName: 'SeasonCat',
-  packageName: 'com.season.cat',
+  packageName: 'com.season.box',
   version: '1.2.3',
   buildNumber: '1',
 );

@@ -21,7 +21,7 @@ class BuildConfig {
 
   static const _defaults = BuildConfig(
     concordDir: 'concord',
-    coreBundleId: 'com.season.cat.core',
+    coreBundleId: 'com.season.box.core',
     productName: 'SeasonCat',
     helperDir: 'services/helper',
   );

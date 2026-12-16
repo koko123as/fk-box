@@ -1,21 +1,21 @@
-package com.season.cat
+package com.season.box
 
-import com.season.cat.common.AccessControlMode
-import com.season.cat.common.BroadcastAction
-import com.season.cat.common.RunId
-import com.season.cat.common.extras
-import com.season.cat.core.CoreCallException
-import com.season.cat.models.SharedState
-import com.season.cat.plugins.ServiceChannel
-import com.season.cat.plugins.VpnConsent
-import com.season.cat.plugins.VpnPreparation
-import com.season.cat.service.ManagedRuns
-import com.season.cat.service.ManagedService
-import com.season.cat.service.RunResources
-import com.season.cat.service.Tunnel
-import com.season.cat.service.models.AccessControlProps
-import com.season.cat.service.models.NotificationParams
-import com.season.cat.service.models.VpnOptions
+import com.season.box.common.AccessControlMode
+import com.season.box.common.BroadcastAction
+import com.season.box.common.RunId
+import com.season.box.common.extras
+import com.season.box.core.CoreCallException
+import com.season.box.models.SharedState
+import com.season.box.plugins.ServiceChannel
+import com.season.box.plugins.VpnConsent
+import com.season.box.plugins.VpnPreparation
+import com.season.box.service.ManagedRuns
+import com.season.box.service.ManagedService
+import com.season.box.service.RunResources
+import com.season.box.service.Tunnel
+import com.season.box.service.models.AccessControlProps
+import com.season.box.service.models.NotificationParams
+import com.season.box.service.models.VpnOptions
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import io.flutter.plugin.common.BinaryMessenger
@@ -372,7 +372,7 @@ private class FakeHost(
         log = { logs += it },
         onLost = { stillBound, release -> machine.handleBindingLost(stillBound, release) },
     )
-    override val homeDirPath = "/data/user/0/com.season.cat/files"
+    override val homeDirPath = "/data/user/0/com.season.box/files"
     override val sdkInt = 34
 
     val runtime: ServiceRuntime?

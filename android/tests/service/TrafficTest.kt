@@ -1,4 +1,4 @@
-package com.season.cat.service.models
+package com.season.box.service.models
 
 import java.util.Locale
 import org.junit.After

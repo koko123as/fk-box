@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.season.cat.common"
+    namespace = "com.season.box.common"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

@@ -1,4 +1,4 @@
-package com.season.cat.common
+package com.season.box.common
 
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals

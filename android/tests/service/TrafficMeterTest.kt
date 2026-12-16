@@ -1,7 +1,7 @@
-package com.season.cat.service
+package com.season.box.service
 
-import com.season.cat.service.models.Traffic
-import com.season.cat.service.models.speedText
+import com.season.box.service.models.Traffic
+import com.season.box.service.models.speedText
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch

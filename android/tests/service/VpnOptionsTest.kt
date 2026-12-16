@@ -1,6 +1,6 @@
-package com.season.cat.service.models
+package com.season.box.service.models
 
-import com.season.cat.common.AccessControlMode
+import com.season.box.common.AccessControlMode
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File

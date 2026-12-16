@@ -168,7 +168,7 @@ void main() {
     });
 
     test('passes a path containing spaces through untouched', () {
-      const path = '/Users/a b/Library/Application Support/com.season.cat';
+      const path = '/Users/a b/Library/Application Support/com.season.box';
 
       final arguments = System.aclArguments(path, 'alice');
 

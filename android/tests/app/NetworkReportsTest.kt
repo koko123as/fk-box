@@ -1,7 +1,7 @@
-package com.season.cat.plugins
+package com.season.box.plugins
 
-import com.season.cat.service.AssignedAddress
-import com.season.cat.service.dialableAddresses
+import com.season.box.service.AssignedAddress
+import com.season.box.service.dialableAddresses
 import java.net.InetAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

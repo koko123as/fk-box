@@ -1,8 +1,8 @@
-package com.season.cat.models
+package com.season.box.models
 
-import com.season.cat.common.AccessControlMode
-import com.season.cat.sharedStateFrom
-import com.season.cat.usageRecordingFrom
+import com.season.box.common.AccessControlMode
+import com.season.box.sharedStateFrom
+import com.season.box.usageRecordingFrom
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File

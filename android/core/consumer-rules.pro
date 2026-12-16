@@ -1,3 +1,3 @@
--keep class com.season.cat.core.mobile.** { *; }
--keep class com.season.cat.core.FrameReceiver { *; }
--keep class com.season.cat.core.PlatformHost { *; }
+-keep class com.season.box.core.mobile.** { *; }
+-keep class com.season.box.core.FrameReceiver { *; }
+-keep class com.season.box.core.PlatformHost { *; }

@@ -54,7 +54,7 @@ void main() {
       dmg = p.join(directory, 'SeasonCat-1.0.0-macos-arm64.dmg');
       await File(dmg).writeAsString('dmg');
       calls = [];
-      bundleIds = {bundle: 'com.season.cat.rs'};
+      bundleIds = {bundle: 'com.season.box.rs'};
       appsInDmg = 1;
     });
 
@@ -70,7 +70,7 @@ void main() {
           for (var index = 0; index < appsInDmg; index++) {
             final app = p.join(mount, 'SeasonCat RS $index.app');
             await makeApp(app, 'new');
-            bundleIds[app] = 'com.season.cat.rs';
+            bundleIds[app] = 'com.season.box.rs';
           }
         case ('ditto', _):
           await makeApp(arguments.last, markerOf(arguments.first)!);
@@ -109,7 +109,7 @@ void main() {
     });
 
     test('refuses an app with another bundle id', () async {
-      bundleIds[bundle] = 'com.season.cat';
+      bundleIds[bundle] = 'com.season.box';
 
       await expectLater(
         update().stage(dmg, directory),

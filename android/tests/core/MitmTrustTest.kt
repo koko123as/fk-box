@@ -1,4 +1,4 @@
-package com.season.cat.core
+package com.season.box.core
 
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals

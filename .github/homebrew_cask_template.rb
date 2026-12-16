@@ -31,13 +31,13 @@ cask "seasoncat" do
   end
 
   uninstall quit: [
-    "com.season.cat",
+    "com.season.box",
   ]
 
   zap trash: [
-    "~/Library/Application Support/com.season.cat",
-    "~/Library/Caches/com.season.cat",
-    "~/Library/Preferences/com.season.cat.plist",
-    "~/Library/Saved Application State/com.season.cat.savedState",
+    "~/Library/Application Support/com.season.box",
+    "~/Library/Caches/com.season.box",
+    "~/Library/Preferences/com.season.box.plist",
+    "~/Library/Saved Application State/com.season.box.savedState",
   ]
 end

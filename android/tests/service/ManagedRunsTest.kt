@@ -1,9 +1,9 @@
-package com.season.cat.service
+package com.season.box.service
 
-import com.season.cat.common.AccessControlMode
-import com.season.cat.common.RunId
-import com.season.cat.service.models.AccessControlProps
-import com.season.cat.service.models.VpnOptions
+import com.season.box.common.AccessControlMode
+import com.season.box.common.RunId
+import com.season.box.service.models.AccessControlProps
+import com.season.box.service.models.VpnOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

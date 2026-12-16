@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.season.cat.core"
+    namespace = "com.season.box.core"
     compileSdk = libs.versions.compileSdk.get().toInt()
     ndkVersion = libs.versions.ndkVersion.get()
 

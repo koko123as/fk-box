@@ -147,7 +147,7 @@ void main() {
     // populates.
     globalState.packageInfo = PackageInfo(
       appName: 'SeasonCat',
-      packageName: 'com.season.cat',
+      packageName: 'com.season.box',
       version: '0.0.0',
       buildNumber: '1',
     );
