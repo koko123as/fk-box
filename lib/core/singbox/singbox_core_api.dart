@@ -21,10 +21,8 @@ const singBoxMaxDelayTimeout = 32767;
 
 const _defaultDelayTimeout = 5000;
 
-CoreMethodException _unsupported(String what) => CoreMethodException(
-  code: 'unsupported',
-  message: 'sing-box 内核不支持$what',
-);
+CoreMethodException _unsupported(String what) =>
+    CoreMethodException(code: 'unsupported', message: 'sing-box 内核不支持$what');
 
 const _notRunning = CoreMethodException(
   code: 'core_unavailable',
@@ -536,11 +534,8 @@ final class SingBoxCoreApi implements CoreApi {
     final clash = _clash;
     final diff = ConnectionDiff(_ids, counters: counters);
     final interval = (maxBatchMs ?? 0) > 0 ? '$maxBatchMs' : null;
-    final snapshots = clash.watch(
-      ['connections'],
-      query: {'interval': ?interval},
-    );
-    await for (final value in snapshots) {
+    final query = {'interval': ?interval};
+    await for (final value in clash.watch(['connections'], query: query)) {
       if (diff.next(clashObject(value)) case final update?) yield update;
     }
   }
@@ -580,11 +575,8 @@ final class SingBoxCoreApi implements CoreApi {
   Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug}) async* {
     if (level == LogLevel.silent) return;
     final clash = _clash;
-    final entries = clash.watch(
-      ['logs'],
-      query: {'level': clashLogLevelOf(level)},
-    );
-    await for (final value in entries) {
+    final query = {'level': clashLogLevelOf(level)};
+    await for (final value in clash.watch(['logs'], query: query)) {
       final time = DateTime.now().millisecondsSinceEpoch;
       yield [logEntryOf(clashObject(value), time: time)];
     }

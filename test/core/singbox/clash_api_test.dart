@@ -62,7 +62,11 @@ void main() {
       'proxies': {
         'GLOBAL': {'type': 'Fallback', 'now': 'Proxy'},
         'hk': {'type': 'Shadowsocks'},
-        'Proxy': {'type': 'Selector', 'now': 'hk', 'all': ['hk']},
+        'Proxy': {
+          'type': 'Selector',
+          'now': 'hk',
+          'all': ['hk'],
+        },
       },
     });
 
@@ -197,7 +201,10 @@ void main() {
 
     final values = await api.watch(['traffic']).take(2).toList();
 
-    expect(values, [{'up': 1, 'down': 2}, {'up': 3, 'down': 4}]);
+    expect(values, [
+      {'up': 1, 'down': 2},
+      {'up': 3, 'down': 4},
+    ]);
     expect(server.requests.single.authorization, 'Bearer secret');
     await closed.future.timeout(const Duration(seconds: 5));
   });
@@ -210,7 +217,9 @@ void main() {
 
     final values = await api.watch(['logs'], query: {'level': 'warn'}).toList();
 
-    expect(values, [{'type': 'info', 'payload': 'hi'}]);
+    expect(values, [
+      {'type': 'info', 'payload': 'hi'},
+    ]);
     expect(server.requests.single.query, {'level': 'warn'});
   });
 

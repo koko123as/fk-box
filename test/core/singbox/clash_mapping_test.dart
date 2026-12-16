@@ -48,10 +48,18 @@ void main() {
   test('the listing leaves GLOBAL out and orders the groups', () {
     final groups = proxyGroupsOf(
       {
-        'GLOBAL': {'type': 'Fallback', 'now': 'Proxy', 'all': ['Proxy']},
+        'GLOBAL': {
+          'type': 'Fallback',
+          'now': 'Proxy',
+          'all': ['Proxy'],
+        },
         'direct': {'type': 'Direct'},
         'hk': {'type': 'Shadowsocks'},
-        'auto': {'type': 'URLTest', 'now': 'hk', 'all': ['hk']},
+        'auto': {
+          'type': 'URLTest',
+          'now': 'hk',
+          'all': ['hk'],
+        },
         'Proxy': {
           'type': 'Selector',
           'now': '',
@@ -179,10 +187,8 @@ void main() {
       ],
     });
 
-    expect(
-      (first! as ConnectionsReset).snapshot.connections.map((c) => c.id),
-      [1, 2],
-    );
+    final reset = first! as ConnectionsReset;
+    expect(reset.snapshot.connections.map((c) => c.id), [1, 2]);
     final delta = (second! as ConnectionsChanged).delta;
     expect(delta.opened.map((c) => c.id), [3]);
     expect(delta.closed, [1]);
@@ -194,9 +200,13 @@ void main() {
 
   test('a set without counters reports only what opened and closed', () {
     final diff = ConnectionDiff(ConnectionIds(), counters: false);
-    diff.next({'connections': [_connection('a')]});
+    diff.next({
+      'connections': [_connection('a')],
+    });
 
-    final moved = diff.next({'connections': [_connection('a', upload: 5)]});
+    final moved = diff.next({
+      'connections': [_connection('a', upload: 5)],
+    });
 
     expect(moved, isNull);
   });

@@ -17,9 +17,15 @@ Matcher _failsWith(String code) =>
     throwsA(isA<CoreMethodException>().having((e) => e.code, 'code', code));
 
 const _profile = {
-  'inbounds': [{'type': 'mixed', 'tag': 'mixed-in', 'listen_port': 2080}],
+  'inbounds': [
+    {'type': 'mixed', 'tag': 'mixed-in', 'listen_port': 2080},
+  ],
   'outbounds': [
-    {'type': 'selector', 'tag': 'Proxy', 'outbounds': ['auto', 'hk', 'jp']},
+    {
+      'type': 'selector',
+      'tag': 'Proxy',
+      'outbounds': ['auto', 'hk', 'jp'],
+    },
     {
       'type': 'urltest',
       'tag': 'auto',
@@ -59,13 +65,14 @@ void main() {
   late String selected;
   late String mode;
 
-  SingBoxConfig config({List<String> modes = const ['Direct', 'Rule']}) =>
-      SingBoxConfig(
-        json: jsonEncode(_profile),
-        clashApiController: server.controller,
-        clashApiSecret: 'secret',
-        clashModes: modes,
-      );
+  SingBoxConfig config({List<String> modes = const ['Direct', 'Rule']}) {
+    return SingBoxConfig(
+      json: jsonEncode(_profile),
+      clashApiController: server.controller,
+      clashApiSecret: 'secret',
+      clashModes: modes,
+    );
+  }
 
   JsonMap proxies() => {
     'proxies': {
@@ -77,7 +84,11 @@ void main() {
       'direct': {'type': 'Direct'},
       'hk': {'type': 'Shadowsocks'},
       'jp': {'type': 'VLESS'},
-      'auto': {'type': 'URLTest', 'now': 'hk', 'all': ['hk', 'jp']},
+      'auto': {
+        'type': 'URLTest',
+        'now': 'hk',
+        'all': ['hk', 'jp'],
+      },
       'Proxy': {
         'type': 'Selector',
         'now': selected,
@@ -129,10 +140,7 @@ void main() {
       api.selectProxy('Proxy', 'hk'),
       _failsWith('core_unavailable'),
     );
-    await expectLater(
-      api.watchLogs().toList(),
-      _failsWith('core_unavailable'),
-    );
+    await expectLater(api.watchLogs().toList(), _failsWith('core_unavailable'));
   });
 
   test('attach and detach drive the engine status', () async {
@@ -226,7 +234,9 @@ void main() {
 
   test('connections stream whole, then as changes, and close', () async {
     api.attach(config());
-    final first = {'connections': [_connection('a'), _connection('b')]};
+    final first = {
+      'connections': [_connection('a'), _connection('b')],
+    };
     final second = {
       'connections': [_connection('b', upload: 9), _connection('c')],
     };
@@ -278,12 +288,9 @@ void main() {
     final samples = await api.watchTraffic().take(3).toList();
     final changes = await api.watchTraffic(changesOnly: true).take(2).toList();
 
-    expect([for (final s in samples) (s.totalUp, s.totalDown)], [
-      (110, 220),
-      (120, 240),
-      (120, 245),
-    ]);
-    expect([for (final s in changes) (s.up, s.down)], [(10, 20), (0, 5)]);
+    final totals = [for (final s in samples) '${s.totalUp}/${s.totalDown}'];
+    expect(totals, ['110/220', '120/240', '120/245']);
+    expect([for (final s in changes) '${s.up}/${s.down}'], ['10/20', '0/5']);
   });
 
   test('a traffic reset counts from that moment', () async {
@@ -296,7 +303,8 @@ void main() {
     await api.resetTraffic();
     final sample = await api.watchTraffic().first;
 
-    expect((sample.totalUp, sample.totalDown), (1, 2));
+    expect(sample.totalUp, 1);
+    expect(sample.totalDown, 2);
   });
 
   test('logs stream at the level asked for', () async {

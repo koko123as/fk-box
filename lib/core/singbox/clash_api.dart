@@ -76,15 +76,12 @@ final class SingBoxClashApi {
   }) async {
     HttpClientRequest? pending;
     var aborted = false;
-    unawaited(
-      abort?.then(
-        (_) {
-          aborted = true;
-          pending?.abort(_cancelled);
-        },
-        onError: (Object _) {},
-      ),
-    );
+    void cancel() {
+      aborted = true;
+      pending?.abort(_cancelled);
+    }
+
+    unawaited(abort?.then((_) => cancel(), onError: (Object _) {}));
     final int status;
     final String text;
     try {
@@ -146,12 +143,9 @@ final class SingBoxClashApi {
     required int timeout,
     Future<void>? abort,
   }) async {
-    final answer = await _send(
-      'GET',
-      ['proxies', proxy, 'delay'],
-      query: {'url': ?url, 'timeout': '$timeout'},
-      abort: abort,
-    );
+    final query = {'url': ?url, 'timeout': '$timeout'};
+    final path = ['proxies', proxy, 'delay'];
+    final answer = await _send('GET', path, query: query, abort: abort);
     return clashObject(answer)['delay'] as int;
   }
 
@@ -162,11 +156,9 @@ final class SingBoxClashApi {
     String? url,
     required int timeout,
   }) async {
-    final answer = await _send(
-      'GET',
-      ['group', group, 'delay'],
-      query: {'url': ?url, 'timeout': '$timeout'},
-    );
+    final query = {'url': ?url, 'timeout': '$timeout'};
+    final path = ['group', group, 'delay'];
+    final answer = await _send('GET', path, query: query);
     final body = clashObject(answer);
     return {
       for (final MapEntry(:key, :value) in body.entries) key: value as int,
