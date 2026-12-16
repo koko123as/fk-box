@@ -9,6 +9,7 @@ import 'dist.dart';
 import 'fingerprint.dart';
 import 'options.dart';
 import 'rust_builder.dart';
+import 'singbox.dart';
 import 'target.dart';
 
 final _log = Logger('setup_hooks');
@@ -89,6 +90,10 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
       inputs.addAll(helper.inputs);
     }
 
+    final singBox = singBoxFiles(rootDir, target);
+    files.addAll(singBox);
+    inputs.addAll(singBox.values);
+
     final set = await publishSet(
       p.join(rootDir, artifactsDir, target.key),
       files,
@@ -97,7 +102,10 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
     _log.info('Done in ${stopwatch.elapsed}: $set');
     return BuildReport(
       inputs: inputs.toList()..sort(),
-      inputDirectories: dist.manifest.directories.toList()..sort(),
+      inputDirectories: [
+        ...dist.manifest.directories,
+        if (singBox.isNotEmpty) singBoxStage(rootDir, target),
+      ]..sort(),
       outputDirectory: set,
       current: p.join(p.dirname(set), currentName),
     );

@@ -202,10 +202,29 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Fetch sing-box
+        shell: bash
+        run: bash tool/singbox/fetch.sh ${{ matrix.platform }} ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+
       # Compiles the desktop runners and the native plugin code that only the
       # tagged release matrix built before; the bundle itself is discarded.
       - name: Build debug bundle
         run: flutter build ${{ matrix.platform }} --debug
+
+      - name: Check the bundled sing-box
+        shell: bash
+        run: |
+          found="$(find build -type f \( -name sing-box -o -name sing-box.exe \))"
+          if [[ -z "$found" ]]; then
+            echo '::error::the debug bundle holds no sing-box binary'
+            exit 1
+          fi
+          {
+            echo "### sing-box $SINGBOX_VERSION in the ${{ matrix.platform }} bundle"
+            while IFS= read -r file; do
+              echo "- \`$file\`: $(wc -c < "$file" | tr -d ' ') bytes"
+            done <<< "$found"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   libbox:
     name: Android libbox
