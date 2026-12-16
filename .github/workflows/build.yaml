@@ -28,6 +28,11 @@ env:
   # Pinned by hash, so a new bundle from https://curl.se/docs/caextract.html is a reviewed bump.
   CA_BUNDLE: cacert-2026-09-25.pem
   CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+  # The official sing-box release beside Concord; Go and gomobile follow that tag's own CI and Makefile.
+  SINGBOX_VERSION: '1.14.9'
+  SINGBOX_GO_VERSION: '1.26.11'
+  SINGBOX_GOMOBILE_VERSION: '0.1.13'
+  LIBBOX_TAGS: with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api,with_tailscale,with_naive_outbound,with_openvpn,badlinkname,tfogo_checklinkname0,ts_omit_logtail,ts_omit_ssh,ts_omit_drive,ts_omit_taildrop,ts_omit_webclient,ts_omit_doctor,ts_omit_capture,ts_omit_kube,ts_omit_aws,ts_omit_synology,ts_omit_bird
 
 jobs:
   dart:
@@ -197,20 +202,69 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Fetch sing-box
+        shell: bash
+        run: bash tool/singbox/fetch.sh ${{ matrix.platform }} ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+
       # Compiles the desktop runners and the native plugin code that only the
       # tagged release matrix built before; the bundle itself is discarded.
       - name: Build debug bundle
         run: flutter build ${{ matrix.platform }} --debug
 
+      - name: Check the bundled sing-box
+        shell: bash
+        run: |
+          found="$(find build -type f \( -name sing-box -o -name sing-box.exe \))"
+          if [[ -z "$found" ]]; then
+            echo '::error::the debug bundle holds no sing-box binary'
+            exit 1
+          fi
+          {
+            echo "### sing-box $SINGBOX_VERSION in the ${{ matrix.platform }} bundle"
+            while IFS= read -r file; do
+              echo "- \`$file\`: $(wc -c < "$file" | tr -d ' ') bytes"
+            done <<< "$found"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  libbox:
+    name: Android libbox
+    if: *checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build libbox
+        uses: ./.github/actions/build-libbox
+        with:
+          version: ${{ env.SINGBOX_VERSION }}
+          go-version: ${{ env.SINGBOX_GO_VERSION }}
+          gomobile-version: ${{ env.SINGBOX_GOMOBILE_VERSION }}
+          tags: ${{ env.LIBBOX_TAGS }}
+
+      - name: Upload libbox
+        uses: actions/upload-artifact@v4
+        with:
+          name: libbox-android
+          path: android/singbox/libs/maven
+          compression-level: 0
+
   android:
     name: Android unit tests
     if: *checks
+    needs: libbox
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Download libbox
+        uses: actions/download-artifact@v4
+        with:
+          name: libbox-android
+          path: android/singbox/libs/maven
 
       - *fetch-ca
 
@@ -259,6 +313,7 @@ jobs:
           chmod +x gradlew
           # `:core` builds the Rust library, so one ABI of it is built.
           ./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest :core:testDebugUnitTest \
+            :singbox:testDebugUnitTest :singbox:assembleDebug \
             -Ptarget-platform=android-arm64 \
             -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
 
@@ -563,7 +618,7 @@ jobs:
   upload:
     permissions:
       contents: write
-    needs: [ version, build, dart, plugins, android, rust, rust-core, windows-helper-test ]
+    needs: [ version, build, dart, plugins, libbox, android, rust, rust-core, windows-helper-test ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

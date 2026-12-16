@@ -36,6 +36,12 @@ migrate_working_dir/
 /build/
 /dist/
 
+# Official sing-box release, libbox build and its local Maven repository, all staged by CI
+/.singbox/
+/.sing-box/
+/.libbox/
+/android/singbox/libs/
+
 # Symbolication related
 app.*.symbols
 
