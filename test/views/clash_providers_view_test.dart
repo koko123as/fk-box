@@ -106,7 +106,7 @@ void main() {
   late Directory home;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-rule-sets-view-');
+    home = Directory.systemTemp.createTempSync('mewbox-rule-sets-view-');
     await useAppPaths(home);
   });
 

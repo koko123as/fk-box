@@ -255,7 +255,7 @@ void main() {
         'body': ?body,
         'assets': [
           if (uploaded) {'name': updateChecksumsName(tag)},
-          {'name': 'SeasonCat-${releaseVersionOfTag(tag)}-android-arm64.apk'},
+          {'name': 'MewBox-${releaseVersionOfTag(tag)}-android-arm64.apk'},
         ],
       };
     }

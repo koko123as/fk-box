@@ -9,9 +9,8 @@ void main() {
   late Directory home;
 
   setUp(() {
-    home = Directory.systemTemp.createTempSync('seasoncat-lock-');
-    SingleInstanceLock.resolvePath = () async =>
-        join(home.path, 'SeasonCat.lock');
+    home = Directory.systemTemp.createTempSync('mewbox-lock-');
+    SingleInstanceLock.resolvePath = () async => join(home.path, 'MewBox.lock');
   });
 
   tearDown(() async {
@@ -27,7 +26,7 @@ void main() {
   test(
     'acquiring holds the lock file the second instance would test',
     () async {
-      final path = join(home.path, 'SeasonCat.lock');
+      final path = join(home.path, 'MewBox.lock');
       expect(File(path).existsSync(), isFalse);
 
       expect(await SingleInstanceLock().acquire(), isTrue);
@@ -44,7 +43,7 @@ void main() {
 
   test('an unusable lock path is reported, not thrown', () async {
     SingleInstanceLock.resolvePath = () async =>
-        join(home.path, 'missing-dir', 'SeasonCat.lock');
+        join(home.path, 'missing-dir', 'MewBox.lock');
 
     expect(
       await SingleInstanceLock().acquire(),
@@ -56,7 +55,7 @@ void main() {
   });
 
   test('a path that is a directory is reported, not thrown', () async {
-    final directory = Directory(join(home.path, 'SeasonCat.lock'))
+    final directory = Directory(join(home.path, 'MewBox.lock'))
       ..createSync(recursive: true);
     SingleInstanceLock.resolvePath = () async => directory.path;
 

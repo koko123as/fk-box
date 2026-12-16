@@ -420,10 +420,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      'Pour recevoir un lien depuis le téléphone, SeasonCat a besoin de l\'autorisation Appareils à proximité, qui lui donne accès au réseau local. Activez-la dans les paramètres de l\'application.';
+      'Pour recevoir un lien depuis le téléphone, MewBox a besoin de l\'autorisation Appareils à proximité, qui lui donne accès au réseau local. Activez-la dans les paramètres de l\'application.';
 
   @override
-  String get sendFromPhonePageTitle => 'Envoyer un lien à SeasonCat';
+  String get sendFromPhonePageTitle => 'Envoyer un lien à MewBox';
 
   @override
   String get sendFromPhonePageHint =>
@@ -442,7 +442,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareQrcodeTip =>
-      'Scannez avec SeasonCat sur un autre appareil pour importer ce profil.';
+      'Scannez avec MewBox sur un autre appareil pour importer ce profil.';
 
   @override
   String get qrcodeTooLongTip =>
@@ -2435,11 +2435,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helperCorruptTip =>
-      'Service Helper indisponible ; le mode TUN ne peut pas être activé. Réinstallez SeasonCat pour le rétablir.';
+      'Service Helper indisponible ; le mode TUN ne peut pas être activé. Réinstallez MewBox pour le rétablir.';
 
   @override
   String get helperInsecureDirTip =>
-      'Le dossier où le Helper est copié (SeasonCatHelperService dans Program Files) peut être modifié par d\'autres comptes, le service Helper ne peut donc pas être enregistré. Vérifiez les autorisations de ce dossier puis réessayez.';
+      'Le dossier où le Helper est copié (MewBoxHelperService dans Program Files) peut être modifié par d\'autres comptes, le service Helper ne peut donc pas être enregistré. Vérifiez les autorisations de ce dossier puis réessayez.';
 
   @override
   String get tunAuthorizationFailed =>
@@ -2450,12 +2450,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows a refusé d’exécuter SeasonCatCore.exe (erreur $code). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez SeasonCat dans cette stratégie ou désactivez-la, puis réessayez.';
+    return 'Windows a refusé d’exécuter MewBoxCore.exe (erreur $code). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez MewBox dans cette stratégie ou désactivez-la, puis réessayez.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows Smart App Control a bloqué SeasonCatCore.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez SeasonCat. Smart App Control ne peut pas être réactivé sans réinstaller Windows.';
+      'Windows Smart App Control a bloqué MewBoxCore.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez MewBox. Smart App Control ne peut pas être réactivé sans réinstaller Windows.';
 
   @override
   String get hideFromList => 'Masquer de la liste';
@@ -3321,7 +3321,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'SeasonCat a rencontré une erreur au démarrage et ne peut pas continuer. Copiez les détails pour signaler le problème. Si cela se reproduit, effacer les données permet généralement de relancer l’app.';
+      'MewBox a rencontré une erreur au démarrage et ne peut pas continuer. Copiez les détails pour signaler le problème. Si cela se reproduit, effacer les données permet généralement de relancer l’app.';
 
   @override
   String get errorDetails => 'Détails de l’erreur';
@@ -4169,7 +4169,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmEnableTip =>
-      'SeasonCat pourra lire tout ce qui est envoyé aux hôtes déchiffrés, cookies et mots de passe compris. N’activez cette option que pour les hôtes à réécrire.';
+      'MewBox pourra lire tout ce qui est envoyé aux hôtes déchiffrés, cookies et mots de passe compris. N’activez cette option que pour les hôtes à réécrire.';
 
   @override
   String get generateCertificate => 'Générer le certificat';
@@ -4179,7 +4179,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get regenerateCertificateTip =>
-      'Le nouveau certificat remplace l’actuel, que SeasonCat retire des racines de confiance de cet appareil quand il le peut. Chaque autre appareil qui fait confiance à l’actuel doit installer le nouveau.';
+      'Le nouveau certificat remplace l’actuel, que MewBox retire des racines de confiance de cet appareil quand il le peut. Chaque autre appareil qui fait confiance à l’actuel doit installer le nouveau.';
 
   @override
   String get exportCertificate => 'Exporter le certificat';
@@ -4268,7 +4268,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmInstallSystemCaTip =>
-      'Root a été détecté : le certificat sera ajouté aux certificats de confiance du système sous forme de module Magisk, KernelSU ou APatch « SeasonCat MITM CA ». Toutes les applications de l’appareil lui feront alors confiance, et quiconque détient sa clé privée pourra déchiffrer le trafic HTTPS de l’appareil. Pour annuler, régénérez le certificat ou supprimez le module dans le gestionnaire root, puis redémarrez. Si root est refusé, il sera installé comme certificat utilisateur.';
+      'Root a été détecté : le certificat sera ajouté aux certificats de confiance du système sous forme de module Magisk, KernelSU ou APatch « MewBox MITM CA ». Toutes les applications de l’appareil lui feront alors confiance, et quiconque détient sa clé privée pourra déchiffrer le trafic HTTPS de l’appareil. Pour annuler, régénérez le certificat ou supprimez le module dans le gestionnaire root, puis redémarrez. Si root est refusé, il sera installé comme certificat utilisateur.';
 
   @override
   String get mitmInstallUserCaTip =>
@@ -4294,7 +4294,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mitmOldSystemCertificateLeftTip(Object name) {
-    return 'L’ancien certificat, $name, figure toujours parmi les certificats de confiance du système. Autorisez l’accès root à SeasonCat dans votre gestionnaire root puis régénérez-le, ou supprimez-y le module « SeasonCat MITM CA » et redémarrez.';
+    return 'L’ancien certificat, $name, figure toujours parmi les certificats de confiance du système. Autorisez l’accès root à MewBox dans votre gestionnaire root puis régénérez-le, ou supprimez-y le module « MewBox MITM CA » et redémarrez.';
   }
 
   @override
@@ -4320,14 +4320,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmRemoveSystemCertificateTip =>
-      'Le module root « SeasonCat MITM CA » a ajouté le certificat au système. Autorisez l’accès root à SeasonCat dans votre gestionnaire root puis réessayez, ou supprimez-y le module et redémarrez.';
+      'Le module root « MewBox MITM CA » a ajouté le certificat au système. Autorisez l’accès root à MewBox dans votre gestionnaire root puis réessayez, ou supprimez-y le module et redémarrez.';
 
   @override
   String get mitmDecryptHost => 'Déchiffrer cet hôte';
 
   @override
   String mitmDecryptHostTip(Object host) {
-    return 'Ajouter $host à la liste des noms d’hôte ? SeasonCat pourra lire ce qui lui est envoyé, cookies et mots de passe compris.';
+    return 'Ajouter $host à la liste des noms d’hôte ? MewBox pourra lire ce qui lui est envoyé, cookies et mots de passe compris.';
   }
 
   @override
@@ -4477,7 +4477,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmSkipDeviceRule =>
-      'Cette règle a besoin d’informations sur l’appareil ou le réseau que SeasonCat ne peut pas lire';
+      'Cette règle a besoin d’informations sur l’appareil ou le réseau que MewBox ne peut pas lire';
 
   @override
   String get mitmSkipRequirement =>
@@ -4485,7 +4485,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmSkipManagedCa =>
-      'SeasonCat gère le certificat de l’AC ; un module ne peut pas le modifier';
+      'MewBox gère le certificat de l’AC ; un module ne peut pas le modifier';
 
   @override
   String get mitmSkipProxies =>
@@ -4493,11 +4493,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmSkipAppOnly =>
-      'Fonction propre à l’app d’origine, sans équivalent dans SeasonCat';
+      'Fonction propre à l’app d’origine, sans équivalent dans MewBox';
 
   @override
   String get mitmSkipReflect =>
-      'SeasonCat ne peut pas renvoyer les paquets à leur expéditeur';
+      'MewBox ne peut pas renvoyer les paquets à leur expéditeur';
 
   @override
   String get mitmSkipSkipVerifyAll =>
@@ -4718,7 +4718,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateRestartTip =>
-      'SeasonCat se ferme pour installer la mise à jour et se rouvre une fois terminée.';
+      'MewBox se ferme pour installer la mise à jour et se rouvre une fois terminée.';
 
   @override
   String get updateDownloadFailed =>
@@ -5001,7 +5001,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tailnetStartHint =>
-      'Tailscale se connectera automatiquement au démarrage du service SeasonCat.';
+      'Tailscale se connectera automatiquement au démarrage du service MewBox.';
 
   @override
   String get tailnetRetryHint =>
@@ -5139,7 +5139,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get meshSubnetBypassNote =>
-      'Tant que les adresses privées sont contournées, les routes en 10.0.0.0/8 et 192.168.0.0/16 ne passent pas par SeasonCat.';
+      'Tant que les adresses privées sont contournées, les routes en 10.0.0.0/8 et 192.168.0.0/16 ne passent pas par MewBox.';
 
   @override
   String get deviceName => 'Nom de l’appareil';

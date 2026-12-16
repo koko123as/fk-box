@@ -6,7 +6,7 @@ import 'package:mew_box/models/changelog.dart';
 
 import 'print.dart';
 
-const releaseChangelogJsonMarker = '<!-- seasoncat:changelog:json';
+const releaseChangelogJsonMarker = '<!-- mewbox:changelog:json';
 
 const _releaseChangelogJsonEndMarker = '-->';
 

@@ -1,4 +1,4 @@
-# SeasonCat 相对 FlClash 的改动
+# MewBox 相对 FlClash 的改动
 
 截至 `v0.9.6-pre.5`（main `df0198db`，2026-12-16）。
 
@@ -9,7 +9,7 @@
 
 ## 品牌与包名
 
-- 全面改名为 SeasonCat，Dart 包名 `fl_clash` → `mew_box`（`eb5e42ea`）。
+- 全面改名为 MewBox，Dart 包名 `fl_clash` → `mew_box`（`eb5e42ea`）。
 - Android 包 `com.follow.clash` → `com.season.box`（`d3763fe7`）；Dart 通道前缀、core bundle id（`4eb41ade`）和桌面端标识（`fb98e116`）同步修改。代码中已无 `com.follow.clash`。
 - Android `applicationId` 为 `season.us.ci.box`（`ab2a58a3`），`namespace` 与 Kotlin 包为 `com.season.box`。
 - 不迁移旧 FlClash 数据：迁移逻辑曾加入（`21e2c087`），后整体删除（`f868e737`）。
@@ -35,8 +35,8 @@
 
 ## CI 与发版
 
-- 发版 job 只在 `koko123as/LineCat` 的 tag 推送时触发；Homebrew cask 为 `seasoncat.rb`（推到 `koko123as/homebrew-tap`），F-Droid 推到 `koko123as/SeasonCat-fdroid-repo`（`0c2e099b`）。
-- 产物命名 `SeasonCat-<版本>-<平台>...`，预发布使用 `vX.Y.Z-pre.N` tag。
+- 发版 job 只在 `koko123as/LineCat` 的 tag 推送时触发；Homebrew cask 为 `mewbox.rb`（推到 `koko123as/homebrew-tap`），F-Droid 推到 `koko123as/MewBox-fdroid-repo`（`0c2e099b`）。
+- 产物命名 `MewBox-<版本>-<平台>...`，预发布使用 `vX.Y.Z-pre.N` tag。
 - Telegram 推送失败时仍清理被取代的旧预发布（`5ccb4de1`）。
 - changelog 按 `chore(release): vX.Y.Z` 提交定位版本范围（`05c02afa`）。
 - 新增 `screenshots` 工作流，自动生成 UI 截图用于自查（`f3c682b5`、`ce201729`、`7852c2a0`、`0889cdb9`、`9464d26f`、`29a80494`）。

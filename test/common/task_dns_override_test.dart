@@ -43,7 +43,7 @@ Future<YamlMap> _dnsOf({
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
-      defaultUA: 'SeasonCat-Test',
+      defaultUA: 'MewBox-Test',
     ),
   );
   final config = loadYaml(result.yaml) as YamlMap;

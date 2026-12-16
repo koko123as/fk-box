@@ -47,7 +47,7 @@ void main() {
   }
 
   Map<String, String> set(String version) => {
-    'SeasonCatCore': source('SeasonCatCore', 'core-$version', executable: true),
+    'MewBoxCore': source('MewBoxCore', 'core-$version', executable: true),
     'libconcord_tsnet.so': source('libconcord_tsnet.so', 'library-$version'),
   };
 
@@ -56,17 +56,17 @@ void main() {
 
     expect(setDir(), published);
     expect(installed(), {
-      'SeasonCatCore': 'core-a',
+      'MewBoxCore': 'core-a',
       'libconcord_tsnet.so': 'library-a',
       manifestName: allOf(
         contains('"coreSha256":"$coreSha256"'),
         contains(
-          '"files":["SeasonCatCore","libconcord_tsnet.so","$manifestName"]',
+          '"files":["MewBoxCore","libconcord_tsnet.so","$manifestName"]',
         ),
       ),
     });
     if (!Platform.isWindows) {
-      final mode = File(p.join(published, 'SeasonCatCore')).statSync().mode;
+      final mode = File(p.join(published, 'MewBoxCore')).statSync().mode;
       expect(mode & 0x49, 0x49);
     }
   });
@@ -75,7 +75,7 @@ void main() {
     await publishSet(dir, set('a'));
 
     expect(installed(), {
-      'SeasonCatCore': 'core-a',
+      'MewBoxCore': 'core-a',
       'libconcord_tsnet.so': 'library-a',
     });
   });
@@ -89,19 +89,19 @@ void main() {
       // fails after the Core's.
       await expectLater(
         publishSet(dir, {
-          'SeasonCatCore': source('SeasonCatCore', 'core-b'),
+          'MewBoxCore': source('MewBoxCore', 'core-b'),
           'missing/libconcord_tsnet.so': source('lib', 'library-b'),
         }),
         throwsA(isA<FileSystemException>()),
       );
 
       expect(installed(), {
-        'SeasonCatCore': 'core-a',
+        'MewBoxCore': 'core-a',
         'libconcord_tsnet.so': 'library-a',
       });
 
       await publishSet(dir, set('b'));
-      expect(installed()['SeasonCatCore'], 'core-b');
+      expect(installed()['MewBoxCore'], 'core-b');
     },
   );
 
@@ -111,15 +111,15 @@ void main() {
     final published = await publishSet(dir, set('b'));
 
     expect(published, isNot(old));
-    expect(installed()['SeasonCatCore'], 'core-b');
-    expect(File(p.join(old, 'SeasonCatCore')).readAsStringSync(), 'core-a');
+    expect(installed()['MewBoxCore'], 'core-b');
+    expect(File(p.join(old, 'MewBoxCore')).readAsStringSync(), 'core-a');
   });
 
   test('an unchanged set writes nothing', () async {
     final published = await publishSet(dir, set('a'));
     final old = DateTime(2000);
     final current = File(p.join(dir, currentName))..setLastModifiedSync(old);
-    final core = File(p.join(published, 'SeasonCatCore'))
+    final core = File(p.join(published, 'MewBoxCore'))
       ..setLastModifiedSync(old);
 
     expect(await publishSet(dir, set('a')), published);
@@ -132,7 +132,7 @@ void main() {
     await publishSet(dir, set('b'));
 
     expect(await publishSet(dir, set('a')), first);
-    expect(installed()['SeasonCatCore'], 'core-a');
+    expect(installed()['MewBoxCore'], 'core-a');
   });
 
   group('a set that no longer holds what it was published with fails', () {
@@ -145,7 +145,7 @@ void main() {
           File(p.join(set, manifestName)).deleteSync(),
       if (!Platform.isWindows)
         'the Core without its execute bit': (set) =>
-            Process.runSync('chmod', ['644', p.join(set, 'SeasonCatCore')]),
+            Process.runSync('chmod', ['644', p.join(set, 'MewBoxCore')]),
     };
     for (final MapEntry(key: damage, value: apply) in damages.entries) {
       test(damage, () async {
@@ -167,7 +167,7 @@ void main() {
     await publishSet(arm, set('b'));
 
     expect(setDir(), x64);
-    expect(installed()['SeasonCatCore'], 'core-a');
+    expect(installed()['MewBoxCore'], 'core-a');
   });
 
   test('refuses an invalid Core SHA256', () {

@@ -53,7 +53,7 @@ void main() {
     container.listen(appSettingProvider, (_, _) {});
     globalState.container = container;
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
+      appName: 'MewBox',
       packageName: 'com.season.box',
       version: '0.9.3',
       buildNumber: '1',

@@ -1946,7 +1946,7 @@ void main() {
 
     Future<ProviderContainer> connected(WidgetTester tester) async {
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
+        appName: 'MewBox',
         packageName: 'com.season.box',
         version: '0.0.0',
         buildNumber: '1',
@@ -2363,7 +2363,7 @@ void main() {
     'applying the first batch import logs the active profile label once setup starts',
     (tester) async {
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
+        appName: 'MewBox',
         packageName: 'com.season.box',
         version: '0.0.0',
         buildNumber: '1',
@@ -2588,7 +2588,7 @@ void main() {
       'change of it, and a controller 0 warns once a profile applies',
       (tester) async {
         globalState.packageInfo = PackageInfo(
-          appName: 'SeasonCat',
+          appName: 'MewBox',
           packageName: 'com.season.box',
           version: '0.0.0',
           buildNumber: '1',
@@ -2839,7 +2839,7 @@ void main() {
       'failure skips fallback general state and mixed port 0 warning',
       (tester) async {
         globalState.packageInfo = PackageInfo(
-          appName: 'SeasonCat',
+          appName: 'MewBox',
           packageName: 'com.season.box',
           version: '0.0.0',
           buildNumber: '1',

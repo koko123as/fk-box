@@ -1198,7 +1198,7 @@ void main() {
         proxyGroups: const [],
         rules: const [],
         addedRules: await database.rulesDao.queryAddedRules(1).get(),
-        defaultUA: 'SeasonCat-Test',
+        defaultUA: 'MewBox-Test',
         exitTargets: profiles[1]!,
       ),
     );

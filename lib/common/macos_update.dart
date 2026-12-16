@@ -185,7 +185,7 @@ class MacosAppUpdate {
       await Process.start('/bin/sh', [
         '-c',
         macosSwapScript,
-        'seasoncat-update',
+        'mewbox-update',
         '$pid',
         bundle,
         staged,

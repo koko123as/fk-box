@@ -64,7 +64,7 @@ void main() {
     final container = buildContainer();
 
     expect(
-      SeasonCatHttpOverrides.findProxyFor(
+      MewBoxHttpOverrides.findProxyFor(
         container,
         Uri.parse('http://$localhost:9090/ui'),
       ),
@@ -76,7 +76,7 @@ void main() {
     final container = buildContainer(mixedPort: 7891);
 
     expect(
-      SeasonCatHttpOverrides.findProxyFor(container, remote),
+      MewBoxHttpOverrides.findProxyFor(container, remote),
       'PROXY host:secret@localhost:7891',
     );
   });
@@ -93,7 +93,7 @@ void main() {
         );
 
     expect(
-      SeasonCatHttpOverrides.findProxyFor(container, remote),
+      MewBoxHttpOverrides.findProxyFor(container, remote),
       'PROXY host:secret@localhost:7890',
     );
 
@@ -105,7 +105,7 @@ void main() {
           ),
         );
     expect(
-      SeasonCatHttpOverrides.findProxyFor(container, remote),
+      MewBoxHttpOverrides.findProxyFor(container, remote),
       'PROXY host:secret@localhost:7890',
     );
   });
@@ -113,7 +113,7 @@ void main() {
   test('bypasses the proxy when the core is not running', () {
     final container = buildContainer(running: false);
 
-    expect(SeasonCatHttpOverrides.findProxyFor(container, remote), 'DIRECT');
+    expect(MewBoxHttpOverrides.findProxyFor(container, remote), 'DIRECT');
   });
 
   test('bypasses the proxy on an excluded SSID', () {
@@ -122,7 +122,7 @@ void main() {
       excludeSSIDs: const ['Office Wi-Fi'],
     );
 
-    expect(SeasonCatHttpOverrides.findProxyFor(container, remote), 'DIRECT');
+    expect(MewBoxHttpOverrides.findProxyFor(container, remote), 'DIRECT');
   });
 
   test('keeps proxying when the current SSID is not excluded', () {
@@ -132,7 +132,7 @@ void main() {
     );
 
     expect(
-      SeasonCatHttpOverrides.findProxyFor(container, remote),
+      MewBoxHttpOverrides.findProxyFor(container, remote),
       'PROXY host:secret@localhost:7890',
     );
   });
@@ -141,7 +141,7 @@ void main() {
     final container = buildContainer();
 
     expect(
-      SeasonCatHttpOverrides.allowBadCertificate(
+      MewBoxHttpOverrides.allowBadCertificate(
         container,
         _FakeCertificate(),
         'example.com',
@@ -155,7 +155,7 @@ void main() {
     final container = buildContainer(checkCertificate: false);
 
     expect(
-      SeasonCatHttpOverrides.allowBadCertificate(
+      MewBoxHttpOverrides.allowBadCertificate(
         container,
         _FakeCertificate(),
         'example.com',

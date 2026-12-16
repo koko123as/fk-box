@@ -128,7 +128,7 @@ void main() {
     });
 
     test('passes a path containing spaces through untouched', () {
-      const path = '/Users/a b/SeasonCat.app/Contents/MacOS/SeasonCatCore';
+      const path = '/Users/a b/MewBox.app/Contents/MacOS/MewBoxCore';
       for (final isMacOS in [true, false]) {
         final arguments = CorePrivilege.statArguments(path, isMacOS: isMacOS);
         expect(arguments.last, path);
@@ -308,10 +308,10 @@ void main() {
   group('elevation shells', () {
     test('macOS hands the Core to the admin group and nobody else', () {
       expect(
-        CorePrivilege.macOSElevationShell('/Apps/Season Cat/core'),
-        "[ -f '/Apps/Season Cat/core' ] && [ ! -L '/Apps/Season Cat/core' ] && "
-        "chown -h root:admin '/Apps/Season Cat/core' && "
-        "chmod 4750 '/Apps/Season Cat/core'",
+        CorePrivilege.macOSElevationShell('/Apps/Mew Box/core'),
+        "[ -f '/Apps/Mew Box/core' ] && [ ! -L '/Apps/Mew Box/core' ] && "
+        "chown -h root:admin '/Apps/Mew Box/core' && "
+        "chmod 4750 '/Apps/Mew Box/core'",
       );
     });
 
@@ -325,18 +325,16 @@ void main() {
     });
 
     test('Linux hands the Core to the requesting user\'s group', () {
-      final shell = CorePrivilege.linuxElevationShell(
-        '/opt/SeasonCat/SeasonCatCore',
-      );
+      final shell = CorePrivilege.linuxElevationShell('/opt/MewBox/MewBoxCore');
 
       expect(
         shell,
         startsWith(r'group=$(id -g "${PKEXEC_UID:-$SUDO_UID}") && '),
       );
-      expect(shell, contains("[ -f '/opt/SeasonCat/SeasonCatCore' ]"));
-      expect(shell, contains("[ ! -L '/opt/SeasonCat/SeasonCatCore' ]"));
+      expect(shell, contains("[ -f '/opt/MewBox/MewBoxCore' ]"));
+      expect(shell, contains("[ ! -L '/opt/MewBox/MewBoxCore' ]"));
       expect(shell, contains(r'chown -h "root:$group" '));
-      expect(shell, endsWith("chmod 4750 '/opt/SeasonCat/SeasonCatCore'"));
+      expect(shell, endsWith("chmod 4750 '/opt/MewBox/MewBoxCore'"));
     });
 
     test('neither leaves execute to others', () {

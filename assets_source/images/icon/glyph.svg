@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SeasonCat cat glyph, traced from app_source.png: its box is centred on (120, 120) and 232 units wide. The Android drawables ic.xml, ic_service.xml and ic_launcher_monochrome.xml carry the same path. -->
+<!-- MewBox cat glyph, traced from app_source.png: its box is centred on (120, 120) and 232 units wide. The Android drawables ic.xml, ic_service.xml and ic_launcher_monochrome.xml carry the same path. -->
 <svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
   <title>glyph</title>
   <defs>

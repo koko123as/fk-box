@@ -12,7 +12,7 @@ const _asset = 'assets/images/tray/unix/status_1.png';
 
 TraySpec _spec({
   String asset = _asset,
-  String toolTip = 'SeasonCat',
+  String toolTip = 'MewBox',
   List<TrayMenuItem> menu = const [],
 }) {
   return TraySpec(icon: TrayIcon.asset(asset), toolTip: toolTip, menu: menu);

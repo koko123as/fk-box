@@ -99,19 +99,16 @@ mod tests {
     #[test]
     fn reads_only_the_pac_urls_this_app_serves() {
         assert_eq!(
-            local_pac_port("http://127.0.0.1:51234/seasoncat.pac?v=3"),
+            local_pac_port("http://127.0.0.1:51234/mewbox.pac?v=3"),
             Some(51234)
         );
         assert_eq!(
-            local_pac_port("http://127.0.0.1:51234/seasoncat.pac"),
+            local_pac_port("http://127.0.0.1:51234/mewbox.pac"),
             Some(51234)
         );
         assert_eq!(local_pac_port("http://127.0.0.1:51234/proxy.pac"), None);
         assert_eq!(local_pac_port("http://127.0.0.1:51234"), None);
-        assert_eq!(local_pac_port("http://10.0.0.1:51234/seasoncat.pac"), None);
-        assert_eq!(
-            local_pac_port("https://127.0.0.1:51234/seasoncat.pac"),
-            None
-        );
+        assert_eq!(local_pac_port("http://10.0.0.1:51234/mewbox.pac"), None);
+        assert_eq!(local_pac_port("https://127.0.0.1:51234/mewbox.pac"), None);
     }
 }

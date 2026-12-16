@@ -7,7 +7,7 @@ const _self = 'test/lint/internal_marks_test.dart';
 const _internalDirs = {
   'codex-rootcause',
   'concord-wt',
-  'seasoncat-sync',
+  'mewbox-sync',
   'lead-tools',
 };
 const _internalNotes = {

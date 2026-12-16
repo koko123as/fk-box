@@ -22,7 +22,7 @@ class BuildConfig {
   static const _defaults = BuildConfig(
     concordDir: 'concord',
     coreBundleId: 'com.season.box.core',
-    productName: 'SeasonCat',
+    productName: 'MewBox',
     helperDir: 'services/helper',
   );
 

@@ -3,10 +3,10 @@ import 'package:mew_box/models/changelog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _body(String payload) =>
-    '<!-- seasoncat:changelog:begin -->\n'
+    '<!-- mewbox:changelog:begin -->\n'
     '### Features\n'
     '- Override scripts\n'
-    '<!-- seasoncat:changelog:end -->\n'
+    '<!-- mewbox:changelog:end -->\n'
     '\n'
     '$releaseChangelogJsonMarker\n'
     '$payload\n'

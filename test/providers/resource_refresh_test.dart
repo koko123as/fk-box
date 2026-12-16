@@ -51,7 +51,7 @@ void main() {
   setUpAll(() {
     loadAppLocalizations(const Locale('en'));
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
+      appName: 'MewBox',
       packageName: 'com.season.box',
       version: '1.0.0',
       buildNumber: '1',

@@ -106,7 +106,7 @@ mod tests {
     #[test]
     fn a_program_that_cannot_launch_fails() {
         assert!(!super::spawn(&ProxyCommand::new(
-            "/nonexistent/seasoncat-proxy-probe",
+            "/nonexistent/mewbox-proxy-probe",
             [""; 0],
         )));
     }

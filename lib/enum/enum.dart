@@ -1065,7 +1065,7 @@ extension RulePayloadErrorExt on RulePayloadError {
 enum TailnetPhase {
   off,
 
-  /// The network only runs while SeasonCat does.
+  /// The network only runs while MewBox does.
   idle,
   connecting,
   needsLogin,

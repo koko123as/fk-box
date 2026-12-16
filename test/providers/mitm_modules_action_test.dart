@@ -40,7 +40,7 @@ void main() {
   setUpAll(() async {
     loadAppLocalizations(const Locale('en'));
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
+      appName: 'MewBox',
       packageName: 'com.season.box',
       version: '1.0.0',
       buildNumber: '1',
@@ -173,7 +173,7 @@ hostname = %APPEND% example.com
   });
 
   test(
-    'an update forgets the files SeasonCat stored before the Core fetched them',
+    'an update forgets the files MewBox stored before the Core fetched them',
     () async {
       serve(['Sample']);
       final added = await action().addFromUrl(urlOf('/sample.sgmodule'));

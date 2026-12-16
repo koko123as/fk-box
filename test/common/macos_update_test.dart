@@ -32,11 +32,11 @@ void main() {
 
   test('appBundleOf finds the bundle an executable runs from', () {
     expect(
-      appBundleOf('/Applications/SeasonCat RS.app/Contents/MacOS/SeasonCat RS'),
-      '/Applications/SeasonCat RS.app',
+      appBundleOf('/Applications/MewBox RS.app/Contents/MacOS/MewBox RS'),
+      '/Applications/MewBox RS.app',
     );
     expect(appBundleOf('/opt/flutter/bin/cache/flutter_tester'), isNull);
-    expect(appBundleOf('/tmp/Contents/MacOS/SeasonCat'), isNull);
+    expect(appBundleOf('/tmp/Contents/MacOS/MewBox'), isNull);
   });
 
   group('stage', () {
@@ -48,10 +48,10 @@ void main() {
     late int appsInDmg;
 
     setUp(() async {
-      bundle = await makeApp(p.join(temp.path, 'SeasonCat RS.app'), 'old');
+      bundle = await makeApp(p.join(temp.path, 'MewBox RS.app'), 'old');
       directory = p.join(temp.path, 'update');
       await Directory(directory).create();
-      dmg = p.join(directory, 'SeasonCat-1.0.0-macos-arm64.dmg');
+      dmg = p.join(directory, 'MewBox-1.0.0-macos-arm64.dmg');
       await File(dmg).writeAsString('dmg');
       calls = [];
       bundleIds = {bundle: 'com.season.box.rs'};
@@ -68,7 +68,7 @@ void main() {
         case ('hdiutil', 'attach'):
           final mount = arguments.last;
           for (var index = 0; index < appsInDmg; index++) {
-            final app = p.join(mount, 'SeasonCat RS $index.app');
+            final app = p.join(mount, 'MewBox RS $index.app');
             await makeApp(app, 'new');
             bundleIds[app] = 'com.season.box.rs';
           }
@@ -86,7 +86,7 @@ void main() {
     test('copies the app out of the dmg and clears its quarantine', () async {
       final staged = await update().stage(dmg, directory);
 
-      expect(staged, p.join(directory, 'SeasonCat RS.app'));
+      expect(staged, p.join(directory, 'MewBox RS.app'));
       expect(markerOf(staged), 'new');
       expect(File(dmg).existsSync(), isFalse);
       expect(
@@ -158,7 +158,7 @@ void main() {
 
   group('writability', () {
     test('a bundle this user owns can be replaced and written', () async {
-      final bundle = await makeApp(p.join(temp.path, 'SeasonCat.app'), 'old');
+      final bundle = await makeApp(p.join(temp.path, 'MewBox.app'), 'old');
       final update = MacosAppUpdate(bundle);
 
       expect(update.canReplace, isTrue);
@@ -170,7 +170,7 @@ void main() {
       'a bundle in a folder this user cannot write cannot be replaced',
       () async {
         final folder = p.join(temp.path, 'Applications');
-        final bundle = await makeApp(p.join(folder, 'SeasonCat.app'), 'old');
+        final bundle = await makeApp(p.join(folder, 'MewBox.app'), 'old');
         await Process.run('chmod', ['555', folder]);
 
         expect(MacosAppUpdate(bundle).canReplace, isFalse);
@@ -189,11 +189,11 @@ void main() {
 
   test('a second install while one is under way starts nothing', () async {
     final bundle = await makeApp(
-      p.join(temp.path, 'Apps', 'SeasonCat.app'),
+      p.join(temp.path, 'Apps', 'MewBox.app'),
       'old',
     );
     final staged = await makeApp(
-      p.join(temp.path, 'update', 'SeasonCat.app'),
+      p.join(temp.path, 'update', 'MewBox.app'),
       'new',
     );
     final opened = p.join(temp.path, 'opened');
@@ -229,9 +229,9 @@ void main() {
 
     setUp(() async {
       folder = p.join(temp.path, 'Applications');
-      app = await makeApp(p.join(folder, 'SeasonCat RS.app'), 'old');
+      app = await makeApp(p.join(folder, 'MewBox RS.app'), 'old');
       staged = await makeApp(
-        p.join(temp.path, 'update', 'SeasonCat RS.app'),
+        p.join(temp.path, 'update', 'MewBox RS.app'),
         'new',
       );
       marker = p.join(temp.path, 'update', 'install-failed');
@@ -262,7 +262,7 @@ void main() {
         [
           '-c',
           macosSwapScript,
-          'seasoncat-update',
+          'mewbox-update',
           '${pid ?? await exitedPid()}',
           app,
           staged,
@@ -277,7 +277,7 @@ void main() {
 
     List<String> leftovers() => [
       for (final entity in Directory(folder).listSync())
-        if (p.basename(entity.path).startsWith('.SeasonCat RS.app.'))
+        if (p.basename(entity.path).startsWith('.MewBox RS.app.'))
           p.basename(entity.path),
     ];
 
@@ -287,8 +287,8 @@ void main() {
     }
 
     test('puts the staged app in place and opens it', () async {
-      await makeApp(p.join(folder, '.SeasonCat RS.app.old.1'), 'left over');
-      await makeApp(p.join(folder, '.SeasonCat RS.app.new.2'), 'left over');
+      await makeApp(p.join(folder, '.MewBox RS.app.old.1'), 'left over');
+      await makeApp(p.join(folder, '.MewBox RS.app.new.2'), 'left over');
 
       expect((await swap()).exitCode, 0);
 
@@ -300,7 +300,7 @@ void main() {
     });
 
     test('updates past a leftover it cannot delete', () async {
-      final stuck = p.join(folder, '.SeasonCat RS.app.old.1', 'Contents');
+      final stuck = p.join(folder, '.MewBox RS.app.old.1', 'Contents');
       await Directory(stuck).create(recursive: true);
       await File(p.join(stuck, 'core')).writeAsString('');
       await Process.run('chmod', ['555', stuck]);
@@ -308,7 +308,7 @@ void main() {
       expect((await swap()).exitCode, 0);
 
       expect(markerOf(app), 'new');
-      expect(leftovers(), ['.SeasonCat RS.app.old.1']);
+      expect(leftovers(), ['.MewBox RS.app.old.1']);
       expect(openedApp(), app);
     });
 
@@ -370,7 +370,7 @@ void main() {
       tearDown(() => running.kill());
 
       test('reopens the old app when it does not exit', () async {
-        final executable = p.join(app, 'Contents', 'MacOS', 'SeasonCat RS');
+        final executable = p.join(app, 'Contents', 'MacOS', 'MewBox RS');
         await Directory(p.dirname(executable)).create();
         // A copy of a system binary is killed at launch and leaves a crash
         // report; ps still names the process by the link's path.

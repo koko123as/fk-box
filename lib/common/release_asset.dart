@@ -2,10 +2,10 @@
 import 'dart:convert';
 import 'dart:ffi' show Abi;
 
-const releaseFilePrefix = 'SeasonCat';
+const releaseFilePrefix = 'MewBox';
 
 /// The Core executable beside the app, without the platform's extension.
-const coreFileName = 'SeasonCatCore';
+const coreFileName = 'MewBoxCore';
 
 enum ReleaseOs { windows, macos, linux, android }
 

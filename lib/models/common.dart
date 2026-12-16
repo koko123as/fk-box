@@ -837,7 +837,7 @@ abstract class MitmModule with _$MitmModule {
     @Default({}) Map<String, String> resources,
     String? system,
 
-    /// Its scripts SeasonCat runs, which turning it on asks about first.
+    /// Its scripts MewBox runs, which turning it on asks about first.
     @Default(0) int scripts,
 
     /// Network changes, skipped verification or limited clients, which

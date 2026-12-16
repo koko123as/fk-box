@@ -91,7 +91,7 @@ void main() {
       final hello = channel.lastCall('core.hello');
       expect(hello['params'], {
         'protocol': {'min': 1, 'max': 1},
-        'client': {'name': 'seasoncat', 'version': '1.2.3'},
+        'client': {'name': 'mewbox', 'version': '1.2.3'},
       });
       channel.answerHello();
       expect((await first).implementation, 'concord');

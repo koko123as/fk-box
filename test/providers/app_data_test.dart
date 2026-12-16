@@ -16,7 +16,7 @@ void main() {
   late Directory home;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-app-data-');
+    home = Directory.systemTemp.createTempSync('mewbox-app-data-');
     await useAppPaths(home);
   });
 

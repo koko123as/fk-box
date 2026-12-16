@@ -17,7 +17,7 @@ String _flutter() {
 
 void main() {
   test('a message missing from a locale generates its English text', () {
-    final project = Directory.systemTemp.createTempSync('seasoncat-l10n-');
+    final project = Directory.systemTemp.createTempSync('mewbox-l10n-');
     addTearDown(() => project.deleteSync(recursive: true));
     File('${project.path}/pubspec.yaml').writeAsStringSync(
       'name: l10n_fixture\n'

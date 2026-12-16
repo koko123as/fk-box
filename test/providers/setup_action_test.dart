@@ -2887,7 +2887,7 @@ void main() {
       loadAppLocalizations(const Locale('en'));
       originalAppliedConfig = globalState.appliedConfig;
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
+        appName: 'MewBox',
         packageName: 'com.season.box',
         version: '0.0.0',
         buildNumber: '0',
@@ -3301,7 +3301,7 @@ void main() {
       test(
         'disconnected service keeps proxy and the primary button only stops',
         () async {
-          String proxy() => SeasonCatHttpOverrides.findProxyFor(
+          String proxy() => MewBoxHttpOverrides.findProxyFor(
             scoped,
             Uri.https('example.test', '/'),
           );
@@ -3342,7 +3342,7 @@ void main() {
         expect(scoped.read(isStartProvider), isTrue);
         expect(scoped.read(runTimeProvider), isNull);
         expect(
-          SeasonCatHttpOverrides.findProxyFor(
+          MewBoxHttpOverrides.findProxyFor(
             scoped,
             Uri.https('example.test', '/'),
           ),

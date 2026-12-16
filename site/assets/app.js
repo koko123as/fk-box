@@ -5,7 +5,7 @@
   const PLATFORM_NAMES = { android: 'Android', windows: 'Windows', macos: 'macOS', linux: 'Linux' };
   const PAGE = 15;
   const { REPO, FIRST_PAGE, parseChangelog, translate, formatDate, changelogMeta, timelineHtml } =
-    globalThis.SeasonCatSite;
+    globalThis.MewBoxSite;
   const SITE = new URL('..', document.currentScript.src);
 
   const root = document.documentElement;
@@ -124,7 +124,7 @@
 
   // tool/package.dart check parses these names from this file to hold each release to them.
   function assetName(release, id) {
-    return `SeasonCat-${release.version}-${id}`;
+    return `MewBox-${release.version}-${id}`;
   }
 
   function assetHref(release, name) {
@@ -374,7 +374,7 @@
               'p',
               {},
               el('a', {
-                href: 'https://koko123as.github.io/SeasonCat-fdroid-repo/repo',
+                href: 'https://koko123as.github.io/MewBox-fdroid-repo/repo',
                 text: t('tipFdroidLink'),
               }),
             ),
@@ -390,7 +390,7 @@
           ),
         ];
       case 'macos':
-        return [tip('tipBrewTitle', 'tipBrew', commandBlock('brew tap koko123as/tap\nbrew install --cask seasoncat'))];
+        return [tip('tipBrewTitle', 'tipBrew', commandBlock('brew tap koko123as/tap\nbrew install --cask mewbox'))];
       case 'linux':
         return [tip('tipTrayTitle', 'tipTray')];
       default:
@@ -597,7 +597,7 @@
 
   function rememberLang(lang) {
     try {
-      localStorage.setItem('seasoncat.lang', lang);
+      localStorage.setItem('mewbox.lang', lang);
     } catch {}
   }
 

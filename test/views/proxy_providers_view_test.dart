@@ -83,7 +83,7 @@ void main() {
   setUpAll(() async {
     await initEditorNative();
     mocks = coreMocks();
-    home = Directory.systemTemp.createTempSync('seasoncat-providers-');
+    home = Directory.systemTemp.createTempSync('mewbox-providers-');
   });
 
   setUp(() => reset(mocks.api));

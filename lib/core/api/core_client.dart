@@ -181,7 +181,7 @@ final class CoreClient {
         'core.hello',
         {
           'protocol': {'min': 1, 'max': 1},
-          'client': {'name': 'seasoncat', 'version': clientVersion},
+          'client': {'name': 'mewbox', 'version': clientVersion},
           if (debug) 'capabilities': ['debug'],
         },
         (result) => HelloResult.fromJson(result as JsonMap),

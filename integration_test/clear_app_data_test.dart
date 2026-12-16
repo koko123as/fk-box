@@ -17,7 +17,7 @@ void main() {
   late Directory spool;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-app-data-');
+    home = Directory.systemTemp.createTempSync('mewbox-app-data-');
     await useAppPaths(home);
     final support = await getApplicationSupportDirectory();
     spool = Directory(join(support.parent.path, 'no_backup', 'usage-spool'));

@@ -32,7 +32,7 @@ final _ca = MitmCertificate(
   fingerprint:
       '56:84:B9:9A:4C:8E:9C:B4:F3:63:94:25:A5:D2:B6:1C:'
       '2D:4B:05:C6:53:15:36:26:8B:AC:4A:2F:D7:37:8D:17',
-  subject: 'SeasonCat CA TEST0001',
+  subject: 'MewBox CA TEST0001',
   notBefore: DateTime.utc(2026, 10, 24),
   notAfter: DateTime.utc(2126, 9, 30),
 );
@@ -423,7 +423,7 @@ void main() {
         expect(await store().remove(_ca), MitmRemoveOutcome.removed);
 
         expect(elevated, [
-          ['/bin/sh', '-c', LinuxMitmTrustStore.removeScript, 'seasoncat'],
+          ['/bin/sh', '-c', LinuxMitmTrustStore.removeScript, 'mewbox'],
         ]);
       });
 
@@ -549,13 +549,7 @@ void main() {
 
       final pemPath = '${root.path}/temp-0/cert.pem';
       expect(elevated, [
-        [
-          '/bin/sh',
-          '-c',
-          LinuxMitmTrustStore.installScript,
-          'seasoncat',
-          pemPath,
-        ],
+        ['/bin/sh', '-c', LinuxMitmTrustStore.installScript, 'mewbox', pemPath],
       ]);
       final db = 'sql:${database('/.pki/nssdb')}';
       expect(processes.argumentsOf('${root.path}/bin/certutil'), [

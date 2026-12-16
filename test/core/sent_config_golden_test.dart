@@ -29,7 +29,7 @@ const _sections = {
   'profile',
 };
 
-/// Keys SeasonCat writes whatever the user sets.
+/// Keys MewBox writes whatever the user sets.
 const _fixed = {
   'external-controller',
   'secret',
@@ -159,7 +159,7 @@ Future<String> _sent(String os) async {
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
-      defaultUA: 'SeasonCat-Test',
+      defaultUA: 'MewBox-Test',
       authentication: const ['user:pass'],
     ),
   );
@@ -267,7 +267,7 @@ platform sends with every setting changed, and from the Core's
 Whether a key takes effect is what `make core-sent-config`
 reports through `concord -t`, not this table.
 
-| Key | SeasonCat setting | Sent on | Concord tier | mihomo default |
+| Key | MewBox setting | Sent on | Concord tier | mihomo default |
 | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
 ''';

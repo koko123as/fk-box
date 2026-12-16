@@ -29,7 +29,7 @@ AppIconSource? packageIconSource(Ref ref) => app ?? DesktopAppIconSource();
 @Riverpod(keepAlive: true)
 String hostCredential(Ref ref) => '';
 
-/// Android: su is there and granted SeasonCat's last request.
+/// Android: su is there and granted MewBox's last request.
 @Riverpod(keepAlive: true)
 Future<bool> rootAccess(Ref ref) async {
   if (!system.isAndroid || app == null) {

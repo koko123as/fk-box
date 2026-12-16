@@ -27,8 +27,8 @@ dart tool/package.dart macos --arch amd64  # the Intel package, on an Apple Sili
 dart tool/package.dart linux --dry-run --arch arm64   # names and steps only, any platform
 ```
 
-Artifacts land in `dist/` as `SeasonCat-<version>-<os>-<arch>[-<form>].<ext>`, with `manifest.json` and
-`SeasonCat-<version>-SHA256SUMS`; see Packaging in `architecture.md`.
+Artifacts land in `dist/` as `MewBox-<version>-<os>-<arch>[-<form>].<ext>`, with `manifest.json` and
+`MewBox-<version>-SHA256SUMS`; see Packaging in `architecture.md`.
 
 The desktop Concord core and the Rust helper build automatically: Flutter runs
 `plugins/setup/hook/build.dart` on every `flutter build` and `flutter test`,
@@ -98,7 +98,7 @@ Use `flutter test`, not `dart test`, because models pull in Flutter types.
 
 A development build takes over the host exactly like a release: it creates the TUN device, sets the system proxy, on
 macOS registers the TUN as the system resolver, registers itself as the login item, and on Windows and Linux starts its
-Core through the shared privileged Helper, which stops the Core an installed SeasonCat is running. Only the data directory
+Core through the shared privileged Helper, which stops the Core an installed MewBox is running. Only the data directory
 is kept apart, and only for some builds: a macOS debug build is `com.season.box.debug` and an Android debug build `season.us.ci.box.dev`,
 while profile and release builds, and every build on Windows and Linux, share the directory and preferences of the
 installed app. Safe mode keeps all of the host changes off and never opens the Core's listeners or external
@@ -335,7 +335,7 @@ cargo run -p xtask -- check-size target/release/concord <bytes>   # CORE_MAX_BYT
 Core job) loads each `test/fixtures/sent_config/` golden with `concord -t`; see Config Keys Sent To The Core in the
 `core-platform` skill.
 
-`CONCORD_REQUIRE_APP_TREE=1` turns the contract tests that read `lib/` from a skip into a failure when the SeasonCat tree
+`CONCORD_REQUIRE_APP_TREE=1` turns the contract tests that read `lib/` from a skip into a failure when the MewBox tree
 is missing. Tests marked `#[ignore]` need an external peer; `concord/.agents/commands.md` lists the environment variables.
 
 Disk: the workspace has one target directory, `concord/target`, and it grows past 10 GB with debug, release and the
@@ -354,7 +354,7 @@ The changelog is derived from Conventional Commits by `tool/changelog.dart` and 
 that decide the wording.
 
 The app ships no changelog of its own. `render release` appends the released version as JSON inside an HTML comment
-(`<!-- seasoncat:changelog:json … -->`), so the release body GitHub already returns to `checkForUpdate` carries the
+(`<!-- mewbox:changelog:json … -->`), so the release body GitHub already returns to `checkForUpdate` carries the
 notes shown in the update dialog. `parseReleaseChangelog` reads that block and falls back to the English
 bullets when a release predates it.
 
@@ -467,7 +467,7 @@ to `releaseAssetName` or to the build matrix has to reach all of them:
 - `.github/release_template.md`: one link per file.
 - `.github/homebrew_cask_template.rb`: the disk image url.
 - `selfUpdateAssetFor` in `lib/common/release_asset.dart`: the APKs, Windows installers and macOS disk images the
-  updater downloads and verifies against `SeasonCat-<version>-SHA256SUMS`.
+  updater downloads and verifies against `MewBox-<version>-SHA256SUMS`.
 
 `dart run tool/package.dart check dist` reads the names out of those files and fails when the merged release lacks one
 or its checksum file misstates an installer; the upload job runs it before it publishes anything, and
@@ -479,31 +479,31 @@ page and says to download the update there.
 
 Optional, after a stable release, and never in CI. Updaters of 0.9.3 and 0.9.4 ask for older names; without these
 copies their users see "Update failed" and download the update from the release page instead. 0.9.3 fetches
-`SeasonCat-<v>-android-{arm64-v8a,armeabi-v7a,x86_64}.apk` and the Windows installers under their current names, all
-listed in `SHA256SUMS`; 0.9.4 fetches `SeasonCat-dev-<v>-*` names listed in `SeasonCat-dev-<v>-SHA256SUMS`. Releases up to
+`MewBox-<v>-android-{arm64-v8a,armeabi-v7a,x86_64}.apk` and the Windows installers under their current names, all
+listed in `SHA256SUMS`; 0.9.4 fetches `MewBox-dev-<v>-*` names listed in `MewBox-dev-<v>-SHA256SUMS`. Releases up to
 0.9.2 only open the release page.
 
 ```bash
 v=0.9.5
 cd "$(mktemp -d)"
 gh release download "v$v" -R koko123as/LineCat \
-  -p "SeasonCat-$v-android-arm64.apk" -p "SeasonCat-$v-android-armv7.apk" -p "SeasonCat-$v-android-amd64.apk" \
-  -p "SeasonCat-$v-windows-amd64-setup.exe" -p "SeasonCat-$v-windows-arm64-setup.exe"
-cp "SeasonCat-$v-android-arm64.apk" "SeasonCat-$v-android-arm64-v8a.apk"
-cp "SeasonCat-$v-android-armv7.apk" "SeasonCat-$v-android-armeabi-v7a.apk"
-cp "SeasonCat-$v-android-amd64.apk" "SeasonCat-$v-android-x86_64.apk"
-shasum -a 256 "SeasonCat-$v-android-arm64-v8a.apk" "SeasonCat-$v-android-armeabi-v7a.apk" \
-  "SeasonCat-$v-android-x86_64.apk" "SeasonCat-$v-windows-amd64-setup.exe" \
-  "SeasonCat-$v-windows-arm64-setup.exe" > SHA256SUMS
+  -p "MewBox-$v-android-arm64.apk" -p "MewBox-$v-android-armv7.apk" -p "MewBox-$v-android-amd64.apk" \
+  -p "MewBox-$v-windows-amd64-setup.exe" -p "MewBox-$v-windows-arm64-setup.exe"
+cp "MewBox-$v-android-arm64.apk" "MewBox-$v-android-arm64-v8a.apk"
+cp "MewBox-$v-android-armv7.apk" "MewBox-$v-android-armeabi-v7a.apk"
+cp "MewBox-$v-android-amd64.apk" "MewBox-$v-android-x86_64.apk"
+shasum -a 256 "MewBox-$v-android-arm64-v8a.apk" "MewBox-$v-android-armeabi-v7a.apk" \
+  "MewBox-$v-android-x86_64.apk" "MewBox-$v-windows-amd64-setup.exe" \
+  "MewBox-$v-windows-arm64-setup.exe" > SHA256SUMS
 for f in android-arm64.apk android-armv7.apk android-amd64.apk windows-amd64-setup.exe windows-arm64-setup.exe; do
-  cp "SeasonCat-$v-$f" "SeasonCat-dev-$v-$f"
+  cp "MewBox-$v-$f" "MewBox-dev-$v-$f"
 done
-shasum -a 256 "SeasonCat-dev-$v-android-arm64.apk" "SeasonCat-dev-$v-android-armv7.apk" \
-  "SeasonCat-dev-$v-android-amd64.apk" "SeasonCat-dev-$v-windows-amd64-setup.exe" \
-  "SeasonCat-dev-$v-windows-arm64-setup.exe" > "SeasonCat-dev-$v-SHA256SUMS"
+shasum -a 256 "MewBox-dev-$v-android-arm64.apk" "MewBox-dev-$v-android-armv7.apk" \
+  "MewBox-dev-$v-android-amd64.apk" "MewBox-dev-$v-windows-amd64-setup.exe" \
+  "MewBox-dev-$v-windows-arm64-setup.exe" > "MewBox-dev-$v-SHA256SUMS"
 gh release upload "v$v" -R koko123as/LineCat \
-  "SeasonCat-$v-android-arm64-v8a.apk" "SeasonCat-$v-android-armeabi-v7a.apk" "SeasonCat-$v-android-x86_64.apk" \
-  SHA256SUMS "SeasonCat-dev-$v"-*
+  "MewBox-$v-android-arm64-v8a.apk" "MewBox-$v-android-armeabi-v7a.apk" "MewBox-$v-android-x86_64.apk" \
+  SHA256SUMS "MewBox-dev-$v"-*
 ```
 
 ### Website

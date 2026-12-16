@@ -116,7 +116,7 @@ class AppPath {
 
   Future<String> get lockFilePath async {
     final homeDirPath = await appPath.homeDirPath;
-    return join(homeDirPath, 'SeasonCat.lock');
+    return join(homeDirPath, 'MewBox.lock');
   }
 
   Future<String> get configFilePath async {

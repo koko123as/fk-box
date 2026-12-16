@@ -8,7 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod/riverpod.dart';
 
 final _packageInfo = PackageInfo(
-  appName: 'SeasonCat',
+  appName: 'MewBox',
   packageName: 'com.season.box',
   version: '1.2.3',
   buildNumber: '1',
@@ -44,7 +44,7 @@ void main() {
       setGlobalUa('');
 
       expect(globalState.ua, _packageInfo.ua);
-      expect(globalState.ua, contains('SeasonCat/v1.2.3'));
+      expect(globalState.ua, contains('MewBox/v1.2.3'));
     });
 
     test('prefers the configured global user agent', () {

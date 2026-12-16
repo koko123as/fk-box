@@ -13,7 +13,7 @@ void main() {
   late Set<String> files;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-backup-rules-');
+    home = Directory.systemTemp.createTempSync('mewbox-backup-rules-');
     await useAppPaths(home);
     final name = basename(await appPath.usageDatabasePath);
     files = {name, '$name-wal', '$name-shm', '$name-journal'};

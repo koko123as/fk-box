@@ -61,7 +61,7 @@ void main() {
   late Exception? reloadError;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-providers-action-');
+    home = Directory.systemTemp.createTempSync('mewbox-providers-action-');
     await useAppPaths(home);
   });
 

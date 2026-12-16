@@ -1,4 +1,4 @@
-display_name: SeasonCat
+display_name: MewBox
 
 packager: koko123as
 packagerEmail: 338228400+koko123as@users.noreply.github.com
@@ -26,22 +26,22 @@ postinstall_scripts:
 # its teardown belongs here; the binary is already gone when %postun runs.
 postuninstall_scripts:
   - '[ "$1" = 0 ] || exit 0'
-  - 'systemctl disable --now seasoncat-helper.service >/dev/null 2>&1 || true'
-  - 'rm -f /etc/systemd/system/seasoncat-helper.service'
+  - 'systemctl disable --now mewbox-helper.service >/dev/null 2>&1 || true'
+  - 'rm -f /etc/systemd/system/mewbox-helper.service'
   - 'systemctl daemon-reload >/dev/null 2>&1 || true'
 
 supported_mime_type:
   - x-scheme-handler/clash
   - x-scheme-handler/clashmeta
-  - x-scheme-handler/seasoncat
+  - x-scheme-handler/mewbox
 
 keywords:
-  - SeasonCat
+  - MewBox
   - Clash
   - Concord
   - Proxy
 
-generic_name: SeasonCat
+generic_name: MewBox
 
 group: Applications/Internet
 

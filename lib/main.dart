@@ -42,11 +42,10 @@ void main() {
         await RustLib.init();
         final version = await system.init(() => app!.getDeviceInfo());
         final container = await bootstrap.init(version);
-        await SeasonCatHttpOverrides.trustCoreRoots();
-        HttpOverrides.global = SeasonCatHttpOverrides(container);
+        await MewBoxHttpOverrides.trustCoreRoots();
+        HttpOverrides.global = MewBoxHttpOverrides(container);
         request.attach(
-          proxyFor: (uri) =>
-              SeasonCatHttpOverrides.findProxyFor(container, uri),
+          proxyFor: (uri) => MewBoxHttpOverrides.findProxyFor(container, uri),
           userAgent: () => globalState.ua,
         );
         runApp(buildAppRoot(container));

@@ -261,7 +261,7 @@ void main() {
       addTearDown(() => home.deleteSync(recursive: true));
       await useAppPaths(home);
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
+        appName: 'MewBox',
         packageName: 'com.season.box',
         version: '1.0.0',
         buildNumber: '1',

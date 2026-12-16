@@ -53,7 +53,7 @@ void main() {
 
   setUpAll(() async {
     registerFallbackValue(0);
-    home = Directory.systemTemp.createTempSync('seasoncat-store-');
+    home = Directory.systemTemp.createTempSync('mewbox-store-');
     await useAppPaths(home);
   });
 

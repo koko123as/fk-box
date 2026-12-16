@@ -49,7 +49,7 @@ void main() {
   late Directory home;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-resources-');
+    home = Directory.systemTemp.createTempSync('mewbox-resources-');
     await useAppPaths(home);
   });
 

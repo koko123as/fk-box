@@ -31,7 +31,7 @@ Future<YamlMap?> _ntpOf({
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
-      defaultUA: 'SeasonCat-Test',
+      defaultUA: 'MewBox-Test',
     ),
   );
   final config = loadYaml(result.yaml) as YamlMap;

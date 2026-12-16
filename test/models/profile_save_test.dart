@@ -142,7 +142,7 @@ void main() {
       addTearDown(container.dispose);
       globalState.container = container;
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
+        appName: 'MewBox',
         packageName: 'com.season.box',
         version: '1.0.0',
         buildNumber: '1',

@@ -53,7 +53,7 @@ void main() {
         proxyGroups: const [],
         rules: const [],
         addedRules: const [],
-        defaultUA: 'SeasonCat',
+        defaultUA: 'MewBox',
       ),
     );
     final config = loadYaml(result.yaml) as YamlMap;
@@ -100,7 +100,7 @@ void main() {
         proxyGroups: const [],
         rules: const [],
         addedRules: const [],
-        defaultUA: 'SeasonCat',
+        defaultUA: 'MewBox',
       ),
     );
     final config = loadYaml(result.yaml) as YamlMap;
@@ -136,7 +136,7 @@ void main() {
         proxyGroups: const [],
         rules: const [],
         addedRules: const [],
-        defaultUA: 'SeasonCat',
+        defaultUA: 'MewBox',
       ),
     );
 

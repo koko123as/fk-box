@@ -2,7 +2,7 @@ import 'package:mew_box/ui/icons/app_glyphs.dart';
 import 'package:prism_ui/icons/glyph.dart';
 import 'package:prism_ui/null_status.dart';
 
-/// The illustrations of SeasonCat's empty pages.
+/// The illustrations of MewBox's empty pages.
 enum NullStatusIllustration implements Illustration {
   data,
   logs,

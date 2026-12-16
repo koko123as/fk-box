@@ -7,7 +7,7 @@ void main() {
   late Directory directory;
 
   setUp(() {
-    directory = Directory.systemTemp.createTempSync('seasoncat_manifest_test_');
+    directory = Directory.systemTemp.createTempSync('mewbox_manifest_test_');
   });
 
   tearDown(() {

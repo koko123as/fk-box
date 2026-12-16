@@ -46,7 +46,7 @@ class _ShowingSystemAction extends SystemAction {
     return Tray.instance.show(
       const TraySpec(
         icon: TrayIcon.asset('assets/images/tray/unix/status_1.png'),
-        toolTip: 'SeasonCat',
+        toolTip: 'MewBox',
       ),
     );
   }

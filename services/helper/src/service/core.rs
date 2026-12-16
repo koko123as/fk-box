@@ -1187,7 +1187,7 @@ mod tests {
     fn assign_job_failure_returns_error_and_closes_job_handle() {
         use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessHandleCount};
 
-        const CHILD_ENV: &str = "SEASONCAT_HELPER_HANDLE_LEAK_CHILD";
+        const CHILD_ENV: &str = "MEWBOX_HELPER_HANDLE_LEAK_CHILD";
         if std::env::var_os(CHILD_ENV).is_none() {
             let output = Command::new(std::env::current_exe().expect("test binary path"))
                 .args([
@@ -1255,10 +1255,8 @@ mod tests {
 
     #[test]
     fn verifies_core_sha256_in_all_build_modes() {
-        let path = std::env::temp_dir().join(format!(
-            "seasoncat-helper-core-sha256-{}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("mewbox-helper-core-sha256-{}", std::process::id()));
         let mut file = File::create(&path).unwrap();
         file.write_all(b"test").unwrap();
         drop(file);

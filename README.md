@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/images/icon.png" alt="SeasonCat" width="88">
+<img src="assets/images/icon.png" alt="MewBox" width="88">
 
-# SeasonCat
+# MewBox
 
 A multi-platform proxy client based on the Concord core. Simple to use, open source and ad-free.
 
@@ -19,7 +19,7 @@ A multi-platform proxy client based on the Concord core. Simple to use, open sou
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="SeasonCat dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
+    <img alt="MewBox dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
   </picture>
 </p>
 
@@ -51,7 +51,7 @@ Get the latest build from [GitHub Releases](https://github.com/koko123as/LineCat
 | Linux | `.deb`, `.rpm` and AppImage, for x64 and ARM64 | See the tray note below. |
 
 <p>
-  <a href="https://koko123as.github.io/SeasonCat-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
+  <a href="https://koko123as.github.io/MewBox-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
   <a href="https://github.com/koko123as/LineCat/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
@@ -59,13 +59,13 @@ Get the latest build from [GitHub Releases](https://github.com/koko123as/LineCat
 
 ```bash
 brew tap koko123as/tap
-brew install --cask seasoncat
+brew install --cask mewbox
 ```
 
 **macOS first launch**
 
 The app is not notarized, so macOS refuses to open it the first time. After dragging it to Applications, run
-`xattr -dr com.apple.quarantine /Applications/SeasonCat*.app`, or choose Open Anyway under System Settings > Privacy &
+`xattr -dr com.apple.quarantine /Applications/MewBox*.app`, or choose Open Anyway under System Settings > Privacy &
 Security. Later updates install from inside the app.
 
 **Linux tray icon**
@@ -75,8 +75,8 @@ AppIndicator and KStatusNotifierItem Support extension.
 
 ## Usage
 
-**Import a profile from a link.** Opening a link in this form imports the subscription into SeasonCat. The `clashmeta://`
-and `seasoncat://` schemes work the same way.
+**Import a profile from a link.** Opening a link in this form imports the subscription into MewBox. The `clashmeta://`
+and `mewbox://` schemes work the same way.
 
 ```text
 clash://install-config?url=<URL-encoded subscription link>
@@ -105,7 +105,7 @@ host, except Android, which builds anywhere.
 
 ```bash
 git clone --recursive https://github.com/koko123as/LineCat.git
-cd SeasonCat
+cd MewBox
 flutter pub get
 dart run tool/package.dart android   # or windows, macos, linux
 ```
@@ -135,4 +135,4 @@ Starring the repository is the easiest way to support the project. Questions, bu
 
 ## License
 
-SeasonCat is released under the [GPL-3.0 license](LICENSE).
+MewBox is released under the [GPL-3.0 license](LICENSE).

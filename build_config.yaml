@@ -1,4 +1,4 @@
 concord_dir: concord
 core_bundle_id: com.season.box.core
-product_name: SeasonCat
+product_name: MewBox
 helper_dir: services/helper

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/images/icon.png" alt="SeasonCat" width="88">
+<img src="assets/images/icon.png" alt="MewBox" width="88">
 
-# SeasonCat
+# MewBox
 
 基于 Concord 内核的多平台代理客户端，简单易用，开源无广告。
 
@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="SeasonCat 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
+    <img alt="MewBox 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
   </picture>
 </p>
 
@@ -47,7 +47,7 @@
 | Linux | `.deb`、`.rpm` 和 AppImage，分 x64 与 ARM64 | 托盘依赖见下方说明。 |
 
 <p>
-  <a href="https://koko123as.github.io/SeasonCat-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
+  <a href="https://koko123as.github.io/MewBox-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
   <a href="https://github.com/koko123as/LineCat/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
@@ -55,13 +55,13 @@
 
 ```bash
 brew tap koko123as/tap
-brew install --cask seasoncat
+brew install --cask mewbox
 ```
 
 **macOS 首次打开**
 
 应用未经 Apple 公证，macOS 第一次会拒绝打开。拖进“应用程序”后运行
-`xattr -dr com.apple.quarantine /Applications/SeasonCat*.app`，或在“系统设置 > 隐私与安全性”里点“仍要打开”。之后的更新在应用内直接安装。
+`xattr -dr com.apple.quarantine /Applications/MewBox*.app`，或在“系统设置 > 隐私与安全性”里点“仍要打开”。之后的更新在应用内直接安装。
 
 **Linux 托盘图标**
 
@@ -69,7 +69,7 @@ brew install --cask seasoncat
 
 ## 使用
 
-**通过链接导入配置。** 打开下面格式的链接，即可把订阅导入 SeasonCat。`clashmeta://` 和 `seasoncat://` 开头的链接同样可用。
+**通过链接导入配置。** 打开下面格式的链接，即可把订阅导入 MewBox。`clashmeta://` 和 `mewbox://` 开头的链接同样可用。
 
 ```text
 clash://install-config?url=<经过 URL 编码的订阅链接>
@@ -96,7 +96,7 @@ adb shell am start -a season.us.ci.box.action.TOGGLE
 
 ```bash
 git clone --recursive https://github.com/koko123as/LineCat.git
-cd SeasonCat
+cd MewBox
 flutter pub get
 dart run tool/package.dart android   # 或 windows、macos、linux
 ```
@@ -126,4 +126,4 @@ dart run tool/package.dart android   # 或 windows、macos、linux
 
 ## 许可证
 
-SeasonCat 以 [GPL-3.0 协议](LICENSE)发布。
+MewBox 以 [GPL-3.0 协议](LICENSE)发布。

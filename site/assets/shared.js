@@ -1,4 +1,4 @@
-globalThis.SeasonCatSite = (() => {
+globalThis.MewBoxSite = (() => {
   'use strict';
 
   const REPO = 'https://github.com/koko123as/LineCat';
@@ -17,9 +17,9 @@ globalThis.SeasonCatSite = (() => {
 
   const STRINGS = {
     en: {
-      pageTitle: 'SeasonCat – Clash proxy client for Android, Windows, macOS and Linux',
+      pageTitle: 'MewBox – Clash proxy client for Android, Windows, macOS and Linux',
       pageDescription:
-        'SeasonCat is a free, open-source Clash proxy client for Android, Windows, macOS and Linux, built on the Concord core, with rule routing, TUN mode and subscription import. No ads.',
+        'MewBox is a free, open-source Clash proxy client for Android, Windows, macOS and Linux, built on the Concord core, with rule routing, TUN mode and subscription import. No ads.',
       skip: 'Skip to downloads',
       langGroup: 'Language',
       heroFor: 'for',
@@ -27,7 +27,7 @@ globalThis.SeasonCatSite = (() => {
       heroRelease: (v, d) => `${v} · ${d}`,
       ctaDownload: (p) => `Download for ${p}`,
       ctaChoose: 'Choose a download',
-      ctaIos: 'SeasonCat does not run on iOS. Pick a build for another device below.',
+      ctaIos: 'MewBox does not run on iOS. Pick a build for another device below.',
       scrollHint: 'Scroll for downloads and the changelog',
       dlTitle: 'Download',
       dlMeta: (v, d) => `Version ${v} · Released ${d}`,
@@ -57,7 +57,7 @@ globalThis.SeasonCatSite = (() => {
       noteRpm: '.rpm package for Fedora, openSUSE and their derivatives',
       noteAppImage: 'Runs on most distributions without installing',
       tipFdroidTitle: 'F-Droid',
-      tipFdroid: 'Add the SeasonCat repository to your F-Droid client to get updates there.',
+      tipFdroid: 'Add the MewBox repository to your F-Droid client to get updates there.',
       tipFdroidLink: 'Open the F-Droid repository',
       tipIntentTitle: 'Automation',
       tipIntent: 'Other apps can start, stop or toggle the proxy with these intent actions.',
@@ -91,9 +91,9 @@ globalThis.SeasonCatSite = (() => {
       stars: (n) => `${n} stars on GitHub`,
     },
     zh: {
-      pageTitle: 'SeasonCat – 基于 Concord 内核的多平台代理客户端，支持 Android、Windows、macOS、Linux',
+      pageTitle: 'MewBox – 基于 Concord 内核的多平台代理客户端，支持 Android、Windows、macOS、Linux',
       pageDescription:
-        'SeasonCat 是免费开源的 Clash 代理客户端，基于 Concord 内核，支持 Android、Windows、macOS 与 Linux，提供规则分流、TUN 模式与订阅导入，没有广告。',
+        'MewBox 是免费开源的 Clash 代理客户端，基于 Concord 内核，支持 Android、Windows、macOS 与 Linux，提供规则分流、TUN 模式与订阅导入，没有广告。',
       skip: '跳到下载',
       langGroup: '语言',
       heroFor: '适用于',
@@ -101,7 +101,7 @@ globalThis.SeasonCatSite = (() => {
       heroRelease: (v, d) => `${v} · ${d}`,
       ctaDownload: (p) => `下载 ${p} 版`,
       ctaChoose: '选择下载版本',
-      ctaIos: 'SeasonCat 不支持 iOS，可以在下方选择其他设备的版本。',
+      ctaIos: 'MewBox 不支持 iOS，可以在下方选择其他设备的版本。',
       scrollHint: '向下滚动查看下载和更新日志',
       dlTitle: '下载',
       dlMeta: (v, d) => `版本 ${v} · ${d}发布`,
@@ -131,7 +131,7 @@ globalThis.SeasonCatSite = (() => {
       noteRpm: '.rpm 安装包，也适用于其衍生版',
       noteAppImage: '适用于多数发行版，无需安装',
       tipFdroidTitle: 'F-Droid',
-      tipFdroid: '在 F-Droid 客户端中添加 SeasonCat 仓库，即可在那里接收更新。',
+      tipFdroid: '在 F-Droid 客户端中添加 MewBox 仓库，即可在那里接收更新。',
       tipFdroidLink: '打开 F-Droid 仓库',
       tipIntentTitle: '自动化',
       tipIntent: '其他应用可以通过以下 Intent Action 启动、停止或切换代理。',
