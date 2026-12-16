@@ -19,9 +19,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "status", "stop" -> result.success(
-                mapOf("available" to false, "selected" to false, "running" to false),
-            )
+            "status", "stop" -> result.success(singBoxStatus(available = false, selected = false, running = false))
 
             else -> result.error("unavailable", "此版本未包含 sing-box 内核", null)
         }

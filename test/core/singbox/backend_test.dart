@@ -1,0 +1,408 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/core/api/core_api.dart';
+import 'package:mew_box/core/controller.dart';
+import 'package:mew_box/core/desktop/model.dart';
+import 'package:mew_box/core/singbox/backend.dart';
+import 'package:mew_box/core/singbox/config.dart';
+import 'package:mew_box/core/singbox/engine.dart';
+import 'package:mew_box/core/singbox/singbox_core_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _profile = {
+  'outbounds': [
+    {'type': 'direct', 'tag': 'direct'},
+  ],
+};
+
+final class _FakeEngine implements SingBoxEngine {
+  @override
+  final bool followsVpnService;
+
+  /// What [run] answers: whether sing-box runs at once.
+  bool runs;
+  String? checkIssue;
+  final runConfigs = <String>[];
+  final checked = <String>[];
+  var stops = 0;
+  SingBoxRunningListener? listener;
+
+  _FakeEngine({required this.followsVpnService, bool? runs})
+    : runs = runs ?? !followsVpnService;
+
+  @override
+  Future<String?> check(String config) async {
+    checked.add(config);
+    return checkIssue;
+  }
+
+  @override
+  Future<bool> run(String config) async {
+    runConfigs.add(config);
+    return runs;
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+  }
+
+  @override
+  set onRunning(SingBoxRunningListener? listener) => this.listener = listener;
+}
+
+void main() {
+  late Directory directory;
+  late SingBoxCoreApi api;
+  late List<SingBoxConfig> readied;
+  late int injections;
+
+  setUp(() {
+    directory = Directory.systemTemp.createTempSync('mewbox_backend_test_');
+    api = SingBoxCoreApi();
+    readied = [];
+    injections = 0;
+  });
+
+  tearDown(() async {
+    await api.dispose();
+    directory.deleteSync(recursive: true);
+  });
+
+  String write(String name, Object? content) {
+    final file = File('${directory.path}/$name');
+    file.writeAsStringSync(content is String ? content : jsonEncode(content));
+    return file.path;
+  }
+
+  SingBoxBackend backend(
+    _FakeEngine engine, {
+    SingBoxReadyCheck? ready,
+    String runConfig = 'config.yaml',
+  }) {
+    return SingBoxBackend(
+      engine: engine,
+      api: api,
+      runConfigPath: () async => '${directory.path}/$runConfig',
+      injection: () async {
+        injections++;
+        return const SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 'secret',
+        );
+      },
+      ready: ready ?? (config) async => readied.add(config),
+    );
+  }
+
+  group('desktop', () {
+    test('start launches nothing until a profile runs', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+
+      final result = await subject.start();
+
+      expect(result.outcome, CoreLifecycleOutcome.applied);
+      expect(engine.runConfigs, isEmpty);
+      expect(api.isAttached, isFalse);
+      expect(engine.listener, isNotNull);
+    });
+
+    test('a second start is coalesced', () async {
+      final subject = backend(_FakeEngine(followsVpnService: false));
+      await subject.start();
+
+      final result = await subject.start();
+
+      expect(result.outcome, CoreLifecycleOutcome.coalesced);
+      expect(subject.lifecycleRevision, 2);
+    });
+
+    test('a profile runs once the app listens, then attaches', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+
+      await subject.applyProfile(null);
+      expect(engine.runConfigs, isEmpty);
+      expect(subject.config, isNotNull);
+
+      await subject.startEngine();
+
+      final run = jsonDecode(engine.runConfigs.single) as Map;
+      expect(run['experimental'], containsPair('clash_api', isA<Map>()));
+      expect(readied.single, same(subject.config));
+      expect(api.isAttached, isTrue);
+    });
+
+    test('stopping the engine stops sing-box and detaches', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.applyProfile(null);
+      await subject.startEngine();
+
+      await subject.stopEngine();
+
+      expect(engine.stops, 1);
+      expect(api.isAttached, isFalse);
+    });
+
+    test('a new profile while running reloads on the same port', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.startEngine();
+      await subject.applyProfile(null);
+
+      await subject.applyProfile(write('next.json', {'outbounds': []}));
+
+      expect(engine.runConfigs, hasLength(2));
+      expect(injections, 1);
+      final controllers = readied.map((config) => config.clashApiController);
+      expect(controllers.toSet(), {'127.0.0.1:9090'});
+    });
+
+    test('an empty profile stops sing-box', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.startEngine();
+      await subject.applyProfile(null);
+
+      await subject.applyProfile(write('empty.yaml', ''));
+
+      expect(subject.config, isNull);
+      expect(engine.stops, 1);
+      expect(api.isAttached, isFalse);
+    });
+
+    test('a profile that is not sing-box JSON fails in Chinese', () async {
+      final subject = backend(_FakeEngine(followsVpnService: false));
+      await subject.start();
+
+      await expectLater(
+        subject.applyProfile(write('clash.yaml', 'proxies: []')),
+        throwsA(
+          isA<MessageException>().having(
+            (error) => error.message,
+            'message',
+            startsWith('配置不是有效的 sing-box JSON'),
+          ),
+        ),
+      );
+    });
+
+    test('a sing-box that never answers is stopped', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(
+        engine,
+        ready: (_) async => throw const MessageException('timeout'),
+      );
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.applyProfile(null);
+
+      await expectLater(
+        subject.startEngine(),
+        throwsA(isA<MessageException>()),
+      );
+      expect(engine.stops, 1);
+      expect(api.isAttached, isFalse);
+    });
+
+    test('an exit on its own detaches and reports a crash', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.applyProfile(null);
+      await subject.startEngine();
+      final crashes = <String>[];
+      subject.crashes.listen(crashes.add);
+
+      engine.listener!(false, 'sing-box 意外退出（退出码 1）');
+      await pumpEventQueue();
+
+      expect(api.isAttached, isFalse);
+      expect(crashes, ['sing-box 意外退出（退出码 1）']);
+    });
+
+    test('restart stops the process', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+
+      final result = await subject.restart();
+
+      expect(result.outcome, CoreLifecycleOutcome.applied);
+      expect(engine.stops, 1);
+    });
+
+    test('close stops sing-box and lets go of the API', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      expect(api.host, same(subject));
+
+      await subject.close();
+
+      expect(engine.stops, 1);
+      expect(engine.listener, isNull);
+      expect(api.host, isNull);
+      await expectLater(subject.start(), throwsStateError);
+    });
+  });
+
+  group('Android', () {
+    test('a profile goes to the VPN service at once', () async {
+      final engine = _FakeEngine(followsVpnService: true);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+
+      await subject.applyProfile(null);
+
+      final run = jsonDecode(engine.runConfigs.single) as Map;
+      expect(run['experimental'], isA<Map>());
+      expect(api.isAttached, isFalse);
+    });
+
+    test('the API attaches as the VPN service starts sing-box', () async {
+      final engine = _FakeEngine(followsVpnService: true);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.applyProfile(null);
+
+      engine.listener!(true, null);
+      await pumpEventQueue();
+      expect(api.isAttached, isTrue);
+
+      engine.listener!(false, null);
+      await pumpEventQueue();
+      expect(api.isAttached, isFalse);
+    });
+
+    test('a reload of a running sing-box attaches at once', () async {
+      final engine = _FakeEngine(followsVpnService: true, runs: true);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+
+      await subject.applyProfile(null);
+
+      expect(api.isAttached, isTrue);
+    });
+
+    test('restart keeps sing-box running with the VPN service', () async {
+      final engine = _FakeEngine(followsVpnService: true, runs: true);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.applyProfile(null);
+
+      await subject.restart();
+
+      expect(engine.stops, 0);
+      expect(api.isAttached, isFalse);
+    });
+  });
+
+  group('profile check', () {
+    test('a sing-box profile the engine accepts has no issue', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      final path = write('profile.json', _profile);
+
+      expect(await subject.validateProfile(path), isEmpty);
+      expect(jsonDecode(engine.checked.single), _profile);
+    });
+
+    test('what the engine rejects is the issue', () async {
+      final engine = _FakeEngine(followsVpnService: false)
+        ..checkIssue = '配置检查失败：unknown outbound type';
+      final subject = backend(engine);
+
+      final issues = await subject.validateProfile(
+        write('profile.json', _profile),
+      );
+
+      expect(issues.single.message, '配置检查失败：unknown outbound type');
+    });
+
+    test('a Clash config is refused before the engine sees it', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+
+      final issues = await subject.validateProfile(
+        write('clash.json', {'proxies': []}),
+      );
+
+      expect(issues.single.message, '不支持 Clash 配置，请使用 sing-box 原生 JSON 配置');
+      expect(engine.checked, isEmpty);
+    });
+
+    test('an empty or missing file is an empty config', () async {
+      final subject = backend(_FakeEngine(followsVpnService: false));
+
+      final empty = await subject.validateProfile(write('empty.json', ' '));
+      final missing = await subject.validateProfile('${directory.path}/none');
+
+      expect(empty.single.message, '配置为空');
+      expect(missing.single.message, '配置为空');
+    });
+
+    test('text that is not UTF-8 is refused', () async {
+      final subject = backend(_FakeEngine(followsVpnService: false));
+      final file = File('${directory.path}/binary.json')
+        ..writeAsBytesSync([0xff, 0xfe, 0x00]);
+
+      final issues = await subject.validateProfile(file.path);
+
+      expect(issues.single.message, '配置不是 UTF-8 文本');
+    });
+  });
+
+  group('through the Core API', () {
+    test('applyConfig applies the run config', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.yaml', _profile);
+
+      await api.applyConfig(options: const CoreOptionsArg(testUrl: ''));
+      await api.startEngine();
+
+      expect(subject.config, isNotNull);
+      expect(engine.runConfigs, hasLength(1));
+      expect(api.isAttached, isTrue);
+
+      await api.stopEngine();
+      expect(api.isAttached, isFalse);
+    });
+
+    test('validateConfig checks the profile', () async {
+      backend(_FakeEngine(followsVpnService: false));
+
+      final issues = await api.validateConfig(write('bad.json', '{'));
+
+      expect(issues.single.message, startsWith('配置不是有效的 sing-box JSON'));
+    });
+  });
+
+  test('the controller knows a sing-box backend', () {
+    final subject = backend(_FakeEngine(followsVpnService: false));
+    final controller = CoreController.scoped(subject);
+
+    expect(controller.isSingBox, isTrue);
+    expect(controller.androidService, isNull);
+    expect(controller.api, same(api));
+  });
+}

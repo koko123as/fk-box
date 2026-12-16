@@ -1,0 +1,249 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/core/backend.dart';
+import 'package:mew_box/core/desktop/model.dart';
+import 'package:mew_box/plugins/service.dart' show Service;
+
+import 'clash_api.dart';
+import 'config.dart';
+import 'engine.dart';
+import 'singbox_core_api.dart';
+
+typedef SingBoxReadyCheck = Future<void> Function(SingBoxConfig config);
+
+const _closedError = 'Core lifecycle is closed';
+
+/// Waits until the Clash API [config] injected answers, which is when
+/// sing-box has finished starting.
+Future<void> waitForSingBoxClashApi(
+  SingBoxConfig config, {
+  Duration timeout = const Duration(seconds: 10),
+  Duration interval = const Duration(milliseconds: 100),
+}) async {
+  final clash = SingBoxClashApi(
+    controller: config.clashApiController,
+    secret: config.clashApiSecret,
+  );
+  final waited = Stopwatch()..start();
+  try {
+    while (true) {
+      try {
+        await clash.version();
+        return;
+      } on Exception {
+        if (waited.elapsed >= timeout) {
+          throw const MessageException('sing-box 启动超时：Clash API 无响应');
+        }
+        await Future<void>.delayed(interval);
+      }
+    }
+  } finally {
+    clash.close();
+  }
+}
+
+/// The Core lifecycle while sing-box is the selected core. No Concord process
+/// or session runs: sing-box runs through [SingBoxEngine] once a profile is
+/// applied, and [api] reaches its Clash API while it runs.
+final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
+  @override
+  final SingBoxCoreApi api;
+
+  /// The service plugin that starts and stops the VPN service on Android,
+  /// null on desktop.
+  final Service? androidService;
+
+  final SingBoxEngine _engine;
+  final Future<String> Function() _runConfigPath;
+  final Future<SingBoxInjection> Function() _injection;
+  final Future<void> Function()? _prepare;
+  final SingBoxReadyCheck _ready;
+  final _crashes = StreamController<String>.broadcast();
+  Future<void> _last = Future<void>.value();
+  Future<CoreLifecycleResult>? _closing;
+  int _revision = 0;
+  bool _started = false;
+  bool _listening = false;
+  SingBoxInjection? _injected;
+  SingBoxConfig? _config;
+
+  SingBoxBackend({
+    required SingBoxEngine engine,
+    required this.api,
+    required Future<String> Function() runConfigPath,
+    required Future<SingBoxInjection> Function() injection,
+    Future<void> Function()? prepare,
+    SingBoxReadyCheck? ready,
+    this.androidService,
+  }) : _engine = engine,
+       _runConfigPath = runConfigPath,
+       _injection = injection,
+       _prepare = prepare,
+       _ready = ready ?? waitForSingBoxClashApi {
+    api.host = this;
+  }
+
+  @override
+  Stream<String> get crashes => _crashes.stream;
+
+  @override
+  int get lifecycleRevision => _revision;
+
+  /// The config sing-box runs, or runs once the app listens.
+  SingBoxConfig? get config => _config;
+
+  bool get _closed => _closing != null;
+
+  Future<T> _serial<T>(Future<T> Function() operation) {
+    final result = _last.then((_) => operation());
+    _last = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  CoreLifecycleResult _result(int revision, CoreLifecycleOutcome outcome) =>
+      CoreLifecycleResult(revision: revision, outcome: outcome);
+
+  @override
+  Future<CoreLifecycleResult> start() {
+    if (_closed) return Future.error(StateError(_closedError));
+    final revision = ++_revision;
+    return _serial(() => _start(revision));
+  }
+
+  Future<CoreLifecycleResult> _start(int revision) async {
+    if (_started) {
+      return _result(revision, CoreLifecycleOutcome.coalesced);
+    }
+    await _prepare?.call();
+    _engine.onRunning = _onRunning;
+    _started = true;
+    return _result(revision, CoreLifecycleOutcome.applied);
+  }
+
+  /// On Android sing-box keeps running with the VPN service, and the apply
+  /// that follows reloads it; on desktop the process stops.
+  @override
+  Future<CoreLifecycleResult> restart() {
+    if (_closed) return Future.error(StateError(_closedError));
+    final revision = ++_revision;
+    return _serial(() async {
+      if (_engine.followsVpnService) {
+        api.detach();
+      } else {
+        await _halt();
+      }
+      _started = false;
+      return _start(revision);
+    });
+  }
+
+  @override
+  Future<CoreLifecycleResult> close() => _closing ??= _close();
+
+  Future<CoreLifecycleResult> _close() async {
+    final revision = ++_revision;
+    try {
+      return await _serial(() async {
+        await _halt();
+        _engine.onRunning = null;
+        if (identical(api.host, this)) api.host = null;
+        _started = false;
+        return _result(revision, CoreLifecycleOutcome.applied);
+      });
+    } finally {
+      await _crashes.close();
+    }
+  }
+
+  @override
+  Future<void> startEngine() => _serial(() async {
+    _listening = true;
+    final config = _config;
+    if (config != null) await _run(config);
+  });
+
+  @override
+  Future<void> stopEngine() => _serial(() async {
+    _listening = false;
+    await _halt();
+  });
+
+  /// An empty profile leaves nothing to run, so sing-box stops.
+  @override
+  Future<void> applyProfile(String? profilePath) => _serial(() async {
+    final text = await _readText(profilePath ?? await _runConfigPath());
+    if (text.trim().isEmpty) {
+      _config = null;
+      await _halt();
+      return;
+    }
+    final injection = _injected ??= await _injection();
+    final config = buildSingBoxConfig(profile: text, injection: injection);
+    _config = config;
+    if (_engine.followsVpnService || _listening) await _run(config);
+  });
+
+  @override
+  Future<List<IssueInfo>> validateProfile(String profilePath) async {
+    try {
+      final text = await _readText(profilePath);
+      parseSingBoxProfile(text);
+      final issue = await _engine.check(text);
+      return issue == null ? const [] : [IssueInfo(message: issue)];
+    } on MessageException catch (error) {
+      return [IssueInfo(message: error.message)];
+    }
+  }
+
+  Future<void> _run(SingBoxConfig config) async {
+    if (await _engine.run(config.json)) {
+      await _attachWhenReady(config);
+    } else {
+      api.detach();
+    }
+  }
+
+  Future<void> _attachWhenReady(SingBoxConfig config) async {
+    try {
+      await _ready(config);
+    } catch (_) {
+      api.detach();
+      if (!_engine.followsVpnService) await _engine.stop();
+      rethrow;
+    }
+    if (identical(_config, config)) api.attach(config);
+  }
+
+  Future<void> _halt() async {
+    api.detach();
+    await _engine.stop();
+  }
+
+  void _onRunning(bool running, String? reason) {
+    if (!running) {
+      api.detach();
+      if (reason != null && !_crashes.isClosed) _crashes.add(reason);
+      return;
+    }
+    final config = _config;
+    if (config == null || api.isAttached) return;
+    // A start that never answers leaves the API detached, as a stopped
+    // sing-box would.
+    final attach = _serial(() => _attachWhenReady(config));
+    unawaited(attach.catchError((Object _) {}));
+  }
+}
+
+Future<String> _readText(String path) async {
+  final file = File(path);
+  if (!await file.exists()) return '';
+  try {
+    return utf8.decode(await file.readAsBytes());
+  } on FormatException {
+    throw const MessageException('配置不是 UTF-8 文本');
+  }
+}

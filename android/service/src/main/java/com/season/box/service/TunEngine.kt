@@ -12,4 +12,8 @@ object TunEngines {
     /** Null runs Concord. */
     @Volatile
     var selected: TunEngine? = null
+
+    /** False while another engine carries the run: Concord then neither listens nor sets up. */
+    val concordCarries: Boolean
+        get() = selected == null
 }

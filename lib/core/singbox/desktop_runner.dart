@@ -36,6 +36,9 @@ final class SingBoxDesktopRunner {
   final SingBoxProcessStarter _start;
   final SingBoxProcessRunner _run;
   final void Function(String line)? _onLog;
+
+  /// Told the exit code when sing-box exits on its own, not when stopped.
+  void Function(int exitCode)? onExit;
   Process? _process;
 
   SingBoxDesktopRunner({
@@ -46,6 +49,7 @@ final class SingBoxDesktopRunner {
     SingBoxProcessStarter? start,
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
+    this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
        _start = start ?? Process.start,
        _run = run ?? Process.run,
@@ -88,13 +92,15 @@ final class SingBoxDesktopRunner {
     process.stdout.listen((_) {});
     final errors = process.stderr.transform(utf8.decoder);
     errors.transform(const LineSplitter()).listen(_log);
-    unawaited(process.exitCode.then((_) => _forget(process)));
+    unawaited(process.exitCode.then((code) => _forget(process, code)));
   }
 
   void _log(String line) => _onLog?.call(line);
 
-  void _forget(Process process) {
-    if (identical(_process, process)) _process = null;
+  void _forget(Process process, int exitCode) {
+    if (!identical(_process, process)) return;
+    _process = null;
+    onExit?.call(exitCode);
   }
 
   Future<void> reload(String config) async {

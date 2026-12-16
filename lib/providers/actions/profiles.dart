@@ -43,12 +43,31 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> deleteProfile(int id) async {
     await ref.read(profilesProvider.notifier).del(id);
     await clearEffect(id);
+    await File(await appPath.getSingBoxOverridePath(id)).safeDelete();
     final currentProfileId = ref.read(currentProfileIdProvider);
     if (currentProfileId == id) {
       ref.read(currentProfileIdProvider.notifier).value = ref
           .read(profilesProvider)
           .firstOrNull
           ?.id;
+    }
+  }
+
+  /// Keeps [source] as the JSON a sing-box profile's run merges onto it:
+  /// objects merge key by key, anything else replaces, and empty removes it.
+  Future<void> saveSingBoxOverride(int profileId, String source) async {
+    final file = File(await appPath.getSingBoxOverridePath(profileId));
+    if (source.trim().isEmpty) {
+      await file.safeDelete();
+    } else {
+      parseSingBoxOverride(source);
+      await file.parent.create(recursive: true);
+      await file.safeWriteAsString(source);
+    }
+    if (profileId == ref.read(currentProfileIdProvider)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
     }
   }
 

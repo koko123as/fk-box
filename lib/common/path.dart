@@ -146,6 +146,11 @@ class AppPath {
     return join(await profilesPath, '$fileName.yaml');
   }
 
+  /// The JSON a sing-box profile's run merges onto the profile.
+  Future<String> getSingBoxOverridePath(int profileId) async {
+    return join(await profilesPath, '$profileId.override.json');
+  }
+
   Future<String> get scriptsDirPath async {
     final path = await homeDirPath;
     return join(path, 'scripts');

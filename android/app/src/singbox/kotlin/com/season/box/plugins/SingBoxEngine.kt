@@ -22,6 +22,10 @@ object SingBoxEngine : TunEngine {
     val running: Boolean
         @Synchronized get() = box?.isRunning == true
 
+    /** Told the status each time sing-box starts or stops with the VPN service. */
+    @Volatile
+    var onStatus: ((Map<String, Boolean>) -> Unit)? = null
+
     /** Null when libbox accepts [config]. */
     fun check(context: Context, config: String): String? {
         BoxService.setup(context)
@@ -48,19 +52,21 @@ object SingBoxEngine : TunEngine {
     }
 
     /** Stops sing-box and hands the next run back to Concord; the VPN service stops itself. */
-    @Synchronized
     fun stop() {
-        if (TunEngines.selected === this) TunEngines.selected = null
-        config = null
-        box?.stop()
-        box = null
+        synchronized(this) {
+            if (TunEngines.selected === this) TunEngines.selected = null
+            config = null
+            box?.stop()
+            box = null
+        }
+        report()
     }
 
-    fun status(): Map<String, Boolean> = mapOf(
-        "available" to true,
-        "selected" to selected,
-        "running" to running,
-    )
+    fun status(): Map<String, Boolean> = singBoxStatus(available = true, selected = selected, running = running)
+
+    private fun report() {
+        onStatus?.invoke(status())
+    }
 
     override fun open(service: SystemVpnService, options: VpnOptions): Tunnel = object : Tunnel {
         override fun attach() = start(service)
@@ -70,20 +76,25 @@ object SingBoxEngine : TunEngine {
         override fun detach() = release()
     }
 
-    @Synchronized
     private fun start(service: SystemVpnService) {
-        val current = config ?: error("sing-box has no config to run")
-        box?.stop()
-        val platform = LibboxPlatform(service, service.getString(CommonR.string.app_name))
-        val next = BoxService(service, platform)
-        next.start(current)
-        box = next
+        synchronized(this) {
+            val current = config ?: error("sing-box has no config to run")
+            box?.stop()
+            box = null
+            val platform = LibboxPlatform(service, service.getString(CommonR.string.app_name))
+            val next = BoxService(service, platform)
+            next.start(current)
+            box = next
+        }
+        report()
     }
 
-    @Synchronized
     private fun release() {
-        box?.stop()
-        box = null
+        synchronized(this) {
+            box?.stop()
+            box = null
+        }
+        report()
     }
 
     private const val NOT_RUNNING = "sing-box 未运行"

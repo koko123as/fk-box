@@ -293,6 +293,92 @@ void main() {
     });
   });
 
+  group('mergeSingBoxProfile', () {
+    const profile = {
+      'log': {'level': 'warn', 'timestamp': true},
+      'outbounds': [
+        {
+          'type': 'selector',
+          'tag': 'Proxy',
+          'outbounds': ['auto', 'hk'],
+        },
+        {
+          'type': 'urltest',
+          'tag': 'auto',
+          'outbounds': ['hk'],
+        },
+        {'type': 'vless', 'tag': 'hk'},
+        {'type': 'direct', 'tag': 'direct'},
+        {'type': 'block', 'tag': 'block'},
+      ],
+      'route': {
+        'rules': [
+          {'clash_mode': 'Direct', 'outbound': 'direct'},
+          {'rule_set': 'cn', 'outbound': 'direct'},
+        ],
+        'final': 'Proxy',
+      },
+    };
+
+    test('keeps the profile and counts what it holds', () {
+      final merged = mergeSingBoxProfile(profile: jsonEncode(profile));
+
+      expect(jsonDecode(merged.json), profile);
+      expect(merged.counts, (groups: 2, proxies: 1, rules: 2));
+    });
+
+    test('merges objects and replaces arrays from the override', () {
+      final merged = mergeSingBoxProfile(
+        profile: jsonEncode(profile),
+        override: jsonEncode({
+          'log': {'level': 'debug'},
+          'route': {
+            'rules': [
+              {'ip_is_private': true, 'outbound': 'direct'},
+            ],
+          },
+        }),
+      );
+      final config = jsonDecode(merged.json) as Map<String, Object?>;
+
+      expect(config['log'], {'level': 'debug', 'timestamp': true});
+      expect(config['route'], {
+        'rules': [
+          {'ip_is_private': true, 'outbound': 'direct'},
+        ],
+        'final': 'Proxy',
+      });
+      expect(merged.counts.rules, 1);
+    });
+
+    test('a blank override changes nothing', () {
+      final merged = mergeSingBoxProfile(
+        profile: jsonEncode(profile),
+        override: '  ',
+      );
+
+      expect(jsonDecode(merged.json), profile);
+    });
+
+    test('rejects an override that is not a JSON object', () {
+      expect(
+        () => mergeSingBoxProfile(profile: '{}', override: '[1]'),
+        throwsA(_message('覆写的顶层必须是 JSON 对象')),
+      );
+      expect(
+        () => parseSingBoxOverride('{'),
+        throwsA(_message('覆写不是有效的 JSON')),
+      );
+    });
+
+    test('rejects a Clash profile', () {
+      expect(
+        () => mergeSingBoxProfile(profile: '{"proxy-groups": []}'),
+        throwsA(_message('不支持 Clash 配置')),
+      );
+    });
+  });
+
   test('newClashApiSecret is a random URL-safe token', () {
     final secret = newClashApiSecret(random: Random(1));
 

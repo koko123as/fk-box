@@ -1,0 +1,123 @@
+import 'package:flutter/services.dart';
+
+import 'android_bridge.dart';
+import 'desktop_runner.dart';
+
+/// Told when sing-box starts or stops without being asked to: the VPN service
+/// starting or stopping on Android, the process exiting on desktop. [reason]
+/// says why a run ended, when it ended on its own.
+typedef SingBoxRunningListener = void Function(bool running, String? reason);
+
+/// Runs sing-box on one platform for the sing-box backend.
+abstract interface class SingBoxEngine {
+  /// Android runs sing-box only while the VPN service runs, so it takes each
+  /// config as it comes; desktop runs it only while the app listens.
+  bool get followsVpnService;
+
+  /// Null when sing-box accepts [config], otherwise why it does not.
+  Future<String?> check(String config);
+
+  /// True once sing-box runs [config]. On Android it is false until the VPN
+  /// service opens its tunnel, which then starts sing-box with [config].
+  Future<bool> run(String config);
+
+  Future<void> stop();
+
+  set onRunning(SingBoxRunningListener? listener);
+}
+
+/// sing-box in the VPN service, through libbox: it takes the tunnel's file
+/// descriptor from the service, so it runs while the VPN does.
+final class AndroidSingBoxEngine implements SingBoxEngine {
+  final SingBoxAndroidBridge _bridge;
+
+  const AndroidSingBoxEngine([this._bridge = const SingBoxAndroidBridge()]);
+
+  @override
+  bool get followsVpnService => true;
+
+  @override
+  Future<String?> check(String config) async {
+    try {
+      return await _bridge.checkConfig(config);
+    } on PlatformException catch (error) {
+      return error.message ?? error.code;
+    }
+  }
+
+  @override
+  Future<bool> run(String config) async {
+    final status = await _bridge.start(config);
+    return status.running;
+  }
+
+  @override
+  Future<void> stop() async {
+    await _bridge.stop();
+  }
+
+  @override
+  set onRunning(SingBoxRunningListener? listener) {
+    _bridge.listen(
+      listener == null ? null : (status) => listener(status.running, null),
+    );
+  }
+}
+
+/// The bundled sing-box binary, run as a child process.
+final class DesktopSingBoxEngine implements SingBoxEngine {
+  final Future<SingBoxDesktopRunner> Function() _makeRunner;
+  Future<SingBoxDesktopRunner>? _runner;
+  SingBoxRunningListener? _listener;
+
+  DesktopSingBoxEngine(this._makeRunner);
+
+  Future<SingBoxDesktopRunner> get _ready async {
+    final runner = await (_runner ??= _makeRunner());
+    runner.onExit = _onExit;
+    return runner;
+  }
+
+  void _onExit(int exitCode) {
+    _listener?.call(false, 'sing-box 意外退出（退出码 $exitCode）');
+  }
+
+  @override
+  bool get followsVpnService => false;
+
+  @override
+  Future<String?> check(String config) async {
+    final runner = await _ready;
+    return runner.check(config);
+  }
+
+  @override
+  Future<bool> run(String config) async {
+    final runner = await _ready;
+    if (runner.isRunning) {
+      await runner.reload(config);
+    } else {
+      await runner.start(config);
+    }
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    final runner = _runner;
+    if (runner == null) return;
+    if (!await (await runner).stop()) {
+      throw const SingBoxStopException();
+    }
+  }
+
+  @override
+  set onRunning(SingBoxRunningListener? listener) => _listener = listener;
+}
+
+final class SingBoxStopException implements Exception {
+  const SingBoxStopException();
+
+  @override
+  String toString() => 'sing-box 未能停止';
+}
