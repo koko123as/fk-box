@@ -19,14 +19,11 @@ import com.season.box.common.toPendingIntent
 import com.season.box.service.R
 import com.season.box.service.ServiceConfig
 import com.season.box.service.idleSpeedText
-import com.season.box.service.speedTexts
 import com.season.box.service.models.NotificationParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -68,11 +65,8 @@ internal class NotificationModule(
                 emit(isScreenOn())
             }.collectLatest { screenOn ->
                 if (!screenOn) return@collectLatest
-                val params = ServiceConfig.notificationParams
-                params.map { it.onlyStatisticsProxy }
-                    .distinctUntilChanged()
-                    .flatMapLatest(::speedTexts)
-                    .combine(params) { speedText, current -> current.extended(speedText) }
+                ServiceConfig.notificationParams
+                    .map { it.extended(idleSpeedText) }
                     .distinctUntilChanged()
                     .collect(::update)
             }

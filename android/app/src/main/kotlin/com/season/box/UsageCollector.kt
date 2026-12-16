@@ -7,7 +7,6 @@ import android.content.IntentFilter
 import android.os.PowerManager
 import com.season.box.common.GlobalState
 import com.season.box.common.registerReceiverCompat
-import com.season.box.core.Core
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -63,13 +62,7 @@ internal class UsageCollector(
         val spool: UsageSpool by lazy {
             UsageSpool(
                 dir = File(GlobalState.application.noBackupFilesDir, "usage-spool"),
-                source = object : UsageSource {
-                    override fun take() = UsageBatch(Core.takeUsage(), System.currentTimeMillis())
-
-                    override fun ack(id: Long) = Core.ackUsage(id)
-
-                    override fun stop() = Core.stopUsage()
-                },
+                source = NoUsageSource,
             )
         }
 
@@ -98,4 +91,13 @@ internal class UsageCollector(
             }.map { power?.isInteractive ?: true }
         }
     }
+}
+
+/** sing-box reports no per-app usage, so every take comes back empty. */
+internal object NoUsageSource : UsageSource {
+    override fun take() = UsageBatch("""{"id":0}""", System.currentTimeMillis())
+
+    override fun ack(id: Long) = Unit
+
+    override fun stop() = Unit
 }

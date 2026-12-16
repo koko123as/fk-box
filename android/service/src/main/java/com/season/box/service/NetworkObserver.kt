@@ -13,8 +13,6 @@ import android.os.HandlerThread
 import android.system.OsConstants
 import androidx.core.content.getSystemService
 import com.season.box.common.GlobalState
-import com.season.box.core.Core
-import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
@@ -54,8 +52,7 @@ fun dialableAddresses(addresses: List<AssignedAddress>): Set<String> = addresses
         "${InetAddress.getByAddress(bytes).hostAddress}/$prefix"
     }
 
-// Outlives every service run: the Core also tests delays and updates providers
-// while stopped, and a `system` nameserver has no upstream until DNS arrives here.
+// Outlives every service run, so the physical network is known before a run opens.
 object NetworkObserver {
 
     private val networkInfos = ConcurrentHashMap<Network, NetworkInfo>()
@@ -65,8 +62,6 @@ object NetworkObserver {
     private val handler by lazy {
         Handler(HandlerThread("NetworkObserve").apply { start() }.looper)
     }
-    private var currentDnsList = listOf<String>()
-    private var currentNetwork: Network? = null
     private var started = false
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
 
@@ -159,36 +154,12 @@ object NetworkObserver {
     @Synchronized
     private fun updateDns() {
         val preferred = networkInfos.entries.minByOrNull(::networkPriority)
-        val dnsList = preferred
-            ?.value
-            ?.dnsList
-            .orEmpty()
-            .map { address -> address.asSocketAddressText(DNS_PORT) }
-            .distinct()
-        if (dnsList != currentDnsList) {
-            currentDnsList = dnsList
-            Core.updateDns(dnsList)
-        }
         val next = preferred?.let { PhysicalNetwork(it.key, it.value.addresses) }
         if (next != physical) {
             physical = next
             listeners.forEach { it() }
         }
-        val network = preferred?.key ?: return
-        // Sockets protected onto the network we left stay bound to it; closing
-        // them makes apps reconnect now instead of after a TCP timeout.
-        if (currentNetwork != null && currentNetwork != network) {
-            Core.resetNetwork()
-        }
-        currentNetwork = network
     }
 }
 
-private const val DNS_PORT = 53
 private const val DNS_UPDATE_DELAY_MILLIS = 200L
-
-private fun InetAddress.asSocketAddressText(port: Int): String = when (this) {
-    is Inet6Address -> "[$hostAddress]:$port"
-    is Inet4Address -> "$hostAddress:$port"
-    else -> error("Unsupported address type: ${javaClass.name}")
-}

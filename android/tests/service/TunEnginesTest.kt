@@ -3,8 +3,8 @@ package com.season.box.service
 import android.app.Service
 import com.season.box.service.models.VpnOptions
 import org.junit.After
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import android.net.VpnService as SystemVpnService
 
@@ -21,16 +21,16 @@ class TunEnginesTest {
     }
 
     @Test
-    fun concordCarriesTheRunWithNoEngineSelected() {
+    fun aBuildWithoutAnEngineRefusesTheRun() {
         TunEngines.selected = null
 
-        assertTrue(TunEngines.concordCarries)
+        assertThrows(IllegalStateException::class.java) { TunEngines.require() }
     }
 
     @Test
-    fun aSelectedEngineTakesTheRunFromConcord() {
+    fun theSelectedEngineCarriesTheRun() {
         TunEngines.selected = engine
 
-        assertFalse(TunEngines.concordCarries)
+        assertSame(engine, TunEngines.require())
     }
 }

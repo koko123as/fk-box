@@ -21,16 +21,6 @@ class ProxyService : Service(), ManagedService, RunResources {
         }
     }
 
-    override fun onLowMemory() {
-        lowCoreMemory()
-        super.onLowMemory()
-    }
-
-    override fun onTrimMemory(level: Int) {
-        trimCoreMemory(level)
-        super.onTrimMemory(level)
-    }
-
     inner class LocalBinder : Binder() {
         val service: ProxyService
             get() = this@ProxyService
@@ -55,6 +45,6 @@ class ProxyService : Service(), ManagedService, RunResources {
 
     override fun stopModules() = modules.stop()
 
-    /** Concord serves a proxy run without a tunnel; another engine runs as a proxy alone. */
+    /** The selected engine runs as a proxy alone, with no tunnel. */
     override fun openTunnel(options: VpnOptions): Tunnel? = TunEngines.selected?.openProxy(this, options)
 }

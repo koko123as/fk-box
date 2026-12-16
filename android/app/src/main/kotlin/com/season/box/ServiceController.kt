@@ -9,20 +9,15 @@ import android.os.IBinder
 import android.os.Looper
 import com.season.box.common.GlobalState
 import com.season.box.common.intent
-import com.season.box.core.Core
 import com.season.box.service.ManagedService
-import com.season.box.service.NetworkObserver
 import com.season.box.service.ProxyService
-import com.season.box.service.TunEngines
 import com.season.box.service.VpnService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import kotlin.coroutines.resume
 
 object ServiceController {
     internal val runner = ServiceRunner(
@@ -31,26 +26,13 @@ object ServiceController {
         onLost = ServiceState.machine::handleBindingLost,
     )
 
+    // sing-box takes its config from Dart and sets itself up as the tunnel opens.
+    @Suppress("UNUSED_PARAMETER", "RedundantSuspendModifier")
     suspend fun quickSetup(
         initParams: String,
         setupParams: String,
-    ): Result<String> {
-        // sing-box takes its config from Dart and sets itself up as the tunnel opens.
-        if (!TunEngines.concordCarries) return Result.success("")
-        return quickSetupConcord(initParams, setupParams)
-    }
-
-    private suspend fun quickSetupConcord(
-        initParams: String,
-        setupParams: String,
-    ): Result<String> = runCatching {
-        NetworkObserver.start()
-        suspendCancellableCoroutine { continuation ->
-            Core.quickSetup(initParams, setupParams, SystemCaStore::trusts) { result ->
-                continuation.resume(result)
-            }
-        }
-    }}
+    ): Result<String> = Result.success("")
+}
 
 private fun createAndroidServiceSystem(): ServiceSystem = object : ServiceSystem {
     override suspend fun bind(mode: ServiceMode, onLost: (String) -> Unit): ServiceBinding {
@@ -70,12 +52,10 @@ private fun createAndroidServiceSystem(): ServiceSystem = object : ServiceSystem
         }
     }
 
-    override fun startListener(): Result<Unit> =
-        if (TunEngines.concordCarries) Core.startListener() else Result.success(Unit)
+    // The engine listens once its tunnel or proxy opens.
+    override fun startListener(): Result<Unit> = Result.success(Unit)
 
-    override fun stopListener() {
-        if (TunEngines.concordCarries) Core.stopListener()
-    }
+    override fun stopListener() = Unit
 }
 
 private class ManagedServiceBinding(

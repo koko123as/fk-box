@@ -4,7 +4,6 @@ import com.season.box.common.AccessControlMode
 import com.season.box.common.BroadcastAction
 import com.season.box.common.RunId
 import com.season.box.common.extras
-import com.season.box.core.CoreCallException
 import com.season.box.models.SharedState
 import com.season.box.plugins.ServiceChannel
 import com.season.box.plugins.VpnConsent
@@ -1562,7 +1561,7 @@ class ServiceStateMachineTest {
     fun `a switch the spool cannot carry out is answered as a usage failure`() = runTest {
         val host = FakeHost(backgroundScope)
         val wire = usageChannel(host)
-        host.source.onTake = { throw CoreCallException("unavailable", "the core did not answer") }
+        host.source.onTake = { throw CoreUnavailable("the core did not answer") }
 
         val failure = runCatching { wire.call("setUsageRecording", true).await() }.exceptionOrNull()
 
@@ -1611,7 +1610,7 @@ class ServiceStateMachineTest {
         assertTrue(taking.await(10, TimeUnit.SECONDS))
         host.source.onStop = {
             host.source.onStop = {}
-            throw CoreCallException("unavailable", "the core did not answer")
+            throw CoreUnavailable("the core did not answer")
         }
 
         val off = wire.call("setUsageRecording", false)
@@ -1619,7 +1618,7 @@ class ServiceStateMachineTest {
         step.join(10_000)
         val failure = runCatching { off.await() }.exceptionOrNull()
 
-        assertTrue(stepFailure is CoreCallException)
+        assertTrue(stepFailure is CoreUnavailable)
         assertEquals("USAGE_SPOOL", (failure as FlutterException).code)
         assertEquals(2, host.source.stops)
     }
@@ -1632,7 +1631,7 @@ class ServiceStateMachineTest {
         host.spool.collect()
         host.source.onStop = {
             host.source.onStop = {}
-            throw CoreCallException("unavailable", "the core did not answer")
+            throw CoreUnavailable("the core did not answer")
         }
 
         val failure = runCatching { wire.call("setUsageRecording", false).await() }.exceptionOrNull()
@@ -1692,7 +1691,7 @@ class ServiceStateMachineTest {
         host.spool.collect()
         host.source.onStop = {
             host.source.onStop = {}
-            throw CoreCallException("unavailable", "the core did not answer")
+            throw CoreUnavailable("the core did not answer")
         }
 
         val failure = runCatching { wire.call("clearUsage", null).await() }.exceptionOrNull()

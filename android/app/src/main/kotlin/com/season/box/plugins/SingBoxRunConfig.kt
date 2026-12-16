@@ -10,7 +10,7 @@ import com.season.box.service.models.VpnOptions
 
 /**
  * The config one sing-box run takes from the one Dart sent, as that run's [VpnOptions] set it. With the
- * VPN on, the TUN takes only, or spares, the apps access control lists, as Concord's TUN did; with it
+ * VPN on, the TUN takes only, or spares, the apps access control lists, as the VPN service's own TUN did; with it
  * off, sing-box runs as a proxy alone: no TUN, and a mixed inbound on the proxy port if the config has
  * no proxy inbound of its own.
  */

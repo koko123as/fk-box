@@ -1,9 +1,5 @@
 package com.season.box
 
-import com.season.box.core.CoreCallException
-import com.season.box.core.CoreClient
-import com.season.box.core.FrameReceiver
-import com.season.box.core.FrameTransport
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,20 +30,12 @@ private fun batch(id: Long, vararg entries: String) = """{"id":$id,"entries":[${
 private fun entry(host: String, up: Long, down: Long, slot: Long = 0) =
     """{"slot":$slot,"app":"app","domain":"$host","host":"$host","node":"node","direct":false,"up":$up,"down":$down}"""
 
+/** What a failed core call throws, for the spool to carry through. */
+internal class CoreUnavailable(message: String) : Exception(message)
+
 internal data class Kept(val file: String, val batch: String)
 
 internal fun UsageSpool.head(): Kept? = kept().firstOrNull()?.let { Kept(it, read(it)) }
-
-private class Transport(
-    private val open: () -> Long,
-    private val send: Boolean = true,
-) : FrameTransport {
-    override fun open(receiver: FrameReceiver) = open()
-
-    override fun send(session: Long, frame: ByteArray) = send
-
-    override fun close(session: Long) = Unit
-}
 
 internal class FakeSource(vararg batches: Long) : UsageSource {
     val waiting = batches.toMutableList()
@@ -210,10 +198,10 @@ class UsageSpoolTest {
         val source = FakeSource()
         val spool = spool(source)
         spool.collect()
-        source.onTake = { throw CoreCallException("unavailable", "the core did not answer") }
+        source.onTake = { throw CoreUnavailable("the core did not answer") }
         spool.accept(false)
 
-        assertThrows(CoreCallException::class.java) { spool.collect() }
+        assertThrows(CoreUnavailable::class.java) { spool.collect() }
 
         assertEquals(1, source.stops)
         source.onTake = {}
@@ -426,12 +414,12 @@ class UsageSpoolTest {
         val spool = UsageSpool(dir, source)
         source.onTake = {
             source.onTake = {}
-            throw CoreCallException("unavailable", "the core did not answer")
+            throw CoreUnavailable("the core did not answer")
         }
         val on = spool.accept(true)
         val off = spool.accept(false)
 
-        assertThrows(CoreCallException::class.java) { spool.collect() }
+        assertThrows(CoreUnavailable::class.java) { spool.collect() }
         assertTrue(on.isCancelled)
         assertTrue(off.isCancelled)
         spool.collect()
@@ -448,11 +436,11 @@ class UsageSpoolTest {
         spool.collect()
         source.onStop = {
             source.onStop = {}
-            throw CoreCallException("unavailable", "the core did not answer")
+            throw CoreUnavailable("the core did not answer")
         }
         spool.accept(false)
 
-        assertThrows(CoreCallException::class.java) { spool.collect() }
+        assertThrows(CoreUnavailable::class.java) { spool.collect() }
         spool.collect()
 
         assertEquals(2, source.stops)
@@ -464,7 +452,7 @@ class UsageSpoolTest {
         val spool = spool(source)
         spool.collect()
         var failing = true
-        source.onStop = { if (failing) throw CoreCallException("unavailable", "the core did not answer") }
+        source.onStop = { if (failing) throw CoreUnavailable("the core did not answer") }
         val answers = (0 until flips).map { flip ->
             spool.accept(flip % 2 == 1).also { runCatching { spool.applySwitches() } }
         }
@@ -494,7 +482,7 @@ class UsageSpoolTest {
         val spool = spool(source)
         spool.collect()
         var failing = true
-        source.onStop = { if (failing) throw CoreCallException("unavailable", "the core did not answer") }
+        source.onStop = { if (failing) throw CoreUnavailable("the core did not answer") }
         spool.accept(false)
         runCatching { spool.applySwitches() }
         spool.accept(true)
@@ -515,7 +503,7 @@ class UsageSpoolTest {
         val spool = UsageSpool(dir, source)
         source.onTake = {
             source.onTake = {}
-            throw CoreCallException("unavailable", "the core did not answer")
+            throw CoreUnavailable("the core did not answer")
         }
         spool.accept(true)
         runCatching { spool.applySwitches() }
@@ -893,40 +881,15 @@ class UsageSpoolTest {
     }
 
     @Test
-    fun `a clear without a stop deletes the files only where the Core is known not to run`() {
-        fun cleared(transport: FrameTransport): Boolean {
-            val source = FakeSource(7)
-            val spool = spool(source)
-            spool.collect()
-            val client = CoreClient(transport)
-            val stopping = object : UsageSource by source {
-                override fun stop() = client.callIfRunning("usage.stop")
-            }
-            return try {
-                UsageSpool(dir, stopping).clear()
-                !dir.exists()
-            } catch (error: CoreCallException) {
-                assertEquals("unavailable", error.kind)
-                assertEquals(batch(7), spool.head()?.batch)
-                false
-            }
-        }
-
-        assertTrue(cleared(Transport(open = { 0 })))
-        assertFalse(cleared(Transport(open = { throw IllegalStateException("no reference to the receiver") })))
-        assertFalse(cleared(Transport(open = { 1 }, send = false)))
-    }
-
-    @Test
     fun `a clear whose stop met a failed session removes nothing`() {
         val source = FakeSource(7)
         val spool = spool(source)
         spool.collect()
         val failing = object : UsageSource by source {
-            override fun stop() = throw CoreCallException("unavailable", "the core did not greet: timed out")
+            override fun stop() = throw CoreUnavailable("the core did not greet: timed out")
         }
 
-        assertThrows(CoreCallException::class.java) { UsageSpool(dir, failing).clear() }
+        assertThrows(CoreUnavailable::class.java) { UsageSpool(dir, failing).clear() }
 
         assertEquals(batch(7), spool.head()?.batch)
     }
