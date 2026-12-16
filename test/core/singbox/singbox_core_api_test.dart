@@ -144,9 +144,8 @@ void main() {
 
   test('attach and detach drive the engine status', () async {
     final states = <EngineState>[];
-    final watching = api.watchEngineStatus().listen(
-      (status) => states.add(status.state),
-    );
+    final stream = api.watchEngineStatus().map((status) => status.state);
+    final watching = stream.listen(states.add);
     await eventually(() => states.isNotEmpty);
 
     api.attach(config());
@@ -166,9 +165,8 @@ void main() {
   test('the listing maps groups and follows a pick', () async {
     api.attach(config());
     final listings = <ProxyGroupsDto>[];
-    final watching = api.watchProxies().listen(
-      (update) => listings.add((update as ProxiesReset).groups),
-    );
+    final stream = api.watchProxies().map((u) => (u as ProxiesReset).groups);
+    final watching = stream.listen(listings.add);
     await eventually(() => listings.isNotEmpty);
 
     final first = listings.single;
@@ -177,11 +175,8 @@ void main() {
     expect(first.groups.first.testUrl, 'https://cp.cloudflare.com');
     expect(first.groups.last.type, 'select');
     expect(first.groups.last.now, 'auto');
-    expect({for (final node in first.nodes) node.name: node.type}, {
-      'direct': 'direct',
-      'hk': 'ss',
-      'jp': 'vless',
-    });
+    final types = {for (final node in first.nodes) node.name: node.type};
+    expect(types, {'direct': 'direct', 'hk': 'ss', 'jp': 'vless'});
 
     final result = await api.selectProxy('Proxy', 'jp');
     await eventually(() => listings.length == 2);
