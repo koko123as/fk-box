@@ -4,10 +4,16 @@ import 'package:mew_box/core/singbox/run_feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _Client {
+  static final made = <_Client>[];
+
   final String name;
   final feed = StreamController<String>();
 
-  _Client(this.name);
+  _Client(this.name) {
+    made.add(this);
+  }
+
+  Future<void> close() => feed.close();
 }
 
 void main() {
@@ -21,7 +27,13 @@ void main() {
     opened = [];
   });
 
-  tearDown(() => changes.close());
+  tearDown(() async {
+    await changes.close();
+    for (final client in _Client.made) {
+      await client.close();
+    }
+    _Client.made.clear();
+  });
 
   Stream<String> follow({String Function()? stopped}) => followRuns(
     changes: changes.stream,

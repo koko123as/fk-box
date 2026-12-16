@@ -28,11 +28,8 @@ Stream<T> followRuns<C extends Object, T>({
       if (wasRunning && stopped != null) controller.add(stopped());
       return;
     }
-    final next = open(
-      client,
-    ).listen(controller.add, onError: controller.addError);
-    if (controller.isPaused) next.pause();
-    feed = next;
+    feed = open(client).listen(controller.add, onError: controller.addError);
+    if (controller.isPaused) feed?.pause();
   }
 
   controller = StreamController<T>(

@@ -15,8 +15,16 @@ import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 
-ProviderContainer _container({List<Override> overrides = const []}) {
-  final container = ProviderContainer(overrides: overrides);
+ProviderContainer _container({
+  CoreFeatures? features,
+  List<String>? clashModes,
+}) {
+  final container = ProviderContainer(
+    overrides: [
+      if (features != null) coreFeaturesProvider.overrideWithValue(features),
+      if (clashModes != null) clashModesProvider.overrideWithValue(clashModes),
+    ],
+  );
   addTearDown(container.dispose);
   return container;
 }
@@ -38,20 +46,16 @@ void main() {
 
   test('Concord offers every mode whatever the profile names', () {
     final container = _container(
-      overrides: [
-        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
-        clashModesProvider.overrideWithValue(const []),
-      ],
+      features: CoreFeatures.concord,
+      clashModes: const [],
     );
     expect(container.read(outboundModesProvider), Mode.values);
   });
 
   test('sing-box offers only the modes the profile names', () {
     final container = _container(
-      overrides: [
-        coreFeaturesProvider.overrideWithValue(CoreFeatures.singBox),
-        clashModesProvider.overrideWithValue(const ['global']),
-      ],
+      features: CoreFeatures.singBox,
+      clashModes: const ['global'],
     );
     expect(container.read(outboundModesProvider), [Mode.global]);
   });
