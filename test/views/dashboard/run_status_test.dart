@@ -97,6 +97,7 @@ void main() {
   }) => ProviderContainer(
     overrides: [
       initProvider.overrideWithBuild((_, _) => true),
+      clashModesProvider.overrideWithValue(const ['rule', 'global', 'direct']),
       if (connected)
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
       runTimeProvider.overrideWithBuild((_, _) => runTime),

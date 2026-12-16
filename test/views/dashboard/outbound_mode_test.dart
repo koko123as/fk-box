@@ -17,6 +17,8 @@ import '../../helpers/test_profiles.dart';
 import 'package:prism_ui/prism_ui.dart';
 import '../../helpers/host_scaffold.dart';
 
+const _allModes = ['rule', 'global', 'direct'];
+
 void main() {
   late ProviderContainer container;
 
@@ -25,12 +27,25 @@ void main() {
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
         currentProfileProvider.overrideWithValue(Profile.normal(label: 'p')),
+        clashModesProvider.overrideWithValue(_allModes),
       ],
     );
     globalState.container = container;
   });
 
   tearDown(() => container.dispose());
+
+  void useModes(List<String> clashModes) {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        currentProfileProvider.overrideWithValue(Profile.normal(label: 'p')),
+        clashModesProvider.overrideWithValue(clashModes),
+      ],
+    );
+    globalState.container = container;
+  }
 
   Future<void> pump(
     WidgetTester tester,
@@ -89,6 +104,27 @@ void main() {
         find.descendant(of: buttonOf(mode), matching: find.byGlyph(glyph)),
         findsOneWidget,
       );
+    }
+  });
+
+  testWidgets('the card offers only the modes the profile names', (
+    tester,
+  ) async {
+    useModes(const ['Direct', 'Rule']);
+    await pump(tester, const OutboundModeCard());
+
+    expect(find.text(Mode.rule.label), findsOneWidget);
+    expect(find.text(Mode.direct.label), findsOneWidget);
+    expect(find.text(Mode.global.label), findsNothing);
+  });
+
+  testWidgets('a profile that names no mode hides the switch', (tester) async {
+    useModes(const []);
+    await pump(tester, const OutboundModeCard());
+
+    expect(tester.getSize(find.byType(OutboundModeCard)), Size.zero);
+    for (final mode in Mode.values) {
+      expect(find.text(mode.label), findsNothing);
     }
   });
 

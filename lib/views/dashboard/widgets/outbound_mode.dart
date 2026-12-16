@@ -58,6 +58,8 @@ class OutboundModeCard extends ConsumerWidget {
     final tone = DashboardColors.of(context).tone;
     final style = AppTextStyle.footnote.of(context, emphasized: true);
     final noProfile = _hasNoProfile(ref);
+    final modes = ref.watch(outboundModesProvider);
+    if (!noProfile && modes.isEmpty) return const SizedBox.shrink();
     return DashboardCard(
       semanticLabel: context.appLocalizations.outboundMode,
       child: Column(
@@ -78,12 +80,12 @@ class OutboundModeCard extends ConsumerWidget {
           else
             ConnectedButtonGroup(
               children: [
-                for (final (index, item) in Mode.values.indexed)
+                for (final (index, item) in modes.indexed)
                   Expanded(
                     child: ConnectedButton(
                       selected: item == mode,
                       first: index == 0,
-                      last: index == Mode.values.length - 1,
+                      last: index == modes.length - 1,
                       outer: _outer,
                       inner: 12,
                       background: tone,
@@ -136,6 +138,8 @@ class OutboundModeBar extends ConsumerWidget {
     final outer = dashboardCardRadius(density) - _inset;
     final style = AppTextStyle.subheadline.of(context, emphasized: true);
     final noProfile = _hasNoProfile(ref);
+    final modes = ref.watch(outboundModesProvider);
+    if (!noProfile && modes.isEmpty) return const SizedBox.shrink();
     return DashboardCard(
       semanticLabel: appLocalizations.outboundMode,
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -171,12 +175,12 @@ class OutboundModeBar extends ConsumerWidget {
                   : ConnectedButtonGroup(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (index, item) in Mode.values.indexed)
+                        for (final (index, item) in modes.indexed)
                           Expanded(
                             child: ConnectedButton(
                               selected: item == mode,
                               first: index == 0,
-                              last: index == Mode.values.length - 1,
+                              last: index == modes.length - 1,
                               outer: outer,
                               inner: 10,
                               background: DashboardColors.of(context).tone,

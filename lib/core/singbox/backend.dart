@@ -63,6 +63,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   final Future<void> Function()? _prepare;
   final SingBoxReadyCheck _ready;
   final _crashes = StreamController<String>.broadcast();
+  final _modes = StreamController<List<String>>.broadcast();
   Future<void> _last = Future<void>.value();
   Future<CoreLifecycleResult>? _closing;
   int _revision = 0;
@@ -95,6 +96,13 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
 
   /// The config sing-box runs, or runs once the app listens.
   SingBoxConfig? get config => _config;
+
+  /// The `clash_mode` values the applied profile's rules match, which are the
+  /// modes the app can switch between; none with no profile.
+  List<String> get clashModes => _config?.clashModes ?? const [];
+
+  /// Fires with [clashModes] each time a profile is applied or dropped.
+  Stream<List<String>> get clashModesChanged => _modes.stream;
 
   bool get _closed => _closing != null;
 
@@ -156,6 +164,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
       });
     } finally {
       await _crashes.close();
+      await _modes.close();
     }
   }
 
@@ -177,13 +186,13 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   Future<void> applyProfile(String? profilePath) => _serial(() async {
     final text = await _readText(profilePath ?? await _runConfigPath());
     if (text.trim().isEmpty) {
-      _config = null;
+      _setConfig(null);
       await _halt();
       return;
     }
     final injection = _injected ??= await _injection();
     final config = buildSingBoxConfig(profile: text, injection: injection);
-    _config = config;
+    _setConfig(config);
     if (_engine.followsVpnService || _listening) await _run(config);
   });
 
@@ -197,6 +206,11 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
     } on MessageException catch (error) {
       return [IssueInfo(message: error.message)];
     }
+  }
+
+  void _setConfig(SingBoxConfig? config) {
+    _config = config;
+    if (!_modes.isClosed) _modes.add(clashModes);
   }
 
   Future<void> _run(SingBoxConfig config) async {

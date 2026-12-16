@@ -1,11 +1,26 @@
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/typography.dart';
 
 const proxyGridSpacing = 8.0;
+
+/// What the proxies page shows with no group: sing-box lists groups only
+/// while it runs, so with the core stopped the page is idle, not empty.
+NullStatus proxiesNullStatus(BuildContext context, WidgetRef ref) {
+  final appLocalizations = context.appLocalizations;
+  return NullStatus(
+    illustration: NullStatusIllustration.proxies,
+    label: ref.watch(coreIdleProvider)
+        ? appLocalizations.memoryCoreNotRunning
+        : appLocalizations.nullTip(appLocalizations.proxies),
+  );
+}
 
 int getGroupColumns(ViewMode mode, double width, double gap) {
   const minWidth = 360.0;

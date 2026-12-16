@@ -57,12 +57,14 @@ class CommonAction extends _$CommonAction {
         );
   }
 
+  /// The next mode the switch offers, from the first if the current one is
+  /// not among them; nothing when it offers none.
   void updateMode() {
+    final modes = ref.read(outboundModesProvider);
+    if (modes.isEmpty) return;
     ref.read(patchClashConfigProvider.notifier).update((state) {
-      final index = Mode.values.indexWhere((item) => item == state.mode);
-      if (index == -1) return state;
-      final nextIndex = index + 1 > Mode.values.length - 1 ? 0 : index + 1;
-      return state.copyWith(mode: Mode.values[nextIndex]);
+      final index = modes.indexOf(state.mode);
+      return state.copyWith(mode: modes[(index + 1) % modes.length]);
     });
   }
 
