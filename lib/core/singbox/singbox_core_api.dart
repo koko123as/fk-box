@@ -57,6 +57,20 @@ final class _Running {
   );
 }
 
+/// What runs sing-box for [SingBoxCoreApi]: the Clash API reaches a running
+/// sing-box, while starting it, giving it a profile and checking a profile go
+/// through the Android bridge or the desktop runner.
+abstract interface class SingBoxEngineHost {
+  Future<void> startEngine();
+
+  Future<void> stopEngine();
+
+  /// Null [profilePath] is the config file the app writes for a run.
+  Future<void> applyProfile(String? profilePath);
+
+  Future<List<IssueInfo>> validateProfile(String profilePath);
+}
+
 final class _ProxiesListing extends ProxiesReset {
   @override
   final ProxyGroupsDto groups;
@@ -79,6 +93,10 @@ final class SingBoxCoreApi implements CoreApi {
   final _proxiesChanged = StreamController<void>.broadcast();
   final _ids = ConnectionIds();
   _Running? _running;
+
+  /// Set by the backend that runs sing-box; with none, what needs it fails as
+  /// unsupported.
+  SingBoxEngineHost? host;
   int _seq = 0;
   int? _mixedPort;
   ({int up, int down}) _trafficBase = (up: 0, down: 0);
@@ -194,10 +212,17 @@ final class SingBoxCoreApi implements CoreApi {
 
   /// sing-box runs through the Android bridge or the desktop runner.
   @override
-  Future<void> startEngine() async => throw _unsupported('经 Clash API 启动');
+  Future<void> startEngine() async {
+    await _host('启动').startEngine();
+  }
 
   @override
-  Future<void> stopEngine() async => throw _unsupported('经 Clash API 停止');
+  Future<void> stopEngine() async {
+    await _host('停止').stopEngine();
+  }
+
+  SingBoxEngineHost _host(String what) =>
+      host ?? (throw _unsupported('经 Clash API $what'));
 
   @override
   Future<List<WarningInfo>> applyConfig({
@@ -207,7 +232,10 @@ final class SingBoxCoreApi implements CoreApi {
     required CoreOptionsArg options,
     JsonMap? host,
     int? generation,
-  }) async => throw _unsupported('经 Clash API 应用配置');
+  }) async {
+    await _host('应用配置').applyProfile(profilePath);
+    return const [];
+  }
 
   /// Only the mode changes live, and only to a `clash_mode` the config's
   /// rules match; the rest takes a new config and a reload.
@@ -264,7 +292,7 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<List<IssueInfo>> validateConfig(String profilePath) async =>
-      throw _unsupported('经 Clash API 校验配置');
+      _host('校验配置').validateProfile(profilePath);
 
   @override
   Future<TextOutput> decryptConfig(

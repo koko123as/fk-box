@@ -152,14 +152,27 @@ void main() {
     expect(await subject.stop(), isFalse);
   });
 
-  test('a process that exits on its own is forgotten', () async {
-    final subject = runner();
+  test('a process that exits on its own is forgotten and reported', () async {
+    final exits = <int>[];
+    final subject = runner()..onExit = exits.add;
     await subject.start('{}');
 
     processes.single.exit(1);
     await pumpEventQueue();
 
     expect(subject.isRunning, isFalse);
+    expect(exits, [1]);
+  });
+
+  test('a process stopped on request is not reported as an exit', () async {
+    final exits = <int>[];
+    final subject = runner()..onExit = exits.add;
+    await subject.start('{}');
+
+    await subject.stop();
+    await pumpEventQueue();
+
+    expect(exits, isEmpty);
   });
 }
 

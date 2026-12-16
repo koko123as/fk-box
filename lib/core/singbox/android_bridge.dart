@@ -46,6 +46,21 @@ final class SingBoxAndroidBridge {
 
   Future<SingBoxStatus> status() => _call('status');
 
+  /// Hands [onStatus] the status each time the VPN service starts or stops
+  /// sing-box. A later listener replaces this one; null removes it.
+  void listen(void Function(SingBoxStatus status)? onStatus) {
+    if (onStatus == null) {
+      _channel.setMethodCallHandler(null);
+      return;
+    }
+    _channel.setMethodCallHandler((call) async {
+      final arguments = call.arguments;
+      if (call.method == 'status' && arguments is Map<Object?, Object?>) {
+        onStatus(SingBoxStatus.fromMap(arguments));
+      }
+    });
+  }
+
   Future<SingBoxStatus> _call(String method, [String? config]) async {
     try {
       final result = await _channel.invokeMapMethod<Object?, Object?>(
