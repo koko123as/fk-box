@@ -17,6 +17,8 @@ import 'package:mew_box/common/mitm_module_file.dart';
 import 'package:mew_box/common/release_asset.dart';
 import 'package:mew_box/core/api/core_client.dart' show coreOffloadBytes;
 import 'package:mew_box/core/core.dart';
+import 'package:mew_box/core/singbox/config.dart'
+    show mergeSingBoxProfile, parseSingBoxOverride;
 import 'package:mew_box/database/database.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/enum/enum.dart';

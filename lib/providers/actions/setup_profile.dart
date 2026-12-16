@@ -23,6 +23,7 @@ class _SetupProfileBuilder {
     required ConfigInputs inputs,
   }) async {
     final core = _core();
+    if (core.isSingBox) return _buildSingBox(setupState);
     final profileId = setupState.profileId;
     final defaultUA = globalState.packageInfo.ua;
     final isCustom = setupState.profileType == ProfileType.custom;
@@ -124,6 +125,39 @@ class _SetupProfileBuilder {
           ? null
           : SetupBase(path: profileBase.path, overlay: res.overlay ?? const {}),
       ignoredInbounds: ignoredInbounds,
+    );
+  }
+
+  /// sing-box runs the profile's own JSON with its override merged on; the
+  /// Clash-side settings, scripts and added rules do not apply to it.
+  Future<BuiltProfile> _buildSingBox(SetupState setupState) async {
+    final profileId = setupState.profileId;
+    if (profileId == null) {
+      return (
+        yaml: '',
+        via: null,
+        md5: ''.toMd5(),
+        counts: (groups: 0, proxies: 0, rules: 0),
+        base: null,
+        ignoredInbounds: 0,
+      );
+    }
+    if (setupState.profileType == ProfileType.custom) {
+      throw const MessageException('sing-box 内核暂不支持自定义配置');
+    }
+    final profile = File(await appPath.getProfilePath('$profileId'));
+    final override = File(await appPath.getSingBoxOverridePath(profileId));
+    final merged = mergeSingBoxProfile(
+      profile: await profile.readAsString(),
+      override: await override.exists() ? await override.readAsString() : null,
+    );
+    return (
+      yaml: merged.json,
+      via: null,
+      md5: merged.json.toMd5(),
+      counts: merged.counts,
+      base: null,
+      ignoredInbounds: 0,
     );
   }
 
