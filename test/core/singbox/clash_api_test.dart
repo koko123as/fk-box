@@ -140,7 +140,6 @@ void main() {
     abort.complete();
 
     await expectLater(delay, _failsWith('cancelled'));
-    held.complete();
   });
 
   test('group delay reads each member that answered', () async {
