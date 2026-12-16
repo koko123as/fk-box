@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
 
 import 'helper_client.dart';
 import 'model.dart';

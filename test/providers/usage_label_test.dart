@@ -1,4 +1,4 @@
-import 'package:season_cat/providers/usage.dart';
+import 'package:mew_box/providers/usage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

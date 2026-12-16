@@ -1,6 +1,6 @@
-id=seasoncat_mitm_ca
-name=SeasonCat MITM CA
+id=mewbox_mitm_ca
+name=MewBox MITM CA
 version=1
 versionCode=1
-author=SeasonCat
-description=Adds SeasonCat's MITM certificate to the system's trusted CAs.
+author=MewBox
+description=Adds MewBox's MITM certificate to the system's trusted CAs.

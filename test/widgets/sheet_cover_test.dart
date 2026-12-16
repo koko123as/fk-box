@@ -1,6 +1,6 @@
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/common/path.dart';
+import 'package:mew_box/common/path.dart';
 
 /// Resolves every directory [appPath] hands out to [root], the system
 /// temporary directory to [temp] when given.

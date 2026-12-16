@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/database/database.dart' as db;
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/database/database.dart' as db;
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/widgets.dart' show Locale, debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -51,8 +51,8 @@ void main() {
   setUpAll(() {
     loadAppLocalizations(const Locale('en'));
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
-      packageName: 'com.season.cat',
+      appName: 'MewBox',
+      packageName: 'com.season.box',
       version: '1.0.0',
       buildNumber: '1',
     );

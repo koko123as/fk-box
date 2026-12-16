@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/helper_client.dart';
-import 'package:season_cat/core/desktop/launch_policy.dart';
-import 'package:season_cat/core/desktop/model.dart';
+import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/launch_policy.dart';
+import 'package:mew_box/core/desktop/model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -38,7 +38,7 @@ void main() {
   });
 
   test('reads the OS error from a direct launch failure', () {
-    const error = ProcessException('SeasonCatCore.exe', [], 'refused', 225);
+    const error = ProcessException('MewBoxCore.exe', [], 'refused', 225);
 
     expect(launchOsError(error), 225);
     expect(isPolicyBlockedLaunch(error), isTrue);
@@ -49,7 +49,7 @@ void main() {
       code: 'start_failed',
       phase: DesktopCorePhase.starting,
       revision: 1,
-      cause: ProcessException('SeasonCatCore.exe', [], 'refused', 577),
+      cause: ProcessException('MewBoxCore.exe', [], 'refused', 577),
     );
 
     expect(launchOsError(failure), 577);
@@ -59,7 +59,7 @@ void main() {
   test('a missing file or a plain crash is not a policy block', () {
     expect(
       isPolicyBlockedLaunch(
-        const ProcessException('SeasonCatCore.exe', [], 'not found', 2),
+        const ProcessException('MewBoxCore.exe', [], 'not found', 2),
       ),
       isFalse,
     );

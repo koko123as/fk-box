@@ -1,8 +1,8 @@
 import 'dart:math';
 import 'dart:ui' show Size;
 
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 
 import 'constant.dart';

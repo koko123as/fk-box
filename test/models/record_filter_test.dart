@@ -1,5 +1,5 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 
 typedef _Item = ({String id, String network, String app});

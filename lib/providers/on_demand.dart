@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/plugins/battery.dart';
-import 'package:season_cat/plugins/wifi_ssid.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/plugins/battery.dart';
+import 'package:mew_box/plugins/wifi_ssid.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

@@ -1,9 +1,9 @@
-import 'package:season_cat/core/api/dto.dart';
-import 'package:season_cat/core/api/errors.dart';
-import 'package:season_cat/core/api/mapping.dart';
-import 'package:season_cat/core/api/model_api.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/core/api/errors.dart';
+import 'package:mew_box/core/api/mapping.dart';
+import 'package:mew_box/core/api/model_api.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

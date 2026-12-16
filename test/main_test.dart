@@ -1,11 +1,11 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/main.dart';
-import 'package:season_cat/pages/error.dart';
-import 'package:season_cat/pages/home.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/dashboard/dashboard.dart';
-import 'package:season_cat/views/navigation.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/main.dart';
+import 'package:mew_box/pages/error.dart';
+import 'package:mew_box/pages/home.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/dashboard/dashboard.dart';
+import 'package:mew_box/views/navigation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +23,7 @@ void main() {
     addTearDown(() => debugPrint = original);
     final error = StateError('boot failed');
     final stack = StackTrace.fromString(
-      '#0 boot (package:season_cat/main.dart:1)',
+      '#0 boot (package:mew_box/main.dart:1)',
     );
 
     final app = initFailureApp(error, stack);
@@ -32,7 +32,7 @@ void main() {
     expect(printed, [
       allOf(
         startsWith('[APP] Startup failed: $error'),
-        contains('package:season_cat/main.dart:1'),
+        contains('package:mew_box/main.dart:1'),
       ),
     ]);
   });

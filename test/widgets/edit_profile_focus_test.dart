@@ -4,15 +4,15 @@ import 'dart:io';
 
 import 'package:code_forge/code_forge.dart' show CodeForgeControllerEditing;
 import 'package:file_picker/file_picker.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/pages/editor.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/profiles/edit.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/pages/editor.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/profiles/edit.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -261,8 +261,8 @@ void main() {
       addTearDown(() => home.deleteSync(recursive: true));
       await useAppPaths(home);
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
-        packageName: 'com.season.cat',
+        appName: 'MewBox',
+        packageName: 'com.season.box',
         version: '1.0.0',
         buildNumber: '1',
       );

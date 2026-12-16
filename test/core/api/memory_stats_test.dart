@@ -1,5 +1,5 @@
-import 'package:season_cat/core/api/dto.dart';
-import 'package:season_cat/core/api/mapping.dart';
+import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/core/api/mapping.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

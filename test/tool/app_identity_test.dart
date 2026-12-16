@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/common/constant.dart';
+import 'package:mew_box/common/constant.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -10,7 +10,7 @@ YamlMap _yaml(String path) => loadYaml(_read(path)) as YamlMap;
 
 void main() {
   test('the app keeps its name', () {
-    expect(appName, 'SeasonCat');
+    expect(appName, 'MewBox');
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
     expect(
       installer['display_name'],
@@ -45,7 +45,7 @@ void main() {
 
   test('Windows names the installer, folders and data directory', () {
     const companyDirectory = 'com.season';
-    const productDirectory = 'cat';
+    const productDirectory = 'box';
     const binary = appName;
     expect(
       _read('windows/CMakeLists.txt'),
@@ -117,7 +117,7 @@ void main() {
     expect(gradle, contains('namespace = "$packageName"'));
     expect(
       gradle,
-      contains('applicationId = "season.us.ci.cat"'),
+      contains('applicationId = "season.us.ci.box"'),
       reason: 'installed copies upgrade in place only under the same id',
     );
   });

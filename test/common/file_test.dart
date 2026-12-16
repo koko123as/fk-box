@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
+import 'package:mew_box/common/common.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 

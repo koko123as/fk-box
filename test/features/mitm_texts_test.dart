@@ -1,6 +1,6 @@
-import 'package:season_cat/features/connection/mitm_texts.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/features/connection/mitm_texts.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

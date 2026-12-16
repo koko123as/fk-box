@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/common/exception.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/l10n/l10n.dart';
 
 import 'api/errors.dart';
 import 'desktop/launch_policy.dart';

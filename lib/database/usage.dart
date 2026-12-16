@@ -3,9 +3,9 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/models/usage_period.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/models/usage_period.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' show basename;
 

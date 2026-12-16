@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/core_manifest.dart';
+import 'package:mew_box/core/desktop/core_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late Directory directory;
 
   setUp(() {
-    directory = Directory.systemTemp.createTempSync('seasoncat_manifest_test_');
+    directory = Directory.systemTemp.createTempSync('mewbox_manifest_test_');
   });
 
   tearDown(() {

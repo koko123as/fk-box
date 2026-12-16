@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/process_probe.dart';
+import 'package:mew_box/core/desktop/process_probe.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

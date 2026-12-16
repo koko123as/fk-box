@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/providers/mitm.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/mitm.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

@@ -1,19 +1,19 @@
-display_name: SeasonCat
+display_name: MewBox
 
 icon: ./assets/images/icon.png
 
 supported_mime_type:
   - x-scheme-handler/clash
   - x-scheme-handler/clashmeta
-  - x-scheme-handler/seasoncat
+  - x-scheme-handler/mewbox
 
 keywords:
-  - SeasonCat
+  - MewBox
   - Clash
   - Concord
   - Proxy
 
-generic_name: SeasonCat
+generic_name: MewBox
 
 categories:
   - Network

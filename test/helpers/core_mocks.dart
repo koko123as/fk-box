@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:mocktail/mocktail.dart';
 
 final class DecodedProxiesReset extends ProxiesReset {

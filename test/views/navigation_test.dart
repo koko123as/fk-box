@@ -1,5 +1,5 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/views/navigation.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/views/navigation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

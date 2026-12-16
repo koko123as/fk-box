@@ -1,5 +1,5 @@
-import 'package:season_cat/views/dashboard/layout.dart';
-import 'package:season_cat/views/dashboard/widgets/card.dart';
+import 'package:mew_box/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/widgets/card.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,6 +1,6 @@
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/profiles/profiles.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/profiles/profiles.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

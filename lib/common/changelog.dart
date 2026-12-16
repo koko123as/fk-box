@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/models/changelog.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/models/changelog.dart';
 
 import 'print.dart';
 
-const releaseChangelogJsonMarker = '<!-- seasoncat:changelog:json';
+const releaseChangelogJsonMarker = '<!-- mewbox:changelog:json';
 
 const _releaseChangelogJsonEndMarker = '-->';
 

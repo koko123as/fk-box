@@ -1,5 +1,5 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:flutter/widgets.dart';
 

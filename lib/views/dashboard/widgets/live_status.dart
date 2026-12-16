@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/providers/providers.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';

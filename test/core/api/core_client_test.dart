@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/api/core_client.dart';
-import 'package:season_cat/core/api/dto.dart';
-import 'package:season_cat/core/api/errors.dart';
-import 'package:season_cat/core/api/frame_channel.dart';
+import 'package:mew_box/core/api/core_client.dart';
+import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/core/api/errors.dart';
+import 'package:mew_box/core/api/frame_channel.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -91,7 +91,7 @@ void main() {
       final hello = channel.lastCall('core.hello');
       expect(hello['params'], {
         'protocol': {'min': 1, 'max': 1},
-        'client': {'name': 'seasoncat', 'version': '1.2.3'},
+        'client': {'name': 'mewbox', 'version': '1.2.3'},
       });
       channel.answerHello();
       expect((await first).implementation, 'concord');

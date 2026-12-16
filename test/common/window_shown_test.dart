@@ -1,4 +1,4 @@
-import 'package:season_cat/common/window.dart';
+import 'package:mew_box/common/window.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_desktop_window.dart';

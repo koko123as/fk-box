@@ -1,10 +1,10 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/database.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/config/general.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/database.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/config/general.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

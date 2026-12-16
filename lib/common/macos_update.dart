@@ -2,7 +2,7 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
-import 'package:season_cat/common/system.dart' show ProcessRunner;
+import 'package:mew_box/common/system.dart' show ProcessRunner;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart';
 
@@ -185,7 +185,7 @@ class MacosAppUpdate {
       await Process.start('/bin/sh', [
         '-c',
         macosSwapScript,
-        'seasoncat-update',
+        'mewbox-update',
         '$pid',
         bundle,
         staged,

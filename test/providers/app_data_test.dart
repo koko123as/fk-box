@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart';
-import 'package:season_cat/providers/app_data.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/database/database.dart' as db;
+import 'package:mew_box/providers/app_data.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/database/database.dart' as db;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 
@@ -16,7 +16,7 @@ void main() {
   late Directory home;
 
   setUpAll(() async {
-    home = Directory.systemTemp.createTempSync('seasoncat-app-data-');
+    home = Directory.systemTemp.createTempSync('mewbox-app-data-');
     await useAppPaths(home);
   });
 

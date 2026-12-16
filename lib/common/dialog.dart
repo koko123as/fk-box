@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';

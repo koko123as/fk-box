@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:season_cat/common/fixed.dart';
-import 'package:season_cat/core/controller.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/core.dart';
+import 'package:mew_box/common/fixed.dart';
+import 'package:mew_box/core/controller.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

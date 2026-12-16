@@ -1,4 +1,4 @@
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 

@@ -1,23 +1,23 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/database/database.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/service.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/dashboard/widgets/card.dart';
-import 'package:season_cat/views/dashboard/widgets/config_warnings_status.dart';
-import 'package:season_cat/views/dashboard/widgets/live_status.dart';
-import 'package:season_cat/views/dashboard/widgets/live_status_builtin.dart';
-import 'package:season_cat/views/dashboard/widgets/live_status_card.dart';
-import 'package:season_cat/views/dashboard/widgets/live_status_deck.dart';
-import 'package:season_cat/views/dashboard/widgets/live_status_focus.dart';
-import 'package:season_cat/views/dashboard/widgets/tailnet_status.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/database/database.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/service.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/dashboard/widgets/card.dart';
+import 'package:mew_box/views/dashboard/widgets/config_warnings_status.dart';
+import 'package:mew_box/views/dashboard/widgets/live_status.dart';
+import 'package:mew_box/views/dashboard/widgets/live_status_builtin.dart';
+import 'package:mew_box/views/dashboard/widgets/live_status_card.dart';
+import 'package:mew_box/views/dashboard/widgets/live_status_deck.dart';
+import 'package:mew_box/views/dashboard/widgets/live_status_focus.dart';
+import 'package:mew_box/views/dashboard/widgets/tailnet_status.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,8 +53,8 @@ void main() {
     container.listen(appSettingProvider, (_, _) {});
     globalState.container = container;
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
-      packageName: 'com.season.cat',
+      appName: 'MewBox',
+      packageName: 'com.season.box',
       version: '0.9.3',
       buildNumber: '1',
     );

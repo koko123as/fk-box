@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/providers/database.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/database.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart';
@@ -53,7 +53,7 @@ void main() {
 
   setUpAll(() async {
     registerFallbackValue(0);
-    home = Directory.systemTemp.createTempSync('seasoncat-store-');
+    home = Directory.systemTemp.createTempSync('mewbox-store-');
     await useAppPaths(home);
   });
 

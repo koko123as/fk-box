@@ -1,4 +1,4 @@
-package com.season.cat.common
+package com.season.box.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

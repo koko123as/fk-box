@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';

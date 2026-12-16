@@ -1,5 +1,5 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter/services.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 

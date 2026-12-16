@@ -1,6 +1,6 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/features/connection/http_requests.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/features/connection/http_requests.dart';
+import 'package:mew_box/models/models.dart';
 
 const captureWindow = 100;
 

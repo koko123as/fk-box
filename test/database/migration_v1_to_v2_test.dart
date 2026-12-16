@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/database/database.dart' as fl;
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/database/database.dart' as fl;
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:yaml/yaml.dart';
@@ -1198,7 +1198,7 @@ void main() {
         proxyGroups: const [],
         rules: const [],
         addedRules: await database.rulesDao.queryAddedRules(1).get(),
-        defaultUA: 'SeasonCat-Test',
+        defaultUA: 'MewBox-Test',
         exitTargets: profiles[1]!,
       ),
     );

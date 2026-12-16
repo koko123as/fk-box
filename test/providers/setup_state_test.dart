@@ -1,8 +1,8 @@
-import 'package:season_cat/database/database.dart' as db;
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/database.dart';
-import 'package:season_cat/providers/state.dart';
+import 'package:mew_box/database/database.dart' as db;
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/database.dart';
+import 'package:mew_box/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

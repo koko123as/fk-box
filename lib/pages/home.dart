@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/manager/app_manager.dart';
-import 'package:season_cat/models/common.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/manager/app_manager.dart';
+import 'package:mew_box/models/common.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

@@ -1,12 +1,12 @@
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/protocol.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/protocol.dart';
 import 'package:test/test.dart';
 
 void main() {
   group('LinuxProtocolRegistrationPlan', () {
     const plan = LinuxProtocolRegistrationPlan(
       schemes: protocolSchemes,
-      executable: '/home/me/Apps/SeasonCat.AppImage',
+      executable: '/home/me/Apps/MewBox.AppImage',
       applicationsDir: '/home/me/.local/share/applications',
     );
 
@@ -21,9 +21,9 @@ void main() {
         'Type=Application\n'
         'Name=$appName\n'
         'NoDisplay=true\n'
-        'Exec="/home/me/Apps/SeasonCat.AppImage" %u\n'
+        'Exec="/home/me/Apps/MewBox.AppImage" %u\n'
         'MimeType=x-scheme-handler/clash;x-scheme-handler/clashmeta;'
-        'x-scheme-handler/seasoncat;\n',
+        'x-scheme-handler/mewbox;\n',
       );
     });
 
@@ -33,13 +33,13 @@ void main() {
         linuxUrlHandlerDesktopId,
         'x-scheme-handler/clash',
         'x-scheme-handler/clashmeta',
-        'x-scheme-handler/seasoncat',
+        'x-scheme-handler/mewbox',
       ]);
     });
 
     test('escapes reserved characters in the executable path', () {
       const plan = LinuxProtocolRegistrationPlan(
-        schemes: ['seasoncat'],
+        schemes: ['mewbox'],
         executable: r'/opt/my "apps"/$HOME/100%/Fl`Clash\bin',
         applicationsDir: '/tmp',
       );

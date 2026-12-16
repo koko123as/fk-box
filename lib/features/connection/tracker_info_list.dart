@@ -1,4 +1,4 @@
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/widgets.dart';
 
 import 'connection_rows.dart';

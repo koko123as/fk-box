@@ -1,8 +1,8 @@
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/core.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/core.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

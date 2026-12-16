@@ -1,4 +1,4 @@
-import 'package:season_cat/common/exception.dart';
+import 'package:mew_box/common/exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

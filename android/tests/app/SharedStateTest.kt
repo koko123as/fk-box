@@ -1,8 +1,8 @@
-package com.season.cat.models
+package com.season.box.models
 
-import com.season.cat.common.AccessControlMode
-import com.season.cat.sharedStateFrom
-import com.season.cat.usageRecordingFrom
+import com.season.box.common.AccessControlMode
+import com.season.box.sharedStateFrom
+import com.season.box.usageRecordingFrom
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File
@@ -106,7 +106,7 @@ class SharedStateTest {
     fun `the constructed default keeps every fallback Flutter relies on`() {
         val defaults = SharedState()
 
-        assertEquals("SeasonCat", defaults.currentProfileName)
+        assertEquals("MewBox", defaults.currentProfileName)
         assertEquals("Stop", defaults.stopText)
         assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)
@@ -123,7 +123,7 @@ class SharedStateTest {
 
         assertNotNull(state)
         assertEquals("Starting VPN...", state.startTip)
-        assertEquals("SeasonCat", state.currentProfileName)
+        assertEquals("MewBox", state.currentProfileName)
         assertNull(state.vpnOptions)
         assertNull(state.setupParams)
     }

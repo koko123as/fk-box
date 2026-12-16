@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/database/migration.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/database/migration.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart';
 

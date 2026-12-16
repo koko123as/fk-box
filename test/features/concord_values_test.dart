@@ -1,11 +1,11 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/editor/clash_schema.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/views/config/dns.dart';
-import 'package:season_cat/views/config/network.dart';
-import 'package:season_cat/views/config/override.dart';
-import 'package:season_cat/views/config/tun.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/editor/clash_schema.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/views/config/dns.dart';
+import 'package:mew_box/views/config/network.dart';
+import 'package:mew_box/views/config/override.dart';
+import 'package:mew_box/views/config/tun.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/src/concord_schema.dart';

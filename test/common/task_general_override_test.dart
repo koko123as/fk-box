@@ -1,6 +1,6 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -23,7 +23,7 @@ Future<YamlMap> _configOf(PatchClashConfig patchConfig) async {
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
-      defaultUA: 'SeasonCat-Test',
+      defaultUA: 'MewBox-Test',
     ),
   );
   return loadYaml(result.yaml) as YamlMap;

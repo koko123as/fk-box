@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/common/webdav.dart';
-import 'package:season_cat/core/desktop/helper_client.dart';
-import 'package:season_cat/core/desktop/launch_policy.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/webdav.dart';
+import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/launch_policy.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

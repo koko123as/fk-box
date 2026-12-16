@@ -55,7 +55,7 @@ begin
   end;
 end;
 
-// Another SeasonCat installation ships processes of the same names, so a name
+// Another MewBox installation ships processes of the same names, so a name
 // alone would also end that installation's.
 procedure KillProcesses;
 var
@@ -65,7 +65,7 @@ begin
   AppDir := AddBackslash(ExpandConstant('{app}'));
   StringChangeEx(AppDir, '''', '''''', True);
   Exec('powershell.exe',
-    '-NoProfile -NonInteractive -Command "Get-Process -Name SeasonCat,SeasonCatCore,SeasonCatHelperService -ErrorAction SilentlyContinue | ' +
+    '-NoProfile -NonInteractive -Command "Get-Process -Name MewBox,MewBoxCore,MewBoxHelperService -ErrorAction SilentlyContinue | ' +
     'Where-Object { $_.Path -and $_.Path.StartsWith(''' + AppDir + ''', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
@@ -75,7 +75,7 @@ var
   HelperPath: String;
   ResultCode: Integer;
 begin
-  HelperPath := ExpandConstant('{app}\\SeasonCatHelperService.exe');
+  HelperPath := ExpandConstant('{app}\\MewBoxHelperService.exe');
   if FileExists(HelperPath) then
   begin
     Exec(HelperPath, 'uninstall', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
@@ -106,7 +106,7 @@ end;
 // protocolSchemes, both in lib/common.
 function ProtocolSchemes: TArrayOfString;
 begin
-  Result := ['clash', 'clashmeta', 'seasoncat'];
+  Result := ['clash', 'clashmeta', 'mewbox'];
 end;
 
 // Formats match run_value and url_command in plugins/rust_api; the app rewrites
@@ -185,8 +185,8 @@ end;
 // windows/runner/Runner.rc.
 procedure RemoveUserData;
 begin
-  DelTree(ExpandConstant('{userappdata}\com.season\cat'), True, True, True);
-  DelTree(ExpandConstant('{localappdata}\com.season\cat'), True, True, True);
+  DelTree(ExpandConstant('{userappdata}\com.season\box'), True, True, True);
+  DelTree(ExpandConstant('{localappdata}\com.season\box'), True, True, True);
   RemoveDir(ExpandConstant('{userappdata}\com.season'));
   RemoveDir(ExpandConstant('{localappdata}\com.season'));
 end;

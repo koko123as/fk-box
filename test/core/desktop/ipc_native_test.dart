@@ -6,8 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/desktop/ipc_auth.dart';
-import 'package:season_cat/core/desktop/transport.dart';
+import 'package:mew_box/core/desktop/ipc_auth.dart';
+import 'package:mew_box/core/desktop/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../plugins/code_forge/support.dart' show initEditorNative;

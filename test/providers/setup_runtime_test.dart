@@ -1,5 +1,5 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/providers/actions/setup_runtime.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/providers/actions/setup_runtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

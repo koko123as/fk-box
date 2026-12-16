@@ -1,8 +1,8 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/manager/hotkey_manager.dart';
-import 'package:season_cat/models/common.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/manager/hotkey_manager.dart';
+import 'package:mew_box/models/common.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

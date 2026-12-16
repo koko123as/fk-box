@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
 const _clearance = 20.0;

@@ -2,11 +2,11 @@ import 'dart:async';
 
 // `Profiles`, `Scripts` and `ProxyGroups` name both a drift table and a
 // notifier, so the schema side is imported behind a prefix.
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/database/database.dart' as db;
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/database.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/database/database.dart' as db;
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/database.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;

@@ -4,14 +4,14 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Locale;
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/app.dart';
-import 'package:season_cat/plugins/app_icon.dart';
-import 'package:season_cat/plugins/service.dart';
-import 'package:season_cat/providers/core.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/app.dart';
+import 'package:mew_box/plugins/app_icon.dart';
+import 'package:mew_box/plugins/service.dart';
+import 'package:mew_box/providers/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -29,7 +29,7 @@ AppIconSource? packageIconSource(Ref ref) => app ?? DesktopAppIconSource();
 @Riverpod(keepAlive: true)
 String hostCredential(Ref ref) => '';
 
-/// Android: su is there and granted SeasonCat's last request.
+/// Android: su is there and granted MewBox's last request.
 @Riverpod(keepAlive: true)
 Future<bool> rootAccess(Ref ref) async {
   if (!system.isAndroid || app == null) {

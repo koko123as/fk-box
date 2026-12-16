@@ -1,4 +1,4 @@
-package com.season.cat.service
+package com.season.box.service
 
 import java.io.File
 import org.junit.Assert.assertFalse
@@ -6,14 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FilesProviderTest {
-    private val root = File("/data/user/0/com.season.cat/files")
+    private val root = File("/data/user/0/com.season.box/files")
 
     @Test
     fun `hides host state and MITM CA files`() {
         assertTrue(isProtectedFilesProviderPath(root, File(root, "database.sqlite")))
         assertTrue(isProtectedFilesProviderPath(root, File(root, "database.sqlite-wal")))
         assertTrue(isProtectedFilesProviderPath(root, File(root, "shared_preferences.json")))
-        assertTrue(isProtectedFilesProviderPath(root, File(root, "SeasonCat.lock")))
+        assertTrue(isProtectedFilesProviderPath(root, File(root, "MewBox.lock")))
         assertTrue(isProtectedFilesProviderPath(root, File(root, "mitm/ca.key")))
         assertTrue(isProtectedFilesProviderPath(root, File(root, "mitm/ca.crt")))
         assertTrue(isProtectedFilesProviderPath(root, File(root, "mitm/.ca.key.123.tmp")))

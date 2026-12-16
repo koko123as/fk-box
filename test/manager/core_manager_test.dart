@@ -2,22 +2,22 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/database/usage.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/manager/core_manager.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/service.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/providers/database.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/providers/state.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/database/usage.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/manager/core_manager.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/service.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/database.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/providers/state.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1946,8 +1946,8 @@ void main() {
 
     Future<ProviderContainer> connected(WidgetTester tester) async {
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
-        packageName: 'com.season.cat',
+        appName: 'MewBox',
+        packageName: 'com.season.box',
         version: '0.0.0',
         buildNumber: '1',
       );
@@ -2363,8 +2363,8 @@ void main() {
     'applying the first batch import logs the active profile label once setup starts',
     (tester) async {
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
-        packageName: 'com.season.cat',
+        appName: 'MewBox',
+        packageName: 'com.season.box',
         version: '0.0.0',
         buildNumber: '1',
       );
@@ -2588,8 +2588,8 @@ void main() {
       'change of it, and a controller 0 warns once a profile applies',
       (tester) async {
         globalState.packageInfo = PackageInfo(
-          appName: 'SeasonCat',
-          packageName: 'com.season.cat',
+          appName: 'MewBox',
+          packageName: 'com.season.box',
           version: '0.0.0',
           buildNumber: '1',
         );
@@ -2839,8 +2839,8 @@ void main() {
       'failure skips fallback general state and mixed port 0 warning',
       (tester) async {
         globalState.packageInfo = PackageInfo(
-          appName: 'SeasonCat',
-          packageName: 'com.season.cat',
+          appName: 'MewBox',
+          packageName: 'com.season.box',
           version: '0.0.0',
           buildNumber: '1',
         );

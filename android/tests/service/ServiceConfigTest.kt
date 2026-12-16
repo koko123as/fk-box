@@ -1,6 +1,6 @@
-package com.season.cat.service
+package com.season.box.service
 
-import com.season.cat.service.models.NotificationParams
+import com.season.box.service.models.NotificationParams
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
@@ -12,7 +12,7 @@ class ServiceConfigTest {
     fun `notification params default to the app name and stop label`() {
         val defaults = NotificationParams()
 
-        assertEquals("SeasonCat", defaults.title)
+        assertEquals("MewBox", defaults.title)
         assertEquals("STOP", defaults.stopText)
         assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)

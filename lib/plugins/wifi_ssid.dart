@@ -1,4 +1,4 @@
-import 'package:season_cat/common/common.dart';
+import 'package:mew_box/common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:rust_api/rust_api.dart' as rust;

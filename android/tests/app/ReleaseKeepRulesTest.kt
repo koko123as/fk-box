@@ -1,6 +1,6 @@
-package com.season.cat
+package com.season.box
 
-import com.season.cat.models.RunObservation
+import com.season.box.models.RunObservation
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File

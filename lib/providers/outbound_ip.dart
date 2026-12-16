@@ -1,5 +1,5 @@
-import 'package:season_cat/core/service_probe.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/core/service_probe.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'core.dart';

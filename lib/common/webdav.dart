@@ -3,7 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/string.dart';
+import 'package:mew_box/common/string.dart';
 
 final class DAVException implements Exception {
   final String method;

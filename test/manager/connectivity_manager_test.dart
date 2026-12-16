@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/manager/connectivity_manager.dart';
-import 'package:season_cat/plugins/wifi_ssid.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/on_demand.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/manager/connectivity_manager.dart';
+import 'package:mew_box/plugins/wifi_ssid.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/on_demand.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

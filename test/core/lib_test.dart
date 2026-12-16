@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/core/api/channels/ffi_channel.dart';
-import 'package:season_cat/core/api/frame_channel.dart';
-import 'package:season_cat/core/desktop/model.dart';
-import 'package:season_cat/core/lib.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/service.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/core/api/channels/ffi_channel.dart';
+import 'package:mew_box/core/api/frame_channel.dart';
+import 'package:mew_box/core/desktop/model.dart';
+import 'package:mew_box/core/lib.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/service.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

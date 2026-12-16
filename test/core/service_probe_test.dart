@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/core/service_probe.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/core/service_probe.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/core_mocks.dart';

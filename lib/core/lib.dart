@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/plugins/service.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/plugins/service.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'api/core_api.dart';

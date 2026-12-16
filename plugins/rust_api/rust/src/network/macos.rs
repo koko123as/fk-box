@@ -189,7 +189,7 @@ unsafe fn watch_store(queue: *mut c_void, notifier: Notifier) {
         release: null(),
         copy_description: null(),
     };
-    let name = CFString::from_static_str("SeasonCat network watch");
+    let name = CFString::from_static_str("MewBox network watch");
     let keys = strings(&["State:/Network/Global/IPv4", "State:/Network/Global/IPv6"]);
     let patterns = strings(&[
         "State:/Network/Interface/[^/]+/IPv4",

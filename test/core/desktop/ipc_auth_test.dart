@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/desktop/ipc_auth.dart';
+import 'package:mew_box/core/desktop/ipc_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ipc_peer.dart';

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

@@ -67,25 +67,18 @@ mod tests {
     #[test]
     fn writes_the_entry_the_launch_at_startup_builds_wrote() {
         let home = temp_home("write");
-        let write = |enabled| {
-            write_autostart(
-                &home,
-                "SeasonCat",
-                "SeasonCat",
-                "/opt/SeasonCat/SeasonCat",
-                enabled,
-            )
-        };
+        let write =
+            |enabled| write_autostart(&home, "MewBox", "MewBox", "/opt/MewBox/MewBox", enabled);
         assert!(write(true));
 
-        let file = home.join(".config/autostart/SeasonCat.desktop");
+        let file = home.join(".config/autostart/MewBox.desktop");
         assert_eq!(
             fs::read_to_string(&file).unwrap(),
-            "[Desktop Entry]\nType=Application\nName=SeasonCat\n\
-             Comment=SeasonCat startup script\nExec=/opt/SeasonCat/SeasonCat\n\
+            "[Desktop Entry]\nType=Application\nName=MewBox\n\
+             Comment=MewBox startup script\nExec=/opt/MewBox/MewBox\n\
              StartupNotify=false\nTerminal=false\n",
         );
-        assert!(desktop_file(&home, "SeasonCat").exists());
+        assert!(desktop_file(&home, "MewBox").exists());
 
         assert!(write(false));
         assert!(!file.exists());

@@ -1,8 +1,8 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/models/models.dart' hide FileInfo;
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/models/models.dart' hide FileInfo;
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/core/api/errors.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/core/api/errors.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

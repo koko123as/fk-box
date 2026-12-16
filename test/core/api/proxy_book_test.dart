@@ -1,4 +1,4 @@
-import 'package:season_cat/core/core.dart';
+import 'package:mew_box/core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/core_mocks.dart';

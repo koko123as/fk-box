@@ -1,4 +1,4 @@
-package com.season.cat.common
+package com.season.box.common
 
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors

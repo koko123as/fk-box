@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:season_cat/common/cache.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/cache.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
-export 'package:season_cat/plugins/app_icon.dart'
+export 'package:mew_box/plugins/app_icon.dart'
     show appIconBodies, appIconBodyOf, appIconIdOf, appIconMarginOf;
 
 const _maxCachedIconBytes = 16 << 20;

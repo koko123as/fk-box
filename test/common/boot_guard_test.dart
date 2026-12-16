@@ -1,5 +1,5 @@
-import 'package:season_cat/common/boot_guard.dart';
-import 'package:season_cat/common/boot_record.dart';
+import 'package:mew_box/common/boot_guard.dart';
+import 'package:mew_box/common/boot_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _RecordStore {

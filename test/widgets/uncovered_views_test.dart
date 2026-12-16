@@ -3,24 +3,24 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/common/app_update.dart';
-import 'package:season_cat/common/exception.dart';
-import 'package:season_cat/common/l10n_labels.dart';
-import 'package:season_cat/common/request.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/pages/editor.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/about.dart';
-import 'package:season_cat/views/config/rules.dart';
-import 'package:season_cat/views/config/scripts.dart';
-import 'package:season_cat/views/profiles/extend/added_rules.dart';
-import 'package:season_cat/views/proxies/proxies.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/app_update.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/l10n_labels.dart';
+import 'package:mew_box/common/request.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/pages/editor.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/about.dart';
+import 'package:mew_box/views/config/rules.dart';
+import 'package:mew_box/views/config/scripts.dart';
+import 'package:mew_box/views/profiles/extend/added_rules.dart';
+import 'package:mew_box/views/proxies/proxies.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,8 +146,8 @@ void main() {
     // AboutView reads globalState.packageInfo, which only the real app bootstrap
     // populates.
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
-      packageName: 'com.season.cat',
+      appName: 'MewBox',
+      packageName: 'com.season.box',
       version: '0.0.0',
       buildNumber: '1',
     );

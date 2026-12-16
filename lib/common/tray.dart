@@ -1,6 +1,6 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
 import 'package:flutter/foundation.dart' show VoidCallback, visibleForTesting;
 import 'package:rust_api/tray.dart';
 

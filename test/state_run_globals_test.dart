@@ -1,15 +1,15 @@
-import 'package:season_cat/bootstrap.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/bootstrap.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod/riverpod.dart';
 
 final _packageInfo = PackageInfo(
-  appName: 'SeasonCat',
-  packageName: 'com.season.cat',
+  appName: 'MewBox',
+  packageName: 'com.season.box',
   version: '1.2.3',
   buildNumber: '1',
 );
@@ -44,7 +44,7 @@ void main() {
       setGlobalUa('');
 
       expect(globalState.ua, _packageInfo.ua);
-      expect(globalState.ua, contains('SeasonCat/v1.2.3'));
+      expect(globalState.ua, contains('MewBox/v1.2.3'));
     });
 
     test('prefers the configured global user agent', () {

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/api/channels/ffi_channel.dart';
-import 'package:season_cat/core/api/frame_channel.dart';
+import 'package:mew_box/core/api/channels/ffi_channel.dart';
+import 'package:mew_box/core/api/frame_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeLibrary implements ConcordLibrary {

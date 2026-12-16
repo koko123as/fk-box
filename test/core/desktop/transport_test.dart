@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/desktop/ipc_auth.dart';
-import 'package:season_cat/core/desktop/transport.dart';
+import 'package:mew_box/core/desktop/ipc_auth.dart';
+import 'package:mew_box/core/desktop/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rust_api/rust_api.dart';
 

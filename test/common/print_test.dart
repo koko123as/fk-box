@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/print.dart';
+import 'package:mew_box/common/print.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

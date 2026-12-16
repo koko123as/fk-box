@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/ui/list_item.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/ui/list_item.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show ProviderListenable;

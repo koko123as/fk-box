@@ -1,9 +1,9 @@
-import 'package:season_cat/core/service_probe.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/providers/outbound_ip.dart';
-import 'package:season_cat/providers/route_state.dart';
-import 'package:season_cat/providers/routed_probe.dart';
+import 'package:mew_box/core/service_probe.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/outbound_ip.dart';
+import 'package:mew_box/providers/route_state.dart';
+import 'package:mew_box/providers/routed_probe.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 

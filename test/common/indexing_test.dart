@@ -1,4 +1,4 @@
-import 'package:season_cat/common/indexing.dart';
+import 'package:mew_box/common/indexing.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:drift/native.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/database/backup.dart';
-import 'package:season_cat/database/migration.dart';
-import 'package:season_cat/database/database.dart' as db;
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/database/backup.dart';
+import 'package:mew_box/database/migration.dart';
+import 'package:mew_box/database/database.dart' as db;
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 

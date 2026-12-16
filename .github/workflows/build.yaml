@@ -385,7 +385,7 @@ jobs:
   version:
     name: Version
     # Releases publish where the release links point: the public repository.
-    if: &release github.repository == 'koko123as/LineCat' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: &release github.repository == 'koko123as/fk-box' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.tag.outputs.version }}
@@ -650,7 +650,7 @@ jobs:
             -e "s|VERSION|$version|g" \
             -e "s|ARM_SHA256|$arm_sha|g" \
             -e "s|AMD_SHA256|$amd_sha|g" \
-            ./.github/homebrew_cask_template.rb > ./brew/Casks/seasoncat.rb
+            ./.github/homebrew_cask_template.rb > ./brew/Casks/mewbox.rb
 
       - name: Push to Homebrew tap
         if: ${{ env.IS_STABLE == 'true' }}
@@ -682,7 +682,7 @@ jobs:
         with:
           source-directory: ./tmp/
           destination-github-username: koko123as
-          destination-repository-name: SeasonCat-fdroid-repo
+          destination-repository-name: MewBox-fdroid-repo
           user-name: 'koko123as'
           user-email: '338228400+koko123as@users.noreply.github.com'
           target-branch: main

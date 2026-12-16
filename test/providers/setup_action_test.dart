@@ -2,25 +2,25 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/api/channels/ffi_channel.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/database/database.dart' as db;
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/manager/android_manager.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/service.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/api/channels/ffi_channel.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/database/database.dart' as db;
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/manager/android_manager.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/providers/database.dart';
-import 'package:season_cat/providers/http.dart';
-import 'package:season_cat/providers/state.dart';
-import 'package:season_cat/providers/tailnet.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/database.dart';
+import 'package:mew_box/providers/http.dart';
+import 'package:mew_box/providers/state.dart';
+import 'package:mew_box/providers/tailnet.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -2887,8 +2887,8 @@ void main() {
       loadAppLocalizations(const Locale('en'));
       originalAppliedConfig = globalState.appliedConfig;
       globalState.packageInfo = PackageInfo(
-        appName: 'SeasonCat',
-        packageName: 'com.season.cat',
+        appName: 'MewBox',
+        packageName: 'com.season.box',
         version: '0.0.0',
         buildNumber: '0',
       );
@@ -3301,7 +3301,7 @@ void main() {
       test(
         'disconnected service keeps proxy and the primary button only stops',
         () async {
-          String proxy() => SeasonCatHttpOverrides.findProxyFor(
+          String proxy() => MewBoxHttpOverrides.findProxyFor(
             scoped,
             Uri.https('example.test', '/'),
           );
@@ -3342,7 +3342,7 @@ void main() {
         expect(scoped.read(isStartProvider), isTrue);
         expect(scoped.read(runTimeProvider), isNull);
         expect(
-          SeasonCatHttpOverrides.findProxyFor(
+          MewBoxHttpOverrides.findProxyFor(
             scoped,
             Uri.https('example.test', '/'),
           ),

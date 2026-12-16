@@ -1,6 +1,6 @@
-package com.season.cat.plugins
+package com.season.box.plugins
 
-import com.season.cat.VpnConsentRequest
+import com.season.box.VpnConsentRequest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

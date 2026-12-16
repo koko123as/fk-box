@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/common/print.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/print.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter/foundation.dart';
 
 /// Resolves once, then hands out the value rather than the future that

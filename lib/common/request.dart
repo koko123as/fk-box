@@ -5,16 +5,16 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
-import 'package:season_cat/common/app_update.dart';
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/exception.dart';
-import 'package:season_cat/common/headers.dart';
-import 'package:season_cat/common/print.dart';
-import 'package:season_cat/common/release_asset.dart';
-import 'package:season_cat/common/release_version.dart';
-import 'package:season_cat/common/string.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/plugins/app.dart';
+import 'package:mew_box/common/app_update.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/headers.dart';
+import 'package:mew_box/common/print.dart';
+import 'package:mew_box/common/release_asset.dart';
+import 'package:mew_box/common/release_version.dart';
+import 'package:mew_box/common/string.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/plugins/app.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' show join;
 

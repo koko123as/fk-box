@@ -10,8 +10,8 @@ extension PackageInfoExtension on PackageInfo {
   ].join(' ');
 }
 
-const releaseNotesBeginMarker = '<!-- seasoncat:changelog:begin -->';
-const releaseNotesEndMarker = '<!-- seasoncat:changelog:end -->';
+const releaseNotesBeginMarker = '<!-- mewbox:changelog:begin -->';
+const releaseNotesEndMarker = '<!-- mewbox:changelog:end -->';
 
 List<String> parseReleaseBody(String? body) {
   if (body == null) return [];

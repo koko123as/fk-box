@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/constant.dart';
+import 'package:mew_box/common/constant.dart';
 import 'package:path/path.dart' as p;
 
 final class CoreManifest {

@@ -1,6 +1,6 @@
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/ui/null_status_illustration.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/ui/null_status_illustration.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart';

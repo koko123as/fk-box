@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/api/core_api.dart';
-import 'package:season_cat/core/api/dto.dart';
-import 'package:season_cat/core/api/errors.dart';
-import 'package:season_cat/core/api/mapping.dart';
-import 'package:season_cat/core/api/model_api.dart';
-import 'package:season_cat/core/controller.dart';
-import 'package:season_cat/core/desktop/model.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/api/core_api.dart';
+import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/core/api/errors.dart';
+import 'package:mew_box/core/api/mapping.dart';
+import 'package:mew_box/core/api/model_api.dart';
+import 'package:mew_box/core/controller.dart';
+import 'package:mew_box/core/desktop/model.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

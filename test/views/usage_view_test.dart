@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
-import 'package:season_cat/database/usage.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/providers/usage.dart';
-import 'package:season_cat/views/usage/usage.dart';
-import 'package:season_cat/views/usage/usage_detail.dart';
-import 'package:season_cat/views/usage/usage_summary.dart';
+import 'package:mew_box/database/usage.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/providers/usage.dart';
+import 'package:mew_box/views/usage/usage.dart';
+import 'package:mew_box/views/usage/usage_detail.dart';
+import 'package:mew_box/views/usage/usage_summary.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

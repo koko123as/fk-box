@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:ui' show Brightness, Color;
 
-import 'package:season_cat/common/app_ports.dart';
-import 'package:season_cat/common/network.dart';
-import 'package:season_cat/common/preferences.dart';
-import 'package:season_cat/models/config.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/actions/system_exit.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/app_ports.dart';
+import 'package:mew_box/common/network.dart';
+import 'package:mew_box/common/preferences.dart';
+import 'package:mew_box/models/config.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/actions/system_exit.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 

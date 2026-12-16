@@ -1,4 +1,4 @@
-import 'package:season_cat/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/layout.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 

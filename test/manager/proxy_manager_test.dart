@@ -1,9 +1,9 @@
-import 'package:season_cat/manager/proxy_manager.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/state.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/manager/proxy_manager.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/state.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/file.dart';
-import 'package:season_cat/common/print.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/file.dart';
+import 'package:mew_box/common/print.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 

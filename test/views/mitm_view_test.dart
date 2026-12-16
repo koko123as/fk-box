@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/mitm_trust.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/ui/list_item.dart';
-import 'package:season_cat/views/config/advanced.dart';
-import 'package:season_cat/views/config/mitm.dart';
-import 'package:season_cat/views/config/mitm_hosts.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/mitm_trust.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/ui/list_item.dart';
+import 'package:mew_box/views/config/advanced.dart';
+import 'package:mew_box/views/config/mitm.dart';
+import 'package:mew_box/views/config/mitm_hosts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,14 +81,14 @@ class _FakeStore implements MitmTrustStore {
 final _certificate = MitmCertificate(
   pem: '-----BEGIN CERTIFICATE-----\n',
   fingerprint: 'AB:CD',
-  subject: 'SeasonCat CA 0000ABCD',
+  subject: 'MewBox CA 0000ABCD',
   notBefore: DateTime.utc(2026, 10, 20, 12),
   notAfter: DateTime.utc(2036, 10, 22, 12),
 );
 
 final _renewed = _certificate.copyWith(
   fingerprint: 'EF:01',
-  subject: 'SeasonCat CA 0000EF01',
+  subject: 'MewBox CA 0000EF01',
 );
 
 void main() {
@@ -348,7 +348,7 @@ void main() {
       expect(saved().trustedFingerprint, isNull);
     });
 
-    testWidgets('installs on tap where SeasonCat has a trust store', (
+    testWidgets('installs on tap where MewBox has a trust store', (
       tester,
     ) async {
       final store = _FakeStore(MitmTrust.notInstalled);

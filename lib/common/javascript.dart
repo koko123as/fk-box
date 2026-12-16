@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/exception.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/clash_config.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/clash_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rust_api/rust_api.dart';
 

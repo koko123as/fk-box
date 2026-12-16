@@ -1,5 +1,5 @@
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';

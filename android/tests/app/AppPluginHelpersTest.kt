@@ -1,8 +1,8 @@
-package com.season.cat.plugins
+package com.season.box.plugins
 
 import android.content.pm.PackageManager
-import com.season.cat.common.QuickAction
-import com.season.cat.common.shortcutId
+import com.season.box.common.QuickAction
+import com.season.box.common.shortcutId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

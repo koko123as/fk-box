@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' show ClipOp;
 
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/dashboard/layout.dart';
-import 'package:season_cat/views/dashboard/style.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/style.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

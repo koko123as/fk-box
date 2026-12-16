@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:season_cat/database/database.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/database/database.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 
 void main() {

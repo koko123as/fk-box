@@ -1,25 +1,25 @@
 <div align="center">
 
-<img src="assets/images/icon.png" alt="SeasonCat" width="88">
+<img src="assets/images/icon.png" alt="MewBox" width="88">
 
-# SeasonCat
+# MewBox
 
 基于 Concord 内核的多平台代理客户端，简单易用，开源无广告。
 
 [English](README.md) · **简体中文**
 
-[![Release](https://img.shields.io/github/v/release/koko123as/LineCat?style=flat-square&label=release)](https://github.com/koko123as/LineCat/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/koko123as/LineCat/total?style=flat-square&logo=github)](https://github.com/koko123as/LineCat/releases)
-[![License](https://img.shields.io/github/license/koko123as/LineCat?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/koko123as/fk-box?style=flat-square&label=release)](https://github.com/koko123as/fk-box/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/koko123as/fk-box/total?style=flat-square&logo=github)](https://github.com/koko123as/fk-box/releases)
+[![License](https://img.shields.io/github/license/koko123as/fk-box?style=flat-square)](LICENSE)
 
-[官网](https://koko123as.github.io/LineCat/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
+[官网](https://koko123as.github.io/fk-box/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 </div>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="SeasonCat 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
+    <img alt="MewBox 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
   </picture>
 </p>
 
@@ -36,8 +36,8 @@
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/koko123as/LineCat/releases/latest) 获取最新版本，或打开
-[官网](https://koko123as.github.io/LineCat/zh#download)，它会自动为你的设备选好安装包。
+从 [GitHub Releases](https://github.com/koko123as/fk-box/releases/latest) 获取最新版本，或打开
+[官网](https://koko123as.github.io/fk-box/zh#download)，它会自动为你的设备选好安装包。
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
@@ -47,21 +47,21 @@
 | Linux | `.deb`、`.rpm` 和 AppImage，分 x64 与 ARM64 | 托盘依赖见下方说明。 |
 
 <p>
-  <a href="https://koko123as.github.io/SeasonCat-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/koko123as/LineCat/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
+  <a href="https://koko123as.github.io/MewBox-fdroid-repo/repo"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
+  <a href="https://github.com/koko123as/fk-box/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
 **Homebrew**
 
 ```bash
 brew tap koko123as/tap
-brew install --cask seasoncat
+brew install --cask mewbox
 ```
 
 **macOS 首次打开**
 
 应用未经 Apple 公证，macOS 第一次会拒绝打开。拖进“应用程序”后运行
-`xattr -dr com.apple.quarantine /Applications/SeasonCat*.app`，或在“系统设置 > 隐私与安全性”里点“仍要打开”。之后的更新在应用内直接安装。
+`xattr -dr com.apple.quarantine /Applications/MewBox*.app`，或在“系统设置 > 隐私与安全性”里点“仍要打开”。之后的更新在应用内直接安装。
 
 **Linux 托盘图标**
 
@@ -69,7 +69,7 @@ brew install --cask seasoncat
 
 ## 使用
 
-**通过链接导入配置。** 打开下面格式的链接，即可把订阅导入 SeasonCat。`clashmeta://` 和 `seasoncat://` 开头的链接同样可用。
+**通过链接导入配置。** 打开下面格式的链接，即可把订阅导入 MewBox。`clashmeta://` 和 `mewbox://` 开头的链接同样可用。
 
 ```text
 clash://install-config?url=<经过 URL 编码的订阅链接>
@@ -78,15 +78,15 @@ clash://install-config?url=<经过 URL 编码的订阅链接>
 **Android 自动化。** Tasker、MacroDroid 等应用可以用下面的 Action 启动 Activity，从而启动、停止或切换代理：
 
 ```text
-season.us.ci.cat.action.START
-season.us.ci.cat.action.STOP
-season.us.ci.cat.action.TOGGLE
+season.us.ci.box.action.START
+season.us.ci.box.action.STOP
+season.us.ci.box.action.TOGGLE
 ```
 
 在电脑上也可以通过 adb 触发：
 
 ```bash
-adb shell am start -a season.us.ci.cat.action.TOGGLE
+adb shell am start -a season.us.ci.box.action.TOGGLE
 ```
 
 ## 从源码构建
@@ -95,8 +95,8 @@ adb shell am start -a season.us.ci.cat.action.TOGGLE
 以及通过 rustup 安装的 [Rust](https://rustup.rs/)。桌面端需要在对应系统上构建，Android 在任意系统上都能构建。
 
 ```bash
-git clone --recursive https://github.com/koko123as/LineCat.git
-cd SeasonCat
+git clone --recursive https://github.com/koko123as/fk-box.git
+cd MewBox
 flutter pub get
 dart run tool/package.dart android   # 或 windows、macos、linux
 ```
@@ -115,15 +115,15 @@ dart run tool/package.dart android   # 或 windows、macos、linux
 ## 支持
 
 给仓库点一个 Star 是支持项目最简单的方式。问题讨论、Bug 与功能建议请提交到
-[GitHub Issues](https://github.com/koko123as/LineCat/issues)。
+[GitHub Issues](https://github.com/koko123as/fk-box/issues)。
 
-<a href="https://star-history.com/#koko123as/LineCat&Date">
+<a href="https://star-history.com/#koko123as/fk-box&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=koko123as/LineCat&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=koko123as/LineCat&type=Date" width="640">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=koko123as/fk-box&type=Date&theme=dark">
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=koko123as/fk-box&type=Date" width="640">
   </picture>
 </a>
 
 ## 许可证
 
-SeasonCat 以 [GPL-3.0 协议](LICENSE)发布。
+MewBox 以 [GPL-3.0 协议](LICENSE)发布。

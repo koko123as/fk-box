@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:season_cat/common/release_asset.dart';
+import 'package:mew_box/common/release_asset.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -180,10 +180,10 @@ hooks:
   });
 
   test('refuses a macOS binary that is not exactly the packaged slice', () {
-    checkMacosSlice('SeasonCatCore', 'x86_64\n', 'x86_64');
+    checkMacosSlice('MewBoxCore', 'x86_64\n', 'x86_64');
     for (final archs in ['arm64\n', 'x86_64 arm64\n']) {
       expect(
-        () => checkMacosSlice('SeasonCatCore', archs, 'x86_64'),
+        () => checkMacosSlice('MewBoxCore', archs, 'x86_64'),
         throwsA(isA<PackageError>()),
       );
     }
@@ -240,25 +240,25 @@ hooks:
 
     expect(
       names(ReleaseOs.windows, ['exe', 'zip'], arch: ReleaseArch.arm64),
-      'SeasonCat-0.9.4-pre.2-windows-arm64-setup.exe '
-      'SeasonCat-0.9.4-pre.2-windows-arm64-portable.zip',
+      'MewBox-0.9.4-pre.2-windows-arm64-setup.exe '
+      'MewBox-0.9.4-pre.2-windows-arm64-portable.zip',
     );
     expect(
       names(ReleaseOs.linux, ['deb', 'rpm', 'appimage']),
-      'SeasonCat-0.9.4-pre.2-linux-amd64.deb '
-      'SeasonCat-0.9.4-pre.2-linux-amd64.rpm '
-      'SeasonCat-0.9.4-pre.2-linux-amd64.AppImage',
+      'MewBox-0.9.4-pre.2-linux-amd64.deb '
+      'MewBox-0.9.4-pre.2-linux-amd64.rpm '
+      'MewBox-0.9.4-pre.2-linux-amd64.AppImage',
     );
     expect(
       names(ReleaseOs.macos, ['dmg'], arch: ReleaseArch.arm64),
-      'SeasonCat-0.9.4-pre.2-macos-arm64.dmg',
+      'MewBox-0.9.4-pre.2-macos-arm64.dmg',
     );
     expect(
       names(ReleaseOs.android, ['apk']),
-      'SeasonCat-0.9.4-pre.2-android-arm64.apk '
-      'SeasonCat-0.9.4-pre.2-android-armv7.apk '
-      'SeasonCat-0.9.4-pre.2-android-amd64.apk '
-      'SeasonCat-0.9.4-pre.2-android-universal.apk',
+      'MewBox-0.9.4-pre.2-android-arm64.apk '
+      'MewBox-0.9.4-pre.2-android-armv7.apk '
+      'MewBox-0.9.4-pre.2-android-amd64.apk '
+      'MewBox-0.9.4-pre.2-android-universal.apk',
     );
     expect(() => names(ReleaseOs.macos, ['deb']), throwsA(isA<PackageError>()));
   });
@@ -269,9 +269,9 @@ hooks:
         renderInnoScript(
           'AppId={{APP_ID}}\nDefaultDirName={autopf64}\\{{APP_NAME}}\n'
           'Check: {{{param:x}',
-          {'APP_ID': 'GUID', 'APP_NAME': 'SeasonCat'},
+          {'APP_ID': 'GUID', 'APP_NAME': 'MewBox'},
         ),
-        'AppId=GUID\nDefaultDirName={autopf64}\\SeasonCat\nCheck: {{{param:x}',
+        'AppId=GUID\nDefaultDirName={autopf64}\\MewBox\nCheck: {{{param:x}',
       );
     });
 
@@ -338,9 +338,9 @@ hooks:
   );
 
   test('the AppImage passes launch arguments on and keeps LD_LIBRARY_PATH', () {
-    final appRun = appImageAppRun('SeasonCat');
+    final appRun = appImageAppRun('MewBox');
 
-    expect(appRun, contains('exec ./SeasonCat "\$@"'));
+    expect(appRun, contains('exec ./MewBox "\$@"'));
     expect(
       appRun,
       contains(
@@ -434,7 +434,7 @@ hooks:
       );
       final checksums = writeManifest(dir, [entry]);
 
-      expect(checksums, 'SeasonCat-0.9.4-SHA256SUMS');
+      expect(checksums, 'MewBox-0.9.4-SHA256SUMS');
       expect(
         File(p.join(dir, checksums)).readAsStringSync(),
         '${sha256.convert(utf8.encode(entry.name))}  ${entry.name}\n',
@@ -445,7 +445,7 @@ hooks:
       expect(json['checksums'], checksums);
       expect(json['artifacts'], [
         {
-          'name': 'SeasonCat-0.9.4-linux-amd64.deb',
+          'name': 'MewBox-0.9.4-linux-amd64.deb',
           'sha256': entry.sha256,
           'size': entry.name.length,
           'version': '0.9.4',
@@ -472,17 +472,17 @@ hooks:
       final checksums = await mergeManifests([linux, macos], out);
 
       expect(readManifest(out).map((entry) => entry.name), [
-        'SeasonCat-0.9.4-linux-amd64.deb',
-        'SeasonCat-0.9.4-macos-arm64.dmg',
+        'MewBox-0.9.4-linux-amd64.deb',
+        'MewBox-0.9.4-macos-arm64.dmg',
       ]);
       expect(
         File(
           p.join(out, checksums),
         ).readAsLinesSync().map((l) => l.split('  ').last),
-        ['SeasonCat-0.9.4-linux-amd64.deb', 'SeasonCat-0.9.4-macos-arm64.dmg'],
+        ['MewBox-0.9.4-linux-amd64.deb', 'MewBox-0.9.4-macos-arm64.dmg'],
       );
       expect(
-        File(p.join(out, 'SeasonCat-0.9.4-macos-arm64.dmg')).existsSync(),
+        File(p.join(out, 'MewBox-0.9.4-macos-arm64.dmg')).existsSync(),
         isTrue,
       );
     });

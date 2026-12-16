@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/common/l10n_labels.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/l10n_labels.dart';
+import 'package:mew_box/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

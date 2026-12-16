@@ -1,6 +1,6 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/connection/connection_filters.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/connection/connection_filters.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 TrackerInfo _connection(int id, {bool open = true}) => TrackerInfo(

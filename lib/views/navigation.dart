@@ -1,9 +1,9 @@
-import 'package:season_cat/common/app_ports.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/ui/icons/app_glyphs.dart';
-import 'package:season_cat/views/profiles/edit.dart';
-import 'package:season_cat/views/views.dart';
+import 'package:mew_box/common/app_ports.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/ui/icons/app_glyphs.dart';
+import 'package:mew_box/views/profiles/edit.dart';
+import 'package:mew_box/views/views.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 
 class Navigation implements NavigationPort {

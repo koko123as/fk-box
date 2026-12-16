@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.season.cat.service"
+    namespace = "com.season.box.service"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

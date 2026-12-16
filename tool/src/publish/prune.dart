@@ -1,4 +1,4 @@
-import 'package:season_cat/common/release_version.dart';
+import 'package:mew_box/common/release_version.dart';
 
 const keptPrereleases = 2;
 

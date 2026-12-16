@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -26,8 +26,8 @@ void main() {
 
   setUpAll(() {
     globalState.packageInfo = PackageInfo(
-      appName: 'SeasonCat',
-      packageName: 'com.season.cat',
+      appName: 'MewBox',
+      packageName: 'com.season.box',
       version: runningVersion,
       buildNumber: '1',
     );

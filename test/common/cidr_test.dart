@@ -1,5 +1,5 @@
-import 'package:season_cat/common/cidr.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/cidr.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

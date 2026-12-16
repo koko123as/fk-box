@@ -27,8 +27,8 @@ dart tool/package.dart macos --arch amd64  # the Intel package, on an Apple Sili
 dart tool/package.dart linux --dry-run --arch arm64   # names and steps only, any platform
 ```
 
-Artifacts land in `dist/` as `SeasonCat-<version>-<os>-<arch>[-<form>].<ext>`, with `manifest.json` and
-`SeasonCat-<version>-SHA256SUMS`; see Packaging in `architecture.md`.
+Artifacts land in `dist/` as `MewBox-<version>-<os>-<arch>[-<form>].<ext>`, with `manifest.json` and
+`MewBox-<version>-SHA256SUMS`; see Packaging in `architecture.md`.
 
 The desktop Concord core and the Rust helper build automatically: Flutter runs
 `plugins/setup/hook/build.dart` on every `flutter build` and `flutter test`,
@@ -98,8 +98,8 @@ Use `flutter test`, not `dart test`, because models pull in Flutter types.
 
 A development build takes over the host exactly like a release: it creates the TUN device, sets the system proxy, on
 macOS registers the TUN as the system resolver, registers itself as the login item, and on Windows and Linux starts its
-Core through the shared privileged Helper, which stops the Core an installed SeasonCat is running. Only the data directory
-is kept apart, and only for some builds: a macOS debug build is `com.season.cat.debug` and an Android debug build `season.us.ci.cat.dev`,
+Core through the shared privileged Helper, which stops the Core an installed MewBox is running. Only the data directory
+is kept apart, and only for some builds: a macOS debug build is `com.season.box.debug` and an Android debug build `season.us.ci.box.dev`,
 while profile and release builds, and every build on Windows and Linux, share the directory and preferences of the
 installed app. Safe mode keeps all of the host changes off and never opens the Core's listeners or external
 controller, so it does not compete with the installed app for the mixed, DNS, RESTful API and other loopback ports:
@@ -149,39 +149,34 @@ Localizations in `lib/l10n/` come from the ARB files in `arb/` through Flutter's
 flutter gen-l10n
 ```
 
-App and tray icons are generated, not hand-edited. The artwork is `assets_source/images/icon/app_source.png`
-(a cat face on a pink, violet and blue plate); its cat was traced once into the `#cat` path of
-`assets_source/images/icon/glyph.svg`, and its plate fitted as five radial gradients over a near-white base,
-`PLATE_BASE` and `PLATE_BLOBS` in `tool/generate_app_icons.py`. Edit those two; the script needs Python 3 with
-Pillow, cairosvg, fontTools and brotli and renders everything else:
+App and tray icons are generated, not hand-edited. The artwork is
+`assets_source/images/icon/mewbox-icon-source.png` (a cat in a cardboard box on a near-white square);
+`tool/generate_mewbox_icons.py` cuts its background away with a flood fill from the edges, centres the art on
+its box and scales it by the circle around its farthest pixel, and renders every app and launcher icon from
+it on a white plate. Replace that PNG to change the icon; the script needs Python 3 with Pillow, cairosvg,
+fontTools and brotli:
 
 ```bash
 pip install pillow cairosvg fonttools brotli
-python3 tool/generate_app_icons.py        # app icons, glyph and status SVGs, Android drawables, every tray icon
+python3 tool/generate_mewbox_icons.py     # app icons, glyph and status SVGs, Android drawables, every tray icon
 dart run tool/generate_status_icons.dart  # tray icons only, from the status SVGs (needs rsvg-convert)
 ```
 
-The cat's box is centred on (120, 120) of the 240 unit glyph square and 232 units wide; in the artwork it is
-895/1076 of the plate's width (`CAT_SHARE`). `assets_source/images/icon/app.svg` is the whole icon on the macOS
-1024 grid, for reference.
-
 | Output | Layout |
 | --- | --- |
-| `assets/images/icon.png`, `assets/images/icon.ico`, `windows/runner/resources/app_icon.ico` | the rounded plate with the cat on a clear canvas, 92% of it from 32 px up and edge to edge below |
-| macOS `Runner/AppIcon.icon` | the plate's colours and the cat as two full-bleed layers on the 824 px plate of the 1024 template, glass, specular and shadow off; macOS shapes the plate |
-| `site/icon.png`, the site's apple-touch icon | the same two layers flattened at 180 px, opaque and square |
-| Android adaptive layers | `ic_launcher_plate`, a vector drawable of the plate's gradients whose square is the visible 72 dp; `ic_launcher_art` inset so the cat is 59.9 dp wide and inside the 66 dp safe circle |
-| Android monochrome layer | the cat path at the same size |
-| Android TV foreground and TV launcher rasters | the cat 64 dp wide on the full-bleed plate |
-| Play Store image | the plate edge to edge at 512 px, the cat at its artwork share |
-| Pre-O `ic_launcher` and `ic_launcher_round` | the rounded plate in the 152 of 192 px keyline, and the adaptive circle at 176, both with a 2 px shadow |
+| `assets/images/icon.png`, `assets/images/icon.ico`, `windows/runner/resources/app_icon.ico` | the art, its circle 80% of a rounded white plate with a hairline edge, on a clear canvas; the plate is 92% of it from 32 px up and edge to edge below |
+| macOS `Runner/AppIcon.icon` | a white plate layer and the art layer (its circle 80% of the 824 px plate) on the 1024 template, glass, specular and shadow off; macOS shapes the plate |
+| `site/icon.png`, the site's apple-touch icon | the art on white at 180 px, opaque and square |
+| Android adaptive layers | `ic_launcher_plate`, a white vector; `ic_launcher_art` inset so the art's circle is 64 dp across, inside the 66 dp safe circle |
+| Android monochrome layer | `ic_launcher_monochrome_art`, the art's dark brown lines alone, inset the same way |
+| Android TV foreground and TV launcher rasters | the same 64 dp art, on white edge to edge for the rasters |
+| Play Store image | white edge to edge at 512 px, the art's circle 80% of it |
+| Pre-O `ic_launcher` and `ic_launcher_round` | the rounded white plate in the 152 of 192 px keyline, and the adaptive circle at 176, both with a 2 px shadow |
 | TV `ic_banner` | the rounded plate 104 px at the left and the name in Instrument Sans |
 
-Small sizes thicken the cat's lines (`bold_for`) so they stay readable. The splash screen draws
-`ic_launcher_foreground` on `ic_launcher_background`, the plate's middle colour; in dark mode on an icon
-background of that colour, since the cat is black.
+The splash screen draws `ic_launcher_foreground` on `ic_launcher_background` (white).
 
-`glyph.svg` and `status_1`–`status_3.svg` are the cat alone, thickened by 6 units, and tell running, stopped
+`glyph.svg` (the cat glyph kept from the previous icon) and `status_1`–`status_3.svg` are that cat alone, thickened by 6 units, and tell running, stopped
 and TUN apart only by their gradient; `status_4` (safe mode) keeps its own artwork. The script writes the tray
 PNGs with Flutter `2.0x/`–`4.0x/` variants to `assets/images/tray/unix/`, multi-size tray `.ico` files to
 `assets/images/tray/windows/`, and the black template `status_1` from `glyph.svg` to `assets/images/tray/macos/`
@@ -335,7 +330,7 @@ cargo run -p xtask -- check-size target/release/concord <bytes>   # CORE_MAX_BYT
 Core job) loads each `test/fixtures/sent_config/` golden with `concord -t`; see Config Keys Sent To The Core in the
 `core-platform` skill.
 
-`CONCORD_REQUIRE_APP_TREE=1` turns the contract tests that read `lib/` from a skip into a failure when the SeasonCat tree
+`CONCORD_REQUIRE_APP_TREE=1` turns the contract tests that read `lib/` from a skip into a failure when the MewBox tree
 is missing. Tests marked `#[ignore]` need an external peer; `concord/.agents/commands.md` lists the environment variables.
 
 Disk: the workspace has one target directory, `concord/target`, and it grows past 10 GB with debug, release and the
@@ -354,7 +349,7 @@ The changelog is derived from Conventional Commits by `tool/changelog.dart` and 
 that decide the wording.
 
 The app ships no changelog of its own. `render release` appends the released version as JSON inside an HTML comment
-(`<!-- seasoncat:changelog:json … -->`), so the release body GitHub already returns to `checkForUpdate` carries the
+(`<!-- mewbox:changelog:json … -->`), so the release body GitHub already returns to `checkForUpdate` carries the
 notes shown in the update dialog. `parseReleaseChangelog` reads that block and falls back to the English
 bullets when a release predates it.
 
@@ -445,7 +440,7 @@ take `--dry-run`, which prints the message or the releases it would delete:
 
 ```bash
 dart tool/publish.dart --dry-run telegram v0.9.5-pre.1
-gh api --paginate 'repos/koko123as/LineCat/releases?per_page=100' | jq -s add > releases.json
+gh api --paginate 'repos/koko123as/fk-box/releases?per_page=100' | jq -s add > releases.json
 dart tool/publish.dart --dry-run prune v0.9.5-pre.1 --releases releases.json
 ```
 
@@ -467,7 +462,7 @@ to `releaseAssetName` or to the build matrix has to reach all of them:
 - `.github/release_template.md`: one link per file.
 - `.github/homebrew_cask_template.rb`: the disk image url.
 - `selfUpdateAssetFor` in `lib/common/release_asset.dart`: the APKs, Windows installers and macOS disk images the
-  updater downloads and verifies against `SeasonCat-<version>-SHA256SUMS`.
+  updater downloads and verifies against `MewBox-<version>-SHA256SUMS`.
 
 `dart run tool/package.dart check dist` reads the names out of those files and fails when the merged release lacks one
 or its checksum file misstates an installer; the upload job runs it before it publishes anything, and
@@ -479,31 +474,31 @@ page and says to download the update there.
 
 Optional, after a stable release, and never in CI. Updaters of 0.9.3 and 0.9.4 ask for older names; without these
 copies their users see "Update failed" and download the update from the release page instead. 0.9.3 fetches
-`SeasonCat-<v>-android-{arm64-v8a,armeabi-v7a,x86_64}.apk` and the Windows installers under their current names, all
-listed in `SHA256SUMS`; 0.9.4 fetches `SeasonCat-dev-<v>-*` names listed in `SeasonCat-dev-<v>-SHA256SUMS`. Releases up to
+`MewBox-<v>-android-{arm64-v8a,armeabi-v7a,x86_64}.apk` and the Windows installers under their current names, all
+listed in `SHA256SUMS`; 0.9.4 fetches `MewBox-dev-<v>-*` names listed in `MewBox-dev-<v>-SHA256SUMS`. Releases up to
 0.9.2 only open the release page.
 
 ```bash
 v=0.9.5
 cd "$(mktemp -d)"
-gh release download "v$v" -R koko123as/LineCat \
-  -p "SeasonCat-$v-android-arm64.apk" -p "SeasonCat-$v-android-armv7.apk" -p "SeasonCat-$v-android-amd64.apk" \
-  -p "SeasonCat-$v-windows-amd64-setup.exe" -p "SeasonCat-$v-windows-arm64-setup.exe"
-cp "SeasonCat-$v-android-arm64.apk" "SeasonCat-$v-android-arm64-v8a.apk"
-cp "SeasonCat-$v-android-armv7.apk" "SeasonCat-$v-android-armeabi-v7a.apk"
-cp "SeasonCat-$v-android-amd64.apk" "SeasonCat-$v-android-x86_64.apk"
-shasum -a 256 "SeasonCat-$v-android-arm64-v8a.apk" "SeasonCat-$v-android-armeabi-v7a.apk" \
-  "SeasonCat-$v-android-x86_64.apk" "SeasonCat-$v-windows-amd64-setup.exe" \
-  "SeasonCat-$v-windows-arm64-setup.exe" > SHA256SUMS
+gh release download "v$v" -R koko123as/fk-box \
+  -p "MewBox-$v-android-arm64.apk" -p "MewBox-$v-android-armv7.apk" -p "MewBox-$v-android-amd64.apk" \
+  -p "MewBox-$v-windows-amd64-setup.exe" -p "MewBox-$v-windows-arm64-setup.exe"
+cp "MewBox-$v-android-arm64.apk" "MewBox-$v-android-arm64-v8a.apk"
+cp "MewBox-$v-android-armv7.apk" "MewBox-$v-android-armeabi-v7a.apk"
+cp "MewBox-$v-android-amd64.apk" "MewBox-$v-android-x86_64.apk"
+shasum -a 256 "MewBox-$v-android-arm64-v8a.apk" "MewBox-$v-android-armeabi-v7a.apk" \
+  "MewBox-$v-android-x86_64.apk" "MewBox-$v-windows-amd64-setup.exe" \
+  "MewBox-$v-windows-arm64-setup.exe" > SHA256SUMS
 for f in android-arm64.apk android-armv7.apk android-amd64.apk windows-amd64-setup.exe windows-arm64-setup.exe; do
-  cp "SeasonCat-$v-$f" "SeasonCat-dev-$v-$f"
+  cp "MewBox-$v-$f" "MewBox-dev-$v-$f"
 done
-shasum -a 256 "SeasonCat-dev-$v-android-arm64.apk" "SeasonCat-dev-$v-android-armv7.apk" \
-  "SeasonCat-dev-$v-android-amd64.apk" "SeasonCat-dev-$v-windows-amd64-setup.exe" \
-  "SeasonCat-dev-$v-windows-arm64-setup.exe" > "SeasonCat-dev-$v-SHA256SUMS"
-gh release upload "v$v" -R koko123as/LineCat \
-  "SeasonCat-$v-android-arm64-v8a.apk" "SeasonCat-$v-android-armeabi-v7a.apk" "SeasonCat-$v-android-x86_64.apk" \
-  SHA256SUMS "SeasonCat-dev-$v"-*
+shasum -a 256 "MewBox-dev-$v-android-arm64.apk" "MewBox-dev-$v-android-armv7.apk" \
+  "MewBox-dev-$v-android-amd64.apk" "MewBox-dev-$v-windows-amd64-setup.exe" \
+  "MewBox-dev-$v-windows-arm64-setup.exe" > "MewBox-dev-$v-SHA256SUMS"
+gh release upload "v$v" -R koko123as/fk-box \
+  "MewBox-$v-android-arm64-v8a.apk" "MewBox-$v-android-armeabi-v7a.apk" "MewBox-$v-android-x86_64.apk" \
+  SHA256SUMS "MewBox-dev-$v"-*
 ```
 
 ### Website

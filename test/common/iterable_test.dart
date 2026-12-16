@@ -1,4 +1,4 @@
-import 'package:season_cat/common/iterable.dart';
+import 'package:mew_box/common/iterable.dart';
 import 'package:test/test.dart';
 
 void main() {

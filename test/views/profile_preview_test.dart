@@ -1,9 +1,9 @@
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/models/profile.dart';
-import 'package:season_cat/pages/editor.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/profiles/preview.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/models/profile.dart';
+import 'package:mew_box/pages/editor.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/profiles/preview.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

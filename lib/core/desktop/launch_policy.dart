@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/helper_client.dart';
-import 'package:season_cat/core/desktop/model.dart';
+import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/model.dart';
 import 'package:rust_api/rust_api.dart' as rust_api;
 
 /// CreateProcess reports these when a policy, not the file, refused the image:

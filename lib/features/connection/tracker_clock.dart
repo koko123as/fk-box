@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
 import 'tracker_texts.dart';

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/pages/error.dart';
-import 'package:season_cat/providers/app.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/pages/error.dart';
+import 'package:mew_box/providers/app.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
@@ -42,11 +42,10 @@ void main() {
         await RustLib.init();
         final version = await system.init(() => app!.getDeviceInfo());
         final container = await bootstrap.init(version);
-        await SeasonCatHttpOverrides.trustCoreRoots();
-        HttpOverrides.global = SeasonCatHttpOverrides(container);
+        await MewBoxHttpOverrides.trustCoreRoots();
+        HttpOverrides.global = MewBoxHttpOverrides(container);
         request.attach(
-          proxyFor: (uri) =>
-              SeasonCatHttpOverrides.findProxyFor(container, uri),
+          proxyFor: (uri) => MewBoxHttpOverrides.findProxyFor(container, uri),
           userAgent: () => globalState.ua,
         );
         runApp(buildAppRoot(container));
