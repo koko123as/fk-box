@@ -1,5 +1,4 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/ui/icons/icons.dart';
@@ -113,6 +112,7 @@ class _Cells extends ConsumerWidget {
     final mode = ref.watch(
       patchClashConfigProvider.select((state) => state.mode),
     );
+    final modes = ref.watch(outboundModesProvider);
     return Row(
       spacing: gap,
       children: [
@@ -126,8 +126,8 @@ class _Cells extends ConsumerWidget {
           ),
         ),
         // With no profile there are no rules or proxies, so every mode goes
-        // direct.
-        if (profile == null)
+        // direct; a profile whose rules name no mode has none to pick.
+        if (profile == null || modes.isEmpty)
           _Cell(label: appLocalizations.outboundMode, value: '—')
         else
           PopupAnchor(
@@ -140,7 +140,7 @@ class _Cells extends ConsumerWidget {
             ),
             popupBuilder: (_) => PopupMenu(
               items: [
-                for (final item in Mode.values)
+                for (final item in modes)
                   PopupMenuItem(
                     label: item.label,
                     glyph: outboundModeGlyphOf(item),

@@ -69,7 +69,8 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   void initState() {
     super.initState();
     if (_segment == RequestsSegment.http &&
-        !_showsHttp(ref.read(patchClashConfigProvider))) {
+        (!ref.read(coreFeaturesProvider).mitm ||
+            !_showsHttp(ref.read(patchClashConfigProvider)))) {
       _segment = RequestsSegment.connections;
     }
     _connections = ConnectionsSegmentController(
@@ -319,10 +320,12 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     final hasActive = ref.watch(
       requestsProvider.select((log) => log.activeCount > 0),
     );
-    final showsHttp = ref.watch(patchClashConfigProvider.select(_showsHttp));
-    final offersCapture = ref.watch(
-      patchClashConfigProvider.select(_offersCapture),
-    );
+    // A core without MITM has no HTTP capture to show or offer.
+    final mitm = ref.watch(coreFeaturesProvider).mitm;
+    final capturing = ref.watch(patchClashConfigProvider.select(_showsHttp));
+    final showsHttp = mitm && capturing;
+    final offersCapture =
+        ref.watch(patchClashConfigProvider.select(_offersCapture)) && mitm;
     final body = Stack(
       fit: StackFit.passthrough,
       children: [

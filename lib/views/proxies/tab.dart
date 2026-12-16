@@ -158,7 +158,6 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
 
   @override
   Widget build(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
     ref.watch(themeSettingProvider.select((state) => state.textScale));
     final groups = ref.watch(
       proxiesTabStateProvider.select((state) => state.groups),
@@ -179,10 +178,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     return NullStatusSwitcher(
       isEmpty: groups.isEmpty || controller == null,
       isSearching: isSearching,
-      nullStatus: NullStatus(
-        illustration: NullStatusIllustration.proxies,
-        label: appLocalizations.nullTip(appLocalizations.proxies),
-      ),
+      nullStatus: proxiesNullStatus(context, ref),
       child: controller == null
           ? const SizedBox.shrink()
           : AppBarClearance(

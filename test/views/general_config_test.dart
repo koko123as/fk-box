@@ -3,6 +3,7 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/list_item.dart';
@@ -21,13 +22,18 @@ void main() {
 
   late ProviderContainer container;
 
-  setUp(() {
+  void useContainer(CoreFeatures features) {
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        coreFeaturesProvider.overrideWithValue(features),
+        profilesProvider.overrideWith(TestProfiles.new),
+      ],
     );
     globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(1000, 3000);
-  });
+  }
+
+  setUp(() => useContainer(CoreFeatures.concord));
 
   tearDown(() => container.dispose());
 
@@ -80,6 +86,25 @@ void main() {
     expect(config().generalOverrideKeys, {GeneralOverrideKey.tcpConcurrent});
     expect(config().tcpConcurrent, defaultClashConfig.tcpConcurrent);
     expect(find.text(l.tcpConcurrent), findsOneWidget);
+  });
+
+  testWidgets('sing-box drops the process lookup and tuning overrides', (
+    tester,
+  ) async {
+    container.dispose();
+    useContainer(CoreFeatures.singBox);
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+
+    expect(find.text(l.trafficUsage), findsOneWidget);
+    expect(find.text(l.alwaysFindProcess), findsNothing);
+
+    await tester.tap(find.text(l.addOverrideEntry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.testUrl), findsOneWidget);
+    expect(find.text(l.tcpConcurrent), findsNothing);
+    expect(find.text(l.unifiedDelay), findsNothing);
   });
 
   testWidgets('statistics hold the process lookup on until turned off', (

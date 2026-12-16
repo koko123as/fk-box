@@ -7,6 +7,7 @@ import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -33,9 +34,14 @@ void main() {
     );
   });
 
-  ProviderContainer buildContainer() {
+  ProviderContainer buildContainer({
+    List<String> clashModes = const ['Rule', 'Global', 'Direct'],
+  }) {
     final container = ProviderContainer(
-      overrides: [coreHandlerProvider.overrideWithValue(mocks.controller)],
+      overrides: [
+        coreHandlerProvider.overrideWithValue(mocks.controller),
+        clashModesProvider.overrideWithValue(clashModes),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -57,6 +63,32 @@ void main() {
 
       expect(seen.sublist(0, Mode.values.length), Mode.values);
       expect(seen.last, Mode.values.first, reason: 'wraps after the last mode');
+    });
+
+    test('moves only through the modes the profile names', () {
+      final container = buildContainer(clashModes: const ['direct', 'Rule']);
+      final action = container.read(commonActionProvider.notifier);
+      final config = container.read(patchClashConfigProvider.notifier);
+      config.update((state) => state.copyWith(mode: Mode.global));
+
+      final seen = <Mode>[];
+      for (var i = 0; i < 3; i++) {
+        action.updateMode();
+        seen.add(container.read(patchClashConfigProvider).mode);
+      }
+
+      expect(seen, [Mode.rule, Mode.direct, Mode.rule]);
+    });
+
+    test('a profile that names no mode leaves the mode alone', () {
+      final container = buildContainer(clashModes: const []);
+      final action = container.read(commonActionProvider.notifier);
+      final config = container.read(patchClashConfigProvider.notifier);
+      config.update((state) => state.copyWith(mode: Mode.global));
+
+      action.updateMode();
+
+      expect(container.read(patchClashConfigProvider).mode, Mode.global);
     });
   });
 

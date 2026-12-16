@@ -5,6 +5,7 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/state.dart';
@@ -222,7 +223,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
+        profilesProvider.overrideWith(TestProfiles.new),
+      ],
     );
     addTearDown(container.dispose);
     globalState.container = container;

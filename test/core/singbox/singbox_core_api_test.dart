@@ -132,14 +132,75 @@ void main() {
     await server.close();
   });
 
-  test('before attach the Core is out of reach', () async {
+  test('before attach the Core is out of reach and feeds stay idle', () async {
     expect((await api.engineStatus()).state, EngineState.created);
     await expectLater(api.general(), _failsWith('core_unavailable'));
     await expectLater(
       api.selectProxy('Proxy', 'hk'),
       _failsWith('core_unavailable'),
     );
-    await expectLater(api.watchLogs().toList(), _failsWith('core_unavailable'));
+    final logs = <List<LogEntry>>[];
+    final errors = <Object>[];
+    final watching = api.watchLogs().listen(logs.add, onError: errors.add);
+    final listings = <ProxyGroupsDto>[];
+    final proxies = api.watchProxies().listen(
+      (update) => listings.add((update as ProxiesReset).groups),
+      onError: errors.add,
+    );
+    await pumpEventQueue();
+    await watching.cancel();
+    await proxies.cancel();
+
+    expect(logs, isEmpty);
+    expect(errors, isEmpty);
+    expect(listings.single.groups, isEmpty);
+  });
+
+  test('a feed opened while stopped follows the next run', () async {
+    server.socket('/logs', (socket, request) {
+      socket.add(jsonEncode({'type': 'info', 'payload': 'started'}));
+      socket.listen((_) {});
+    });
+    final logs = <String>[];
+    final watching = api.watchLogs().listen(
+      (batch) => logs.add(batch.single.text),
+    );
+    await pumpEventQueue();
+    expect(logs, isEmpty);
+
+    api.attach(config());
+    await eventually(() => logs.isNotEmpty);
+    await watching.cancel();
+
+    expect(logs, ['started']);
+  });
+
+  test('a stop empties the connections and the listing', () async {
+    api.attach(config());
+    final open = {
+      'connections': [_connection('a')],
+    };
+    server.socket('/connections', (socket, request) {
+      socket.add(jsonEncode(open));
+      socket.listen((_) {});
+    });
+    final updates = <ConnectionUpdate>[];
+    final connections = api.watchConnections().listen(updates.add);
+    final listings = <ProxyGroupsDto>[];
+    final proxies = api.watchProxies().listen(
+      (update) => listings.add((update as ProxiesReset).groups),
+    );
+    await eventually(() => updates.isNotEmpty && listings.isNotEmpty);
+
+    api.detach();
+    await eventually(() => updates.length == 2 && listings.length == 2);
+    await connections.cancel();
+    await proxies.cancel();
+
+    final reset = updates.last as ConnectionsReset;
+    expect(reset.snapshot.connections, isEmpty);
+    expect(listings.first.groups, isNotEmpty);
+    expect(listings.last.groups, isEmpty);
   });
 
   test('attach and detach drive the engine status', () async {

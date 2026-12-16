@@ -88,6 +88,7 @@ void main() {
     book = FedConnectionBook();
     container = ProviderContainer(
       overrides: [
+        coreIdleProvider.overrideWithValue(false),
         profilesProvider.overrideWith(TestProfiles.new),
         connectionBookProvider.overrideWithValue(book),
       ],
@@ -1340,6 +1341,7 @@ void main() {
     container.dispose();
     container = ProviderContainer(
       overrides: [
+        coreIdleProvider.overrideWithValue(false),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(core.controller),
         connectionBookProvider.overrideWithValue(book),
@@ -1387,6 +1389,7 @@ void main() {
     container.dispose();
     container = ProviderContainer(
       overrides: [
+        coreIdleProvider.overrideWithValue(false),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(core.controller),
         connectionBookProvider.overrideWithValue(book),
@@ -2089,6 +2092,7 @@ void main() {
     container.dispose();
     container = ProviderContainer(
       overrides: [
+        coreIdleProvider.overrideWithValue(false),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(core.controller),
         connectionBookProvider.overrideWithValue(book),

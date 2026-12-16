@@ -24,11 +24,20 @@ String _generalOverrideDescription(AppLocalizations l) => l.generalOverrideDesc;
 String? _validateTestUrl(String? value, AppLocalizations l) =>
     value?.isUrl == true ? null : l.urlTip(l.testUrl);
 
-const _generalOverrideSpec = _GeneralOverrideSpec();
+const _generalOverrideSpec = _GeneralOverrideSpec(GeneralOverrideKey.values);
+
+/// What a core without Concord's tuning keys overrides.
+const _coreOverrideSpec = _GeneralOverrideSpec([
+  GeneralOverrideKey.testUrl,
+  GeneralOverrideKey.ipv6,
+]);
 
 class _GeneralOverrideSpec
     extends OverrideSpec<GeneralOverrideKey, PatchClashConfig> {
-  const _GeneralOverrideSpec();
+  const _GeneralOverrideSpec(this.values);
+
+  @override
+  final List<GeneralOverrideKey> values;
 
   @override
   OverrideTarget<GeneralOverrideKey, PatchClashConfig> get target =>
@@ -40,9 +49,6 @@ class _GeneralOverrideSpec
 
   @override
   String title(AppLocalizations l) => l.core;
-
-  @override
-  List<GeneralOverrideKey> get values => GeneralOverrideKey.values;
 
   @override
   NullStatusIllustration get illustration => NullStatusIllustration.data;

@@ -7,6 +7,7 @@ import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/pages/editor.dart';
 import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
@@ -315,6 +316,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final isUrl = widget.profile.type == ProfileType.url;
+    final clashProfiles = ref.watch(coreFeaturesProvider).clashProfiles;
     final issue = _attempted ? _issue(appLocalizations) : null;
     final sections = [
       generateSection(
@@ -330,7 +332,8 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               invalid: issue?.field == _ProfileField.url,
               onChanged: _handleChanged,
             ),
-          _AgeSecretKeyField(controller: _ageSecretKeyController),
+          if (clashProfiles)
+            _AgeSecretKeyField(controller: _ageSecretKeyController),
         ],
       ),
       if (isUrl)

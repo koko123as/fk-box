@@ -23,6 +23,7 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
+        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         navigationItemsStateProvider.overrideWithValue(
           NavigationItemsState(value: Navigation().getItems(openLogs: true)),
         ),

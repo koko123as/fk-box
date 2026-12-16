@@ -348,7 +348,7 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _connectionItems() {
+  List<Widget> _connectionItems({required bool tuning}) {
     return [
       const DelayTestTimeoutItem(),
       _appSettingToggle(
@@ -356,7 +356,7 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.trafficStatistics,
         update: (state, value) => state.copyWith(trafficStatistics: value),
       ),
-      const FindProcessItem(),
+      if (tuning) const FindProcessItem(),
       _appSettingToggle(
         title: (l) => l.autoCloseConnections,
         select: (state) => state.closeConnections,
@@ -410,6 +410,7 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
+    final tuning = ref.watch(coreFeaturesProvider).concordTuning;
     final authentication = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
@@ -450,11 +451,11 @@ class GeneralView extends ConsumerWidget {
           ),
           generateSection(
             title: appLocalizations.connection,
-            items: _connectionItems(),
+            items: _connectionItems(tuning: tuning),
           ),
           OverrideSection(
             title: appLocalizations.core,
-            spec: _generalOverrideSpec,
+            spec: tuning ? _generalOverrideSpec : _coreOverrideSpec,
             items: _coreItems(),
           ),
           generateSection(

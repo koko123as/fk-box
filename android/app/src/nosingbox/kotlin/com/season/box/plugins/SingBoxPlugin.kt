@@ -1,9 +1,14 @@
 package com.season.box.plugins
 
+import android.content.Context
 import com.season.box.common.Components
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+
+/** A build without libbox has no sing-box to hand runs to, so Concord keeps them. */
+@Suppress("UNUSED_PARAMETER")
+fun restoreSingBox(context: Context) {}
 
 class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel

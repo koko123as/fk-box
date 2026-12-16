@@ -23,7 +23,6 @@ class ProxiesListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
     final groups = ref.watch(
       proxiesListStateProvider.select((state) => state.groups),
     );
@@ -35,10 +34,7 @@ class ProxiesListView extends ConsumerWidget {
     return NullStatusSwitcher(
       isEmpty: groups.isEmpty,
       isSearching: isSearching,
-      nullStatus: NullStatus(
-        illustration: NullStatusIllustration.proxies,
-        label: appLocalizations.nullTip(appLocalizations.proxies),
-      ),
+      nullStatus: proxiesNullStatus(context, ref),
       child: _GroupList(groups),
     );
   }

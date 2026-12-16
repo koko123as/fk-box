@@ -1,6 +1,8 @@
 package com.season.box.plugins
 
+import android.app.Service
 import android.content.Context
+import android.util.Log
 import com.season.box.common.R as CommonR
 import com.season.box.service.TunEngine
 import com.season.box.service.TunEngines
@@ -9,12 +11,24 @@ import com.season.box.service.models.VpnOptions
 import com.season.box.singbox.BoxService
 import com.season.box.singbox.LibboxPlatform
 import io.nekohasekai.libbox.Libbox
+import java.io.File
 import android.net.VpnService as SystemVpnService
 
-/** Once selected, the VPN service's next run starts sing-box from [config] instead of Concord. */
+/**
+ * The engine every run takes: sing-box is the only core. It keeps the config Dart last sent in the app's
+ * files, so a run the system starts after the process restarted (boot, the quick settings tile, always-on
+ * VPN) runs sing-box from it too.
+ */
 object SingBoxEngine : TunEngine {
+    private const val TAG = "sing-box"
+    private const val CONFIG_FILE = "mewbox-run.json"
+
     private var config: String? = null
+    private var stored: File? = null
     private var box: BoxService? = null
+
+    /** The running run's options and the app's own package, which every reload applies again. */
+    private var run: Pair<VpnOptions, String>? = null
 
     val selected: Boolean
         get() = TunEngines.selected === this
@@ -25,6 +39,20 @@ object SingBoxEngine : TunEngine {
     /** Told the status each time sing-box starts or stops with the VPN service. */
     @Volatile
     var onStatus: ((Map<String, Boolean>) -> Unit)? = null
+
+    /** Takes every run from the start, with the config the last run left. */
+    @Synchronized
+    fun restore(context: Context) {
+        val file = File(File(context.filesDir, TAG), CONFIG_FILE)
+        stored = file
+        if (config == null) {
+            config = runCatching { file.takeIf { it.isFile }?.readText() }
+                .onFailure { Log.w(TAG, "unable to read the stored config", it) }
+                .getOrNull()
+                ?.takeIf { it.isNotBlank() }
+        }
+        TunEngines.selected = this
+    }
 
     /** Null when libbox accepts [config]. */
     fun check(context: Context, config: String): String? {
@@ -38,52 +66,75 @@ object SingBoxEngine : TunEngine {
     }
 
     @Synchronized
-    fun select(config: String) {
+    fun select(context: Context, config: String) {
+        if (stored == null) restore(context)
         this.config = config
         TunEngines.selected = this
-        box?.reload(config)
+        store(config)
+        box?.reload(forRun(config))
     }
 
     @Synchronized
     fun reload(config: String) {
         val current = box ?: throw IllegalStateException(NOT_RUNNING)
-        current.reload(config)
+        current.reload(forRun(config))
         this.config = config
+        store(config)
     }
 
-    /** Stops sing-box and hands the next run back to Concord; the VPN service stops itself. */
+    /** Stops sing-box and keeps its config for the next run; the VPN service stops itself. */
     fun stop() {
         synchronized(this) {
-            if (TunEngines.selected === this) TunEngines.selected = null
-            config = null
             box?.stop()
             box = null
+            run = null
         }
         report()
     }
 
     fun status(): Map<String, Boolean> = singBoxStatus(available = true, selected = selected, running = running)
 
+    private fun forRun(config: String): String =
+        run?.let { (options, ownPackage) -> SingBoxRunConfig.of(config, options, ownPackage) } ?: config
+
+    private fun store(config: String) {
+        val file = stored ?: return
+        runCatching {
+            file.parentFile?.mkdirs()
+            val next = File(file.parentFile, "$CONFIG_FILE.tmp")
+            next.writeText(config)
+            if (!next.renameTo(file)) {
+                file.writeText(config)
+                next.delete()
+            }
+        }.onFailure { Log.w(TAG, "unable to store the config", it) }
+    }
+
     private fun report() {
         onStatus?.invoke(status())
     }
 
-    override fun open(service: SystemVpnService, options: VpnOptions): Tunnel = object : Tunnel {
-        override fun attach() = start(service)
+    override fun open(service: SystemVpnService, options: VpnOptions): Tunnel = tunnel(service, options)
+
+    override fun openProxy(service: Service, options: VpnOptions): Tunnel = tunnel(service, options)
+
+    private fun tunnel(service: Service, options: VpnOptions): Tunnel = object : Tunnel {
+        override fun attach() = start(service, options)
 
         override fun discard() {}
 
         override fun detach() = release()
     }
 
-    private fun start(service: SystemVpnService) {
+    private fun start(service: Service, options: VpnOptions) {
         synchronized(this) {
             val current = config ?: error("sing-box has no config to run")
             box?.stop()
             box = null
+            run = options to service.packageName
             val platform = LibboxPlatform(service, service.getString(CommonR.string.app_name))
             val next = BoxService(service, platform)
-            next.start(current)
+            next.start(forRun(current))
             box = next
         }
         report()
@@ -93,6 +144,7 @@ object SingBoxEngine : TunEngine {
         synchronized(this) {
             box?.stop()
             box = null
+            run = null
         }
         report()
     }

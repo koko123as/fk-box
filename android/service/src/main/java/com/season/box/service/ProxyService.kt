@@ -55,5 +55,6 @@ class ProxyService : Service(), ManagedService, RunResources {
 
     override fun stopModules() = modules.stop()
 
-    override fun openTunnel(options: VpnOptions): Tunnel? = null
+    /** Concord serves a proxy run without a tunnel; another engine runs as a proxy alone. */
+    override fun openTunnel(options: VpnOptions): Tunnel? = TunEngines.selected?.openProxy(this, options)
 }

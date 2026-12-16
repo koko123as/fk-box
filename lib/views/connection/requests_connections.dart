@@ -215,7 +215,7 @@ class ConnectionsSegmentController {
   }
 }
 
-class ConnectionsSegmentList extends StatelessWidget {
+class ConnectionsSegmentList extends ConsumerWidget {
   final ConnectionsSegmentController controller;
   final ScrollController scrollController;
 
@@ -226,7 +226,8 @@ class ConnectionsSegmentList extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final idle = ref.watch(coreIdleProvider);
     return TrackerClock(
       child: RecordFilterScope(
         onFilter: controller.filters.add,
@@ -241,7 +242,9 @@ class ConnectionsSegmentList extends StatelessWidget {
                 isEmpty: controller.rows.shownCount == 0,
                 isSearching: controller.isSearching,
                 nullStatus: NullStatus(
-                  label: controller.filters.status.emptyLabel(appLocalizations),
+                  label: idle
+                      ? appLocalizations.memoryCoreNotRunning
+                      : controller.filters.status.emptyLabel(appLocalizations),
                   illustration: NullStatusIllustration.connections,
                 ),
                 controller: scrollController,

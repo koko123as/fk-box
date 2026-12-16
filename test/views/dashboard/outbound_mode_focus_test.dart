@@ -13,6 +13,8 @@ import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 import '../../helpers/host_scaffold.dart';
 
+const _allModes = ['rule', 'global', 'direct'];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -23,6 +25,7 @@ void main() {
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
         currentProfileProvider.overrideWithValue(Profile.normal(label: 'p')),
+        clashModesProvider.overrideWithValue(_allModes),
       ],
     );
     globalState.container = container;

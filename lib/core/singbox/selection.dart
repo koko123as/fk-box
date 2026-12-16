@@ -4,19 +4,11 @@ import 'package:mew_box/core/api/core_api.dart';
 import 'desktop_runner.dart';
 import 'singbox_core_api.dart';
 
-enum ProxyCoreKind {
-  concord,
-  singBox;
+enum ProxyCoreKind { concord, singBox }
 
-  static ProxyCoreKind fromDefine(String value) {
-    return value == 'sing-box' ? singBox : concord;
-  }
-}
-
-const _coreDefine = String.fromEnvironment('MEWBOX_CORE');
-
-/// `--dart-define=MEWBOX_CORE=sing-box` selects sing-box.
-final selectedProxyCore = ProxyCoreKind.fromDefine(_coreDefine);
+/// sing-box is the core on every platform. Concord's code stays until it is
+/// removed, but nothing selects it.
+const selectedProxyCore = ProxyCoreKind.singBox;
 
 /// The Core API the app talks to: sing-box's Clash API client while sing-box
 /// is selected, otherwise what [concord] makes.

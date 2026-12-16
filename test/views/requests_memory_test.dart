@@ -54,6 +54,7 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
+        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(coreMocks().controller),
       ],

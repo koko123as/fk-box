@@ -10,6 +10,7 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/state.dart';
@@ -83,6 +84,8 @@ Map<String, Object?> _describe(TrayItem item) {
   };
 }
 
+const _allModes = ['Rule', 'Global', 'Direct'];
+
 List<Map<String, Object?>> _items(TrayContent? content) {
   return content?.menu.map(_describe).toList() ?? const [];
 }
@@ -129,7 +132,9 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     host = FakeTrayHost();
     tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
-    container = ProviderContainer();
+    container = ProviderContainer(
+      overrides: [clashModesProvider.overrideWithValue(_allModes)],
+    );
     Tray.instance.resetForTesting(host);
   });
 
@@ -264,6 +269,20 @@ void main() {
         .map((item) => item['label'])
         .toList();
     expect(checkedModes, contains(currentAppLocalizations.global));
+  });
+
+  test('offers only the modes the profile names', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        clashModesProvider.overrideWithValue(const ['direct', 'Rule']),
+      ],
+    );
+    await update(_trayState(mode: Mode.rule));
+
+    final labels = _items(showCall()).map((item) => item['label']).toSet();
+    expect(labels, containsAll([Mode.rule.label, Mode.direct.label]));
+    expect(labels, isNot(contains(Mode.global.label)));
   });
 
   test('sends icon, tooltip and menu in a single show call', () async {

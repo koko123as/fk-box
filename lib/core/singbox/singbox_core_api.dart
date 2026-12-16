@@ -9,6 +9,7 @@ import 'package:mew_box/enum/enum.dart';
 import 'clash_api.dart';
 import 'clash_mapping.dart';
 import 'config.dart';
+import 'run_feed.dart';
 
 typedef SingBoxClashApiFactory =
     SingBoxClashApi Function(String controller, String secret);
@@ -80,8 +81,8 @@ final class _ProxiesListing extends ProxiesReset {
 
 /// [CoreApi] over sing-box's Clash API. It reaches sing-box once [attach]
 /// hands it the controller and secret the config pipeline injected; until
-/// then, and after [detach], a call fails as a Core out of reach. What only a
-/// running Concord offers fails with `unsupported`.
+/// then, and after [detach], a call fails as a Core out of reach and a feed
+/// stays idle. What only a running Concord offers fails with `unsupported`.
 final class SingBoxCoreApi implements CoreApi {
   final SingBoxClashApiFactory _clashApiFactory;
 
@@ -127,6 +128,7 @@ final class SingBoxCoreApi implements CoreApi {
     _running?.clash.close();
     _running = null;
     _engine.add(_status);
+    _proxiesChanged.add(null);
   }
 
   Future<void> dispose() async {
@@ -136,6 +138,16 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   SingBoxClashApi get _clash => _running?.clash ?? (throw _notRunning);
+
+  Stream<T> _whileRunning<T>(
+    Stream<T> Function(SingBoxClashApi clash) open, {
+    T Function()? stopped,
+  }) => followRuns(
+    changes: _engine.stream,
+    current: () => _running?.clash,
+    open: open,
+    stopped: stopped,
+  );
 
   EngineStatus get _status => EngineStatus(
     state: _running == null ? EngineState.created : EngineState.running,
@@ -335,7 +347,8 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   /// The listing whole on listening, then again each time it differs, read
-  /// after a pick, a delay test, an attach and every [proxyPollInterval].
+  /// after a pick, a delay test, an attach and every [proxyPollInterval]. It
+  /// is empty while sing-box is stopped.
   @override
   Stream<ProxyUpdate> watchProxies() {
     late final StreamController<ProxyUpdate> controller;
@@ -345,10 +358,12 @@ final class SingBoxCoreApi implements CoreApi {
     var reading = false;
 
     Future<void> read() async {
-      if (reading || _running == null) return;
+      if (reading) return;
       reading = true;
       try {
-        final groups = await _listing();
+        final groups = _running == null
+            ? const ProxyGroupsDto()
+            : await _listing();
         final key = _listingKey(groups);
         if (key != last && !controller.isClosed) {
           last = key;
@@ -498,15 +513,20 @@ final class SingBoxCoreApi implements CoreApi {
   Future<void> updateGeo(String kind) async =>
       throw _unsupported('更新 GeoIP 数据');
 
-  /// One sample a second, as sing-box sends them; totals count from the last
-  /// [resetTraffic]. [intervalMs] and [onlyProxy] are not sing-box's to honor.
+  /// One sample a second, as sing-box sends them, while it runs; totals count
+  /// from the last [resetTraffic]. [intervalMs] and [onlyProxy] are not
+  /// sing-box's to honor.
   @override
   Stream<TrafficSample> watchTraffic({
     int? intervalMs,
     bool onlyProxy = false,
     bool changesOnly = false,
+  }) => _whileRunning((clash) => _traffic(clash, changesOnly: changesOnly));
+
+  Stream<TrafficSample> _traffic(
+    SingBoxClashApi clash, {
+    required bool changesOnly,
   }) async* {
-    final clash = _clash;
     final totals = await clash.connections();
     var totalUp = (totals['uploadTotal'] as int? ?? 0) - _trafficBase.up;
     var totalDown = (totals['downloadTotal'] as int? ?? 0) - _trafficBase.down;
@@ -552,14 +572,23 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Future<void> stopUsage() async {}
 
-  /// The whole set on listening, then what changed every [maxBatchMs], which
-  /// sing-box takes as its interval (a second by default).
+  /// The whole set as each run starts, then what changed every [maxBatchMs],
+  /// which sing-box takes as its interval (a second by default). A stop
+  /// empties the set.
   @override
   Stream<ConnectionUpdate> watchConnections({
     int? maxBatchMs,
     bool counters = true,
+  }) => _whileRunning(
+    (clash) => _connections(clash, maxBatchMs: maxBatchMs, counters: counters),
+    stopped: () => const ConnectionsReset(ConnectionSnapshot([])),
+  );
+
+  Stream<ConnectionUpdate> _connections(
+    SingBoxClashApi clash, {
+    required int? maxBatchMs,
+    required bool counters,
   }) async* {
-    final clash = _clash;
     final diff = ConnectionDiff(_ids, counters: counters);
     final interval = (maxBatchMs ?? 0) > 0 ? '$maxBatchMs' : null;
     final query = {'interval': ?interval};
@@ -598,11 +627,15 @@ final class SingBoxCoreApi implements CoreApi {
   /// Drops every fake-ip mapping; [clearDnsCache] keeps them.
   Future<void> flushFakeIp() => _clash.flushFakeIp();
 
-  /// sing-box sends only what its config's `log.level` lets through.
+  /// sing-box sends only what its config's `log.level` lets through, and
+  /// nothing while it is stopped.
   @override
-  Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug}) async* {
-    if (level == LogLevel.silent) return;
-    final clash = _clash;
+  Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug}) {
+    if (level == LogLevel.silent) return const Stream.empty();
+    return _whileRunning((clash) => _logs(clash, level));
+  }
+
+  Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {
     final query = {'level': clashLogLevelOf(level)};
     await for (final value in clash.watch(['logs'], query: query)) {
       final time = DateTime.now().millisecondsSinceEpoch;
@@ -610,10 +643,11 @@ final class SingBoxCoreApi implements CoreApi {
     }
   }
 
-  /// The Go heap sing-box holds in bytes, a sample a second. sing-box always
-  /// sends 0 first, which is left out.
-  Stream<int> watchMemory() async* {
-    final clash = _clash;
+  /// The Go heap sing-box holds in bytes, a sample a second while it runs.
+  /// sing-box always sends 0 first, which is left out.
+  Stream<int> watchMemory() => _whileRunning(_memory);
+
+  Stream<int> _memory(SingBoxClashApi clash) async* {
     var first = true;
     await for (final value in clash.watch(['memory'])) {
       final inuse = clashObject(value)['inuse'] as int? ?? 0;
