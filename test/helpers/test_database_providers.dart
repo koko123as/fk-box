@@ -1,5 +1,5 @@
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
 
 class TestScripts extends Scripts {
   final List<Script> initial;

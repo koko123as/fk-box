@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' show isWithin;

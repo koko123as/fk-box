@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:season_cat/core/api/core_client.dart';
-import 'package:season_cat/core/api/mapping.dart';
-import 'package:season_cat/core/api/rpc_core_api.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/core/api/core_client.dart';
+import 'package:mew_box/core/api/mapping.dart';
+import 'package:mew_box/core/api/rpc_core_api.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../core/api/fake_channel.dart';

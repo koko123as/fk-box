@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/launcher.dart';
-import 'package:season_cat/core/desktop/model.dart';
+import 'package:mew_box/core/desktop/launcher.dart';
+import 'package:mew_box/core/desktop/model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

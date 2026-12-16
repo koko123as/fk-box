@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/system_dns.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/ui.dart';
-import 'package:season_cat/widgets/icon.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/system_dns.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/ui.dart';
+import 'package:mew_box/widgets/icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

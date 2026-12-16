@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:season_cat/core/error_message.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/core/error_message.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

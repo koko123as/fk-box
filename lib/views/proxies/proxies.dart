@@ -1,10 +1,10 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/proxies/list.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/proxies/list.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

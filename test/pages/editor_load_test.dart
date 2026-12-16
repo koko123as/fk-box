@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:code_forge/code_forge.dart';
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/pages/editor.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/pages/editor.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

@@ -1,6 +1,6 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/mitm.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/mitm.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/module_reads.dart';

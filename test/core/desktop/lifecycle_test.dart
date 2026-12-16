@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:season_cat/core/api/channels/socket_channel.dart';
-import 'package:season_cat/core/api/core_client.dart';
-import 'package:season_cat/core/desktop/helper_client.dart';
-import 'package:season_cat/core/desktop/launcher.dart';
-import 'package:season_cat/core/desktop/lifecycle.dart';
-import 'package:season_cat/core/desktop/model.dart';
-import 'package:season_cat/core/desktop/transport.dart';
+import 'package:mew_box/core/api/channels/socket_channel.dart';
+import 'package:mew_box/core/api/core_client.dart';
+import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/launcher.dart';
+import 'package:mew_box/core/desktop/lifecycle.dart';
+import 'package:mew_box/core/desktop/model.dart';
+import 'package:mew_box/core/desktop/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';

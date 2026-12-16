@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/boot_record.dart';
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/preferences.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/boot_record.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/preferences.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

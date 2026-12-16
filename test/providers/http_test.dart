@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/http.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/http.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 

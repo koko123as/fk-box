@@ -1,4 +1,4 @@
-import 'package:season_cat/common/search.dart';
+import 'package:mew_box/common/search.dart';
 import 'package:test/test.dart';
 
 void main() {

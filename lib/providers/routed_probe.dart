@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/core.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart';
 

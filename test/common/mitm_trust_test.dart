@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/mitm_trust.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/app.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/mitm_trust.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/app.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

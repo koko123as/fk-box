@@ -3,8 +3,8 @@ import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:season_cat/common/app_update.dart';
-import 'package:season_cat/common/release_asset.dart';
+import 'package:mew_box/common/app_update.dart';
+import 'package:mew_box/common/release_asset.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

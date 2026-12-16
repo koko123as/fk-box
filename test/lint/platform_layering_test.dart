@@ -19,8 +19,8 @@ final _platformImport = RegExp(
 
 Set<String> _closureOfCommonBarrel() {
   String resolve(String uri, String from) {
-    if (uri.startsWith('package:season_cat/')) {
-      return 'lib/${uri.substring('package:season_cat/'.length)}';
+    if (uri.startsWith('package:mew_box/')) {
+      return 'lib/${uri.substring('package:mew_box/'.length)}';
     }
     if (uri.startsWith('dart:') || uri.startsWith('package:')) return uri;
     return p.normalize(p.join(p.dirname(from), uri));
@@ -140,7 +140,7 @@ void main() {
 
     for (final file in _dartFilesIn('lib/common')) {
       if (file.readAsStringSync().contains(
-        "import 'package:season_cat/manager/manager.dart';",
+        "import 'package:mew_box/manager/manager.dart';",
       )) {
         offenders.add(
           '${p.relative(file.path)} — import the one manager it needs, not the '

@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/dashboard/widgets/tailnet_hero.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/dashboard/widgets/tailnet_hero.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

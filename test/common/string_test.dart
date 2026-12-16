@@ -1,4 +1,4 @@
-import 'package:season_cat/common/string.dart';
+import 'package:mew_box/common/string.dart';
 import 'package:test/test.dart';
 
 void main() {

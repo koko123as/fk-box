@@ -5,12 +5,12 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/release_asset.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/release_asset.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

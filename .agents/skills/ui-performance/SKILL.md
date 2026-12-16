@@ -31,7 +31,7 @@ description: Use when a SeasonCat page, sheet, list, menu, or transition drops f
 
 ## Probes
 
-A probe is scratch: write it in the scratchpad, copy it under `test/` to reach `package:season_cat` and
+A probe is scratch: write it in the scratchpad, copy it under `test/` to reach `package:mew_box` and
 `test/helpers/`, and run and delete it in one command so a crash leaves nothing in the checkout. Compare against the
 base by writing `git show HEAD:<file>` over the file and restoring your version afterwards, never with `git stash`:
 another session may share the checkout.

@@ -6,9 +6,9 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:ffi/ffi.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/app.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/app.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart';
 

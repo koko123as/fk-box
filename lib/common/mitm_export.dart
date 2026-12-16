@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/mitm_body.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/mitm_body.dart';
+import 'package:mew_box/models/models.dart';
 
 String _shellQuoted(String text) => "'${text.replaceAll("'", r"'\''")}'";
 

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/api/core_client.dart';
-import 'package:season_cat/core/api/dto.dart';
-import 'package:season_cat/core/api/errors.dart';
-import 'package:season_cat/core/api/frame_channel.dart';
+import 'package:mew_box/core/api/core_client.dart';
+import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/core/api/errors.dart';
+import 'package:mew_box/core/api/frame_channel.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 

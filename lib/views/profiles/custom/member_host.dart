@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/models/models.dart' hide FileInfo;
-import 'package:season_cat/providers/providers.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/models/models.dart' hide FileInfo;
+import 'package:mew_box/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';

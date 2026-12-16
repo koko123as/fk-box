@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart';
 
 import 'api/model_api.dart';

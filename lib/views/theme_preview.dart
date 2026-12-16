@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/state.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/state.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';

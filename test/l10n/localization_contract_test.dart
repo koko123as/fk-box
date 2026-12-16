@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';

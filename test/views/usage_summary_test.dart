@@ -1,8 +1,8 @@
-import 'package:season_cat/database/usage.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/usage_period.dart';
-import 'package:season_cat/views/dashboard/style.dart';
-import 'package:season_cat/views/usage/usage_summary.dart';
+import 'package:mew_box/database/usage.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/usage_period.dart';
+import 'package:mew_box/views/dashboard/style.dart';
+import 'package:mew_box/views/usage/usage_summary.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';

@@ -1,6 +1,6 @@
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/database.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/database.dart';
 
 class RecordingCustomProxies extends CustomProxies {
   RecordingCustomProxies([this.initial = const []]);

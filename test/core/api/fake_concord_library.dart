@@ -1,7 +1,7 @@
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:season_cat/core/api/channels/ffi_channel.dart';
+import 'package:mew_box/core/api/channels/ffi_channel.dart';
 
 /// A Core that opens every session as [session]; 0 refuses it.
 class FakeConcordLibrary implements ConcordLibrary {

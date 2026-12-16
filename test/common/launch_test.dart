@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/launch.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/launch.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
 import 'dart:ui' show Brightness, Color;
 
-import 'package:season_cat/common/provider_reader.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/provider_reader.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 
 abstract interface class WindowPort {

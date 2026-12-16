@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/models/models.dart'
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/models/models.dart'
     show
         Tailscale,
         Profile,
@@ -9,12 +9,12 @@ import 'package:season_cat/models/models.dart'
         SetupState,
         SetupParams,
         CoreOptions;
-import 'package:season_cat/ui/scaffold/scaffold.dart';
+import 'package:mew_box/ui/scaffold/scaffold.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/config/tailscale.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/config/tailscale.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:isolate';
 
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/mitm.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/mitm.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'core_mocks.dart';

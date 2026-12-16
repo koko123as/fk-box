@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/common/app_ports.dart';
-import 'package:season_cat/manager/window_manager.dart';
-import 'package:season_cat/models/config.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/app_ports.dart';
+import 'package:mew_box/manager/window_manager.dart';
+import 'package:mew_box/models/config.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

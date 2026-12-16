@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/database/database.dart' as db;
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/database.dart';
-import 'package:season_cat/state.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/database/database.dart' as db;
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/database.dart';
+import 'package:mew_box/state.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';

@@ -1,5 +1,5 @@
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

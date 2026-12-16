@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'generated/ip_quality.freezed.dart';

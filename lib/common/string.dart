@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/enum/enum.dart';
 
 import 'dart:math';
 

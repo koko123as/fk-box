@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

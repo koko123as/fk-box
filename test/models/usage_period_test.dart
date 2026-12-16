@@ -1,5 +1,5 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/usage_period.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/usage_period.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

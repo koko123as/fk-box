@@ -1,6 +1,6 @@
-import 'package:season_cat/state.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/features/features.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/ui/icons/icons.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/features/features.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/ui/icons/icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';

@@ -1,5 +1,5 @@
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/widgets/record_minute_list.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/widgets/record_minute_list.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

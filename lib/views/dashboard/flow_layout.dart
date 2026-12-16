@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

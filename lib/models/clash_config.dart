@@ -1,8 +1,8 @@
 import 'dart:isolate';
 
 import 'package:collection/collection.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yaml/yaml.dart';
 

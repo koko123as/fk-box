@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/features/features.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/features/features.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MitmExchangeSummary _exchange(

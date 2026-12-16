@@ -1,11 +1,11 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/features/features.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/dashboard/layout.dart';
-import 'package:season_cat/views/dashboard/style.dart';
-import 'package:season_cat/views/dashboard/widgets/card.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/features/features.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/style.dart';
+import 'package:mew_box/views/dashboard/widgets/card.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
 import 'capture_stats.dart';

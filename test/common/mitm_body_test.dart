@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:season_cat/common/mitm_body.dart';
-import 'package:season_cat/common/mitm_protobuf.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/mitm_body.dart';
+import 'package:mew_box/common/mitm_protobuf.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MitmBodyContent _read(

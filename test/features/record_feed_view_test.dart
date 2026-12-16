@@ -1,5 +1,5 @@
-import 'package:season_cat/features/features.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/features/features.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/boot_record.dart';
+import 'package:mew_box/common/boot_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _startedAt = 1000;

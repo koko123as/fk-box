@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:season_cat/core/api/connection_book.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/views/connection/connection_poller.dart';
+import 'package:mew_box/core/api/connection_book.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/views/connection/connection_poller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

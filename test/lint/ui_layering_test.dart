@@ -16,8 +16,8 @@ final _directive = RegExp(
 );
 
 String _resolve(String uri, String from) {
-  if (uri.startsWith('package:season_cat/')) {
-    return 'lib/${uri.substring('package:season_cat/'.length)}';
+  if (uri.startsWith('package:mew_box/')) {
+    return 'lib/${uri.substring('package:mew_box/'.length)}';
   }
   if (uri.startsWith('dart:') || uri.startsWith('package:')) return uri;
   return p.normalize(p.join(p.dirname(from), uri));

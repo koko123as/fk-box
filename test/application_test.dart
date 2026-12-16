@@ -1,6 +1,6 @@
-import 'package:season_cat/application.dart';
-import 'package:season_cat/manager/hotkey_manager.dart';
-import 'package:season_cat/manager/manager.dart';
+import 'package:mew_box/application.dart';
+import 'package:mew_box/manager/hotkey_manager.dart';
+import 'package:mew_box/manager/manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

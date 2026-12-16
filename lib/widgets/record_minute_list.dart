@@ -1,7 +1,7 @@
 import 'dart:collection';
 
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
 /// Each minute once, newest first, whatever order [items] come in.

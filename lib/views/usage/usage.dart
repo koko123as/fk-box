@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/database/usage.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/usage_period.dart';
-import 'package:season_cat/providers/action.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/usage.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/dashboard/style.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/database/usage.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/usage_period.dart';
+import 'package:mew_box/providers/action.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/usage.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/dashboard/style.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';

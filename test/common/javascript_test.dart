@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/exception.dart';
-import 'package:season_cat/common/javascript.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/javascript.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

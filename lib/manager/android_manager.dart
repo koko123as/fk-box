@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/launch.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/plugins/app.dart';
-import 'package:season_cat/plugins/service.dart';
-import 'package:season_cat/providers/providers.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/launch.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/plugins/app.dart';
+import 'package:mew_box/plugins/service.dart';
+import 'package:mew_box/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

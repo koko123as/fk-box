@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/core_manifest.dart';
+import 'package:mew_box/core/desktop/core_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:season_cat/common/lock.dart';
-import 'package:season_cat/common/path.dart';
+import 'package:mew_box/common/lock.dart';
+import 'package:mew_box/common/path.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 

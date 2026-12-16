@@ -1,6 +1,6 @@
-import 'package:season_cat/core/api/connection_book.dart';
-import 'package:season_cat/providers/core.dart';
-import 'package:season_cat/widgets/active_polling.dart';
+import 'package:mew_box/core/api/connection_book.dart';
+import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/widgets/active_polling.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Holds the Core's connection counters on while the page this state belongs to

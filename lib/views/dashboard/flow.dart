@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';

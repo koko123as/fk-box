@@ -1,8 +1,8 @@
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/common/constant.dart';
+import 'package:mew_box/common/constant.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 

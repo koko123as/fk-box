@@ -35,8 +35,8 @@ Iterable<String> _targets(String file, String source) sync* {
   for (final directive in _directive.allMatches(source)) {
     for (final match in _uri.allMatches(directive.group(0)!)) {
       final uri = match.group(1)!;
-      if (uri.startsWith('package:season_cat/')) {
-        yield 'lib/${uri.substring('package:season_cat/'.length)}';
+      if (uri.startsWith('package:mew_box/')) {
+        yield 'lib/${uri.substring('package:mew_box/'.length)}';
       } else if (!uri.startsWith('dart:') && !uri.startsWith('package:')) {
         yield p.posix.normalize(p.posix.join(p.posix.dirname(file), uri));
       }
@@ -131,7 +131,7 @@ void main() {
         expect(
           _upwardImports(
             sourcesOf('''
-import 'package:season_cat/plugins/app.dart';
+import 'package:mew_box/plugins/app.dart';
 import '../state.dart';
 import 'print.dart' if (dart.library.io) '../core/core.dart';
 export '../views/views.dart';
@@ -155,8 +155,8 @@ part of '../providers/state.dart';
             sourcesOf('''
 import 'dart:io';
 import 'package:path/path.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/l10n/l10n.dart';
 import '../enum/enum.dart';
 import '../ui/ui.dart';
 import 'print.dart';
@@ -172,7 +172,7 @@ import 'print.dart';
         ]);
         expect(
           _barrelImporters(
-            sourcesOf("import 'package:season_cat/common/common.dart';"),
+            sourcesOf("import 'package:mew_box/common/common.dart';"),
           ),
           ['lib/common/request.dart'],
         );

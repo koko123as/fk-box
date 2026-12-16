@@ -435,7 +435,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.season.box.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/season_cat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/season_cat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mew_box.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mew_box";
 			};
 			name = Debug;
 		};
@@ -449,7 +449,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.season.box.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/season_cat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/season_cat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mew_box.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mew_box";
 			};
 			name = Release;
 		};
@@ -463,7 +463,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.season.box.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/season_cat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/season_cat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mew_box.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mew_box";
 			};
 			name = Profile;
 		};

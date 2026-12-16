@@ -5,12 +5,12 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/app_update.dart';
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/exception.dart';
-import 'package:season_cat/common/release_asset.dart';
-import 'package:season_cat/common/request.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/app_update.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/release_asset.dart';
+import 'package:mew_box/common/request.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _StalledHttpClient extends Fake implements HttpClient {

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/widgets.dart';
 
 import 'app_ports.dart';

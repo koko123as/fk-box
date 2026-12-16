@@ -4,12 +4,12 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:dio/dio.dart' show CancelToken, ProgressCallback;
-import 'package:season_cat/common/boot_guard.dart';
-import 'package:season_cat/common/boot_record.dart';
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/app_icon.dart';
+import 'package:mew_box/common/boot_guard.dart';
+import 'package:mew_box/common/boot_record.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/app_icon.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:rust_api/rust_api.dart' show NetworkState;

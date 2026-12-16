@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/core/api/channels/ffi_channel.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/plugins/service.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/core/api/channels/ffi_channel.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/pages/error.dart';
+import 'package:mew_box/pages/error.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -8,9 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart';
 import '../helpers/test_app.dart';
 
-final _stack = StackTrace.fromString(
-  '#0 boot (package:season_cat/main.dart:1)',
-);
+final _stack = StackTrace.fromString('#0 boot (package:mew_box/main.dart:1)');
 
 Widget _screen({
   ThemeData? theme,

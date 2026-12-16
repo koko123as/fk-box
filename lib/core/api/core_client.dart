@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
 
 import 'dto.dart';
 import 'errors.dart';

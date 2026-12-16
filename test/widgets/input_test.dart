@@ -1,11 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:season_cat/features/form/form.dart';
-import 'package:season_cat/models/common.dart';
-import 'package:season_cat/pages/editor.dart';
-import 'package:season_cat/providers/app.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/features/form/form.dart';
+import 'package:mew_box/models/common.dart';
+import 'package:mew_box/pages/editor.dart';
+import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -2,8 +2,8 @@
 
 import 'dart:io';
 
-import 'package:season_cat/common/context.dart';
-import 'package:season_cat/common/system.dart';
+import 'package:mew_box/common/context.dart';
+import 'package:mew_box/common/system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

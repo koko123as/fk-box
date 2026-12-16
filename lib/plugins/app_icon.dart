@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart';
 import 'package:rust_api/rust_api.dart' show appIconFile;

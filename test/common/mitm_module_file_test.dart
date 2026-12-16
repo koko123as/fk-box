@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:season_cat/common/mitm_module_file.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/mitm_module_file.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

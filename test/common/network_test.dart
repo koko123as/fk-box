@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/common/network.dart';
+import 'package:mew_box/common/network.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeAddress implements InterfaceAddress {

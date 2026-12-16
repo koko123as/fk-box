@@ -1,10 +1,10 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/service_probe.dart';
-import 'package:season_cat/providers/service_status.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/views/dashboard/layout.dart';
-import 'package:season_cat/views/dashboard/style.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/service_probe.dart';
+import 'package:mew_box/providers/service_status.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/style.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,8 +1,8 @@
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/dashboard/layout.dart';
-import 'package:season_cat/views/dashboard/widgets/card.dart';
-import 'package:season_cat/views/dashboard/widgets/intranet_ip.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/widgets/card.dart';
+import 'package:mew_box/views/dashboard/widgets/intranet_ip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

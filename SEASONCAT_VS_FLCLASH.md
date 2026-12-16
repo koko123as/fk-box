@@ -9,7 +9,7 @@
 
 ## 品牌与包名
 
-- 全面改名为 SeasonCat，Dart 包名 `fl_clash` → `season_cat`（`eb5e42ea`）。
+- 全面改名为 SeasonCat，Dart 包名 `fl_clash` → `mew_box`（`eb5e42ea`）。
 - Android 包 `com.follow.clash` → `com.season.box`（`d3763fe7`）；Dart 通道前缀、core bundle id（`4eb41ade`）和桌面端标识（`fb98e116`）同步修改。代码中已无 `com.follow.clash`。
 - Android `applicationId` 为 `season.us.ci.box`（`ab2a58a3`），`namespace` 与 Kotlin 包为 `com.season.box`。
 - 不迁移旧 FlClash 数据：迁移逻辑曾加入（`21e2c087`），后整体删除（`f868e737`）。

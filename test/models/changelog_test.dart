@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:season_cat/models/changelog.dart';
+import 'package:mew_box/models/changelog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _payload = '''

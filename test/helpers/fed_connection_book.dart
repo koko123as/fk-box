@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:season_cat/core/api/connection_book.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/core/api/connection_book.dart';
+import 'package:mew_box/models/models.dart';
 
 /// A book that, once [feed] is set, lists what it returns on each read.
 class FedConnectionBook extends ConnectionBook {

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:season_cat/common/system_fonts.dart';
+import 'package:mew_box/common/system_fonts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

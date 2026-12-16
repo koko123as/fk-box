@@ -1,12 +1,12 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/mitm_network.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/views/config/override.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/mitm_network.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/views/config/override.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension on TunOverrideKey {

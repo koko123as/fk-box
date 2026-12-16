@@ -1,7 +1,7 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/ui/icons/icons.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/ui/icons/icons.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 

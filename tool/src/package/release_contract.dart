@@ -1,7 +1,7 @@
 import 'dart:ffi' show Abi;
 import 'dart:io';
 
-import 'package:season_cat/common/release_asset.dart';
+import 'package:mew_box/common/release_asset.dart';
 import 'package:path/path.dart' as p;
 
 import 'manifest.dart';

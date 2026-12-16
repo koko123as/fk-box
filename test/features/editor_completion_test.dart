@@ -1,6 +1,6 @@
 import 'package:code_forge/code_forge.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/editor/editor.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/editor/editor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 CodeForgeCompletion? _complete(

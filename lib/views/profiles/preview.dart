@@ -1,6 +1,6 @@
-import 'package:season_cat/models/profile.dart';
-import 'package:season_cat/pages/editor.dart';
-import 'package:season_cat/providers/action.dart';
+import 'package:mew_box/models/profile.dart';
+import 'package:mew_box/pages/editor.dart';
+import 'package:mew_box/providers/action.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

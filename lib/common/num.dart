@@ -1,5 +1,5 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/common.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/common.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 /// Pinned to English so every locale reads K and M, never 万 or тыс.

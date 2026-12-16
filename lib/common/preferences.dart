@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:season_cat/common/boot_record.dart';
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/future.dart';
-import 'package:season_cat/common/print.dart';
-import 'package:season_cat/common/string.dart';
-import 'package:season_cat/common/system_dns.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/boot_record.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/future.dart';
+import 'package:mew_box/common/print.dart';
+import 'package:mew_box/common/string.dart';
+import 'package:mew_box/common/system_dns.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

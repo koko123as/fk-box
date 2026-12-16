@@ -1,7 +1,7 @@
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/features/features.dart';
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/providers.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/features.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

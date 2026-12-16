@@ -1,4 +1,4 @@
-import 'package:season_cat/ui/icons/app_glyphs.dart';
+import 'package:mew_box/ui/icons/app_glyphs.dart';
 import 'package:prism_ui/icons/glyph.dart';
 import 'package:prism_ui/null_status.dart';
 

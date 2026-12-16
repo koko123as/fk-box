@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/enum/enum.dart';
 
 /// [code] is the protocol's error kind, narrowed to a rejection's `reason`
 /// when it names one.

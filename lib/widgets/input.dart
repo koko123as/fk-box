@@ -1,7 +1,7 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/models/common.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/models/common.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
 class BatchInput<T> {

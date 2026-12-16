@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:season_cat/providers/app_data.dart';
-import 'package:season_cat/plugins/service.dart';
+import 'package:mew_box/providers/app_data.dart';
+import 'package:mew_box/plugins/service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart';

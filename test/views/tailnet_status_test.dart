@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:season_cat/core/core.dart';
-import 'package:season_cat/enum/enum.dart' show CoreStatus;
-import 'package:season_cat/models/models.dart' show Tailscale;
-import 'package:season_cat/providers/providers.dart';
-import 'package:season_cat/state.dart';
-import 'package:season_cat/views/config/tailscale.dart';
-import 'package:season_cat/views/dashboard/widgets/tailnet_hero.dart';
-import 'package:season_cat/widgets/widgets.dart'
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart' show CoreStatus;
+import 'package:mew_box/models/models.dart' show Tailscale;
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
+import 'package:mew_box/views/config/tailscale.dart';
+import 'package:mew_box/views/dashboard/widgets/tailnet_hero.dart';
+import 'package:mew_box/widgets/widgets.dart'
     show Card, FigureCard, pushNestedPage;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

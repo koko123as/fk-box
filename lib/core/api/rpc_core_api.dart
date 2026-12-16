@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/enum/enum.dart';
 
 import 'core_api.dart';
 import 'core_client.dart';

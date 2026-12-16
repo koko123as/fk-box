@@ -4,10 +4,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/core/desktop/helper_client.dart';
-import 'package:season_cat/core/desktop/launcher.dart';
-import 'package:season_cat/core/desktop/model.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/launcher.dart';
+import 'package:mew_box/core/desktop/model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';

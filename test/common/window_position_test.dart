@@ -1,4 +1,4 @@
-import 'package:season_cat/common/window.dart';
+import 'package:mew_box/common/window.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rust_api/window.dart';

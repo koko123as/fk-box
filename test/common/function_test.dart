@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:season_cat/common/function.dart';
+import 'package:mew_box/common/function.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 TrackerInfo _tracker(

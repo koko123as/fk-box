@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/pages/error.dart';
-import 'package:season_cat/providers/app.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/pages/error.dart';
+import 'package:mew_box/providers/app.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';

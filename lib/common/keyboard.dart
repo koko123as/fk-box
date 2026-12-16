@@ -1,4 +1,4 @@
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter/services.dart';
 
 import 'system.dart';

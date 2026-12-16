@@ -1,6 +1,6 @@
-import 'package:season_cat/common/app_localizations.dart';
-import 'package:season_cat/l10n/l10n.dart';
-import 'package:season_cat/widgets/config_item.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/widgets/config_item.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,8 +1,8 @@
-import 'package:season_cat/core/api/core_client.dart';
-import 'package:season_cat/core/api/model_api.dart';
-import 'package:season_cat/core/api/rpc_core_api.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/core/api/core_client.dart';
+import 'package:mew_box/core/api/model_api.dart';
+import 'package:mew_box/core/api/rpc_core_api.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_channel.dart';

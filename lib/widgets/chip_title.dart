@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:clock/clock.dart' show clock;
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
 class ExpireChip extends StatelessWidget {

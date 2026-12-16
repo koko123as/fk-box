@@ -1,7 +1,7 @@
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/error_message.dart';
-import 'package:season_cat/providers/mitm.dart';
-import 'package:season_cat/widgets/widgets.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/error_message.dart';
+import 'package:mew_box/providers/mitm.dart';
+import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
 void showMitmLine(String title, String line, String? issue, Color? issueColor) {

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/enum/enum.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:rust_api/rust_api.dart';
 
 import 'ipc_auth.dart';

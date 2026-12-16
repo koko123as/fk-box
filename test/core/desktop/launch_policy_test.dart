@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:season_cat/core/desktop/helper_client.dart';
-import 'package:season_cat/core/desktop/launch_policy.dart';
-import 'package:season_cat/core/desktop/model.dart';
+import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/launch_policy.dart';
+import 'package:mew_box/core/desktop/model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

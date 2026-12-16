@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:season_cat/common/webdav.dart';
-import 'package:season_cat/l10n/l10n.dart';
+import 'package:mew_box/common/webdav.dart';
+import 'package:mew_box/l10n/l10n.dart';
 
 import 'api/errors.dart';
 

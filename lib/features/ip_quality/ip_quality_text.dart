@@ -1,7 +1,7 @@
-import 'package:season_cat/models/models.dart';
-import 'package:season_cat/providers/config.dart';
-import 'package:season_cat/providers/ip_quality.dart';
-import 'package:season_cat/ui/ui.dart';
+import 'package:mew_box/models/models.dart';
+import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/ip_quality.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

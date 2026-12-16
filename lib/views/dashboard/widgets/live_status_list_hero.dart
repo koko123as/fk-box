@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:season_cat/ui/icons/icons.dart';
+import 'package:mew_box/ui/icons/icons.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';

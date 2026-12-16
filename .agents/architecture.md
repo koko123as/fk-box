@@ -722,7 +722,7 @@ The UI comes in two layers, plus the app's own widgets:
   glyphs the components draw themselves (`Glyphs`). It ships no app assets and names nothing from the app; its own
   shader goes with it as `packages/prism_ui/shaders/liquid_glass.frag`. A change to it lands and publishes there
   first, then this app moves its version constraint. Its `pubspec.yaml`
-  is the boundary: it cannot import `package:season_cat`, Riverpod, or
+  is the boundary: it cannot import `package:mew_box`, Riverpod, or
   anything else it does not declare.
 - `lib/ui/` is what SeasonCat adds on top: the app's glyphs (`AppGlyphs`), the fonts it bundles (`FontFamily`,
   `toJetBrainsMono`), the illustrations of its empty pages (`NullStatusIllustration`), the delay colors,

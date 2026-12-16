@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/core/api/core_api.dart';
-import 'package:season_cat/core/api/mapping.dart';
-import 'package:season_cat/enum/enum.dart';
-import 'package:season_cat/models/models.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/api/core_api.dart';
+import 'package:mew_box/core/api/mapping.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/models.dart';
 import 'package:prism_ui/prism_ui.dart';
 import 'package:test/test.dart';
 

@@ -1,5 +1,5 @@
-import 'package:season_cat/common/constant.dart';
-import 'package:season_cat/common/protocol.dart';
+import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/protocol.dart';
 import 'package:test/test.dart';
 
 void main() {

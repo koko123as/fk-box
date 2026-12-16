@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:season_cat/common/common.dart';
-import 'package:season_cat/common/release_asset.dart';
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/common/release_asset.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
