@@ -273,8 +273,12 @@ class _LogsViewState extends ConsumerState<LogsView>
                   addsConditions: false,
                 ),
               ),
-              body: Builder(
-                builder: (context) => _buildBody(context, available),
+              body: Consumer(
+                builder: (context, ref, _) => _buildBody(
+                  context,
+                  available,
+                  idle: ref.watch(coreIdleProvider),
+                ),
               ),
             );
           },
@@ -283,7 +287,11 @@ class _LogsViewState extends ConsumerState<LogsView>
     );
   }
 
-  Widget _buildBody(BuildContext context, double? available) {
+  Widget _buildBody(
+    BuildContext context,
+    double? available, {
+    required bool idle,
+  }) {
     final appLocalizations = context.appLocalizations;
     return ListenableBuilder(
       listenable: Listenable.merge([_listController, _filters]),
@@ -298,7 +306,9 @@ class _LogsViewState extends ConsumerState<LogsView>
           isSearching: state.isSearching || _filters.narrowsPastStatus,
           nullStatus: NullStatus(
             illustration: NullStatusIllustration.logs,
-            label: appLocalizations.nullTip(appLocalizations.logs),
+            label: idle
+                ? appLocalizations.memoryCoreNotRunning
+                : appLocalizations.nullTip(appLocalizations.logs),
           ),
           child: table == null
               ? _buildList(state, logs, null, padding)

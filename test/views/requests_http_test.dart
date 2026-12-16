@@ -102,6 +102,7 @@ void main() {
   void setUpContainer({List<Override> overrides = const []}) {
     container = ProviderContainer(
       overrides: [
+        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(coreMocks().controller),
         ...overrides,

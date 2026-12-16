@@ -3,6 +3,7 @@ import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/profiles/add.dart';
@@ -44,6 +45,7 @@ ProviderContainer _containerFor(
   WidgetTester tester, {
   ProfilesAction? profilesAction,
   List<Profile> profiles = const [],
+  CoreFeatures features = CoreFeatures.concord,
 }) {
   const size = Size(1400, 1000);
   tester.view.physicalSize = size;
@@ -53,6 +55,7 @@ ProviderContainer _containerFor(
 
   final container = ProviderContainer(
     overrides: [
+      coreFeaturesProvider.overrideWithValue(features),
       profilesProvider.overrideWith(() => TestProfiles(profiles)),
       if (profilesAction != null)
         profilesActionProvider.overrideWith(() => profilesAction),
@@ -214,6 +217,48 @@ void main() {
     await tester.enterText(
       _field(l10n.link),
       'wireguard://key@example.com:51820',
+    );
+    await tester.pump();
+    await tester.tap(find.text(l10n.submit));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.invalidLinkTip), findsOne);
+    expect(action.singles, isEmpty);
+    expect(tester.takeException(), null);
+  });
+
+  testWidgets('under sing-box the menu offers no custom profile', (
+    tester,
+  ) async {
+    final container = _containerFor(tester, features: CoreFeatures.singBox);
+
+    await _openMenu(tester, container);
+
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.link), findsOne);
+    expect(find.text(l10n.customProfile), findsNothing);
+    expect(tester.takeException(), null);
+  });
+
+  testWidgets('under sing-box the link import takes no share link or age key', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final container = _containerFor(
+      tester,
+      profilesAction: action,
+      features: CoreFeatures.singBox,
+    );
+
+    await _openMenu(tester, container);
+
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.link));
+    await tester.pumpAndSettle();
+    expect(_field(l10n.ageSecretKey), findsNothing);
+    await tester.enterText(
+      _field(l10n.link),
+      'trojan://pass@example.com:443#HK',
     );
     await tester.pump();
     await tester.tap(find.text(l10n.submit));

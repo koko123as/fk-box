@@ -141,6 +141,7 @@ void main() {
     });
     container = ProviderContainer(
       overrides: [
+        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(mocks.controller),
         safeModeProvider.overrideWithValue(safeMode),

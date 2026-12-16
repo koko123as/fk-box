@@ -41,6 +41,7 @@ class AddProfileMenu extends ConsumerWidget {
   Future<void> _toAdd(BuildContext context, WidgetRef ref) async {
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final appLocalizations = context.appLocalizations;
+    final clashProfiles = ref.read(coreFeaturesProvider).clashProfiles;
     final res = await showNamedUrlsForm(
       context,
       title: appLocalizations.importFromLink,
@@ -50,7 +51,7 @@ class AddProfileMenu extends ConsumerWidget {
         if (value == null || value.isEmpty) {
           return appLocalizations.emptyTip(appLocalizations.link);
         }
-        if (!value.isUrl && !value.isShareLink) {
+        if (!value.isUrl && !(clashProfiles && value.isShareLink)) {
           return appLocalizations.invalidLinkTip;
         }
         return null;
@@ -59,7 +60,7 @@ class AddProfileMenu extends ConsumerWidget {
         for (final profile in ref.read(profilesProvider))
           if (profile.url.isNotEmpty) profile.url,
       },
-      withAgeSecretKey: true,
+      withAgeSecretKey: clashProfiles,
     );
     switch (res) {
       case null:
@@ -123,6 +124,7 @@ class AddProfileMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
+    final clashProfiles = ref.watch(coreFeaturesProvider).clashProfiles;
     return PopupAnchor(
       targetBuilder: builder,
       popupBuilder: (_) => PopupMenu(
@@ -148,12 +150,13 @@ class AddProfileMenu extends ConsumerWidget {
               label: appLocalizations.sendFromPhone,
               onPressed: () => _toSendFromPhone(ref),
             ),
-          PopupMenuItem(
-            section: const PopupMenuSection(),
-            glyph: AppGlyphs.customize,
-            label: appLocalizations.customProfile,
-            onPressed: () => _toAddCustom(context, ref),
-          ),
+          if (clashProfiles)
+            PopupMenuItem(
+              section: const PopupMenuSection(),
+              glyph: AppGlyphs.customize,
+              label: appLocalizations.customProfile,
+              onPressed: () => _toAddCustom(context, ref),
+            ),
         ],
       ),
     );

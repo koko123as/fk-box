@@ -399,6 +399,7 @@ class ProfileItem extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     final isUrl = profile.type == ProfileType.url;
     final isCustom = profile.type == ProfileType.custom;
+    final clashEditors = ref.read(coreFeaturesProvider).clashEditors;
     return [
       PopupMenuItem(
         glyph: AppGlyphs.edit,
@@ -420,7 +421,7 @@ class ProfileItem extends ConsumerWidget {
             _handlePreview(context);
           },
         ),
-      ] else
+      ] else if (clashEditors)
         PopupMenuItem(
           glyph: AppGlyphs.puzzle,
           label: appLocalizations.extend,

@@ -232,7 +232,11 @@ void main() {
   testWidgets('an external profile lists extend and keeps its final config '
       'under more', (tester) async {
     final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [urlProfile('url')]);
+    await pumpProfiles(
+      tester,
+      profiles: [urlProfile('url')],
+      overrides: [coreFeaturesProvider.overrideWithValue(CoreFeatures.concord)],
+    );
 
     await openProfileMenu(tester, 'url');
     expect(find.text(l.extend), findsOneWidget);
@@ -243,6 +247,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.runtimeConfig), findsOneWidget);
     expect(find.text(l.subscriptionInfo), findsNothing);
+  });
+
+  testWidgets('under sing-box an external profile lists no extend', (
+    tester,
+  ) async {
+    final l = currentAppLocalizations;
+    await pumpProfiles(
+      tester,
+      profiles: [urlProfile('url')],
+      overrides: [coreFeaturesProvider.overrideWithValue(CoreFeatures.singBox)],
+    );
+
+    await openProfileMenu(tester, 'url');
+    expect(find.text(l.extend), findsNothing);
+    expect(find.text(l.more), findsWidgets);
   });
 
   testWidgets('a custom profile lists its final config and no extend', (
