@@ -86,15 +86,15 @@ clash://install-config?url=<URL-encoded subscription link>
 activity with one of these actions:
 
 ```text
-season.us.ci.cat.action.START
-season.us.ci.cat.action.STOP
-season.us.ci.cat.action.TOGGLE
+season.us.ci.box.action.START
+season.us.ci.box.action.STOP
+season.us.ci.box.action.TOGGLE
 ```
 
 From a computer, the same works over adb:
 
 ```bash
-adb shell am start -a season.us.ci.cat.action.TOGGLE
+adb shell am start -a season.us.ci.box.action.TOGGLE
 ```
 
 ## Build from source

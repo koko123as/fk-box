@@ -11,7 +11,7 @@
 
 - 全面改名为 SeasonCat，Dart 包名 `fl_clash` → `season_cat`（`eb5e42ea`）。
 - Android 包 `com.follow.clash` → `com.season.cat`（`d3763fe7`）；Dart 通道前缀、core bundle id（`4eb41ade`）和桌面端标识（`fb98e116`）同步修改。代码中已无 `com.follow.clash`。
-- Android `applicationId` 为 `season.us.ci.cat`（`ab2a58a3`），`namespace` 与 Kotlin 包为 `com.season.cat`。
+- Android `applicationId` 为 `season.us.ci.box`（`ab2a58a3`），`namespace` 与 Kotlin 包为 `com.season.cat`。
 - 不迁移旧 FlClash 数据：迁移逻辑曾加入（`21e2c087`），后整体删除（`f868e737`）。
 - 删除免责声明页（`5f43ba67`）；关于页去掉 Telegram 链接和贡献者头像区（`4c08de47`、`274124db`）。
 - 新猫图标（`c066ca02`）；安装包发布者、deb/rpm 维护者、版权改为 koko123as（`c6b36858`）；网站与 README 链接指向 koko123as（`b1b104e4`、`2456bb3a`）。

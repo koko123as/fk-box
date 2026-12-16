@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "season.us.ci.cat"
+        applicationId = "season.us.ci.box"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode

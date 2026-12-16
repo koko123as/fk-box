@@ -383,7 +383,7 @@
             'tipIntentTitle',
             'tipIntent',
             commandBlock(
-              ['season.us.ci.cat.action.START', 'season.us.ci.cat.action.STOP', 'season.us.ci.cat.action.TOGGLE'].join(
+              ['season.us.ci.box.action.START', 'season.us.ci.box.action.STOP', 'season.us.ci.box.action.TOGGLE'].join(
                 '\n',
               ),
             ),

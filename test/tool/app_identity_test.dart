@@ -117,7 +117,7 @@ void main() {
     expect(gradle, contains('namespace = "$packageName"'));
     expect(
       gradle,
-      contains('applicationId = "season.us.ci.cat"'),
+      contains('applicationId = "season.us.ci.box"'),
       reason: 'installed copies upgrade in place only under the same id',
     );
   });
