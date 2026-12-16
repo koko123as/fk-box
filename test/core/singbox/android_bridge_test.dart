@@ -1,0 +1,69 @@
+import 'package:flutter/services.dart';
+import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/core/singbox/android_bridge.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channel = MethodChannel(singBoxChannelName);
+  final calls = <MethodCall>[];
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  setUp(() {
+    calls.clear();
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      switch (call.method) {
+        case 'checkConfig':
+          return call.arguments == '{}' ? null : '配置检查失败：bad';
+        case 'reload':
+          throw PlatformException(code: 'notRunning', message: 'sing-box 未运行');
+        case 'stop':
+          return null;
+      }
+      return {'available': true, 'selected': true, 'running': true};
+    });
+  });
+
+  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+  test('checkConfig returns null or the error message', () async {
+    const bridge = SingBoxAndroidBridge();
+
+    expect(await bridge.checkConfig('{}'), isNull);
+    expect(await bridge.checkConfig('{"x"}'), '配置检查失败：bad');
+  });
+
+  test('start and status decode the native status', () async {
+    const bridge = SingBoxAndroidBridge();
+
+    final started = await bridge.start('{}');
+    final status = await bridge.status();
+
+    expect(started.running, isTrue);
+    expect(status.available && status.selected, isTrue);
+    expect(calls.map((call) => call.method), ['start', 'status']);
+    expect(calls.first.arguments, '{}');
+  });
+
+  test('stop with no result reads as not running', () async {
+    final status = await const SingBoxAndroidBridge().stop();
+
+    expect(status.available || status.selected || status.running, isFalse);
+  });
+
+  test('a native failure surfaces as a MessageException', () async {
+    await expectLater(
+      const SingBoxAndroidBridge().reload('{}'),
+      throwsA(
+        isA<MessageException>().having(
+          (error) => error.message,
+          'message',
+          'sing-box 未运行',
+        ),
+      ),
+    );
+  });
+}
