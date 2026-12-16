@@ -5,7 +5,7 @@ const gate = require('./issue-gate.js');
 
 const root = path.join(__dirname, '..', '..');
 const forms = gate.loadForms(root);
-const repo = { owner: 'concord-net', repo: 'SeasonCat' };
+const repo = { owner: 'concord-net', repo: 'MewBox' };
 const github = {
   rest: {
     repos: {

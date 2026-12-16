@@ -48,20 +48,20 @@ void main() {
         (
           os: ReleaseOs.linux,
           bundle: 'build/linux/arm64/release/bundle',
-          core: 'SeasonCatCore',
+          core: 'MewBoxCore',
           library: 'libconcord_tsnet.so',
         ),
         (
           os: ReleaseOs.windows,
           bundle: 'build/windows/arm64/runner/Release',
-          core: 'SeasonCatCore.exe',
+          core: 'MewBoxCore.exe',
           library: 'concord_tsnet.dll',
         ),
         (
           os: ReleaseOs.macos,
           bundle:
-              'build/macos/Build/Products/Release/SeasonCat.app/Contents/MacOS',
-          core: 'SeasonCatCore',
+              'build/macos/Build/Products/Release/MewBox.app/Contents/MacOS',
+          core: 'MewBoxCore',
           library: 'libconcord_tsnet.dylib',
         ),
       ];

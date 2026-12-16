@@ -10,7 +10,7 @@ YamlMap _yaml(String path) => loadYaml(_read(path)) as YamlMap;
 
 void main() {
   test('the app keeps its name', () {
-    expect(appName, 'SeasonCat');
+    expect(appName, 'MewBox');
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
     expect(
       installer['display_name'],

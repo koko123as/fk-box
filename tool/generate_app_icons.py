@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders every SeasonCat app, launcher, notification and tray icon.
+"""Renders every MewBox app, launcher, notification and tray icon.
 
 Sources (see .agents/commands.md, "App and tray icons"):
 
@@ -353,7 +353,7 @@ def banner_font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def main() -> None:
-    comment = ('SeasonCat cat glyph, traced from app_source.png: its box is centred on (120, 120) and 232 '
+    comment = ('MewBox cat glyph, traced from app_source.png: its box is centred on (120, 120) and 232 '
                'units wide. The Android drawables ic.xml, ic_service.xml and ic_launcher_monochrome.xml '
                'carry the same path.')
     for name, colors in GLYPH_COLORS.items():
@@ -432,7 +432,7 @@ def main() -> None:
     banner.alpha_composite(render(icon_svg(104, 104, 'rounded'), 104), (18, 38))
     draw = ImageDraw.Draw(banner)
     font = banner_font(34)
-    text = 'SeasonCat'
+    text = 'MewBox'
     l, t, r, b = draw.textbbox((0, 0), text, font=font)
     draw.text((136 + (172 - (r - l)) / 2 - l, 90 - (t + b) / 2), text, font=font, fill='#1C1B1F')
     write(RES / 'mipmap-xhdpi/ic_banner.png', png_bytes(banner, opaque=True))

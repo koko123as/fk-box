@@ -1,4 +1,4 @@
-cask "seasoncat" do
+cask "mewbox" do
   version "VERSION"
 
   on_macos do
@@ -7,10 +7,10 @@ cask "seasoncat" do
     sha256 arm:   "ARM_SHA256",
            intel: "AMD_SHA256"
 
-    url "https://github.com/koko123as/LineCat/releases/download/v#{version}/SeasonCat-#{version}-macos-#{arch}.dmg"
+    url "https://github.com/koko123as/LineCat/releases/download/v#{version}/MewBox-#{version}-macos-#{arch}.dmg"
   end
 
-  name "SeasonCat"
+  name "MewBox"
   desc "Multi-platform proxy client based on the Concord core"
   homepage "https://github.com/koko123as/LineCat"
 
@@ -21,12 +21,12 @@ cask "seasoncat" do
 
   depends_on :macos
 
-  app "SeasonCat.app"
+  app "MewBox.app"
 
   postflight_steps do
     run "/usr/bin/xattr",
-        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/SeasonCat.app"],
-        writable_paths: ["SeasonCat.app"],
+        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/MewBox.app"],
+        writable_paths: ["MewBox.app"],
         writable_base:  :appdir
   end
 
