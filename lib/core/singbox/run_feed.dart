@@ -44,9 +44,11 @@ Stream<T> followRuns<C extends Object, T>({
     onPause: () => feed?.pause(),
     onResume: () => feed?.resume(),
     onCancel: () async {
+      // Not awaited: an async* feed waiting on its source stops only at the
+      // source's next event or end.
       final cancelling = feed?.cancel();
+      if (cancelling != null) unawaited(cancelling);
       await runs?.cancel();
-      await cancelling;
       await controller.close();
     },
   );
