@@ -1,0 +1,141 @@
+name: Build sing-box libbox
+description: Build libbox.aar from an official sing-box tag with gomobile and publish it to android/singbox/libs/maven.
+
+inputs:
+  version:
+    description: sing-box release, without the leading v.
+    required: true
+  go-version:
+    description: Go release the sing-box tag is built with upstream.
+    required: true
+  gomobile-version:
+    description: sagernet/gomobile release the upstream Makefile installs.
+    required: true
+  tags:
+    description: Comma-separated Go build tags.
+    required: true
+  platforms:
+    description: gomobile -target list.
+    default: android/arm,android/arm64,android/amd64
+  android-api:
+    description: Minimum Android API the library is built for.
+    default: '24'
+
+outputs:
+  cache-hit:
+    description: '"true" when libbox.aar came from the Actions cache.'
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - id: key
+      name: Key the libbox inputs
+      shell: bash
+      env:
+        INPUTS: ${{ inputs.version }} ${{ inputs.go-version }} ${{ inputs.gomobile-version }} ${{ inputs.tags }} ${{ inputs.platforms }} ${{ inputs.android-api }}
+      run: echo "inputs=$(printf '%s' "$INPUTS" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+    - id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: .libbox/libbox.aar
+        key: libbox-${{ inputs.version }}-${{ steps.key.outputs.inputs }}-${{ hashFiles('.github/actions/build-libbox/action.yml') }}
+
+    - name: Checkout sing-box
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/checkout@v4
+      with:
+        repository: SagerNet/sing-box
+        ref: v${{ inputs.version }}
+        path: .sing-box
+        fetch-depth: 1
+
+    - name: Setup Go
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache-dependency-path: .sing-box/go.sum
+
+    - name: Setup Java
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+
+    - name: Setup NDK
+      if: steps.cache.outputs.cache-hit != 'true'
+      id: ndk
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r28
+
+    # Mirrors cmd/internal/build_libbox, which hard-codes its own tag list and
+    # always adds an API 21 libbox-legacy.aar, so it cannot take ours.
+    - name: Build libbox.aar
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: .sing-box
+      env:
+        ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        LIBBOX_VERSION: ${{ inputs.version }}
+        LIBBOX_TAGS: ${{ inputs.tags }}
+        LIBBOX_PLATFORMS: ${{ inputs.platforms }}
+        LIBBOX_API: ${{ inputs.android-api }}
+        GOMOBILE_VERSION: ${{ inputs.gomobile-version }}
+      run: |
+        set -euo pipefail
+        go install -v "github.com/sagernet/gomobile/cmd/gomobile@v$GOMOBILE_VERSION"
+        go install -v "github.com/sagernet/gomobile/cmd/gobind@v$GOMOBILE_VERSION"
+        export PATH="$PATH:$(go env GOPATH)/bin"
+        ldflags="-X github.com/sagernet/sing-box/constant.Version=$LIBBOX_VERSION -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -checklinkname=0 -s -w -buildid="
+        gomobile bind -v -o libbox.aar \
+          -target "$LIBBOX_PLATFORMS" \
+          -androidapi "$LIBBOX_API" \
+          -javapkg=io.nekohasekai -libname=box \
+          -trimpath -buildvcs=false \
+          -ldflags "$ldflags" \
+          -tags "$LIBBOX_TAGS" \
+          ./experimental/libbox
+        mkdir -p ../.libbox
+        cp libbox.aar ../.libbox/libbox.aar
+
+    - if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .libbox/libbox.aar
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    - name: Publish to the local Maven repository
+      shell: bash
+      env:
+        LIBBOX_VERSION: ${{ inputs.version }}
+        LIBBOX_TAGS: ${{ inputs.tags }}
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+      run: |
+        set -euo pipefail
+        dir="android/singbox/libs/maven/io/nekohasekai/libbox/$LIBBOX_VERSION"
+        mkdir -p "$dir"
+        cp .libbox/libbox.aar "$dir/libbox-$LIBBOX_VERSION.aar"
+        cat > "$dir/libbox-$LIBBOX_VERSION.pom" <<POM
+        <?xml version="1.0" encoding="UTF-8"?>
+        <project xmlns="http://maven.apache.org/POM/4.0.0">
+          <modelVersion>4.0.0</modelVersion>
+          <groupId>io.nekohasekai</groupId>
+          <artifactId>libbox</artifactId>
+          <version>$LIBBOX_VERSION</version>
+          <packaging>aar</packaging>
+        </project>
+        POM
+        {
+          echo "### libbox $LIBBOX_VERSION (official sing-box)"
+          echo "- from cache: ${CACHE_HIT:-false}"
+          echo "- tags: \`$LIBBOX_TAGS\`"
+          echo "- libbox.aar: $(stat -c %s .libbox/libbox.aar) bytes"
+          echo
+          echo '| entry | bytes |'
+          echo '| --- | ---: |'
+          unzip -l .libbox/libbox.aar | awk '$4 ~ /\.(so|jar)$/ { print "| " $4 " | " $1 " |" }'
+        } | tee -a "$GITHUB_STEP_SUMMARY"
