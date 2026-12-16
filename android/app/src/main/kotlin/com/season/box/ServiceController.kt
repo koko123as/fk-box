@@ -13,6 +13,7 @@ import com.season.box.core.Core
 import com.season.box.service.ManagedService
 import com.season.box.service.NetworkObserver
 import com.season.box.service.ProxyService
+import com.season.box.service.TunEngines
 import com.season.box.service.VpnService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,15 @@ object ServiceController {
     )
 
     suspend fun quickSetup(
+        initParams: String,
+        setupParams: String,
+    ): Result<String> {
+        // sing-box takes its config from Dart and sets itself up as the tunnel opens.
+        if (!TunEngines.concordCarries) return Result.success("")
+        return quickSetupConcord(initParams, setupParams)
+    }
+
+    private suspend fun quickSetupConcord(
         initParams: String,
         setupParams: String,
     ): Result<String> = runCatching {
@@ -60,9 +70,12 @@ private fun createAndroidServiceSystem(): ServiceSystem = object : ServiceSystem
         }
     }
 
-    override fun startListener(): Result<Unit> = Core.startListener()
+    override fun startListener(): Result<Unit> =
+        if (TunEngines.concordCarries) Core.startListener() else Result.success(Unit)
 
-    override fun stopListener() = Core.stopListener()
+    override fun stopListener() {
+        if (TunEngines.concordCarries) Core.stopListener()
+    }
 }
 
 private class ManagedServiceBinding(

@@ -24,9 +24,12 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, "${Components.PACKAGE_NAME}/singbox")
         channel.setMethodCallHandler(this)
+        // Dart attaches the Clash API once the VPN service has started sing-box, and detaches it as it stops.
+        SingBoxEngine.onStatus = { status -> main.post { channel.invokeMethod("status", status) } }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        SingBoxEngine.onStatus = null
         channel.setMethodCallHandler(null)
     }
 
