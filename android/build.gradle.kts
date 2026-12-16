@@ -2,6 +2,9 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven(rootDir.resolve("singbox/libs/maven")) {
+            content { includeGroup("io.nekohasekai") }
+        }
     }
 }
 

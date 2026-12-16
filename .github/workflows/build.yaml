@@ -233,12 +233,19 @@ jobs:
   android:
     name: Android unit tests
     if: *checks
+    needs: libbox
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Download libbox
+        uses: actions/download-artifact@v4
+        with:
+          name: libbox-android
+          path: android/singbox/libs/maven
 
       - *fetch-ca
 
@@ -287,6 +294,7 @@ jobs:
           chmod +x gradlew
           # `:core` builds the Rust library, so one ABI of it is built.
           ./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest :core:testDebugUnitTest \
+            :singbox:testDebugUnitTest :singbox:assembleDebug \
             -Ptarget-platform=android-arm64 \
             -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
 
