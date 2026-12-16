@@ -1,5 +1,6 @@
 package com.season.box.singbox
 
+import android.app.Service
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.IpPrefix
@@ -37,12 +38,14 @@ import io.nekohasekai.libbox.NetworkInterface as LibboxNetworkInterface
 
 /**
  * The Android side of sing-box's libbox: it opens the TUN through [service]'s [VpnService.Builder],
- * protects the core's own sockets and reports connection owners and the default network.
+ * protects the core's own sockets and reports connection owners and the default network. A [service]
+ * that is no [VpnService] runs sing-box as a proxy alone, with no TUN to open and no socket to protect.
  */
 class LibboxPlatform(
-    private val service: VpnService,
+    private val service: Service,
     private val sessionName: String,
 ) : PlatformInterface {
+    private val vpn = service as? VpnService
     private val connectivity = service.getSystemService(ConnectivityManager::class.java)
     private val networkMonitor = DefaultNetworkMonitor(connectivity)
 
@@ -62,12 +65,13 @@ class LibboxPlatform(
     override fun usePlatformAutoDetectInterfaceControl(): Boolean = true
 
     override fun autoDetectInterfaceControl(fd: Int) {
-        service.protect(fd)
+        vpn?.protect(fd)
     }
 
     override fun openTun(options: TunOptions): Int {
-        if (VpnService.prepare(service) != null) error("android: missing VPN permission")
-        val builder = service.Builder()
+        val vpn = vpn ?: error("android: a proxy-only run has no TUN")
+        if (VpnService.prepare(vpn) != null) error("android: missing VPN permission")
+        val builder = vpn.Builder()
             .setSession(sessionName)
             .setMtu(options.mtu)
             .setBlocking(false)

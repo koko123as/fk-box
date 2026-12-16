@@ -10,6 +10,9 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+/** Hands every run to sing-box from the process's start, before Dart or any run asks. */
+fun restoreSingBox(context: Context) = SingBoxEngine.restore(context)
+
 class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
     private lateinit var context: Context
@@ -53,7 +56,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private fun handle(method: String, config: String?): Any? {
         when (method) {
             "checkConfig" -> return SingBoxEngine.check(context, config.orEmpty())
-            "start" -> SingBoxEngine.select(config.required())
+            "start" -> SingBoxEngine.select(context, config.required())
             "reload" -> SingBoxEngine.reload(config.required())
             "stop" -> SingBoxEngine.stop()
         }
