@@ -16,6 +16,7 @@ import 'desktop/model.dart';
 import 'desktop/privilege.dart';
 import 'desktop/transport.dart';
 import 'error_message.dart';
+import 'singbox/selection.dart';
 
 class CoreService extends CoreBackend {
   static CoreService? _instance;
@@ -56,7 +57,7 @@ class CoreService extends CoreBackend {
     return service = CoreService._(
       lifecycle: lifecycle,
       client: client,
-      api: RpcCoreApi(client),
+      api: coreApiFor(() => RpcCoreApi(client)),
     );
   }
 

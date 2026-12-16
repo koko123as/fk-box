@@ -13,6 +13,7 @@ import 'api/rpc_core_api.dart';
 import 'backend.dart';
 import 'desktop/model.dart';
 import 'error_message.dart';
+import 'singbox/selection.dart';
 
 class CoreLib extends CoreBackend {
   static CoreLib? _instance;
@@ -34,7 +35,7 @@ class CoreLib extends CoreBackend {
 
   @visibleForTesting
   CoreLib.scoped(this._service, {CoreApi? api})
-    : api = api ?? RpcCoreApi(CoreClient(_service.frames)) {
+    : api = api ?? coreApiFor(() => RpcCoreApi(CoreClient(_service.frames))) {
     _watchSession();
   }
 
