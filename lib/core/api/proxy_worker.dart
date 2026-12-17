@@ -487,10 +487,8 @@ final class _ProxyWorkerState {
         continue;
       }
       if (_dirtyMeta.contains(name)) {
-        final GroupType type;
-        try {
-          type = GroupType.parse(info.type);
-        } on UnimplementedError {
+        final type = GroupType.parse(info.type);
+        if (type == null) {
           _dropUnsorted(name);
           continue;
         }

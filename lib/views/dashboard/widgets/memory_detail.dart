@@ -20,9 +20,6 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
         ActivePollingMixin<MemoryDetailSheet>,
         _MemoryPolling<MemoryDetailSheet>,
         RouteMotionHoldMixin<MemoryDetailSheet> {
-  static const _minReleaseFeedback = Duration(milliseconds: 500);
-
-  Future<int?>? _release;
   bool _stale = false;
 
   @override
@@ -32,17 +29,6 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
 
   @override
   Future<void> poll(PollGuard isCurrent) async {
-    var released = false;
-    final release = _release;
-    if (release != null) {
-      final session = await release;
-      if (!isCurrent()) {
-        return;
-      }
-      released = session == ref.read(endedCoreSessionsProvider);
-      setState(() => _release = null);
-    }
-    final before = released ? history.baseline : null;
     final reading = await readMemory(
       isCurrent,
       widget.memoryReader,
@@ -64,51 +50,7 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
       }
       history.publish(reading);
       if (_stale) setState(() => _stale = false);
-      if (released) {
-        final memory = reading.sample;
-        final comparable =
-            before != null &&
-            (widget.coreInProcess ||
-                (before.coreTotal == null) == (memory.coreTotal == null));
-        final drop = comparable ? before.total - memory.total : 0;
-        final l = context.appLocalizations;
-        dialogs.showBanner(
-          drop > 0 ? l.memoryReleasedSize(drop.traffic.show) : l.memoryReleased,
-          level: BannerLevel.success,
-        );
-      }
     });
-  }
-
-  void _handleRelease() {
-    if (_release != null || !canPoll) {
-      return;
-    }
-    setState(() {
-      _release = _requestRelease();
-    });
-    restartPolling();
-  }
-
-  Future<int?> _requestRelease() async {
-    final session = ref.read(endedCoreSessionsProvider);
-    final failure = context.appLocalizations.releaseMemoryFailed;
-    try {
-      await (
-        ref.read(coreHandlerProvider).api.releaseMemory(),
-        Future<void>.delayed(_minReleaseFeedback),
-      ).wait;
-      return session;
-    } catch (error) {
-      commonPrint.log(
-        'releaseMemory error: $error',
-        logLevel: coreFailureLogLevel(error),
-      );
-      if (canPoll && ref.read(endedCoreSessionsProvider) == session) {
-        dialogs.showBanner(failure, level: BannerLevel.error);
-      }
-      return null;
-    }
   }
 
   @override
@@ -117,19 +59,9 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
     final (snapshot, diagnostics) = ref.watch(
       _historyProvider.select((view) => (view.current, view.diagnostics)),
     );
-    final status = ref.watch(coreStatusProvider);
+    final status = ref.watch(_memoryCoreStatusProvider);
     return Scaffold(
       title: appLocalizations.memoryInfo,
-      actions: [
-        AppBarActionButton(
-          data: IconButtonData(
-            glyph: AppGlyphs.broom,
-            tooltip: appLocalizations.releaseMemory,
-            isLoading: _release != null,
-            onPressed: _handleRelease,
-          ),
-        ),
-      ],
       body: ListView(
         padding: context.listInsets.page().copyWith(
           top: context.contentTopPadding,

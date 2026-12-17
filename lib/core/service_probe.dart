@@ -10,8 +10,9 @@ import 'controller.dart';
 const directOutbound = 'DIRECT';
 const routedOutbound = '';
 
-/// The Core's name for a probe that ran out of time.
+/// The Core's names for a probe that ran out of time and one it cannot run.
 const probeErrorTimeout = 'timeout';
+const probeErrorUnsupported = 'unsupported';
 
 /// [id] must match the Core's name for the checker.
 enum ServiceTarget {

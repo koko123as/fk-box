@@ -186,6 +186,7 @@ ConfigPatch configPatchOf(
 }) => ConfigPatch(
   tun: TunPatchArg(enable: config.tun.enable, device: appName, autoRoute: true),
   mixedPort: config.mixedPort,
+  allowLan: config.allowLan,
   mode: config.mode.name,
   logLevel: config.logLevel,
   host: HostSettings(hostCredential: hostCredential),
@@ -193,12 +194,8 @@ ConfigPatch configPatchOf(
 );
 
 Group? groupOf(GroupInfo info, Proxy? Function(String name) memberOf) {
-  final GroupType type;
-  try {
-    type = GroupType.parse(info.type);
-  } on UnimplementedError {
-    return null;
-  }
+  final type = GroupType.parse(info.type);
+  if (type == null) return null;
   return Group(
     type: type,
     all: EqualUnmodifiableListView<Proxy>([

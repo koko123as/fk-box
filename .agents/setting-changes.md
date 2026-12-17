@@ -25,14 +25,14 @@ config until then.
 `configPatchOf(PatchClashConfig, ...)` (`lib/core/api/mapping.dart`) as a `ConfigPatch` to the Core, which
 `SingBoxCoreApi.patchConfig` maps onto sing-box's Clash API. A key sing-box cannot change live is left to a restart.
 
-The update path carries `mixed-port`, `mode`, `log-level`, `geo-auto-update`, `geo-update-interval`, `geox-url`, the
+The update path carries `mixed-port`, `allow-lan`, `mode`, `log-level`, `geo-auto-update`, `geo-update-interval`, `geox-url`, the
 TUN switch (`Tun.enable`, sent with the app's device name and `autoRoute` on), the host credential (`HostSettings`), and
 `coreOptionsProvider`'s `CoreOptions` (`testUrl`, `skipCertVerify` from `AppSettingProps.checkCertificate`,
 `delayTestTimeout`). `SetupParams.options` carries the same `CoreOptions`, so a Core holds them from its first config.
 
 On desktop, enabling TUN may need authorization first. When `requestAdmin` gets it newly granted, `updateConfig`
-restarts the Core instead of patching it. `SingBoxCoreApi.patchConfig` keeps the TUN switch and the mixed port as
-`localInbounds`; when either changes it has `SingBoxBackend.reinject` rebuild the applied profile with the TUN and
+restarts the Core instead of patching it. `SingBoxCoreApi.patchConfig` keeps the TUN switch, the mixed port and `allowLan` as
+`localInbounds`; when any of them changes it has `SingBoxBackend.reinject` rebuild the applied profile with the TUN and
 mixed inbounds desktop adds, which restarts sing-box elevated or as the user as the TUN requires. On Android the Core skips TUN, so the switch reaches the VPN only through a
 restart.
 
@@ -104,6 +104,7 @@ A current successful restart receipt resets traffic unless a terminal report alr
 | `enable`               | `VpnProps.enable`, off in safe mode                           | always                                 |
 | `accessControlProps`   | `VpnProps.accessControlProps`                                 | `enable`, `mode` and that mode's list  |
 | `port`                 | `PatchClashConfig.mixedPort`                                  | without the VPN (the mixed inbound)    |
+| `allowLan`             | `PatchClashConfig.allowLan`                                   | without the VPN (the mixed inbound)    |
 
 Everything else about the tunnel (addresses, routes, MTU, DNS, IPv6) comes from the profile's sing-box `tun`
 inbound, or the default one `SingBoxRunConfig` adds; the app sets no switches for it. `NetworkProps.systemProxy` and
@@ -127,6 +128,8 @@ the service reports its state again.
 Each path watches its own provider, so a single setting can take more than one of them:
 
 - `mixedPort`: update moves the Core's listener; under the VPN system proxy, the restart notice follows.
+- `allowLan` (the switch on the dashboard's intranet IP card): update has desktop listen on `0.0.0.0` instead of
+  `127.0.0.1` in the mixed inbound it adds; on Android a proxy-only run reads it at start, so the restart notice follows.
 - TUN switch: update rebuilds the desktop TUN. On Android the update reaches no TUN; the VPN switch is a restart.
 
 ## Choosing The Path

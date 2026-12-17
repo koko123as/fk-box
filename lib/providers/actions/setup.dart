@@ -464,10 +464,21 @@ class SetupAction extends _$SetupAction
   /// Queued with applies, so one built before it cannot land after it.
   @visibleForTesting
   Future<void> updateConfig() async {
-    await globalState.safeRun(() async {
+    final patched = await globalState.safeRun(() async {
       await _settleSetup(await _setupScheduler.run(_patchConfig));
+      return true;
     });
+    final kept = _patchedMode;
+    if (patched == null &&
+        kept != null &&
+        kept != ref.read(patchClashConfigProvider).mode) {
+      changeMode(kept);
+    }
   }
+
+  Mode? _patchedMode;
+
+  void modeHeld(Mode mode) => _patchedMode = mode;
 
   Future<SetupResult> _patchConfig() async {
     final DesktopCoreSession? session;
@@ -479,18 +490,17 @@ class SetupAction extends _$SetupAction
     }
     final sync = ref.read(coreStateSyncProvider);
     final token = sync.patchStarted();
+    final config = ref.read(patchClashConfigProvider);
     final seq = await _core.updateConfig(
       configPatchOf(
-        _applier.effectivePatchConfig(
-          ref.read(patchClashConfigProvider),
-          session,
-        ),
+        _applier.effectivePatchConfig(config, session),
         hostCredential: ref.read(hostCredentialProvider),
         options: ref.read(coreOptionsProvider),
       ),
       generation: session?.connectionGeneration,
     );
     sync.patched(token, seq);
+    _patchedMode = config.mode;
     return SetupResult.applied;
   }
 
@@ -521,14 +531,16 @@ class SetupAction extends _$SetupAction
     );
   }
 
+  /// sing-box lists no GLOBAL group, so global mode keeps the group shown.
   void changeMode(Mode mode) {
+    _patchedMode ??= ref.read(patchClashConfigProvider).mode;
     ref
         .read(patchClashConfigProvider.notifier)
         .update((state) => state.copyWith(mode: mode));
-    if (mode == Mode.global) {
-      ref
-          .read(proxiesActionProvider.notifier)
-          .updateCurrentGroupName(GroupName.GLOBAL.name);
+    final global = GroupName.GLOBAL.name;
+    if (mode == Mode.global &&
+        ref.read(groupsProvider).any((group) => group.name == global)) {
+      ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(global);
     }
   }
 

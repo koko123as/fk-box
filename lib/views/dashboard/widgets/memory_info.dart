@@ -10,6 +10,7 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
 import 'package:mew_box/views/dashboard/style.dart';
@@ -64,13 +65,22 @@ class MemorySnapshot {
 
 typedef MemoryReader = Future<MemorySnapshot> Function();
 
+/// sing-box stopped by hand leaves the Core connected with nothing to read.
+final _memoryCoreStatusProvider = Provider<CoreStatus>((ref) {
+  final status = ref.watch(coreStatusProvider);
+  return status == CoreStatus.connected && ref.watch(coreIdleProvider)
+      ? CoreStatus.disconnected
+      : status;
+});
+
 Future<MemorySnapshot> _readSnapshot(
   WidgetRef ref,
   StatsView view,
   bool coreInProcess,
 ) async {
   final rss = ProcessInfo.currentRss;
-  final coreConnected = ref.read(coreStatusProvider) == CoreStatus.connected;
+  final coreConnected =
+      ref.read(_memoryCoreStatusProvider) == CoreStatus.connected;
   final core = coreConnected && (view == StatsView.detail || !coreInProcess)
       ? await ref.read(coreHandlerProvider).api.getMemoryStats(view: view)
       : null;

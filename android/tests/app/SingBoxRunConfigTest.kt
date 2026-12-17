@@ -100,6 +100,13 @@ class SingBoxRunConfigTest {
     }
 
     @Test
+    fun aProxyRunOpensItsProxyPortToTheLanWhenAsked() {
+        val run = SingBoxRunConfig.of(profile, options(vpn = false).copy(allowLan = true), "season.box")
+
+        assertEquals("0.0.0.0", inbounds(run).last().get("listen").asString)
+    }
+
+    @Test
     fun aProxyRunKeepsTheProfilesOwnProxyInbound() {
         val config = """{"inbounds": [{"type": "socks", "tag": "s", "listen_port": 1080}, {"type": "tun"}]}"""
 

@@ -36,6 +36,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         coreEpoch: result.coreEpoch,
         routeVersion: result.routeVersion,
         timedOut: result.error == probeErrorTimeout,
+        unanswerable: result.error == probeErrorUnsupported,
       ),
       // A node leaves through the same address whatever it is asked for.
       if (value != null && exit != null && exit != target)

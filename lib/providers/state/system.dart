@@ -256,14 +256,17 @@ SharedState sharedState(Ref ref) {
 
 @Riverpod(keepAlive: true)
 Future<VpnOptions> vpnOptions(Ref ref) async {
-  final mixedPort = ref.watch(
-    patchClashConfigProvider.select((state) => state.mixedPort),
+  final (:mixedPort, :allowLan) = ref.watch(
+    patchClashConfigProvider.select(
+      (state) => (mixedPort: state.mixedPort, allowLan: state.allowLan),
+    ),
   );
   final vpnSetting = ref.watch(vpnSettingProvider);
   final safeMode = ref.watch(safeModeProvider);
   return VpnOptions(
     enable: vpnSetting.enable && !safeMode,
     port: mixedPort,
+    allowLan: allowLan,
     accessControlProps: vpnSetting.accessControlProps,
   );
 }

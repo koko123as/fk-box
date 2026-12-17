@@ -101,23 +101,17 @@ class TailnetScene extends StatelessWidget {
     super.key,
     required this.phase,
     required this.ring,
-    this.flowing = false,
     this.stopped = false,
   });
 
   final TailnetPhase phase;
   final Color ring;
-  final bool flowing;
   final bool stopped;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final animate = switch (phase) {
-      TailnetPhase.connecting => true,
-      TailnetPhase.connected => flowing,
-      _ => false,
-    };
+    final animate = phase == TailnetPhase.connecting;
     final inactive = phase == TailnetPhase.off;
     final computer = _ComputerPainter(
       fill: inactive
@@ -197,14 +191,16 @@ class TailnetHero extends ConsumerStatefulWidget {
 class _TailnetHeroState extends ConsumerState<TailnetHero>
     with WidgetsBindingObserver, ActivePollingMixin<TailnetHero> {
   ({int rx, int tx})? _traffic;
-  var _flowing = false;
 
   @override
   Duration get pollInterval => const Duration(seconds: 2);
 
+  /// sing-box refreshes the peer totals only with a status change, so they
+  /// are read for the page's figures and never taken for traffic flowing.
   @override
   bool get canPoll =>
       super.canPoll &&
+      widget.pageTitle != null &&
       widget.live &&
       widget.phase == TailnetPhase.connected &&
       widget.status?.peers.isNotEmpty == true;
@@ -214,10 +210,7 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
 
   void _unavailable() {
     if (_traffic == null) return;
-    setState(() {
-      _traffic = null;
-      _flowing = false;
-    });
+    setState(() => _traffic = null);
   }
 
   @override
@@ -245,16 +238,7 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
       rx: status.peers.fold<int>(0, (sum, p) => sum + p.rx),
       tx: status.peers.fold<int>(0, (sum, p) => sum + p.tx),
     );
-    final last = _traffic;
-    final flowing =
-        last != null &&
-        sample.rx >= last.rx &&
-        sample.tx >= last.tx &&
-        sample != last;
-    _traffic = sample;
-    if (flowing != _flowing || widget.pageTitle != null && sample != last) {
-      setState(() => _flowing = flowing);
-    }
+    if (sample != _traffic) setState(() => _traffic = sample);
   }
 
   bool _samePeers(MeshStatus? a, MeshStatus? b) {
@@ -279,7 +263,6 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
         oldWidget.live != widget.live ||
         !_samePeers(oldWidget.status, widget.status)) {
       _traffic = null;
-      _flowing = false;
       restartPolling();
     }
   }
@@ -325,11 +308,7 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final scene = TailnetScene(
-      phase: widget.phase,
-      ring: widget.ring,
-      flowing: _flowing,
-    );
+    final scene = TailnetScene(phase: widget.phase, ring: widget.ring);
     if (widget.pageTitle case final title?) {
       final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
       final sample = widget.status?.peers.isEmpty == true

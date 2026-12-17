@@ -209,6 +209,30 @@ void main() {
     );
   });
 
+  test('says in the app language what sing-box cannot do', () {
+    const unsupported = CoreMethodException(
+      code: 'unsupported',
+      message: 'not offered',
+    );
+    const noMode = CoreMethodException(
+      code: 'invalid_params',
+      message: 'no clash_mode global',
+      details: {'clashMode': 'global'},
+    );
+    for (final locale in const [Locale('en'), Locale('zh'), Locale('ja')]) {
+      final l10n = lookupAppLocalizations(locale);
+      expect(
+        userFacingErrorMessage(unsupported, l10n),
+        l10n.coreUnsupportedTip,
+      );
+      expect(userFacingErrorMessage(noMode, l10n), l10n.modeUnavailableTip);
+    }
+    expect(
+      userFacingErrorMessage(noMode, lookupAppLocalizations(const Locale('zh'))),
+      '当前配置没有该模式的规则',
+    );
+  });
+
   group('a Core start that fails', () {
     DesktopCoreFailure wrapped(Object cause) => DesktopCoreFailure(
       code: 'start_failed',

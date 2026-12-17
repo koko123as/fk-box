@@ -137,6 +137,11 @@ class _TimeoutChip extends ConsumerWidget {
   }
 }
 
+/// sing-box stopped by hand leaves the Core connected with no groups.
+bool _coreRunning(WidgetRef ref) =>
+    ref.watch(coreStatusProvider) == CoreStatus.connected &&
+    !ref.watch(coreIdleProvider);
+
 (String, String?) _emptyTextsOf(
   BuildContext context, {
   required bool connected,
@@ -163,7 +168,7 @@ class _GroupsEmpty extends ConsumerWidget {
     final colorScheme = context.colorScheme;
     final (title, subtitle) = _emptyTextsOf(
       context,
-      connected: ref.watch(coreStatusProvider) == CoreStatus.connected,
+      connected: _coreRunning(ref),
     );
     final content = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
@@ -631,7 +636,7 @@ class _GroupsEmptySummary extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (title, subtitle) = _emptyTextsOf(
       context,
-      connected: ref.watch(coreStatusProvider) == CoreStatus.connected,
+      connected: _coreRunning(ref),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

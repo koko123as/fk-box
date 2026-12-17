@@ -165,7 +165,9 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     unawaited(_resyncState());
     _feed('engine', api.watchEngineStatus(), _onEngineStatus);
     _openConnections();
-    ref.read(proxiesActionProvider.notifier).openGroupsFeed();
+    if (!_away || trayPort?.listsGroups == true) {
+      ref.read(proxiesActionProvider.notifier).openGroupsFeed();
+    }
     _syncLogFeed();
   }
 
@@ -209,6 +211,20 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       } else {
         _feeds[name]?.resume();
       }
+    }
+    _syncGroupsFeed();
+  }
+
+  /// sing-box is polled for its groups, so nobody looking stops the polls,
+  /// unless the macOS menu bar lists them; a feed opened again lists them
+  /// whole.
+  void _syncGroupsFeed() {
+    if (ref.read(coreStatusProvider) != CoreStatus.connected) return;
+    final proxies = ref.read(proxiesActionProvider.notifier);
+    if (_away && trayPort?.listsGroups != true) {
+      proxies.closeGroupsFeed();
+    } else {
+      proxies.openGroupsFeed();
     }
   }
 

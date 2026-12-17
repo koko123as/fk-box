@@ -357,6 +357,30 @@ void main() {
     expect(children.map((item) => item['label']), contains('A'));
   });
 
+  test('only a selector group offers its proxies as picks', () async {
+    await update(
+      _trayState(
+        groups: [
+          const Group(
+            name: 'Auto',
+            type: GroupType.URLTest,
+            all: [Proxy(name: 'A', type: 'Direct')],
+          ),
+          _proxyGroup,
+        ],
+      ),
+    );
+
+    List<Map<String, Object?>> children(String label) =>
+        (_item(showCall(), label)['items'] as List)
+            .cast<Map<String, Object?>>();
+    expect(children('Auto').map((item) => item['enabled']), [false]);
+    expect(
+      children('Proxy').map((item) => item['enabled']),
+      everyElement(isTrue),
+    );
+  });
+
   group('a group larger than the submenu limit', () {
     Group groupOf(int count) => Group(
       name: 'Big',

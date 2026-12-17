@@ -82,6 +82,7 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @Default(defaultMixedPort)
     @JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)
     int mixedPort,
+    @Default(false) @JsonKey(name: 'allow-lan') bool allowLan,
     @Default(Mode.rule) Mode mode,
     @Default(LogLevel.error) @JsonKey(name: 'log-level') LogLevel logLevel,
     @Default(defaultTun) @JsonKey(fromJson: Tun.safeFormJson) Tun tun,
@@ -112,6 +113,7 @@ extension PatchClashConfigExt on PatchClashConfig {
   PatchClashConfig get setupOnly => copyWith(
     tun: defaultClashConfig.tun,
     mixedPort: defaultClashConfig.mixedPort,
+    allowLan: defaultClashConfig.allowLan,
     mode: defaultClashConfig.mode,
     logLevel: defaultClashConfig.logLevel,
     resourceAutoUpdate: defaultClashConfig.resourceAutoUpdate,

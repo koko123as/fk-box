@@ -248,7 +248,7 @@ void main() {
   group('a recheck that falls due before the route is read again', () {
     Future<(ProviderContainer, _Probe)> failed(WidgetTester tester) async {
       final container = build();
-      final probe = container.read(_probeProvider.notifier)..recheck = true;
+      final probe = container.read(_probeProvider.notifier);
       probe.watch('a');
       await tester.pump();
       probe.answer({'a': timedOut});
@@ -787,6 +787,32 @@ void main() {
       container.read(_probeProvider).entryOf('a').phase,
       ProbePhase.failed,
     );
+    container.dispose();
+  });
+
+  testWidgets('a failure no ask can change shows at once and is never asked '
+      'again', (tester) async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier);
+    probe.watch('a');
+    await tester.pump();
+    probe.answer({
+      'a': const ProbeAnswer(
+        value: 'down',
+        coreEpoch: 1,
+        routeVersion: 1,
+        unanswerable: true,
+      ),
+    });
+    await tester.pump();
+
+    expect(
+      container.read(_probeProvider).entryOf('a').phase,
+      ProbePhase.failed,
+    );
+    await tester.pump(probeConfirmDelay);
+    await tester.pump(const Duration(minutes: 10));
+    expect(probe.calls, ['a']);
     container.dispose();
   });
 

@@ -19,8 +19,10 @@ void main() {
       expect(GroupType.parse('smart'), GroupType.Smart);
     });
 
-    test('throws for unsupported group type', () {
-      expect(() => GroupType.parse('unknown'), throwsUnimplementedError);
+    test('has no group for an unknown type, which JSON refuses', () {
+      expect(GroupType.parse('unknown'), isNull);
+      expect(() => GroupType.fromJson('unknown'), throwsFormatException);
+      expect(GroupType.fromJson('selector'), GroupType.Selector);
     });
   });
 

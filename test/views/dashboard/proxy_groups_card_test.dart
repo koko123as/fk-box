@@ -49,6 +49,7 @@ void main() {
     globalState.container = container;
     container.listen(groupsProvider, (_, _) {});
     container.read(currentProfileIdProvider.notifier).value = 1;
+    container.read(runTimeProvider.notifier).value = 1;
     container.listen(proxiesStyleSettingProvider, (_, _) {});
     container
         .read(proxiesStyleSettingProvider.notifier)
@@ -222,6 +223,20 @@ void main() {
     await pumpCard(tester);
 
     expect(find.text('Core is not running'), findsOneWidget);
+  });
+
+  testWidgets('a sing-box stopped by hand is named instead of an empty list', (
+    tester,
+  ) async {
+    container.read(runTimeProvider.notifier).value = null;
+    await pumpCard(tester);
+
+    expect(find.text('Core is not running'), findsOneWidget);
+    expect(
+      find.text('Groups show up here once the core starts'),
+      findsOneWidget,
+    );
+    expect(find.text('No Proxy group yet'), findsNothing);
   });
 
   testWidgets('the desktop card counts the groups in a chip by its title and '

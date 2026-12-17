@@ -21,7 +21,11 @@ final singBoxBackend = _platformBackend();
 
 SingBoxBackend _platformBackend() {
   final android = service;
-  if (android != null) singBoxCoreApi.tailnet = const SingBoxAndroidBridge();
+  if (android != null) {
+    singBoxCoreApi
+      ..tailnet = const SingBoxAndroidBridge()
+      ..serviceProxyPort = _serviceProxyPort;
+  }
   return SingBoxBackend(
     engine: android != null
         ? const AndroidSingBoxEngine()
@@ -80,6 +84,13 @@ Future<SingBoxInjection> _injection() async {
         .read(appSettingProvider)
         .trafficStatistics,
   );
+}
+
+/// The port of the run the service reports, while it runs without the VPN.
+int? _serviceProxyPort() {
+  final run = globalState.container.read(androidServiceViewProvider).last;
+  final options = run?.actual?.options;
+  return options == null || options.enable ? null : options.port;
 }
 
 /// The VPN service reads its options from the shared state.

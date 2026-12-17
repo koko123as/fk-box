@@ -2527,6 +2527,70 @@ void main() {
       expect(patch.tun?.enable, isFalse);
       expect(scopedAction.authorizeCalls, 0);
     });
+
+    test('a mode the Core refuses goes back to the one it took', () async {
+      loadAppLocalizations(const Locale('en'));
+      final mocks = coreMocks();
+      when(() => mocks.api.patchConfig(any())).thenAnswer((_) async => 1);
+      final scopedAction = TestSetupAction();
+      final scoped = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          setupActionProvider.overrideWith(() => scopedAction),
+          coreHandlerProvider.overrideWithValue(mocks.controller),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      scoped.read(setupActionProvider.notifier);
+      await scopedAction.updateConfig();
+      when(() => mocks.api.patchConfig(any())).thenAnswer(
+        (_) async => throw const CoreMethodException(
+          code: 'invalid_params',
+          message: 'no clash_mode global',
+          details: {'clashMode': 'global'},
+        ),
+      );
+      scopedAction.changeMode(Mode.global);
+
+      await scopedAction.updateConfig();
+
+      expect(scoped.read(patchClashConfigProvider).mode, Mode.rule);
+    });
+
+    test('a refused mode goes back to the one the Core reported', () async {
+      loadAppLocalizations(const Locale('en'));
+      final mocks = coreMocks();
+      when(() => mocks.api.patchConfig(any())).thenAnswer(
+        (_) async => throw const CoreMethodException(
+          code: 'invalid_params',
+          message: 'no clash_mode global',
+          details: {'clashMode': 'global'},
+        ),
+      );
+      final scopedAction = TestSetupAction();
+      final scoped = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          setupActionProvider.overrideWith(() => scopedAction),
+          coreHandlerProvider.overrideWithValue(mocks.controller),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      scoped
+          .read(coreGeneralActionProvider.notifier)
+          .adopt(
+            const GeneralSettings(
+              mode: 'direct',
+              logLevel: 'info',
+              mixedPort: 7890,
+            ),
+          );
+      scopedAction.changeMode(Mode.global);
+
+      await scopedAction.updateConfig();
+
+      expect(scoped.read(patchClashConfigProvider).mode, Mode.direct);
+    });
   });
 
   group('recoverMissingProfile', () {
@@ -2601,7 +2665,7 @@ void main() {
       expect(scoped.read(currentProfileProvider)?.currentGroupName, 'Manual');
     });
 
-    test('global mode also selects the global group', () {
+    ProviderContainer withGroups(List<Group> groups) {
       final profile = Profile.normal(
         label: 'p',
       ).copyWith(id: 1, currentGroupName: 'Manual');
@@ -2610,9 +2674,19 @@ void main() {
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupActionProvider.overrideWith(TestSetupAction.new),
+          groupsProvider.overrideWithBuild((_, _) => groups),
         ],
       );
       addTearDown(scoped.dispose);
+      scoped.listen(groupsProvider, (_, _) {});
+      return scoped;
+    }
+
+    test('global mode selects a GLOBAL group the Core lists', () {
+      final scoped = withGroups([
+        Group(type: GroupType.Selector, name: GroupName.GLOBAL.name),
+        const Group(type: GroupType.Selector, name: 'Manual'),
+      ]);
 
       scoped.read(setupActionProvider.notifier).changeMode(Mode.global);
 
@@ -2621,6 +2695,18 @@ void main() {
         scoped.read(currentProfileProvider)?.currentGroupName,
         GroupName.GLOBAL.name,
       );
+    });
+
+    test('global mode keeps the selected group when sing-box lists no '
+        'GLOBAL group', () {
+      final scoped = withGroups(const [
+        Group(type: GroupType.Selector, name: 'Manual'),
+      ]);
+
+      scoped.read(setupActionProvider.notifier).changeMode(Mode.global);
+
+      expect(scoped.read(patchClashConfigProvider).mode, Mode.global);
+      expect(scoped.read(currentProfileProvider)?.currentGroupName, 'Manual');
     });
   });
 

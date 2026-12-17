@@ -456,7 +456,6 @@ void main() {
       when(
         () => mocks.api.stats(view: StatsView.detail),
       ).thenAnswer((_) async => const CoreStats(rss: 10, connections: 512));
-      when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
       final container = _containerWith(mocks.controller, CoreStatus.connected);
       addTearDown(container.dispose);
       await tester.pumpWidget(
@@ -478,11 +477,6 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => mocks.api.stats(view: StatsView.detail)).called(1);
       expect(find.text('512'), findsOneWidget);
-      await tester.tap(find.byTooltip('Release memory'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump();
-      verify(() => mocks.api.releaseMemory()).called(1);
-      verify(() => mocks.api.stats(view: StatsView.detail)).called(1);
       verifyNever(() => mocks.api.stats(view: StatsView.summary));
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -1489,104 +1483,71 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  for (final action in ['detail', 'release', 'feedback', 'late release']) {
-    testWidgets('$action across the deadline preserves the original cadence', (
-      tester,
-    ) async {
-      final mocks = coreMocks();
-      when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-      final container = _containerWith(mocks.controller, CoreStatus.connected);
-      addTearDown(container.dispose);
-      final pending = Completer<MemorySnapshot>();
-      final start = tester.binding.clock.now();
-      final times = <int>[];
-      const sample = MemorySnapshot(app: 200 << 20);
-      Future<void> at(int ms) async {
-        await tester.pump(
-          start
-              .add(Duration(milliseconds: ms))
-              .difference(tester.binding.clock.now()),
-        );
-        await tester.pump();
-      }
+  testWidgets('detail across the deadline preserves the original cadence', (
+    tester,
+  ) async {
+    final container = _containerWith(
+      coreMocks().controller,
+      CoreStatus.connected,
+    );
+    addTearDown(container.dispose);
+    final pending = Completer<MemorySnapshot>();
+    final start = tester.binding.clock.now();
+    final times = <int>[];
+    const sample = MemorySnapshot(app: 200 << 20);
+    Future<void> at(int ms) async {
+      await tester.pump(
+        start
+            .add(Duration(milliseconds: ms))
+            .difference(tester.binding.clock.now()),
+      );
+      await tester.pump();
+    }
 
-      var stallNext = false;
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(
-            homeBuilder: _scaffoldBody,
-            child: MediaQuery(
-              data: const MediaQueryData(disableAnimations: true),
-              child: MemoryInfo(
-                coreInProcess: true,
-                memoryReader: () async {
-                  final time = tester.binding.clock
-                      .now()
-                      .difference(start)
-                      .inMilliseconds;
-                  times.add(time);
-                  if (stallNext) {
-                    stallNext = false;
-                    return pending.future;
-                  }
-                  return sample;
-                },
-              ),
+    var stallNext = false;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          homeBuilder: _scaffoldBody,
+          child: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: MemoryInfo(
+              coreInProcess: true,
+              memoryReader: () async {
+                final time = tester.binding.clock
+                    .now()
+                    .difference(start)
+                    .inMilliseconds;
+                times.add(time);
+                if (stallNext) {
+                  stallNext = false;
+                  return pending.future;
+                }
+                return sample;
+              },
             ),
           ),
         ),
-      );
-      await tester.pump();
-      // Advance into the 2s cadence phase (t=10s) so sheet animation stays within one beat.
-      for (var s = 1; s <= 10; s++) {
-        await at(s * 1000);
-      }
-      if (action == 'detail') {
-        stallNext = true;
-        await at(12000);
-      }
-      await tester.tap(find.byType(MemoryInfo));
-      await tester.pump();
-      await tester.pumpAndSettle();
-      if (action != 'detail') {
-        final releaseAt = action == 'feedback' ? 11750 : 11200;
-        await at(releaseAt);
-        stallNext = action != 'feedback';
-        await tester.tap(find.byTooltip('Release memory'));
-        await tester.pump(const Duration(milliseconds: 500));
-      }
-      final late = action == 'late release';
-      await at(late ? 17000 : 14000);
-      if (!pending.isCompleted) pending.complete(sample);
-      await tester.pump();
-      await tester.pump();
-      if (late) {
-        await tester.pump(Duration.zero);
-        await tester.pump();
-        final graph = find.descendant(
-          of: find.byType(MemoryDetailSheet),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is CustomPaint &&
-                w.painter.runtimeType.toString() == '_MemoryTrend',
-          ),
-        );
-        expect(
-          tester.renderObject(graph),
-          paints..everything((method, args) {
-            if (method == #drawPath) {
-              expect((args.first as Path).computeMetrics().length, 1);
-            }
-            return true;
-          }),
-        );
-      }
-      await at(late ? 18000 : 16000);
-      expect(times.last, late ? 18000 : 16000);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-  }
+      ),
+    );
+    await tester.pump();
+    for (var s = 1; s <= 10; s++) {
+      await at(s * 1000);
+    }
+    stallNext = true;
+    await at(12000);
+    await tester.tap(find.byType(MemoryInfo));
+    await tester.pump();
+    await tester.pumpAndSettle();
+    await at(14000);
+    if (!pending.isCompleted) pending.complete(sample);
+    await tester.pump();
+    await tester.pump();
+    await at(16000);
+    expect(times.last, 16000);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('resume keeps same-session curve even if the first read fails', (
     tester,
@@ -1635,11 +1596,12 @@ void main() {
   });
 
   testWidgets(
-    'detail and release share the card cadence without dropping peaks',
+    'detail shares the card cadence without dropping peaks',
     (tester) async {
-      final mocks = coreMocks();
-      when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-      final container = _containerWith(mocks.controller, CoreStatus.connected);
+      final container = _containerWith(
+        coreMocks().controller,
+        CoreStatus.connected,
+      );
       addTearDown(container.dispose);
       var reads = 0;
       await tester.pumpWidget(
@@ -1674,15 +1636,10 @@ void main() {
         matching: find.text(label),
       );
       expect(inSheet('10s ago'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byTooltip('Release memory'));
-      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(due.difference(tester.binding.clock.now()));
       await tester.pump();
       expect(reads, 13);
       expect(inSheet('113'), findsOneWidget);
-      await tester.pump(due.difference(tester.binding.clock.now()));
-      await tester.pump();
-      expect(reads, 14);
       expect(inSheet('12s ago'), findsOneWidget);
       Navigator.of(tester.element(find.byType(MemoryDetailSheet))).pop();
       await tester.pumpAndSettle();
@@ -2028,15 +1985,17 @@ void main() {
 
     Future<void> openSheet(
       WidgetTester tester, {
-      required Future<MemorySnapshot> Function() reader,
+      Future<MemorySnapshot> Function()? reader,
       CoreMocks? mocks,
       CoreStatus status = CoreStatus.connected,
       double height = 1600,
       bool coreInProcess = false,
+      bool running = true,
     }) async {
       final container = _containerWith(
         (mocks ?? coreMocks()).controller,
         status,
+        running: running,
       );
       addTearDown(container.dispose);
       tester.view.physicalSize = Size(800, height);
@@ -2216,6 +2175,21 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
+    testWidgets('a stopped sing-box reads as not running and is not asked', (
+      tester,
+    ) async {
+      final mocks = coreMocks();
+      await openSheet(tester, mocks: mocks, running: false);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+
+      expect(inSheet('Core is not running'), findsOneWidget);
+      expect(inSheet('Update failed'), findsNothing);
+      verifyNever(() => mocks.api.stats(view: StatsView.detail));
+      verifyNever(() => mocks.api.stats(view: StatsView.summary));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets('a failed refresh keeps the previous snapshot', (tester) async {
       var fail = false;
       await openSheet(
@@ -2241,167 +2215,6 @@ void main() {
       expect(inSheet('Update failed. Showing the last reading.'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
-
-    List<String> captureBanners() {
-      final banners = <String>[];
-      final previousPrint = debugPrint;
-      debugPrint = (message, {wrapWidth}) {
-        if (message != null && message.startsWith('[APP] banner:')) {
-          banners.add(message);
-        }
-      };
-      addTearDown(() => debugPrint = previousPrint);
-      return banners;
-    }
-
-    for (final (shared, after, expected) in [
-      (true, 190, 'Observed memory decrease of 10MB'),
-      (true, 210, 'Memory release requested'),
-      (false, 100, 'Memory release requested'),
-    ]) {
-      testWidgets(
-        'release during first detail read (shared $shared, $after MB)',
-        (tester) async {
-          final banners = captureBanners();
-          final mocks = coreMocks();
-          when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-          final pending = Completer<MemorySnapshot>();
-          var reads = 0;
-          await openSheet(
-            tester,
-            mocks: mocks,
-            coreInProcess: shared,
-            reader: () async => switch (++reads) {
-              1 => const MemorySnapshot(app: 200 << 20),
-              2 => pending.future,
-              _ => MemorySnapshot.resolve(
-                rss: after << 20,
-                core: stats,
-                coreInProcess: shared,
-              ),
-            },
-          );
-          expect(reads, 2);
-          await tester.tap(find.byTooltip('Release memory'));
-          await tester.pump(const Duration(milliseconds: 600));
-          await tester.pump();
-          expect(reads, 3);
-          expect(banners, ['[APP] banner: $expected']);
-          pending.complete(const MemorySnapshot(app: 300 << 20));
-          await tester.pump();
-          expect(inSheet('300'), findsNothing);
-          expect(banners, hasLength(1));
-          await tester.pumpWidget(const SizedBox.shrink());
-        },
-      );
-    }
-
-    testWidgets('release during resume ignores an expired baseline', (
-      tester,
-    ) async {
-      final banners = captureBanners();
-      final mocks = coreMocks();
-      when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-      final pending = Completer<MemorySnapshot>();
-      var reads = 0;
-      var stallResume = false;
-      var postRelease = false;
-      await openSheet(
-        tester,
-        mocks: mocks,
-        coreInProcess: true,
-        reader: () async {
-          reads++;
-          if (stallResume) {
-            stallResume = false;
-            return pending.future;
-          }
-          return MemorySnapshot(app: (postRelease ? 190 : 200) << 20);
-        },
-      );
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pump(const Duration(hours: 2));
-      stallResume = true;
-      final beforeResume = reads;
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pump();
-      expect(reads, beforeResume + 1);
-      postRelease = true;
-      await tester.tap(find.byTooltip('Release memory'));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pump();
-      pending.complete(const MemorySnapshot(app: 300 << 20));
-      await tester.pump();
-      expect(reads, beforeResume + 2);
-      expect(inSheet('190'), findsOneWidget);
-      expect(banners, ['[APP] banner: Memory release requested']);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets(
-      'release before the first new session sample ignores the old session',
-      (tester) async {
-        final banners = captureBanners();
-        final mocks = coreMocks();
-        when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-        final pending = Completer<MemorySnapshot>();
-        var reads = 0;
-        var phase = 0;
-        MemorySnapshot sample(int mb) =>
-            MemorySnapshot(app: mb * 1024 * 1024, core: stats);
-        await openSheet(
-          tester,
-          mocks: mocks,
-          reader: () async {
-            reads++;
-            if (phase == 1) {
-              phase = 2;
-              return pending.future;
-            }
-            return sample(
-              phase == 0
-                  ? 400
-                  : phase == 2
-                  ? 200
-                  : 190,
-            );
-          },
-        );
-        final ctx = tester.element(find.byType(MemoryDetailSheet));
-        final container = ProviderScope.containerOf(ctx, listen: false);
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-        container.read(coreStatusProvider.notifier).value =
-            CoreStatus.disconnected;
-        container.read(coreStatusProvider.notifier).value =
-            CoreStatus.connected;
-        await tester.pump();
-        phase = 1;
-        final beforeResume = reads;
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.resumed,
-        );
-        await tester.pump();
-        expect(reads, beforeResume + 1);
-        Future<void> release() async {
-          await tester.tap(find.byTooltip('Release memory'));
-          await tester.pump(const Duration(milliseconds: 500));
-          await tester.pump();
-        }
-
-        await release();
-        pending.complete(sample(350));
-        await tester.pump();
-        expect(reads, beforeResume + 2);
-        expect(banners, ['[APP] banner: Memory release requested']);
-        banners.clear();
-        expect(inSheet('200'), findsOneWidget);
-        phase = 3;
-        await release();
-        expect(reads, beforeResume + 3);
-        expect(banners, ['[APP] banner: Observed memory decrease of 10MB']);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
 
     testWidgets('changing sessions clears the card before opening detail', (
       tester,
@@ -2451,58 +2264,6 @@ void main() {
       waiting.complete(const MemorySnapshot(app: 2, core: stats));
       await tester.pumpAndSettle();
       expect(rowValue(tester, 'Connections'), '3');
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets('release discards an in-flight read across a session change', (
-      tester,
-    ) async {
-      final banners = captureBanners();
-      final releasing = Completer<void>();
-      final mocks = coreMocks();
-      when(() => mocks.api.releaseMemory()).thenAnswer((_) => releasing.future);
-      final pending = Completer<MemorySnapshot>();
-      var reads = 0;
-      await openSheet(
-        tester,
-        mocks: mocks,
-        reader: () async {
-          reads++;
-          if (reads == 3) {
-            return pending.future;
-          }
-          return MemorySnapshot.resolve(
-            rss: 8 * 1024 * 1024,
-            core: stats,
-            coreInProcess: false,
-          );
-        },
-      );
-      await tester.pump(const Duration(seconds: 3));
-      expect(reads, 3);
-      await tester.tap(find.byTooltip('Release memory'));
-      await tester.pump();
-      pending.complete(const MemorySnapshot(app: 0));
-      await tester.pump();
-      expect(rowValue(tester, 'Connections'), '3');
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(MemoryDetailSheet)),
-        listen: false,
-      );
-      container.read(coreStatusProvider.notifier).value =
-          CoreStatus.disconnected;
-      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
-      await tester.pump(const Duration(seconds: 10));
-      expect(reads, 3);
-      releasing.complete();
-      await tester.pumpAndSettle();
-      expect(reads, 4);
-      expect(banners, isEmpty);
-      await tester.tap(find.byTooltip('Release memory'));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-      expect(banners, ['[APP] banner: Memory release requested']);
-      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -2558,30 +2319,16 @@ void main() {
       },
     );
 
-    testWidgets('the release action asks the Core to collect', (tester) async {
-      final mocks = coreMocks();
-      when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-      var reads = 0;
+    testWidgets('the sheet offers no memory release, which sing-box lacks', (
+      tester,
+    ) async {
       await openSheet(
         tester,
-        reader: () async => MemorySnapshot(app: ++reads * 1024),
-        mocks: mocks,
+        reader: () async => const MemorySnapshot(app: 1024, core: stats),
       );
-      final beforeRelease = reads;
-      expect(beforeRelease, greaterThanOrEqualTo(2));
 
-      await tester.tap(find.byTooltip('Release memory'));
-      await tester.pump();
-
-      verify(() => mocks.api.releaseMemory()).called(1);
-      expect(find.byType(ActivityIndicator), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pump();
-
-      expect(find.byType(ActivityIndicator), findsNothing);
-      expect(reads, beforeRelease + 1);
-
+      expect(find.byType(MemoryDetailSheet), findsOneWidget);
+      expect(find.byTooltip('Release memory'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -4119,233 +3866,6 @@ void main() {
     );
 
     testWidgets(
-      'release during resume after missed beats (< 1h) ignores stale pre-background baseline',
-      (tester) async {
-        final banners = <String>[];
-        final prevPrint = debugPrint;
-        debugPrint = (String? message, {int? wrapWidth}) {
-          if (message != null && message.startsWith('[APP] banner:')) {
-            banners.add(message);
-          }
-          prevPrint(message, wrapWidth: wrapWidth);
-        };
-        addTearDown(() => debugPrint = prevPrint);
-
-        final mocks = coreMocks();
-        when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-        final container = _containerWith(
-          mocks.controller,
-          CoreStatus.connected,
-        );
-        addTearDown(container.dispose);
-        final pending = Completer<MemorySnapshot>();
-        var stallResume = false;
-        var postRelease = false;
-
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: TestApp(
-              homeBuilder: _scaffoldBody,
-              child: MemoryInfo(
-                coreInProcess: true,
-                memoryReader: () async {
-                  if (stallResume) {
-                    stallResume = false;
-                    return pending.future;
-                  }
-                  return MemorySnapshot(app: (postRelease ? 190 : 200) << 20);
-                },
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-        await tester.tap(find.byType(MemoryInfo));
-        await tester.pumpAndSettle();
-
-        // Background 10 minutes (< 1h archive window, but missed beats).
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-        await tester.pump(const Duration(minutes: 10));
-        stallResume = true;
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.resumed,
-        );
-        await tester.pump();
-
-        // Tap Release while resume read is still in flight -> must NOT attribute 10 MB drop.
-        postRelease = true;
-        await tester.tap(find.byTooltip('Release memory'));
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump();
-        pending.complete(const MemorySnapshot(app: 210 << 20));
-        await tester.pump();
-        expect(banners, ['[APP] banner: Memory release requested']);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
-
-    testWidgets(
-      'release while staying resumed across two missed beat deadlines ignores stale baseline',
-      (tester) async {
-        final banners = <String>[];
-        final prevPrint = debugPrint;
-        debugPrint = (String? message, {int? wrapWidth}) {
-          if (message != null && message.startsWith('[APP] banner:')) {
-            banners.add(message);
-          }
-          prevPrint(message, wrapWidth: wrapWidth);
-        };
-        addTearDown(() => debugPrint = prevPrint);
-
-        final mocks = coreMocks();
-        var releaseDelay = const Duration(seconds: 3);
-        when(
-          () => mocks.api.releaseMemory(),
-        ).thenAnswer((_) => Future<void>.delayed(releaseDelay));
-        final container = _containerWith(
-          mocks.controller,
-          CoreStatus.connected,
-        );
-        addTearDown(container.dispose);
-        var currentMb = 200;
-
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: TestApp(
-              homeBuilder: _scaffoldBody,
-              child: MemoryInfo(
-                coreInProcess: true,
-                memoryReader: () async => MemorySnapshot(app: currentMb << 20),
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-        await tester.tap(find.byType(MemoryInfo));
-        await tester.pumpAndSettle();
-
-        // Stay resumed in detail; slow release spans 3s across two 1s deadlines.
-        currentMb = 190;
-        await tester.tap(find.byTooltip('Release memory'));
-        await tester.pump(const Duration(seconds: 3));
-        await tester.pump();
-        expect(banners, ['[APP] banner: Memory release requested']);
-
-        // Next in-cadence foreground release attributes real drop from fresh 190 MB baseline.
-        releaseDelay = Duration.zero;
-        currentMb = 175;
-        await tester.tap(find.byTooltip('Release memory'));
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump();
-        expect(banners, [
-          '[APP] banner: Memory release requested',
-          '[APP] banner: Observed memory decrease of 15MB',
-        ]);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
-
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.paused,
-    ]) {
-      testWidgets(
-        'release during short ${state.name} switch (2s in 5s steady) ignores pre-background baseline and recovers',
-        (tester) async {
-          final banners = <String>[];
-          final prevPrint = debugPrint;
-          debugPrint = (String? message, {int? wrapWidth}) {
-            if (message != null && message.startsWith('[APP] banner:')) {
-              banners.add(message);
-            }
-            prevPrint(message, wrapWidth: wrapWidth);
-          };
-          addTearDown(() => debugPrint = prevPrint);
-
-          final mocks = coreMocks();
-          when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
-          final container = _containerWith(
-            mocks.controller,
-            CoreStatus.connected,
-          );
-          addTearDown(container.dispose);
-          final pending = Completer<MemorySnapshot>();
-          var stallResume = false;
-          var mb = 200;
-
-          await tester.pumpWidget(
-            UncontrolledProviderScope(
-              container: container,
-              child: TestApp(
-                homeBuilder: _scaffoldBody,
-                child: MemoryInfo(
-                  coreInProcess: true,
-                  memoryReader: () async {
-                    if (stallResume) {
-                      stallResume = false;
-                      return pending.future;
-                    }
-                    return MemorySnapshot(app: mb << 20);
-                  },
-                ),
-              ),
-            ),
-          );
-          await tester.pump();
-          // Advance into 5s steady phase (t = 65s).
-          for (var s = 1; s <= 65; s++) {
-            await tester.pump(const Duration(seconds: 1));
-            await tester.pump();
-          }
-          await tester.tap(find.byType(MemoryInfo));
-          await tester.pumpAndSettle();
-
-          // Leave resumed for 2s (< 5s steady beat) and suspend first recovery read.
-          tester.binding.handleAppLifecycleStateChanged(state);
-          await tester.pump(const Duration(seconds: 2));
-          stallResume = true;
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.resumed,
-          );
-          await tester.pump();
-          // Old curve and glowing dot remain visible while recovery read is in flight.
-          expect(
-            paintedCircles(
-              tester,
-              find.descendant(
-                of: find.byType(MemoryDetailSheet),
-                matching: _memoryGraph,
-              ),
-            ).length,
-            3,
-          );
-
-          // Tap Release while resume read is still in flight -> 200->190 must NOT report decrease.
-          mb = 190;
-          await tester.tap(find.byTooltip('Release memory'));
-          await tester.pump(const Duration(milliseconds: 600));
-          await tester.pump();
-          pending.complete(const MemorySnapshot(app: 210 << 20));
-          await tester.pump();
-          expect(banners, ['[APP] banner: Memory release requested']);
-
-          // After fresh 190 MB reading completed, next Release (190->175) compares normally.
-          mb = 175;
-          await tester.tap(find.byTooltip('Release memory'));
-          await tester.pump(const Duration(milliseconds: 600));
-          await tester.pump();
-          expect(banners, [
-            '[APP] banner: Memory release requested',
-            '[APP] banner: Observed memory decrease of 15MB',
-          ]);
-          await tester.pumpWidget(const SizedBox.shrink());
-        },
-      );
-    }
-
-    testWidgets(
       'chart animation isolates repaints to RepaintBoundary with zero text repaints or widget rebuilds',
       (tester) async {
         var idx = 0;
@@ -4428,10 +3948,15 @@ Finder get _memoryGraph => find.byWidgetPredicate(
 
 Widget _scaffoldBody(Widget child) => HostScaffold(body: child);
 
-ProviderContainer _containerWith(CoreController core, CoreStatus status) {
+ProviderContainer _containerWith(
+  CoreController core,
+  CoreStatus status, {
+  bool running = true,
+}) {
   final container = ProviderContainer(
     overrides: [coreHandlerProvider.overrideWithValue(core)],
   );
   container.read(coreStatusProvider.notifier).value = status;
+  if (running) container.read(runTimeProvider.notifier).value = 1;
   return container;
 }
