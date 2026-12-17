@@ -653,6 +653,7 @@ final class SingBoxCoreApi implements CoreApi {
       onCancel: () async {
         timer?.cancel();
         await moves?.cancel();
+        await controller.close();
       },
     );
     return controller.stream;

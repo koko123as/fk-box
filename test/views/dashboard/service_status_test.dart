@@ -1278,7 +1278,7 @@ void main() {
             name,
             params.proxyName == directOutbound
                 ? ServiceProbeStatus.available
-                : ServiceProbeStatus.unavailable,
+                : ServiceProbeStatus.timeout,
           ),
       ],
     );
