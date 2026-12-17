@@ -283,39 +283,3 @@ Stream<UsageRecent> usageRecent(Ref ref) {
 
 @riverpod
 Stream<bool> usageRecorded(Ref ref) => _watched(() => usageDatabase.recorded());
-
-/// One app's traffic over the day, the 7 and the 30 days ending on it.
-typedef UsageAppTotal = ({String name, int today, int week, int month});
-
-const usageAppWeek = 7;
-const usageAppMonth = 30;
-
-/// Largest month first, the unknown app last.
-@riverpod
-Stream<List<UsageAppTotal>> usageAppTotals(Ref ref, DateTime today) {
-  int back(int days) =>
-      usageDay(DateTime(today.year, today.month, today.day - days + 1));
-  Future<Map<String, int>> totals(int from, int to) async => {
-    for (final row in await usageDatabase.ranking(UsageDimension.app, from, to))
-      row.name: row.up + row.down,
-  };
-  return _watched(() async {
-    final to = usageDay(today);
-    final month = await usageDatabase.ranking(
-      UsageDimension.app,
-      back(usageAppMonth),
-      to,
-    );
-    final week = await totals(back(usageAppWeek), to);
-    final day = await totals(to, to);
-    return [
-      for (final row in month)
-        (
-          name: row.name,
-          today: day[row.name] ?? 0,
-          week: week[row.name] ?? 0,
-          month: row.up + row.down,
-        ),
-    ];
-  });
-}

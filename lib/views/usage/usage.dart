@@ -16,7 +16,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'usage_all.dart';
-import 'usage_apps.dart';
 import 'usage_detail.dart';
 import 'usage_summary.dart';
 
@@ -224,13 +223,6 @@ class _UsageViewState extends ConsumerState<UsageView>
     return Scaffold(
       title: l.trafficUsage,
       isLoading: loading,
-      actions: [
-        IconButton(
-          tooltip: l.usageAppTraffic,
-          onPressed: () => BaseNavigator.push(context, const UsageAppsView()),
-          icon: const GlyphIcon(AppGlyphs.appsList),
-        ),
-      ],
       body: loading
           ? const SizedBox.expand()
           : !recorded
