@@ -61,6 +61,22 @@ void main() {
       expect(orphans.map(basename), unorderedEquals(['2.yaml', '20.js']));
     });
 
+    test('keeps the override beside a live profile', () {
+      final profiles = makeDir('profiles');
+      writeFile(join(profiles.path, '1.yaml'), 'keep');
+      writeFile(join(profiles.path, '1.override.json'), 'keep');
+      writeFile(join(profiles.path, '2.override.json'), 'drop');
+
+      final orphans = shakeOrphanFiles(
+        profileIds: [1],
+        scriptIds: const [],
+        profilesDirPath: profiles.path,
+        scriptsDirPath: join(root.path, 'missing'),
+      );
+
+      expect(orphans.map(basename), ['2.override.json']);
+    });
+
     test('treats an unparsable file name as an orphan', () {
       final profiles = makeDir('profiles');
       writeFile(join(profiles.path, 'stray.yaml'), 'drop');
@@ -159,7 +175,9 @@ void main() {
         'files', () async {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.yaml'), 'proxies: []');
+      writeFile(join(home.path, 'profiles', '1.override.json'), '{}');
       writeFile(join(home.path, 'profiles', '9.yaml'), 'not listed');
+      writeFile(join(home.path, 'profiles', '9.override.json'), '{}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
 
       final archivePath = await backup();
@@ -173,6 +191,7 @@ void main() {
         backupDatabaseName,
         configJsonName,
         'profiles/1.yaml',
+        'profiles/1.override.json',
         'scripts/2.js',
       });
     });
@@ -180,6 +199,7 @@ void main() {
     test('restoring returns the rows and stages the files', () async {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.yaml'), 'proxies: []');
+      writeFile(join(home.path, 'profiles', '1.override.json'), '{"log":{}}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
       final archivePath = await backup();
 
@@ -194,7 +214,7 @@ void main() {
             BackupEntries.resolve(staging.path, entry),
           ).readAsStringSync(),
         ),
-        ['proxies: []', 'body'],
+        ['proxies: []', '{"log":{}}', 'body'],
       );
     });
 

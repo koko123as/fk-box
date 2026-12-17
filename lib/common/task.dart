@@ -104,14 +104,15 @@ List<String> shakeOrphanFiles({
       if (entity is! File) {
         continue;
       }
-      if (!isLive(basenameWithoutExtension(entity.path))) {
+      if (!isLive(basename(entity.path))) {
         targets.add(entity.path);
       }
     }
   }
 
+  // `<id>.json` and `<id>.override.json` both belong to profile `<id>`.
   bool Function(String) isLiveId(Iterable<int> ids) =>
-      (baseName) => ids.contains(int.tryParse(baseName));
+      (name) => ids.contains(int.tryParse(name.split('.').first));
 
   scanDirectory(Directory(profilesDirPath), isLiveId(profileIds));
   scanDirectory(Directory(scriptsDirPath), isLiveId(scriptIds));

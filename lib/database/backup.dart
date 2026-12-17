@@ -30,13 +30,19 @@ final class BackupException implements Exception {
 abstract final class BackupEntries {
   static String profile(Object id) => '$profilesDirectoryName/$id.yaml';
 
+  static String profileOverride(Object id) =>
+      '$profilesDirectoryName/$id.override.json';
+
   static String script(Object id) => 'scripts/$id.js';
 
   static List<String> of({
     required Iterable<int> profileIds,
     required Iterable<int> scriptIds,
   }) {
-    return [...profileIds.map(profile), ...scriptIds.map(script)];
+    return [
+      for (final id in profileIds) ...[profile(id), profileOverride(id)],
+      ...scriptIds.map(script),
+    ];
   }
 
   static List<String> ofData(DatabaseSnapshot data) {

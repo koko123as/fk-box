@@ -575,6 +575,35 @@ void main() {
       });
     });
 
+    test('restores a profile together with its override', () async {
+      final staging = Directory.systemTemp.createTempSync('mewbox-staging-');
+      addTearDown(() => staging.deleteSync(recursive: true));
+      for (final (entry, content) in [
+        (BackupEntries.profile(43), '{}'),
+        (BackupEntries.profileOverride(43), '{"log":{}}'),
+      ]) {
+        File(BackupEntries.resolve(staging.path, entry))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(content);
+      }
+
+      await actionOf(buildContainer()).applyRestore(
+        MigrationData(
+          snapshot: DatabaseSnapshot(
+            complete: true,
+            profiles: [_profile(43, 'With override')],
+          ),
+        ),
+        RestoreOption.onlyProfiles,
+        stagingDirPath: staging.path,
+      );
+
+      expect(
+        File(await appPath.getSingBoxOverridePath(43)).readAsStringSync(),
+        '{"log":{}}',
+      );
+    });
+
     test('rows that fail to restore take their files back out', () async {
       final replaced = File(await appPath.getProfilePath('41'))
         ..createSync(recursive: true)
