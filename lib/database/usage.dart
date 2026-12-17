@@ -402,17 +402,6 @@ class UsageDatabase extends _$UsageDatabase {
     )..where((t) => t.day.isSmallerThanValue(day))).go();
   }
 
-  /// Keeps the batch mark, so a batch stored before is still skipped.
-  Future<void> clear() {
-    return transaction(() async {
-      await delete(usageHours).go();
-      await delete(usageRecords).go();
-      await (delete(
-        usageMarks,
-      )..where((t) => t.name.equals(_openDayMark))).go();
-    });
-  }
-
   /// Drops the names of all but the [keep] largest hosts of [day]; their bytes
   /// stay with their domain, app and node.
   @visibleForTesting
