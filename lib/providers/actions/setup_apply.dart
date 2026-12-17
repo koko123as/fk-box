@@ -116,14 +116,6 @@ class _SetupConfigApplier {
         (setupState, _effectiveInputs(_core().session), _appliedParams);
   }
 
-  void _reportIgnoredInbounds(int? profileId, int count) {
-    _ref
-        .read(ignoredInboundsProvider.notifier)
-        .value = profileId == null || count == 0
-        ? null
-        : (profileId: profileId, count: count);
-  }
-
   Future<void> loadConfigWarnings() async {
     try {
       final warnings = await _core().getConfigWarnings();
@@ -285,9 +277,7 @@ class _SetupConfigApplier {
         final realProfile = await globalState.safeRun(() async {
           final state = await _ref.read(setupStateProvider(profile?.id).future);
           setupState = state;
-          final built = await _buildProfile(setupState: state, inputs: inputs);
-          _reportIgnoredInbounds(state.profileId, built.ignoredInbounds);
-          return built;
+          return _buildProfile(setupState: state, inputs: inputs);
         }, title: 'build profile');
         profileFailed = realProfile == null;
         final SetupParams setupParams;

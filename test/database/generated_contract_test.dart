@@ -26,7 +26,6 @@ void main() {
         expire: 4,
       ),
       autoUpdate: true,
-      trustInbounds: true,
       selectedMap: const {'Select': 'DIRECT'},
       unfoldSet: const {'Select'},
       order: 3,
@@ -61,7 +60,6 @@ void main() {
       extendType: 'standard',
       autoUpdateDurationMillis: 0,
       autoUpdate: false,
-      trustInbounds: false,
       selectedMap: {},
       unfoldSet: {},
     );

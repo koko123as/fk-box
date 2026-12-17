@@ -6,7 +6,6 @@ typedef BuiltProfile = ({
   String md5,
   ConfigCounts counts,
   SetupBase? base,
-  int ignoredInbounds,
 });
 
 /// sing-box runs the profile's own JSON with its override merged on and its
@@ -23,7 +22,6 @@ class _SetupProfileBuilder {
         md5: ''.toMd5(),
         counts: configCountsOf(const {}),
         base: null,
-        ignoredInbounds: 0,
       );
     }
     final profile = File(await appPath.getProfilePath('$profileId'));
@@ -40,7 +38,6 @@ class _SetupProfileBuilder {
       md5: merged.json.toMd5(),
       counts: merged.counts,
       base: null,
-      ignoredInbounds: 0,
     );
   }
 
