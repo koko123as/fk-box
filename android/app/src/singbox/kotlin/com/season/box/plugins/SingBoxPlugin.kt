@@ -4,7 +4,10 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.season.box.common.Components
+import com.season.box.singbox.BoxService
+import com.season.box.singbox.TailscaleCommands
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -15,7 +18,10 @@ fun restoreSingBox(context: Context) = SingBoxEngine.restore(context)
 
 class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
+    private lateinit var tailscale: EventChannel
     private lateinit var context: Context
+    @Volatile
+    private var tailscaleWatch: AutoCloseable? = null
     private val main = Handler(Looper.getMainLooper())
 
     // libbox starts and reloads block, and one at a time keeps them in the order Dart sent them.
@@ -23,10 +29,17 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         Thread(task, "sing-box-channel").apply { isDaemon = true }
     }
 
+    // A ping waits for its answer, so Tailscale calls keep off the start and reload queue.
+    private val tailscaleCalls: ExecutorService = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "sing-box-tailscale").apply { isDaemon = true }
+    }
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, "${Components.PACKAGE_NAME}/singbox")
         channel.setMethodCallHandler(this)
+        tailscale = EventChannel(binding.binaryMessenger, "${Components.PACKAGE_NAME}/singbox/tailscale")
+        tailscale.setStreamHandler(TailscaleStream())
         // Dart attaches the Clash API once the VPN service has started sing-box, and detaches it as it stops.
         SingBoxEngine.onStatus = { status -> main.post { channel.invokeMethod("status", status) } }
     }
@@ -34,22 +47,73 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         SingBoxEngine.onStatus = null
         channel.setMethodCallHandler(null)
+        tailscale.setStreamHandler(null)
+        tailscaleCalls.execute { closeTailscaleWatch() }
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method in TAILSCALE_METHODS) {
+            tailscaleCalls.execute { answer(result, runCatching { tailscaleCall(call) }) }
+            return
+        }
         if (call.method !in METHODS) {
             result.notImplemented()
             return
         }
         val config = call.arguments as? String
         calls.execute {
-            val outcome = runCatching { handle(call.method, config) }
-            main.post {
-                outcome.fold(
-                    onSuccess = { result.success(it) },
-                    onFailure = { result.error("singbox", it.message ?: it.toString(), null) },
+            answer(result, runCatching { handle(call.method, config) })
+        }
+    }
+
+    private fun answer(result: MethodChannel.Result, outcome: Result<Any?>) {
+        main.post {
+            outcome.fold(
+                onSuccess = { result.success(it) },
+                onFailure = { result.error("singbox", it.message ?: it.toString(), null) },
+            )
+        }
+    }
+
+    private fun tailscaleCall(call: MethodCall): Any? {
+        val endpoint = call.argument<String>("endpoint").orEmpty()
+        when (call.method) {
+            "tailscaleExitNode" -> TailscaleCommands.setExitNode(endpoint, call.argument<String>("peer").orEmpty())
+            "tailscaleLogout" -> TailscaleCommands.logout(endpoint)
+            "tailscalePing" -> return TailscaleCommands.ping(
+                endpoint,
+                call.argument<String>("address").orEmpty(),
+                call.argument<Number>("timeoutMs")?.toLong() ?: PING_TIMEOUT_MS,
+            )
+        }
+        return null
+    }
+
+    private fun closeTailscaleWatch() {
+        tailscaleWatch?.let { runCatching { it.close() } }
+        tailscaleWatch = null
+    }
+
+    /** One subscription per listen; sing-box's own errors end the stream so Dart can listen again. */
+    private inner class TailscaleStream : EventChannel.StreamHandler {
+        override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+            tailscaleCalls.execute {
+                closeTailscaleWatch()
+                runCatching {
+                    BoxService.setup(context)
+                    TailscaleCommands.subscribe(
+                        update = { endpoints -> main.post { events.success(endpoints) } },
+                        fail = { message -> main.post { events.error("tailscale", message, null) } },
+                    )
+                }.fold(
+                    onSuccess = { tailscaleWatch = it },
+                    onFailure = { main.post { events.error("tailscale", it.message ?: it.toString(), null) } },
                 )
             }
+        }
+
+        override fun onCancel(arguments: Any?) {
+            tailscaleCalls.execute { closeTailscaleWatch() }
         }
     }
 
@@ -68,5 +132,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private companion object {
         val METHODS = setOf("checkConfig", "start", "reload", "stop", "status")
+        val TAILSCALE_METHODS = setOf("tailscaleExitNode", "tailscaleLogout", "tailscalePing")
+        const val PING_TIMEOUT_MS = 5000L
     }
 }

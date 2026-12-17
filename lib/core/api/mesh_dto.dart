@@ -6,18 +6,13 @@ enum MeshState {
   needsApproval,
   running,
   stopped,
-  failed;
-
-  static MeshState parse(Object? name) =>
-      _enum(values, name, MeshState.starting);
+  failed,
 }
 
 enum MeshPath {
   direct,
   relay,
-  peer;
-
-  static MeshPath parse(Object? name) => _enum(values, name, MeshPath.relay);
+  peer,
 }
 
 @immutable
@@ -54,31 +49,10 @@ class MeshPeer {
     this.tx = 0,
   });
 
-  factory MeshPeer.fromJson(JsonMap json) => MeshPeer(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    dnsName: json['dnsName'] as String,
-    addrs: _strings(json['addrs']),
-    os: json['os'] as String,
-    online: json['online'] as bool,
-    exitOption: json['exitOption'] as bool,
-    lastSeen: json['lastSeen'] as int,
-    keyExpiry: json['keyExpiry'] as int,
-    routes: _strings(json['routes']),
-    rx: json['rx'] as int,
-    tx: json['tx'] as int,
-  );
 }
 
 sealed class MeshLogin {
   const MeshLogin();
-
-  factory MeshLogin.fromJson(JsonMap json) => switch (json['state']) {
-    'fetching' => const MeshLoginFetching(),
-    'ready' => MeshLoginReady(json['url'] as String),
-    'failed' => MeshLoginFailed(json['error'] as String),
-    _ => const MeshLoginIdle(),
-  };
 }
 
 final class MeshLoginIdle extends MeshLogin {
@@ -103,6 +77,8 @@ final class MeshLoginFailed extends MeshLogin {
 
 @immutable
 class MeshStatus {
+  /// The tag of the sing-box endpoint this tailnet runs on.
+  final String endpoint;
   final MeshState state;
   final MeshLogin login;
   final String error;
@@ -116,6 +92,7 @@ class MeshStatus {
   final List<MeshPeer> peers;
 
   const MeshStatus({
+    this.endpoint = '',
     required this.state,
     this.login = const MeshLoginIdle(),
     this.error = '',
@@ -125,18 +102,6 @@ class MeshStatus {
     this.peers = const [],
   });
 
-  factory MeshStatus.fromJson(JsonMap json) => MeshStatus(
-    state: MeshState.parse(json['state']),
-    login: MeshLogin.fromJson(_map(json['login'])),
-    error: json['error'] as String? ?? '',
-    name: json['name'] as String,
-    own: switch (_optionalMap(json['own'])) {
-      final own? => MeshPeer.fromJson(own),
-      null => null,
-    },
-    exitNode: json['exitNode'] as String,
-    peers: _list(json['peers'], MeshPeer.fromJson),
-  );
 
   String get loginUrl => switch (login) {
     MeshLoginReady(:final url) => url,
@@ -168,9 +133,4 @@ class MeshPingResult {
     this.via = '',
   });
 
-  factory MeshPingResult.fromJson(JsonMap json) => MeshPingResult(
-    latency: Duration(microseconds: json['latencyUs'] as int),
-    path: MeshPath.parse(json['path']),
-    via: json['via'] as String,
-  );
 }

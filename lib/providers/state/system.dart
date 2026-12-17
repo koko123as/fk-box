@@ -43,7 +43,6 @@ CoreOptions coreOptions(Ref ref) {
 ConfigInputs configInputs(Ref ref) {
   return ConfigInputs(
     patchConfig: ref.watch(patchClashConfigProvider),
-    tailscale: ref.watch(tailscaleSettingProvider),
   );
 }
 

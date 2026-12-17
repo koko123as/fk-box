@@ -186,7 +186,6 @@ abstract class SharedState with _$SharedState {
 abstract class ConfigInputs with _$ConfigInputs {
   const factory ConfigInputs({
     required PatchClashConfig patchConfig,
-    required Tailscale tailscale,
   }) = _ConfigInputs;
 }
 

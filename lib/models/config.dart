@@ -61,7 +61,6 @@ const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
 
 const defaultAppSettingProps = AppSettingProps();
 const defaultVpnProps = VpnProps();
-const defaultTailscale = Tailscale();
 const defaultNetworkProps = NetworkProps();
 const defaultProxiesStyleProps = ProxiesStyleProps();
 const defaultWindowProps = WindowProps();
@@ -479,58 +478,6 @@ abstract class ThemeProps with _$ThemeProps {
 }
 
 @freezed
-abstract class Tailscale with _$Tailscale {
-  const factory Tailscale({
-    @Default(false) bool enable,
-    @Default('') String hostname,
-    @Default('') String authKey,
-    @Default('') String controlUrl,
-    @Default(false) bool ephemeral,
-    @Default(false) bool acceptRoutes,
-    @Default('') String exitNode,
-    @Default(false) bool exitNodeAllowLanAccess,
-  }) = _Tailscale;
-
-  factory Tailscale.fromJson(Map<String, Object?> json) =>
-      _$TailscaleFromJson(json);
-}
-
-const tailscaleOutbound = 'TAILSCALE';
-
-extension TailscaleExt on Tailscale {
-  Future<Tailscale> withDefaultHostname(
-    Future<String> Function() defaultHostname,
-  ) async {
-    if (!enable || hostname.isNotEmpty) {
-      return this;
-    }
-    return copyWith(hostname: await defaultHostname());
-  }
-
-  Map<String, Object> coreJson() => {
-    'enable': true,
-    'accept-routes': acceptRoutes,
-    'ephemeral': ephemeral,
-    'exit-node-allow-lan-access': exitNodeAllowLanAccess,
-    if (hostname.isNotEmpty) 'hostname': hostname,
-    if (authKey.isNotEmpty) 'auth-key': authKey,
-    if (controlUrl.isNotEmpty) 'control-url': controlUrl,
-    if (exitNode.isNotEmpty) 'exit-node': exitNode,
-  };
-}
-
-String defaultTailscaleHostname(List<String> deviceNames) => deviceNames
-    .map(_dnsLabel)
-    .firstWhere((label) => label.contains(RegExp('[a-z]')), orElse: () => '');
-
-// `SanitizeLabel` of tailscale's util/dnsname/dnsname.go.
-String _dnsLabel(String name) => String.fromCharCodes(name.codeUnits.take(63))
-    .replaceAll(RegExp(r'^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$'), '')
-    .replaceAll(RegExp('[ .@_]'), '-')
-    .replaceAll(RegExp('[^a-zA-Z0-9-]'), '')
-    .toLowerCase();
-
-@freezed
 abstract class Config with _$Config {
   const factory Config({
     int? currentProfileId,
@@ -549,7 +496,6 @@ abstract class Config with _$Config {
     WindowProps windowProps,
     @Default(defaultClashConfig) PatchClashConfig patchClashConfig,
     @Default([]) List<String> excludeSSIDs,
-    @Default(defaultTailscale) Tailscale tailscale,
   }) = _Config;
 
   factory Config.fromJson(Map<String, Object?> json) =>

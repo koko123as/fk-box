@@ -216,10 +216,11 @@ class _PingItemState extends ConsumerState<_PingItem> {
     MeshPingResult? result;
     String? error;
     try {
+      final endpoint = ref.read(tailnetStatusProvider).current?.endpoint ?? '';
       result = await ref
           .read(coreHandlerProvider)
           .api
-          .pingPeer(widget.address, timeout: _pingTimeout);
+          .pingPeer(endpoint, widget.address, timeout: _pingTimeout);
     } catch (e) {
       error = compactError(e);
     }

@@ -2,83 +2,57 @@ import 'dart:async';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
+import 'package:mew_box/core/singbox/platform.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/models/models.dart';
-import 'package:mew_box/plugins/app.dart';
-import 'package:mew_box/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/banner.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'action.dart';
 import 'app.dart';
-import 'config.dart';
 import 'core.dart';
 import 'state.dart';
 
 part 'generated/tailnet.g.dart';
 
+final tailnetEndpointsProvider = Provider<List<String>>((ref) {
+  final backend = singBoxBackend;
+  final changes = backend.clashModesChanged.listen((_) => ref.invalidateSelf());
+  ref.onDispose(changes.cancel);
+  return backend.tailscaleEndpoints;
+});
+
+/// Only libbox's CommandClient reports Tailscale.
+final tailnetSupportedProvider = Provider<bool>((_) => system.isAndroid);
+
 @riverpod
 bool tailnetEnabled(Ref ref) {
-  return ref.watch(tailscaleSettingProvider.select((state) => state.enable));
-}
-
-/// The outbounds the Core adds for the joined networks.
-@riverpod
-List<String> meshOutbounds(Ref ref) {
-  return [if (ref.watch(tailnetEnabledProvider)) tailscaleOutbound];
-}
-
-@riverpod
-List<String> ruleBaseTargets(Ref ref) {
-  return [...RuleTarget.baseTargetNames, ...ref.watch(meshOutboundsProvider)];
-}
-
-@Riverpod(keepAlive: true)
-Future<String> tailnetDefaultHostname(Ref ref) async {
-  return defaultTailscaleHostname(await readDeviceNames());
+  return ref.watch(tailnetSupportedProvider) &&
+      ref.watch(tailnetEndpointsProvider).isNotEmpty;
 }
 
 extension TailnetSnapshot on AsyncValue<MeshStatus?> {
   MeshStatus? get current => isLoading || hasError ? null : value;
 }
 
-extension TailnetNode on MeshStatus {
-  (String, String?) get localNode => (name, own?.id);
-}
-
-extension TailnetConfig on Tailscale {
-  (String, String, bool) get registration => (controlUrl, authKey, ephemeral);
-  Tailscale get withoutExit => exitNode.isEmpty ? this : copyWith(exitNode: '');
-}
-
-Tailscale? get appliedTailnet => switch (globalState.appliedConfig) {
-  AppliedRunning(:final built?) => built.inputs.$2.tailscale,
-  _ => null,
-};
-
-@riverpod
-bool tailnetApplied(Ref ref) {
-  final wanted = ref.watch(
-    tailscaleSettingProvider.select((s) => s.withoutExit),
-  );
-  return wanted.enable && appliedTailnet?.withoutExit == wanted;
-}
-
 @riverpod
 Stream<MeshStatus?> tailnetStatus(Ref ref) {
-  final settings = ref.watch(
-    tailscaleSettingProvider.select((s) => s.withoutExit),
-  );
-  if (!settings.enable ||
+  if (!ref.watch(tailnetEnabledProvider) ||
       !ref.watch(isStartProvider) ||
-      ref.watch(coreStatusProvider) != CoreStatus.connected ||
-      !ref.watch(tailnetAppliedProvider)) {
+      ref.watch(coreStatusProvider) != CoreStatus.connected) {
     return Stream.value(null);
   }
-  return ref.watch(coreHandlerProvider).api.watchTailnet();
+  final endpoint = ref.watch(tailnetEndpointsProvider).first;
+  return ref
+      .watch(coreHandlerProvider)
+      .api
+      .watchTailnets()
+      .map(
+        (all) =>
+            all.where((s) => s.endpoint == endpoint).firstOrNull ??
+            all.firstOrNull,
+      );
 }
 
 const _linkTimeout = Duration(seconds: 30);
@@ -106,13 +80,11 @@ class TailnetSignIn extends _$TailnetSignIn {
       if (ref.mounted) state = false;
     }
 
-    watch = ref.listen(tailnetStatusProvider, (previous, next) {
+    watch = ref.listen(tailnetStatusProvider, (_, next) {
       final status = next.current;
       if (status == null || status.state != MeshState.needsLogin) {
         stop();
-      } else if (!ready.isCompleted &&
-          status.login is MeshLoginReady &&
-          previous?.current?.loginUrl != status.loginUrl) {
+      } else if (!ready.isCompleted && status.loginUrl.isNotEmpty) {
         ready.complete(status.loginUrl);
       }
     });
@@ -122,7 +94,8 @@ class TailnetSignIn extends _$TailnetSignIn {
       if (!ready.isCompleted) ready.complete(null);
     });
     try {
-      await ref.read(coreHandlerProvider).api.loginTailnet();
+      final shown = watch.read().current?.loginUrl ?? '';
+      if (shown.isNotEmpty && !ready.isCompleted) ready.complete(shown);
       final url = await ready.future;
       timeout.cancel();
       if (watch.closed ||
@@ -165,19 +138,14 @@ class TailnetExit extends _$TailnetExit {
   @override
   String? build() => null;
 
-  Future<void> select(MeshPeer? peer) async {
+  Future<void> select(MeshStatus status, MeshPeer? peer) async {
     if (state != null) return;
     state = peer?.name ?? '';
     try {
-      final applied = await ref
-          .read(setupActionProvider.notifier)
-          .selectTailnetExit(peer);
-      if (!applied) {
-        dialogs.showBanner(
-          currentAppLocalizations.tailnetCheckExit,
-          level: BannerLevel.warning,
-        );
-      }
+      await ref
+          .read(coreHandlerProvider)
+          .api
+          .setExitNode(status.endpoint, peer?.id ?? '');
     } catch (error) {
       dialogs.showBanner(compactError(error), level: BannerLevel.error);
     } finally {

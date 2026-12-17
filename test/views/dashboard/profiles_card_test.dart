@@ -302,7 +302,7 @@ void main() {
           profileType: ProfileType.file,
           overrides: ProfileOverrides(),
         ),
-        ConfigInputs(patchConfig: PatchClashConfig(), tailscale: Tailscale()),
+        ConfigInputs(patchConfig: PatchClashConfig()),
         SetupParams(
           selectedMap: {},
           options: CoreOptions(testUrl: ''),

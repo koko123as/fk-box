@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/task.dart';
 
+import 'tailscale.dart';
+
 const singBoxTunTag = 'tun-in';
 
 const _clashKeys = {
@@ -52,11 +54,15 @@ final class SingBoxConfig {
   /// The `clash_mode` values route and DNS rules match, as written.
   final List<String> clashModes;
 
+  /// The tags of the config's tailscale endpoints.
+  final List<String> tailscaleEndpoints;
+
   const SingBoxConfig({
     required this.json,
     required this.clashApiController,
     required this.clashApiSecret,
     required this.clashModes,
+    this.tailscaleEndpoints = const [],
   });
 
   bool get hasModeSwitch => clashModes.isNotEmpty;
@@ -164,6 +170,7 @@ SingBoxConfig buildSingBoxConfig({
     clashApiController: controller,
     clashApiSecret: injection.clashApiSecret,
     clashModes: findClashModes(config),
+    tailscaleEndpoints: findTailscaleEndpoints(config),
   );
 }
 

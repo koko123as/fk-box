@@ -6,6 +6,7 @@ import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:path/path.dart' as p;
 
+import 'android_bridge.dart';
 import 'backend.dart';
 import 'config.dart';
 import 'desktop_runner.dart';
@@ -17,6 +18,7 @@ final singBoxBackend = _platformBackend();
 
 SingBoxBackend _platformBackend() {
   final android = service;
+  if (android != null) singBoxCoreApi.tailnet = const SingBoxAndroidBridge();
   return SingBoxBackend(
     engine: android != null
         ? const AndroidSingBoxEngine()

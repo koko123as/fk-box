@@ -99,6 +99,11 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   /// modes the app can switch between; none with no profile.
   List<String> get clashModes => _config?.clashModes ?? const [];
 
+  /// The applied profile's tailscale endpoint tags; they change as
+  /// [clashModesChanged] fires.
+  List<String> get tailscaleEndpoints =>
+      _config?.tailscaleEndpoints ?? const [];
+
   /// Fires with [clashModes] each time a profile is applied or dropped.
   Stream<List<String>> get clashModesChanged => _modes.stream;
 

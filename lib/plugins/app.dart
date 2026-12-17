@@ -269,9 +269,3 @@ List<String> _parsePackageNames(String raw) {
 final app = system.isAndroid ? App() : null;
 
 final bootGuard = BootGuard(readExitInfo: () async => app?.getLastExitInfo());
-
-// Android's host name is "localhost".
-Future<List<String>> readDeviceNames() async =>
-    await app?.getDeviceNames() ?? hostDeviceNames(Platform.localHostname);
-
-List<String> hostDeviceNames(String hostName) => [hostName.split('.').first];

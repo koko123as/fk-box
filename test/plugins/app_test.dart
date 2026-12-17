@@ -158,13 +158,6 @@ void main() {
     expect(method, 'getDeviceNames');
   });
 
-  test('names a desktop after the first label of its host name', () {
-    expect(
-      defaultTailscaleHostname(hostDeviceNames('Johns-MacBook-Pro.fritz.box')),
-      'johns-macbook-pro',
-    );
-  });
-
   test('answers no device name when Android cannot read one', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (_) async {
