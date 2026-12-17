@@ -162,9 +162,6 @@ class Requests extends _$Requests with AutoDisposeNotifierMixin {
   void addRequests(Iterable<TrackerInfo> values) =>
       _apply((log) => log.open(values));
 
-  void updateTraffic(Map<int, RequestTraffic> traffic) =>
-      _apply((log) => log.updateTraffic(traffic));
-
   void close(
     Iterable<int> ids, {
     DateTime? at,
