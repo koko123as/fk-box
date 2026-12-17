@@ -77,9 +77,8 @@ clear of the button on either side.
 On Android, Flutter maps `enableSuggestions: false` to the visible-password input type, not only to "no suggestions"
 (`TextInputPlugin.inputTypeFromTextInputType` in the engine). Input methods then treat the field as a password: no
 clipboard panel, no Chinese layouts, and on some systems a secure keyboard. With the app's clipboard permission denied,
-that leaves no way to paste a link at all. Only the secret fields ask for a password keyboard: `SecretTextFormField`,
-`FormRowSecretTextField`, and the private key editor (`ProxyPemView`), where no input method may suggest or learn key
-material. On Android that editor gets the visible-password keyboard, so its bar has a paste button of its own.
+that leaves no way to paste a link at all. Only the secret fields ask for a password keyboard: `FormRowSecretTextField`, where no input method may suggest or
+learn a secret.
 
 A rule, regex or filter field that should not be corrected sets `autocorrect: false` alone. A field that takes a link, a
 credential or a value that can carry one, such as a header or a module argument, also sets
@@ -239,8 +238,8 @@ which is a subscription.
   unconditional.
 - Recovery is graded: the first failed launch only skips `initStatus`, and `currentProfileId` is cleared only from
   `crashRecoveryClearThreshold` consecutive failures on. Do not let a single interrupted launch write to the config.
-- Desktop process ownership belongs to `DesktopCoreLifecycle`; do not start/kill `MewBoxCore` from providers, widgets,
-  managers, or ad hoc exit callbacks. Acquire and release it through a `CoreProcessLease`.
+- Desktop process ownership belongs to `SingBoxDesktopRunner` (`lib/core/singbox/desktop_runner.dart`); do not
+  start/kill the sing-box process from providers, widgets, managers, or ad hoc exit callbacks.
 - `CoreController.close()` and platform `close()` implementations are terminal and idempotent. Application shutdown must
   stay centralized in `SystemAction`/`SystemExitCoordinator`.
 - Android service intent belongs to `ServiceStateMachine`. The switch animation can anticipate its next value.
@@ -349,8 +348,7 @@ through its push. Check a UI change against these before moving anything to an i
   the page under a `GlobalKey`, which rebuilds every element with an inherited dependency.
 - Split a first screen that overruns a frame. A first screen that takes more than 8 ms to build and lay out is built
   in parts, each part one frame: `NextFrame` mounts its child a frame after itself, and `ArrivalHold` holds a push still
-  for the parts, at most `arrivalHoldLimit` (50 ms). `CustomProfileView` builds its proxy groups a frame after its
-  overview this way; one frame of both took 9 to 15 ms on a phone while the menu it was opened from closed.
+  for the parts, at most `arrivalHoldLimit` (50 ms). `ListEditorPage` holds its push with `ArrivalHold` this way.
 - Build no rows ahead while anything moves. A list on a page coming in takes its cache extent from
   `ArrivalCacheExtentMixin` or `ArrivalCacheExtentBuilder`: none until its route settles and no ticker runs, since the
   rows built ahead at the moment the route settles overran a frame of the bar items still fading in.
@@ -376,7 +374,7 @@ as it needs anywhere else, so this part is about where work runs, not how much o
 
 - Work that grows with the user's data (profiles, rules, proxies, groups, dialers, icons, connections) and can take
   more than about 8 ms on the largest data the app expects runs in an isolate, through `compute` or `Isolate.run`.
-  Thousands of rules or proxies and hundreds of groups are in that range. `makeRealProfileTask` in
+  Thousands of rules or proxies and hundreds of groups are in that range. `shakingProfileTask` in
   `lib/common/task.dart` and the backup tasks in `lib/database/backup.dart` are the existing shape.
 - Make the algorithm linear or cached first. Work superlinear in that data, such as a walk of the whole graph per
   item, a scan of every group per group, or a list copy per inserted element, is a defect on any isolate; moving it
@@ -492,8 +490,8 @@ shape on a developer machine and the Linux one on CI. `WindowHeaderContainer` bu
 non-macOS host, so a test mounting it needs `TestApp` for `AppLocalizations` and an installed `FakeDesktopWindow`
 (`test/helpers/fake_desktop_window.dart`).
 
-Auto-dispose providers need a container-level hold before a test reads them back. `proxyGroupProvider`, `ruleProvider`,
-`itemsProvider` and friends mix in `AutoDisposeNotifierMixin`, so a `container.read` that no widget is currently watching
+Auto-dispose providers need a container-level hold before a test reads them back. `groupsProvider`, `itemsProvider`
+and friends mix in `AutoDisposeNotifierMixin`, so a `container.read` that no widget is currently watching
 rebuilds the provider from its override and silently discards whatever the code under test wrote. Add
 `container.listen(theProvider, (_, _) {})` in the harness, as `test/providers/action_test.dart` does for `scriptsProvider`.
 

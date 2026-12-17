@@ -24,7 +24,7 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
   while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
-  Tailscale, per-app usage, outbound IP and service checks, rule set dumps or Clash profile inspection, throws a
+  Tailscale, per-app usage, outbound IP and service checks or rule set dumps, throws a
   `CoreMethodException` with code `unsupported`; streams sing-box never reports (DNS queries, route counters, core
   events) stay open and quiet.
 - `clash_mapping.dart` turns Clash API answers into app models: selectors are select groups, urltest outbounds url-test
@@ -338,7 +338,7 @@ events/listeners from running.
 
 `LiveStatusButton` in `lib/views/dashboard/widgets/live_status.dart` is the dashboard's one status surface, shown
 outside edit mode. It wears the most important live status (the Core's phase, services that did not start, an app
-update, a MITM module waiting for consent, config warnings; `liveStatusSources` in `live_status.dart` lists them) and
+update, config warnings, a tailnet; `liveStatusSources` in `live_status.dart` lists them) and
 opens the deck of them in `live_status_deck.dart`. The deck takes an alert's scrim and motion through
 `AlertMotionRouteMixin.scaleOrigin`; its front card sits where a phone's alert sits, or under the bar at the right edge
 on a desktop, and a card with a list opens it in place while the rest of the deck steps away. A Core in its own process
@@ -368,7 +368,7 @@ holds the group; `delayTestPageGroup` marks it, ignores a second request for the
 so an RPC failure cannot leave the button spinning and remounting a header does not lose the state.
 
 The deck ranks its statuses in the order of `liveStatusSources`: a stopped or starting Core, services that did not
-start, an app update, a MITM module waiting for consent, config warnings, a tailnet, then a running Core. The bar
+start, an app update, config warnings, a tailnet, then a running Core. The bar
 button wears the first one's glyph and, with more than one, the total count. An action that needs confirming, such as a
 force restart, does not open an alert over the deck: its card swaps its foot in place, with a cross-fade, for the
 question and a Cancel and confirm pair of equal width, at the same size.
@@ -590,8 +590,7 @@ The bar holds `primaryAction` everywhere, a phone's home page above the fixed na
 the app floats an action button: a secondary action such as selecting every app goes into `menuItems`. Saving or
 confirming, in a page, a side sheet or a form, is a check in `confirmationAction`, never among `iconActions`: it ends
 the bar and never folds, and only a form sheet moves it to its foot (Forms). Bar buttons are glyphs with tooltips,
-select all included. Two text buttons are filled buttons in `actions`: the custom profile's Import, whose
-`PopupAnchor` opens the import menu, and the extension page's Apply now, which is not a save. Actions on a
+select all included. A text button is a filled button in `actions`, and is never a save. Actions on a
 multi-selection, such as delete and select all, go into `selectionActions` instead: the bar keeps them in sight as
 one button group that takes a single slot beside the search button, so they never fold. A sheet's close button
 always leads its bar, whatever actions follow, as SwiftUI places a close in `.cancellationAction`; a pushed page puts
@@ -620,7 +619,7 @@ beside a search field is a bar button that way, the docked field's cancel in `To
 field, never a bare Material one. The outline is a path built from the same smooth minimum the glass shader blends with
 (`gooGeometry`), so the clip and the bevel agree.
 
-Actions on what the page edits as a whole, such as renaming the custom profile or viewing its final config, go into
+Actions on what the page edits as a whole, such as renaming it or viewing its final config, go into
 `titleMenuItems` rather than the bar: the title shows a chevron and opens them, as an iOS document's title menu does.
 The menu opens from the title's start edge (`PopupPlacement.overAnchorStart`), since the bar's own menus, which open
 from their end edge, would cover the back button there. The title has no glass at rest (`PopupAnchor.bare`), so its
@@ -967,17 +966,15 @@ the row, on key up rather than key down. A tap keeps the row's main action. A ro
 open its page, as a profile card's tap selects the profile, may carry a trailing button to that page, as iOS's detail
 button does, built as a `DetailButton`, whose icon box is fixed at the `DisclosureIndicator`'s size so it stays on the column the
 indicator and the handle share; a trailing button that repeats the row's own tap is never added. A row whose tap opens a page shows
-a `DisclosureIndicator` there instead, as a script or a rule-set proxy provider does. A provider opens its content on
-a tap, read-only unless it is a local text file the app owns, and keeps a second action on its trailing button: editing
-for a proxy provider backed by a text file, the options dialog for an app rule provider.
+a `DisclosureIndicator` there instead, as a script does.
 
-A long press can mean only one thing on a row. Where rows have no context menu, as in a plain list editor, the global or
-profile rules, the on-demand SSIDs or the custom proxies, the row drags from itself and there is no sort button.
+A long press can mean only one thing on a row. Where rows have no context menu, as in a plain list editor or the
+on-demand SSIDs, the row drags from itself and there is no sort button.
 Where they have one, the list reorders only in a sort mode. When the list is the page, `Scaffold` owns the mode as
 it owns search and selection, and the page passes `canSort` for the toggle in its bar. Changes apply as they are made,
 so nothing confirms them: while the mode is on, the bar shows only its toggle, selected, and the back or close button
 fades in place rather than offer the same way out twice, as iOS hides its back button while editing; a system back still
-ends the mode. A list that is one section of its page, as the custom profile's proxy groups are, keeps its own
+ends the mode. A list that is one section of its page keeps its own
 `SortModeScope` around its rows and its toggle in its header and leaves the page bar alone, back button included; its
 header keeps adding while it sorts, and a system back ends its mode before it leaves the page. Each row sits in a
 `SortableItem`, which reads the scope: while it sorts `DecorationListItem` drops its tap and context menu, anywhere on
@@ -1028,8 +1025,8 @@ Never reach for the root to open a page or sheet from a page, whether through `r
 something on the root, such as a dialog: the page lands on the root too and covers the rail.
 
 The mistake only shows in the desktop layout, and `TestApp` has nothing but the root navigator. A test that guards
-where a route opens hosts the page in a nested `Navigator`, as the desktop case of a new custom profile in
-`test/features/profile_views_test.dart` does.
+where a route opens hosts the page in a nested `Navigator`, as the desktop form sheet case in
+`test/features/nested_form_sheet_test.dart` does.
 
 ## Settings Rows
 
@@ -1082,8 +1079,8 @@ width. A menu opened at a point, as a context menu or the editor's is, runs its 
 `maxVisibleItems`, such as the proxy group tabs' more menu with every group in it, builds only the rows in view and
 takes its width from its labels measured as `EmojiText` lays them out.
 
-Copy calls a proxy a proxy (`Proxy`, 代理) everywhere except the members of a custom profile's proxy group, the one
-place it says node (`Node`, 节点): the member list and the picker its add entry opens. A key names one concept in
+Copy calls a proxy a proxy (`Proxy`, 代理) everywhere except a connection's detail and timeline, the one place it
+says node (`proxyNode`, 节点). A key names one concept in
 every locale, and a key two contexts share is split into two.
 
 ## Forms
@@ -1093,7 +1090,7 @@ layout, and elsewhere a card `FormSheetRoute` centers over the navigator, as iPa
 as an alert does. An open desktop form keeps its card when the window narrows, even while a new form opens as a
 bottom sheet over it. Both give the page `SheetType.bottomSheet` or `SheetType.formSheet`, compact sheets that share
 `Scaffold`'s sheet bar, so one page serves both: `FormPage` for a plain form, or the page a `NestedPagedSheet`
-pushes for the custom profile editors. Its values sit in `FormRow`s inside `generateSection` groups, each field a
+pushes. Its values sit in `FormRow`s inside `generateSection` groups, each field a
 `FormRowTextField`, bare and set against the end in both, so a focused field's only outline is its row's focus ring.
 `RenderEditable` ends a field's text short of its end by the caret's margin, so the field ends its hint as short and
 reaches as far into the row's padding: the caret follows the hint or the text, and the text ends where another row's
@@ -1237,10 +1234,7 @@ than the frames a load costs. What a transition must not carry is work that repe
   `AccessView` reads the installed apps only once its route has settled and its bar items have faded in
   (`whenNothingAnimates`, not counting its own spinner), and slides in with that spinner when this run has not read
   them yet: a list of apps landing while its page moves reads as dropped frames. The spinner only repaints its own
-  boundary. A list already read shows from the first frame. `MitmOptionsView` asks the platform whether its
-  certificate is trusted only once its route has settled and its bar items have faded in: on Android the answer is
-  built on the main thread, which the UI isolate shares, and the first ask took 43 ms of the push's first frame on a
-  phone.
+  boundary. A list already read shows from the first frame.
 - A live feed holds its refreshes while its page moves and replays the latest once it is still, so a list does not
   re-rank, reorder or grow under a transition. `RouteMotionHoldMixin` (`prism_ui/lib/route_motion_hold.dart`) holds them
   while `isRouteMoving`: the page's route or a sheet carrying it is pushed, popped or dragged, a page is pushed over it,
@@ -1288,7 +1282,7 @@ than the frames a load costs. What a transition must not carry is work that repe
   its overlay retakes the snapshot of its route (`retakeSnapshot`). The card moves on whole physical pixels so the
   snapshot draws as sharp as the page, and its shadow is the falloff past its leading edge, a gradient, not a blurred
   card. A pop starts at once and snapshots the page leaving even though, on a phone, that snapshot costs the raster
-  thread 6 to 13 ms for the custom profile page, with or without glass: holding the pop still for one or two frames
+  thread 6 to 13 ms for the custom profile page (since removed), with or without glass: holding the pop still for one or two frames
   first moved its missed vsyncs a frame later without fewer of them, and drawing the leaving page live dropped more.
   `FadePageRoute` fades in place through a plain 200 ms `FadeTransition`.
 
@@ -1349,7 +1343,7 @@ leftover global read fails instead of resolving to the same fake.
 
 One deliberate exception: `globalState` owns the `ProviderContainer`, so it cannot
 itself live in one. Code without a `Ref` reaches providers through
-`globalState.container.read(...)`. The remaining call sites are `lib/core/lib.dart`,
+`globalState.container.read(...)`. The remaining call sites are `lib/core/singbox/platform.dart`,
 `GlobalState.addLog`, where `lib/common/print.dart` lands through `logPort`, and the
 tray `read` callback in `lib/providers/actions/system.dart` — all singletons or
 platform callbacks with no `Ref` in scope.
@@ -1362,7 +1356,7 @@ path that never validates never resolves the controller.
 The UI layer must not reach a process-wide singleton directly.
 `test/lint/ui_layer_singleton_test.dart` scans `lib/ui`, `lib/views`, `lib/widgets`,
 `lib/pages` and `lib/features` for `globalState.container`, the bare `coreController`
-and `coreLib` globals, and direct imports of `lib/plugins/app.dart`, failing the run
+global, and direct imports of `lib/plugins/app.dart`, failing the run
 on any match. Widgets reach Core through `coreHandlerProvider` / `separateCoreProvider`
 (typically `CoreController get _core => ref.read(coreHandlerProvider)`) and Android
 app plugin methods through `systemActionProvider`.
@@ -1643,8 +1637,7 @@ updating both this diagram and that test.
 
 Wire types become app models only through the functions of `lib/core/api/mapping.dart` (`ModelApi` and `CoreController`
 call them and define none), and app models become wire arguments there too (`configPatchOf`, `coreOptionsArgOf`);
-the rest of `lib/core/api` stays free of app models. Android sends the same arguments from `Gson().toJson(sharedState.setupParams)`,
-and `test/models/core_options_keys_test.dart` pins the two spellings.
+the rest of `lib/core/api` stays free of app models. Android sends the same arguments from `Gson().toJson(sharedState.setupParams)`.
 
 `lib/providers/action.dart` is the public library entry point for action
 providers. The Riverpod notifier implementations are split by responsibility
@@ -1709,9 +1702,6 @@ rewritten; each owner reads the flag where it would otherwise act:
   OS; the in-window `Shortcuts` (close window, escape) stay.
 - URL schemes and launcher shortcuts: `Window.init` skips the Windows registry and Linux desktop-entry registration
   of the `clash` schemes, and Android never calls `initShortcuts`.
-- Trust store: `MitmTrustState` neither installs a CA nor removes the one a new CA replaces, and the HTTPS
-  decryption page offers no install row, so no CA reaches or leaves the keychain, the Windows root store, the Linux
-  anchors and NSS databases, or Android's installer; the read-only trust check and the export still work.
 - Presentation: `AppEnvManager` shows a `SAFE MODE` banner ahead of the channel banner, and `TrayState.safeMode` gives
   the tray the `status_4` bug icon and a suffixed tooltip; the menu and the macOS traffic title are the normal ones.
 
@@ -2013,8 +2003,7 @@ targets on first use.
 plus `pub mod <name>;` in `api/mod.rs` and an export from `lib/rust_api.dart` when it starts a new module. `RustLib` is
 the singleton entry point: `RustLib.init()` runs before any call and `RustLib.dispose()` on teardown. It is initialized on
 the main isolate only, so an isolate hands its result back and the main isolate makes the call; `transcodeCharset` returns
-UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolate as well (`mitmBody` in
-`lib/providers/mitm.dart`).
+UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolate as well.
 
 `plugins/rust_api/rust/src/` separates the bridge boundary from the code behind it:
 
