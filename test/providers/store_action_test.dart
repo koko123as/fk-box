@@ -64,7 +64,6 @@ void main() {
     await mockPreferences();
     await preferences.setVersion(7);
     mocks = coreMocks();
-    when(() => mocks.api.clearEffect(any())).thenAnswer((_) async {});
     useTestDatabase();
     _RecordingSystemAction.exits.clear();
     _RecordingUsageAction.events.clear();
@@ -92,15 +91,12 @@ void main() {
       Profile(id: id, label: 'p$id', autoUpdateDuration: Duration.zero);
 
   group('StoreAction.handleClear', () {
-    test('clears the core effect of every profile still in state', () async {
+    test('asks the Core for nothing about the profiles it clears', () async {
       final container = buildContainer(profiles: [profile(1), profile(2)]);
 
       await container.read(storeActionProvider.notifier).handleClear();
 
-      final cleared = verify(
-        () => mocks.api.clearEffect(captureAny()),
-      ).captured;
-      expect(cleared.toSet(), {1, 2});
+      verifyZeroInteractions(mocks.api);
     });
 
     test('empties the preferences it was asked to clear', () async {

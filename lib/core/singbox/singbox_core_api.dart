@@ -405,10 +405,6 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<IssueInfo>> validateConfig(String profilePath) async =>
       _host('validate a profile').validateProfile(profilePath);
 
-  /// sing-box keeps nothing per profile beyond its cache file.
-  @override
-  Future<void> clearEffect(int profileId) async {}
-
   /// The whole listing on listening, then each change; empty while stopped.
   @override
   Stream<ProxyUpdate> watchProxies() {

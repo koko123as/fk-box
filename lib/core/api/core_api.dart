@@ -185,8 +185,6 @@ abstract interface class CoreApi {
 
   Future<List<IssueInfo>> validateConfig(String profilePath);
 
-  Future<void> clearEffect(int profileId);
-
   Stream<ProxyUpdate> watchProxies();
 
   Future<SelectResult> selectProxy(String group, String proxy);

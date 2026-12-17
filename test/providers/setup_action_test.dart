@@ -3809,7 +3809,6 @@ void main() {
         when(
           () => mocks.api.validateConfig(any()),
         ).thenAnswer((_) async => const []);
-        when(() => mocks.api.clearEffect(any())).thenAnswer((_) async {});
         final scoped = ProviderContainer(
           overrides: [
             profilesProvider.overrideWith(() => TestProfiles([other, profile])),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/path.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/database/database.dart' as db;
 import 'package:mew_box/enum/enum.dart';
@@ -30,7 +31,15 @@ void main() {
       await useAppPaths(root);
       final only = Profile.normal(label: 'Only');
       final mocks = coreMocks();
-      when(() => mocks.api.clearEffect(only.id)).thenAnswer((_) async {});
+      final files = [
+        File(await appPath.getProfilePath('${only.id}')),
+        File(await appPath.getSingBoxOverridePath(only.id)),
+      ];
+      for (final file in files) {
+        file
+          ..createSync(recursive: true)
+          ..writeAsStringSync('{}');
+      }
       final setup = _RecordingSetup();
       final container = ProviderContainer(
         overrides: [
@@ -48,6 +57,8 @@ void main() {
 
       expect(container.read(currentProfileIdProvider), isNull);
       expect(setup.running, isEmpty);
+      expect(files.where((file) => file.existsSync()), isEmpty);
+      verifyZeroInteractions(mocks.api);
     });
 
     test('keeps edited profile data when remote update fails', () async {
