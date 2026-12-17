@@ -8,6 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _injection = SingBoxInjection(clashApiPort: 9090, clashApiSecret: 's');
 
+const _cacheFileFields = {
+  'enabled',
+  'path',
+  'cache_id',
+  'store_fakeip',
+  'store_rdrc',
+  'rdrc_timeout',
+  'store_dns',
+};
+
 Map<String, Object?> _decode(SingBoxConfig config) {
   return jsonDecode(config.json) as Map<String, Object?>;
 }
@@ -317,13 +327,30 @@ void main() {
             'external_controller': '127.0.0.1:12345',
             'secret': 's3cret',
           },
-          'cache_file': {
-            'enabled': true,
-            'store_selected': true,
-            'path': 'cache.db',
-          },
+          'cache_file': {'enabled': true, 'path': 'cache.db'},
         },
       });
+    });
+
+    test('writes only cache_file fields sing-box 1.14 accepts', () {
+      Map<Object?, Object?> cacheFile(String profile) {
+        final config = buildSingBoxConfig(
+          profile: profile,
+          injection: const SingBoxInjection(
+            clashApiPort: 1,
+            clashApiSecret: 's',
+            cacheFilePath: 'cache.db',
+          ),
+        );
+        return (_decode(config)['experimental']! as Map)['cache_file']! as Map;
+      }
+
+      expect(cacheFile('{}').keys.toSet(), {'enabled', 'path'});
+      final kept = cacheFile(
+        '{"experimental": {"cache_file": {"store_fakeip": true}}}',
+      );
+      expect(kept, {'store_fakeip': true, 'enabled': true, 'path': 'cache.db'});
+      expect(kept.keys, everyElement(isIn(_cacheFileFields)));
     });
 
     test('the app wins over the profile and the override', () {
@@ -341,7 +368,7 @@ void main() {
           'secret': 's',
           'default_mode': 'Rule',
         },
-        'cache_file': {'enabled': true, 'store_selected': true},
+        'cache_file': {'enabled': true},
       });
     });
 

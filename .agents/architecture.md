@@ -111,8 +111,8 @@ then writes what the app needs over the result, so neither an override nor a scr
 - `experimental.clash_api` with `external_controller` at `127.0.0.1:<port>` and `secret`, a port `pickLoopbackPort`
   chose and a secret `newClashApiSecret` made for this app run, so a profile can never choose the controller address or
   its secret;
-- `experimental.cache_file`, enabled with `store_selected`, at `<home>/sing-box/cache.db`, so a selector's pick
-  survives a restart;
+- `experimental.cache_file`, `enabled` and `path` only, at `<home>/sing-box/cache.db`; sing-box keeps a selector's
+  pick there whenever the cache file is enabled, and 1.14 refuses unknown fields such as `store_selected`;
 - on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none, with the included and excluded
   packages of access control;
 - on desktop, read from `SingBoxCoreApi.localInbounds` at each build: a mixed inbound (`mewbox-mixed-in`) on
