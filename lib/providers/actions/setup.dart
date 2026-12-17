@@ -3,7 +3,6 @@ part of '../action.dart';
 @Riverpod(keepAlive: true)
 class SetupAction extends _$SetupAction
     with _SetupTunAuthorization, _SetupRestart {
-  @override
   CoreController get _core => ref.read(coreHandlerProvider);
 
   final _profileBuilder = const _SetupProfileBuilder();
