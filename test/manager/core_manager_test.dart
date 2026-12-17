@@ -1718,7 +1718,8 @@ void main() {
       container
           .read(patchClashConfigProvider.notifier)
           .update(
-            (state) => state.copyWith(testUrl: 'https://edit.test/generate_204'),
+            (state) =>
+                state.copyWith(testUrl: 'https://edit.test/generate_204'),
           );
       dashboard(2, generalSettings(mode: 'global'));
       await pastDebounce(tester);
