@@ -11,6 +11,8 @@ part 'generated/usage.g.dart';
 
 const usageHostsPerDay = 1000;
 
+const usageKeepDays = 90;
+
 /// A slice is about 4 ms of statements built on the UI isolate; a batch of
 /// tens of thousands of entries is stored a slice at a time.
 const usageIngestSlice = 200;
@@ -386,8 +388,29 @@ class UsageDatabase extends _$UsageDatabase {
       for (final row in await query.get()) {
         await foldSmallHosts(row.read(usageRecords.day)!);
       }
+      await pruneBefore(usageKeptFrom(latest));
     }
     await _setMark(_openDayMark, latest);
+  }
+
+  Future<void> pruneBefore(int day) async {
+    await (delete(
+      usageHours,
+    )..where((t) => t.day.isSmallerThanValue(day))).go();
+    await (delete(
+      usageRecords,
+    )..where((t) => t.day.isSmallerThanValue(day))).go();
+  }
+
+  /// Keeps the batch mark, so a batch stored before is still skipped.
+  Future<void> clear() {
+    return transaction(() async {
+      await delete(usageHours).go();
+      await delete(usageRecords).go();
+      await (delete(
+        usageMarks,
+      )..where((t) => t.name.equals(_openDayMark))).go();
+    });
   }
 
   /// Drops the names of all but the [keep] largest hosts of [day]; their bytes
@@ -417,6 +440,14 @@ class UsageDatabase extends _$UsageDatabase {
     );
   }
 }
+
+int usageKeptFrom(int latest) => usageDay(
+  DateTime(
+    latest ~/ 10000,
+    latest ~/ 100 % 100,
+    latest % 100 - usageKeepDays + 1,
+  ),
+);
 
 UsageDatabase _usageDatabase = UsageDatabase();
 

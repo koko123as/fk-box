@@ -146,6 +146,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usageTodayNarrow => '오늘';
 
   @override
+  String get usageAppTraffic => '앱별 트래픽';
+
+  @override
+  String usageLastDays(Object count) {
+    return '최근 $count일';
+  }
+
+  @override
+  String usageKeptDays(Object count) {
+    return '$count일 동안 보관됩니다';
+  }
+
+  @override
+  String get usageClear => '통계 지우기';
+
+  @override
+  String get usageClearTip => '이 기기에 기록된 모든 트래픽 통계를 삭제합니다. 되돌릴 수 없습니다.';
+
+  @override
   String get trafficUsage => '트래픽 사용량';
 
   @override

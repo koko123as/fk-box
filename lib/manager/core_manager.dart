@@ -33,9 +33,8 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
   bool _away = false;
   var _shownSince = 0;
   bool _usageOn = false;
+  bool _metering = false;
   Timer? _usageTimer;
-
-  static const _usageInterval = Duration(minutes: 1);
 
   static const _pausedAway = ['connections', 'counters', 'logs'];
 
@@ -103,25 +102,33 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     }, fireImmediately: true);
   }
 
-  /// The Android service takes by its own clock, so the app runs no timer
-  /// there.
+  /// Samples sing-box every [usageSampleInterval] on every platform.
   void _syncUsage() {
     final android = !ref.read(separateCoreProvider);
-    final on =
+    final metering =
         ref.read(coreStatusProvider) == CoreStatus.connected &&
-        ref.read(appSettingProvider).trafficStatistics &&
-        (!android || ref.read(appVisibleProvider));
+        ref.read(appSettingProvider).trafficStatistics;
+    final on = metering && (!android || ref.read(appVisibleProvider));
+    if (metering != _metering) {
+      _metering = metering;
+      _usageTimer?.cancel();
+      _usageTimer = metering
+          ? Timer.periodic(usageSampleInterval, (_) => _sampleUsage(android))
+          : null;
+      if (metering && android) _sampleUsage(android);
+    }
     if (on == _usageOn) {
       return;
     }
     _usageOn = on;
-    _usageTimer?.cancel();
-    _usageTimer = on && !android
-        ? Timer.periodic(_usageInterval, (_) => _collectUsage())
-        : null;
     if (on) {
       _collectUsage();
     }
+  }
+
+  void _sampleUsage(bool android) {
+    final usage = ref.read(usageActionProvider.notifier);
+    unawaited(android ? usage.sample() : usage.collect());
   }
 
   void _collectUsage() {

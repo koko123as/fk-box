@@ -2,6 +2,10 @@ part of '../action.dart';
 
 const usageLastTimeout = Duration(seconds: 1);
 
+/// sing-box lists open connections only, so what closes between two reads
+/// counts under no app; reads this often keep that small.
+const usageSampleInterval = Duration(seconds: 15);
+
 /// A batch above this size is decoded off the UI isolate.
 const usageOffloadBytes = 51200;
 
@@ -27,6 +31,13 @@ class UsageAction extends _$UsageAction {
     if (step != null) {
       return step;
     }
+    final session = _readySession;
+    return _enqueue(() => _collect(session: session));
+  }
+
+  /// On Android too the counts are sing-box's, read from its Clash API while
+  /// the engine lives; the service's spool takes nothing from sing-box.
+  Future<void> sample() {
     final session = _readySession;
     return _enqueue(() => _collect(session: session));
   }

@@ -313,6 +313,21 @@ void main() {
     });
 
     test(
+      'is left alone by a sample, which stores what sing-box counted',
+      () async {
+        service.keep(_batch(1, up: 4));
+        waiting = [_batch(9, up: 6)];
+
+        await action().sample();
+
+        expect(await stored(), 6);
+        expect(waiting, isEmpty);
+        expect(service.kept, hasLength(1));
+        expect(service.steps, 0);
+      },
+    );
+
+    test(
       'is stored on the service\'s word without asking it for a step',
       () async {
         service.keep(_batch(1, up: 4));

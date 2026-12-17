@@ -13,6 +13,12 @@ Update and apply run on their own, debounced. A restart never does: rebuilding t
 through it, so `VpnManager` only shows a notifier and the user taps its restart action. A setting that only Flutter
 reads takes no path.
 
+`AppSettingProps.trafficStatistics` is read by Flutter, which samples and stores usage, and also by
+`buildSingBoxConfig`, which sets `route.find_process` when the switch is on and the profile leaves that key unset, so
+sing-box names each connection's app. It takes no path: turning it on starts sampling at once, but connections are named
+by app only after the next start or apply rebuilds the config, and turning it off leaves `find_process` in the running
+config until then.
+
 ## Update
 
 `CoreManager` hands each change of `updateParamsProvider` to `SetupAction.updateConfigDebounce`. `updateConfig` then sends

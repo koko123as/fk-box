@@ -321,4 +321,38 @@ void main() {
       samples.length,
     );
   });
+
+  test('a day closing drops the days older than the ones kept', () async {
+    await database.ingest(1, [_sample(DateTime(2026, 1, 1, 12))]);
+    await database.ingest(2, [_sample(DateTime(2026, 3, 1, 12))]);
+    expect(await database.hours(20260101), isNotEmpty);
+
+    await database.ingest(3, [_sample(DateTime(2026, 4, 15, 12))]);
+
+    expect(usageKeptFrom(20260415), 20260116);
+    expect(await database.hours(20260101), isEmpty);
+    expect(
+      await database.ranking(UsageDimension.app, 20260101, 20260101),
+      isEmpty,
+    );
+    expect(await database.hours(20260301), isNotEmpty);
+    expect(await database.ranking(UsageDimension.app, 20260301, 20260301), [
+      (name: 'browser', up: 1, down: 2),
+    ]);
+  });
+
+  test(
+    'clearing drops every day and still skips a batch stored before',
+    () async {
+      await database.ingest(1, [_sample(first)]);
+
+      await database.clear();
+
+      expect(await database.recorded(), isFalse);
+      await database.ingest(1, [_sample(first)]);
+      expect(await database.recorded(), isFalse);
+      await database.ingest(2, [_sample(next)]);
+      expect(await database.recorded(), isTrue);
+    },
+  );
 }

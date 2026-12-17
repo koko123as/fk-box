@@ -24,7 +24,7 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
   while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
-  Tailscale, per-app usage, outbound IP and service checks or rule set dumps, throws a
+  Tailscale, outbound IP and service checks or rule set dumps, throws a
   `CoreMethodException` with code `unsupported`; streams sing-box never reports (DNS queries, route counters, core
   events) stay open and quiet.
 - `clash_mapping.dart` turns Clash API answers into app models: selectors are select groups, urltest outbounds url-test
@@ -1508,62 +1508,37 @@ The app uses Drift/SQLite in `lib/database/`. `schemaVersion` in `lib/database/d
 the database has no migrations, as the Migrations section of `.agents/rules.md` describes.
 
 Traffic statistics live apart in `usage.sqlite` (`lib/database/usage.dart`, its own `schemaVersion`): backups never
-carry it, since it names the apps and domains visited, and clearing app data deletes it. The Core counts in memory only,
-so `CoreManager` has `UsageAction` collect on connect, on return to the foreground and, on desktop and iOS, every
-minute (on Android the minutes are the service's), and a Core is collected once more before it is restarted or closed.
-The statistics page collects once each time it is shown and keeps no timer of its own for it. Each collection takes
-one batch: a moving connection never leaves the Core with nothing to give. One side takes from a Core: `UsageAction` on
-desktop and iOS, `UsageSpool` on Android.
-The switch decides every take, read by that side as the take is made, so the stats page, the timer, the foreground, a
-restart and an exit never reopen a recording that was stopped. On desktop and iOS the closing of the switch takes its
-last batch and always sends `usage.stop`. A close made while disconnected takes none and leaves its stop owed in the
-queue: the first collection after the reconnect delivers it before it takes anything, even when the switch was turned
-on again meanwhile, and the connect event sends it at once if the switch is still off. A collection takes only from the
-session that was ready when it was accepted, so a connection that replaced it is not taken from past a close accepted
-after it. Backups of the system leave `usage.sqlite` and its files out (`res/xml/backup_rules.xml`,
-`data_extraction_rules.xml`), and the Android spool lives in `noBackupFilesDir`.
+carry it, since it names the apps and domains visited, and clearing app data deletes it. Backups of the system leave
+`usage.sqlite` and its files out (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`).
 
-On Android the Core outlives the engine, and the service alone takes from it. `UsageSpool` (`android/app`), driven by
-`UsageCollector` from the published run state and the screen and never an owner of service intent, takes a batch when
-a run is first seen, then every minute while the screen is on and just after each quarter hour, as the Core closes a
-slot, while it is off, one at once at each change of the screen, so that going off keeps the last minute, two as the run
-ends (the first may only answer a batch left over), and, once the switch is off, the last two of a recording still open
-and then `usage.stop`. The switch is the `setUsageRecording`
-command: the service channel hands it to `UsageSpool.accept` on the platform thread as it arrives, without I/O, onto an
-ordered queue (a switch equal to the queue's last, or with none queued to the one last carried out, is dropped and
-answered as the one it repeats), and answers with the outcome of carrying that switch out, whichever step does it, so
-traffic between two answers is counted exactly when the first opened the recording. A switch that fails, and every
-switch queued behind it, is answered as failed; the retry the next step makes does not change that answer. `Service.setUsageRecording` sends each switch only after the one before was answered, and
-`AndroidManager` then has `UsageAction` store what a close kept. At process start `UsageCollector.launch` accepts the
-choice Flutter last saved, so a start without the engine records as the user chose; the engine's first switch is
-dropped when it equals that saved choice. Every step first carries the queue out in
-order, an on opening the recording with a take and an off closing it, and drops a switch only once it is done, so
-switches that land while a step runs are each carried out and a failed one is tried again by the next step. Each take, the write of its batch to the spool and its ack
-are one step under one lock. The batches of a quarter hour share one file, `<id of its first batch>.json`: a later one
-is added into it, entries alike but for their bytes summed, and the file is replaced by one rename, so a kill leaves it
-with or without that batch. Listing the spool ends that: a listed file never changes again, so what the app drops is
-what it read. A new process starts a file of its own, as does a batch whose file has reached 256 KiB. A batch the Core
-gives again because its ack failed is only acked, since the app may have stored and dropped it by then.
-With 2000 files in the spool a periodic step writes and acks no new batch: it stays with the Core, which keeps counting
-and merging. The last two of a run or of a recording the switch closed are kept past that limit, since a stop or the end
-of the process may follow them. `UsageAction` never takes there: a collection
-asks the service for a step (`collectUsage`, answered once the step is done), then stores the kept files. A batch the
-service writes it also announces (`usageKept`), and an app on screen then stores without asking for a step, so a minute
-holds one take. Files are stored oldest first, `usageFilesPerStore` at a time, each group in one transaction and dropped
-only after it commits; the last
-collection before an exit or a restart only stores, since an exit leaves the Core running and the run's end has the
-service take. The database marks only the last batch it stored, which is enough with one taker: files stored but not
-dropped come again at the head of the list with that one still among them, being dropped oldest first, so everything up
-to it is skipped. Only that side deletes. Clearing app data
-first, with the switch on and nothing queued, queues an on in place of the one carried out, so the next step, or an
-on sent again, reopens the recording before it is answered; it does so before the stop is sent, since a stop that
-took effect but failed to answer would otherwise leave the switch counted as on. Then it stops the Core's recording
-and, only once that succeeded, clears the spool, after `UsageAction.close` has waited for the step in flight; a Core
-that did not start holds nothing to stop (the JNI open answers 0 for that alone), while a session that failed to open, greet or
-send fails the clear and leaves the spool. `ingest` builds its statements `usageIngestSlice` entries at a time, so a batch of tens of thousands never holds
-the UI isolate for a frame. Counts of a process the system kills are lost with the Core's memory, on Android up to a
-minute of them with the screen on and a quarter hour with it off while the VPN runs. A spool at its limit, which takes
-at best about three weeks without opening the app, is the exception: its counts stay in memory until the app is opened.
+The counts come from sing-box's Clash API on every platform. `SingBoxCoreApi.takeUsage` reads `/connections` and hands
+it to `ConnectionUsageMeter` (`lib/core/singbox/usage_meter.dart`), which keeps each open connection's last byte counts
+and returns what moved since the last read, summed per quarter-hour slot by app (the connection's process or package,
+named by sing-box's `find_process`, which the config injects while the switch is on), registrable domain, host, last
+outbound and whether it went direct. sing-box lists open connections only, so bytes a connection moves after the last
+read before it closes count nowhere; `usageSampleInterval` (15 s) bounds that. A take not yet acked is given again with
+what moved since, under a new id, and `stopUsage` drops the meter, so a recording opened again counts from the
+connections open then.
+
+`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected and the switch is on, on
+Android too (`UsageAction.sample`, which always asks the Core), and `UsageAction` also collects on connect and on return
+to the foreground; a Core is collected once more before it is restarted or closed. The statistics page collects once
+each time it is shown. The switch decides every take, so the stats page, the timer, the foreground, a restart and an
+exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
+A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
+reconnect delivers it before it takes anything, and the connect event sends it at once if the switch is still off. A
+collection takes only from the session that was ready when it was accepted. Counts the app has not read yet are lost
+when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
+
+On Android the older service path is still wired: a collection asks the service for a step (`collectUsage`) and stores
+what `UsageSpool` (`android/app`, driven by `UsageCollector`, kept in `noBackupFilesDir`) kept, and `setUsageRecording`
+switches it. The libbox engine gives that spool nothing, so it stays empty; it is dead code awaiting removal.
+
+`ingest` builds its statements `usageIngestSlice` entries at a time, so a large batch never holds the UI isolate for a
+frame. As a new day is first recorded, every day before the last `usageKeepDays` (90) is pruned. `clear` deletes every
+recorded day and keeps the last stored batch's mark, so a batch given again is still skipped. `usageAppTotalsProvider`
+lists each app's today, 7-day and 30-day totals for `UsageAppsView` (`lib/views/usage/usage_apps.dart`), opened from the
+statistics page, which also clears the statistics after a confirmation.
 
 Tables:
 
