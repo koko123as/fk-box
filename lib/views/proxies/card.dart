@@ -165,12 +165,7 @@ class ProxyCard extends ConsumerWidget {
               proxyNameProvider(groupName).select((name) => name == proxy.name),
             );
         return ContextMenuRegion(
-          menuItems: _menuItems(
-            context,
-            ref,
-            inUse: inUse,
-            pinned: pinned,
-          ),
+          menuItems: _menuItems(context, ref, inUse: inUse, pinned: pinned),
           child: Card(
             radius: AppCorner.lg,
             enterActionsOnRight: true,

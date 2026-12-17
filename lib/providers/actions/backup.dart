@@ -91,10 +91,7 @@ class BackupAction extends _$BackupAction {
         configMap: configMap,
         databaseSnapshotPath: databaseSnapshotPath,
         homeDirPath: await appPath.homeDirPath,
-        entries: BackupEntries.of(
-          profileIds: profileIds,
-          scriptIds: scriptIds,
-        ),
+        entries: BackupEntries.of(profileIds: profileIds, scriptIds: scriptIds),
       ));
     } on BackupException catch (e) {
       throw _backupError(e);

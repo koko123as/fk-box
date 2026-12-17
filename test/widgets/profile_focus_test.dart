@@ -173,10 +173,7 @@ void main() {
       ],
     );
 
-    for (final (label, source) in [
-      ('url', l.remote),
-      ('file', l.local),
-    ]) {
+    for (final (label, source) in [('url', l.remote), ('file', l.local)]) {
       expect(
         find.descendant(
           of: find.ancestor(

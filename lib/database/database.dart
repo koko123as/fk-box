@@ -20,20 +20,8 @@ part 'scripts.dart';
 part 'table_ext.dart';
 
 @DriftDatabase(
-  tables: [
-    Profiles,
-    Scripts,
-    IconRecords,
-    IconSets,
-    IpQualities,
-  ],
-  daos: [
-    ProfilesDao,
-    ScriptsDao,
-    IconRecordsDao,
-    IconSetsDao,
-    IpQualitiesDao,
-  ],
+  tables: [Profiles, Scripts, IconRecords, IconSets, IpQualities],
+  daos: [ProfilesDao, ScriptsDao, IconRecordsDao, IconSetsDao, IpQualitiesDao],
 )
 class Database extends _$Database {
   Database([QueryExecutor? executor])

@@ -77,38 +77,33 @@ void main() {
     },
   );
 
-  test(
-    'readApart maps profiles with JSON overrides on file DB',
-    () async {
-      final dir = await Directory.systemTemp.createTemp(
-        'mewbox_profiles_apart_',
-      );
-      addTearDown(() => dir.delete(recursive: true));
-      final file = File('${dir.path}/test.sqlite');
-      final db = Database.onFile(file);
-      addTearDown(db.close);
+  test('readApart maps profiles with JSON overrides on file DB', () async {
+    final dir = await Directory.systemTemp.createTemp('mewbox_profiles_apart_');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/test.sqlite');
+    final db = Database.onFile(file);
+    addTearDown(db.close);
 
-      const overrides = ProfileOverrides(
-        dns: Dns(nameserver: ['1.1.1.1']),
-        dnsOverrideKeys: {DnsOverrideKey.nameserver},
-      );
-      await db.profiles.put(
-        const Profile(
-          id: 7,
-          label: 'Home',
-          type: ProfileType.url,
-          url: 'https://example.com/sub',
-          autoUpdateDuration: Duration.zero,
-          overrides: overrides,
-        ).toCompanion(),
-      );
+    const overrides = ProfileOverrides(
+      dns: Dns(nameserver: ['1.1.1.1']),
+      dnsOverrideKeys: {DnsOverrideKey.nameserver},
+    );
+    await db.profiles.put(
+      const Profile(
+        id: 7,
+        label: 'Home',
+        type: ProfileType.url,
+        url: 'https://example.com/sub',
+        autoUpdateDuration: Duration.zero,
+        overrides: overrides,
+      ).toCompanion(),
+    );
 
-      final loaded = (await db.readApart(_readProfiles)).single;
-      expect(loaded.id, 7);
-      expect(loaded.type, ProfileType.url);
-      expect(loaded.overrides, overrides);
-    },
-  );
+    final loaded = (await db.readApart(_readProfiles)).single;
+    expect(loaded.id, 7);
+    expect(loaded.type, ProfileType.url);
+    expect(loaded.overrides, overrides);
+  });
 
   test('watchApart drops a read that a later change overtook', () async {
     final dir = await Directory.systemTemp.createTemp('mewbox_read_apart_');
@@ -119,9 +114,7 @@ void main() {
 
     final emitted = <Set<int>>[];
     final all = Completer<void>();
-    final sub = db.watchApart([db.scripts], _readScriptsSlowly).listen((
-      rows,
-    ) {
+    final sub = db.watchApart([db.scripts], _readScriptsSlowly).listen((rows) {
       emitted.add(_ids(rows));
       if (rows.length == 3) {
         all.complete();

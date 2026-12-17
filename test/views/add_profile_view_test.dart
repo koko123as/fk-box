@@ -85,9 +85,7 @@ Future<void> _openMenu(WidgetTester tester, ProviderContainer container) async {
 }
 
 void main() {
-  testWidgets('offers the QR code, file, and link entries', (
-    tester,
-  ) async {
+  testWidgets('offers the QR code, file, and link entries', (tester) async {
     final container = _containerFor(tester);
 
     await _openMenu(tester, container);
@@ -173,9 +171,7 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('the link import takes no share link or age key', (
-    tester,
-  ) async {
+  testWidgets('the link import takes no share link or age key', (tester) async {
     final action = _RecordingProfilesAction();
     final container = _containerFor(tester, profilesAction: action);
 

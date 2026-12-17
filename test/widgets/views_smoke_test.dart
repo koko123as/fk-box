@@ -211,9 +211,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(TestProfiles.new),
-      ],
+      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
     );
     addTearDown(container.dispose);
     globalState.container = container;

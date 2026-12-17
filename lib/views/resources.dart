@@ -17,10 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' hide context;
 
-typedef _RemoteResources = ({
-  List<IconSet> iconSets,
-  List<Script> scripts,
-});
+typedef _RemoteResources = ({List<IconSet> iconSets, List<Script> scripts});
 
 const _RemoteResources _noResources = (
   iconSets: <IconSet>[],

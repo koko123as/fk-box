@@ -93,9 +93,7 @@ class _NestedSheetHarness {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     container = ProviderContainer(
-      overrides: [
-        viewSizeProvider.overrideWithBuild((_, _) => size),
-      ],
+      overrides: [viewSizeProvider.overrideWithBuild((_, _) => size)],
     );
     addTearDown(container.dispose);
     globalState.container = container;
@@ -234,9 +232,7 @@ void main() {
     await harness.pump(tester, size: const Size(400, 800));
     final l = currentAppLocalizations;
 
-    harness.container
-        .read(_nameProvider.notifier)
-        .set('changed');
+    harness.container.read(_nameProvider.notifier).set('changed');
     unawaited(
       Navigator.of(
         tester.element(find.text('row 0')),

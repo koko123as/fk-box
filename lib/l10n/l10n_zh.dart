@@ -772,9 +772,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectionInfo => '信息';
 
   @override
-  String get decryption => '解密';
-
-  @override
   String connectionRuleIndex(Object number) {
     return '第 $number 条';
   }
@@ -852,18 +849,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get conditionOr => '或';
-
-  @override
-  String get selectConnection => '选择一条连接';
-
-  @override
-  String get selectConnectionHint => '这里会显示它的时间线、HTTP 请求和连接信息';
-
-  @override
-  String get selectDnsQuery => '选择一次查询';
-
-  @override
-  String get selectDnsQueryHint => '这里会显示它的应答、上游，以及相关的连接';
 
   @override
   String get relatedConnections => '相关的连接';
@@ -1105,9 +1090,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleProviders => '规则集';
 
   @override
-  String get providerUrlTip => '仅支持远程资源';
-
-  @override
   String get ruleSetEmptyTip => '规则集中没有可用的条目';
 
   @override
@@ -1171,9 +1153,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addOverrideEntry => '添加覆写项';
 
   @override
-  String get dnsOverrideDesc => '添加的项覆写 URL 和文件配置的 DNS。';
-
-  @override
   String get settingEntries => '设置项';
 
   @override
@@ -1195,22 +1174,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get status => '状态';
 
   @override
-  String get statusDesc => '关闭 DNS 后将使用系统 DNS。';
-
-  @override
   String get respectRules => '遵守规则';
 
   @override
-  String get respectRulesDesc => '遵守规则需配置 Proxy Server Nameserver。';
-
-  @override
   String get dnsMode => 'DNS模式';
-
-  @override
-  String get fakeipRange => 'Fake-IP范围';
-
-  @override
-  String get fakeipFilter => 'Fake-IP过滤';
 
   @override
   String get useHosts => '使用Hosts';
@@ -1228,9 +1195,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get listenRoutingMark => '监听路由标记';
 
   @override
-  String get listenRoutingMarkDesc => '监听路由标记仅在 Linux 生效。';
-
-  @override
   String get ipv6Timeout => 'IPv6超时（毫秒）';
 
   @override
@@ -1238,15 +1202,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cacheMaxSize => '缓存大小';
-
-  @override
-  String get fakeipRange6 => 'Fake-IP范围（IPv6）';
-
-  @override
-  String get fakeipFilterMode => 'Fake-IP过滤模式';
-
-  @override
-  String get fakeipTtl => 'Fake-IP TTL';
 
   @override
   String get reset => '重置';
@@ -1429,174 +1384,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryStale => '更新失败，显示上次读数。';
 
   @override
-  String get memoryBody => 'MITM 正文池';
-
-  @override
-  String get memoryCapture => '抓包记录';
-
-  @override
-  String get memoryQuickJs => 'QuickJS 配额';
-
-  @override
-  String get memoryJq => 'jq 解析树';
-
-  @override
-  String get memoryUdpFlows => 'UDP 流';
-
-  @override
-  String get memoryDns => '主 DNS 缓存';
-
-  @override
-  String get memoryRules => '主规则表';
-
-  @override
-  String get memoryProgramEstimated => '规则程序（含主表）';
-
-  @override
-  String get memoryProviderCount => '规则集数量';
-
-  @override
-  String get memoryProviderEstimated => '规则集估算';
-
-  @override
-  String get memoryCachedLeafCount => '缓存的叶证书数';
-
-  @override
-  String get memoryCachedLeafDer => '叶证书 DER 大小';
-
-  @override
-  String get memoryRecordEstimated => '连接记录估算';
-
-  @override
-  String get memoryUdpStateEstimated => 'UDP 状态估算';
-
-  @override
-  String get memoryCacheEntries => 'DNS 缓存条目数';
-
-  @override
-  String get memoryCacheStorageEstimated => 'DNS 缓存估算';
-
-  @override
-  String get memoryFakeIpV4 => 'Fake-IP（IPv4）';
-
-  @override
-  String get memoryFakeIpV6 => 'Fake-IP（IPv6）';
-
-  @override
-  String get memoryFakeIpStorageEstimated => 'Fake-IP 存储估算';
-
-  @override
-  String get memoryIpSource => 'GeoIP 数据源大小';
-
-  @override
-  String get memoryAsnSource => 'ASN 数据源大小';
-
-  @override
-  String get memorySiteEstimated => 'GeoSite 估算';
-
-  @override
-  String get memorySiteCount => 'GeoSite 集合数';
-
-  @override
-  String get memoryRssAnon => '匿名页 RSS';
-
-  @override
-  String get memoryRssFile => '文件映射 RSS';
-
-  @override
-  String get memoryRssShmem => '共享内存 RSS';
-
-  @override
-  String get memoryPhysicalFootprint => '物理内存占用';
-
-  @override
-  String get memoryPrivateCommit => '私有提交量';
-
-  @override
-  String get memoryNativeHeapInUse => '原生堆已用';
-
-  @override
-  String get memoryNativeHeapReserved => '原生堆预留';
-
-  @override
-  String get memoryProcess => '进程内存';
-
-  @override
-  String get memoryTailscale => 'Tailscale（含 Go 运行时）';
-
-  @override
-  String get memoryGoNote => 'Tailscale 这一项是 Go 运行时自报的数值，与系统统计口径不同。';
-
-  @override
-  String get memoryBuffers => '共享空闲缓冲';
-
-  @override
-  String get memoryJsSlots => 'QuickJS 并发';
-
-  @override
-  String get memoryJqSlots => 'jq 并发';
-
-  @override
-  String get memoryNat => 'NAT 槽';
-
-  @override
-  String get memoryRuleCount => '主规则数';
-
-  @override
-  String get memoryDiagnostics => '诊断';
-
-  @override
-  String get memoryScriptNetwork => '脚本与网络';
-
-  @override
-  String get memoryRx => '接收包';
-
-  @override
-  String get memoryDrop => '丢弃包';
-
-  @override
-  String get memoryTxErrors => '发送错误';
-
-  @override
-  String get memoryHijack => 'DNS 劫持';
-
-  @override
-  String get memoryIcmp => 'ICMP 回显';
-
-  @override
-  String get memoryTcpActive => '活跃 TCP 连接';
-
-  @override
-  String get memoryTcpAccepted => '累计接收 TCP';
-
-  @override
-  String get memoryTcpRefused => '拒绝 TCP';
-
-  @override
-  String get memoryUdpSessions => 'UDP 会话';
-
-  @override
-  String get memoryUdpPackets => 'UDP 收包';
-
-  @override
-  String get memoryUdpReplies => 'UDP 回复';
-
-  @override
-  String get memoryUdpOversize => '超长 UDP 包';
-
-  @override
-  String get memoryRuntime => 'Tokio 运行时';
-
-  @override
-  String get memoryWorkers => '工作线程';
-
-  @override
-  String get memoryTasks => '存活任务';
-
-  @override
-  String get memoryQueue => '全局就绪队列';
-
-  @override
   String get memoryEstimateDesc => '基于进程常驻内存估算，可能与系统显示的数值不同。';
 
   @override
@@ -1659,25 +1446,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advancedConfig => '进阶配置';
 
   @override
-  String get addRule => '添加规则';
-
-  @override
   String get content => '内容';
 
   @override
   String get ruleTarget => '规则目标';
 
   @override
-  String get exitDefault => '默认';
-
-  @override
   String get customExit => '自定义出口';
-
-  @override
-  String get inputExitName => '输入出口名称';
-
-  @override
-  String get scriptFailed => '脚本运行失败';
 
   @override
   String get noResolve => '不解析IP';
@@ -1686,13 +1461,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveChanges => '是否保存更改？';
 
   @override
-  String get applyNow => '立即应用';
-
-  @override
   String get applied => '已应用';
-
-  @override
-  String get cannotSave => '无法保存';
 
   @override
   String get navigationBarStyle => '底栏';
@@ -1998,52 +1767,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appendSystemDns => '追加系统DNS';
 
   @override
-  String get editRule => '编辑规则';
-
-  @override
   String get addedRules => '附加规则';
 
   @override
-  String get addedRulesAfterScript => '在脚本之后插入，排在配置规则前面';
-
-  @override
-  String get controlGlobalAddedRules => '控制全局附加规则';
-
-  @override
-  String get quickActions => '快捷操作';
-
-  @override
-  String get rulePresetBlockQuic => '屏蔽 QUIC';
-
-  @override
-  String get rulePresetBlockStun => '屏蔽 STUN';
-
-  @override
-  String get rulePresetBlockDot => '屏蔽 DNS over TLS';
-
-  @override
-  String get rulePresetBlockLoopback => '防止代理回环';
-
-  @override
-  String get rulePresetSystemServicesDirect => 'Apple 与 Microsoft 直连';
-
-  @override
-  String get rulePresetBittorrentDirect => 'BT 下载直连';
-
-  @override
-  String get rulePresetLanDirect => '局域网直连';
-
-  @override
   String get extendScript => '扩展脚本';
-
-  @override
-  String get goToConfigureScript => '前往配置脚本';
-
-  @override
-  String get goToConfigureAddedRules => '前往配置附加规则';
-
-  @override
-  String get editGlobalRules => '编辑全局规则';
 
   @override
   String get confirmForceCrashCore => '确定要强制崩溃核心？';
@@ -2132,9 +1859,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resetPageChangesTip => '当前页面存在更改，确定重置吗？';
-
-  @override
-  String get customProfile => '自定义';
 
   @override
   String get customResources => '自定义';
@@ -2229,9 +1953,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get delayTest => '延迟测试';
 
   @override
-  String get proxyGroupEmpty => '策略组为空';
-
-  @override
   String get confirmExitWindow => '确定要退出当前窗口吗？';
 
   @override
@@ -2239,9 +1960,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get maxFailedTimes => '最大失败次数';
-
-  @override
-  String get testInterval => '测试间隔';
 
   @override
   String get excludeFilter => '排除筛选';
@@ -2254,9 +1972,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tolerance => '容差';
-
-  @override
-  String get inputProxyGroupName => '输入策略组名称';
 
   @override
   String get helperCorruptTip => 'Helper 服务不可用，无法启用 TUN 模式，请重新安装 MewBox。';
@@ -2281,64 +1996,13 @@ class AppLocalizationsZh extends AppLocalizations {
       'Windows 智能应用控制拦截了未签名的 MewBoxCore.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 MewBox。智能应用控制关闭后无法再开启，除非重装 Windows。';
 
   @override
-  String get hideFromList => '从列表中隐藏';
-
-  @override
-  String get testWhenUsed => '使用时测试';
-
-  @override
   String get disableUDP => '禁用UDP';
-
-  @override
-  String get confirmDeleteProxyGroup => '确定要删除当前策略组吗？';
-
-  @override
-  String get ruleEmpty => '规则为空';
-
-  @override
-  String get inputRuleContent => '输入规则内容';
 
   @override
   String get ruleSet => '规则集';
 
   @override
-  String get selectRuleSet => '请选择规则集';
-
-  @override
-  String get splitStrategy => '分流策略';
-
-  @override
-  String get selectSplitStrategy => '请选择分流策略';
-
-  @override
-  String get noResolveHostname => '不解析主机名';
-
-  @override
-  String get matchSourceIp => '匹配来源IP';
-
-  @override
   String get basicInfo => '基础信息';
-
-  @override
-  String get additionalParameters => '附加参数';
-
-  @override
-  String get proxyType => '代理类型';
-
-  @override
-  String get basicStrategy => '基础策略';
-
-  @override
-  String get editProxy => '编辑代理';
-
-  @override
-  String get addNodes => '添加节点';
-
-  @override
-  String get addProxyGroup => '添加策略组';
-
-  @override
-  String get editProxyGroup => '编辑策略组';
 
   @override
   String get iconUrl => '图标链接';
@@ -2461,36 +2125,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleActionMatchDesc => '匹配所有请求，无需条件';
 
   @override
-  String get contentNotEmpty => '内容不能为空';
-
-  @override
-  String get splitStrategyNotEmpty => '分流策略不能为空';
-
-  @override
   String get timeout => '超时';
 
   @override
   String get delayFailed => '失败';
-
-  @override
-  String invalidSubRule(Object subRule) {
-    return '$subRule 是一个无效的SUB_RULE';
-  }
-
-  @override
-  String invalidPolicy(Object target) {
-    return '$target 是一个无效的策略';
-  }
-
-  @override
-  String invalidProxyProvider(Object providerName) {
-    return '$providerName 是一个无效的代理集';
-  }
-
-  @override
-  String invalidRuleSet(Object ruleSet) {
-    return '$ruleSet 不是有效的规则集';
-  }
 
   @override
   String get invalidNetworkContent => '仅支持 tcp 或 udp';
@@ -2512,11 +2150,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get invalidListenContent => '请输入地址和端口，如 0.0.0.0:1053';
-
-  @override
-  String invalidProxy(Object proxyName) {
-    return '$proxyName 是一个无效的代理';
-  }
 
   @override
   String get locationPermissionRequired => '需要位置权限';
@@ -2616,16 +2249,6 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$label 条规则',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String proxyGroupsCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$label 个策略组',
     );
     return '$_temp0';
   }
@@ -2877,19 +2500,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nonTextProviderFile => '该外部资源不是文本文件';
 
   @override
-  String get addCustomProxy => '添加代理';
-
-  @override
-  String get definitionNotMap => '配置必须是包含 name 和 type 的 YAML 映射';
-
-  @override
-  String get ruleTextInvalid => '规则必须以受支持的类型开头，例如 DOMAIN,example.com,DIRECT';
-
-  @override
-  String get ruleListInvalid =>
-      '规则必须是 YAML 列表，每项一条规则，例如 - DOMAIN,example.com,DIRECT';
-
-  @override
   String get shareLinksInvalid => '无法从链接中读取代理';
 
   @override
@@ -2903,9 +2513,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get singleShareLinkOnly => '这里只能填写一条链接，多条请在列表的快速编辑中填写';
-
-  @override
   String get username => '用户名';
 
   @override
@@ -2915,101 +2522,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultSelected => '默认选中';
 
   @override
-  String get hashByInUser => '按入站用户哈希';
-
-  @override
-  String get appProxiesEmpty => '暂无本地代理';
-
-  @override
   String get nodes => '节点';
-
-  @override
-  String get localProxies => '本地代理';
-
-  @override
-  String get customIssueEmptyName => '名称为空';
-
-  @override
-  String customIssueReservedName(Object name) {
-    return '$name 是内置策略名，不能在此使用';
-  }
-
-  @override
-  String customIssueDuplicateName(Object name) {
-    return '名称 $name 已被其他代理或策略组使用';
-  }
-
-  @override
-  String customIssueCoreRejected(Object message) {
-    return '内核无法解析该代理：$message';
-  }
-
-  @override
-  String customIssueMissingProxies(Object names) {
-    return '以下代理或策略不存在：$names';
-  }
-
-  @override
-  String customIssueMissingProviders(Object names) {
-    return '以下代理集不存在：$names';
-  }
-
-  @override
-  String get customIssueNoProxySource => '未选择任何代理或代理集，内核会拒绝该策略组';
-
-  @override
-  String customIssueGroupLoop(Object path) {
-    return '策略组之间存在循环引用：$path';
-  }
-
-  @override
-  String customIssueInvalidEmptyFallback(Object name) {
-    return '空组兜底只能是代理，$name 不存在或是策略组';
-  }
-
-  @override
-  String customIssueInvalidFilter(Object name, Object message) {
-    return '$name不是有效的正则：$message';
-  }
-
-  @override
-  String customIssueMissingDialer(Object name) {
-    return '拨号代理 $name 不存在';
-  }
-
-  @override
-  String customIssueDialerLoop(Object proxy, Object target) {
-    return '$proxy 经 $target 拨号，而 $target 又会回到 $proxy，形成环路';
-  }
 
   @override
   String dialerProxyLoopStopped(Object name) {
     return '经 $name 拨号会绕回使用它的代理，连接已中止';
-  }
-
-  @override
-  String customIssuesSummary(Object count) {
-    return '$count 项存在问题，应用配置可能失败';
-  }
-
-  @override
-  String providerInUse(Object label, Object profiles) {
-    return '$label 仍被 $profiles 使用，删除后这些配置会异常。确定删除吗？';
-  }
-
-  @override
-  String proxyGroupInUse(Object label) {
-    return '$label 仍被当前配置的规则、策略组、拨号代理、DNS 或 NTP 引用，删除后这些引用会失效。确定删除吗？';
-  }
-
-  @override
-  String proxiesRemovedTip(Object removed) {
-    return '以下代理将被删除：$removed。改了名字的行按新代理处理，自定义配置中对被删除代理的引用会标为缺失。确定应用吗？';
-  }
-
-  @override
-  String proxiesReplacedTip(Object removed, Object added) {
-    return '以下代理将被删除：$removed。以下代理将新增：$added。改了名字的行按新代理处理，自定义配置中对被删除代理的引用会标为缺失。确定应用吗？';
   }
 
   @override
@@ -3148,31 +2665,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileTunSettingsDesc => '仅作用于当前配置，优先于网络设置中的覆写项。';
 
   @override
-  String settingsCount(num count) {
-    return '$count 项设置';
-  }
-
-  @override
-  String sectionsInEffect(Object count) {
-    return '$count 项生效';
-  }
-
-  @override
   String itemsCount(num count) {
     return '$count 项';
   }
 
   @override
-  String get caCertificate => 'CA 证书';
-
-  @override
-  String get valueSet => '已设置';
-
-  @override
   String get clearText => '清空';
-
-  @override
-  String get clientCertificate => '客户端证书';
 
   @override
   String get clientPrivateKey => '客户端私钥';
@@ -3190,9 +2688,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ipVersion => 'IP 版本';
 
   @override
-  String get addFilters => '添加筛选';
-
-  @override
   String failedItem(Object label, Object message) {
     return '$label：$message';
   }
@@ -3203,28 +2698,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importConfigInvalid => '此文件不是可导入的配置';
-
-  @override
-  String get importConfigReplaceTip => '导入会替换此配置现有的策略组、规则和设置';
-
-  @override
-  String get networkName => '网络名称';
-
-  @override
-  String get networkSecret => '网络密码';
-
-  @override
   String get peers => '初始节点';
 
   @override
-  String get virtualIpv4 => '虚拟 IPv4';
-
-  @override
   String get hostname => '主机名';
-
-  @override
-  String get exitNodes => '出口节点';
 
   @override
   String get cipher => '加密方式';
@@ -3269,9 +2746,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginPassword => '插件密码';
 
   @override
-  String get pluginCipher => '插件加密方式';
-
-  @override
   String get privateKey => '私钥';
 
   @override
@@ -3284,37 +2758,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preSharedKey => '预共享密钥';
 
   @override
-  String get secretKey => '密钥';
-
-  @override
   String get transport => '传输协议';
-
-  @override
-  String get uploadBandwidth => '上行带宽';
-
-  @override
-  String get downloadBandwidth => '下行带宽';
 
   @override
   String get protocolVersion => '协议版本';
 
   @override
-  String get portHopping => '端口跳跃';
-
-  @override
   String get hopInterval => '跳跃间隔';
 
   @override
-  String get congestionControl => '拥塞控制';
-
-  @override
   String get udpRelayMode => 'UDP 中继模式';
-
-  @override
-  String get certFingerprint => '证书指纹';
-
-  @override
-  String get certVerifyName => '证书校验名称';
 
   @override
   String get disableSni => '禁用 SNI';
@@ -3344,9 +2797,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get packetEncoding => '数据包编码';
 
   @override
-  String get maxUdpPacketSize => 'UDP 中继数据包上限';
-
-  @override
   String get encryption => '加密';
 
   @override
@@ -3362,34 +2812,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostKeyAlgorithms => '主机密钥算法';
 
   @override
-  String get serverIpRefreshInterval => '服务器 IP 刷新间隔（秒）';
-
-  @override
-  String get pingInterval => 'Ping 间隔（秒）';
-
-  @override
-  String get pingRestartTimeout => 'Ping 超时重启（秒）';
-
-  @override
-  String get transitionWindow => '密钥过渡时间（秒）';
-
-  @override
   String get idleSessionCheckInterval => '空闲会话检查间隔（秒）';
 
   @override
   String get idleSessionTimeout => '空闲会话超时（秒）';
-
-  @override
-  String get minIdleSessions => '最少空闲会话数';
-
-  @override
-  String get maxConnections => '最大连接数';
-
-  @override
-  String get minStreams => '最少流数';
-
-  @override
-  String get maxStreams => '最大流数';
 
   @override
   String get maxOpenStreams => '最大并发流数';
@@ -3398,49 +2824,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insecureConcurrency => '不安全并发数';
 
   @override
-  String get maxBytesPerPost => '单次 POST 最大字节数';
-
-  @override
-  String get minPostInterval => 'POST 最小间隔（毫秒）';
-
-  @override
   String get maxDatagramFrameSize => '数据报帧大小上限';
 
   @override
   String get streamReceiveWindow => '流接收窗口';
 
   @override
-  String get connectionReceiveWindow => '连接接收窗口';
-
-  @override
-  String get initialStreamReceiveWindow => '流初始接收窗口';
-
-  @override
-  String get maxStreamReceiveWindow => '流最大接收窗口';
-
-  @override
-  String get initialConnectionReceiveWindow => '连接初始接收窗口';
-
-  @override
-  String get maxConnectionReceiveWindow => '连接最大接收窗口';
-
-  @override
   String get disableMtuDiscovery => '禁用 MTU 探测';
-
-  @override
-  String get connectionReuse => '连接复用';
 
   @override
   String get disableReuse => '禁用连接复用';
 
   @override
   String get clientMetadata => '客户端元数据';
-
-  @override
-  String get minPacketSize => '最小数据包大小';
-
-  @override
-  String get maxPacketSize => '最大数据包大小';
 
   @override
   String get handshakeMode => '握手模式';
@@ -3452,9 +2848,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get padding => '填充';
 
   @override
-  String get tcpOnly => '仅 TCP';
-
-  @override
   String get statistics => '统计';
 
   @override
@@ -3462,9 +2855,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get forwarding => '转发';
-
-  @override
-  String get rematchName => '重匹配名称';
 
   @override
   String get subRule => '子规则';
@@ -3476,27 +2866,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataCiphers => '数据加密算法';
 
   @override
-  String get fallbackDataCipher => '备用数据加密算法';
-
-  @override
   String get peerInfo => '对端信息';
-
-  @override
-  String get userKey => '用户密钥';
 
   @override
   String get remoteDnsResolve => '远程 DNS 解析';
 
   @override
   String get clientFingerprint => '客户端指纹';
-
-  @override
-  String get requestHeaders => '请求头';
-
-  @override
-  String transportHeaders(Object transport) {
-    return '$transport 请求头';
-  }
 
   @override
   String get required => '必填';
@@ -3672,25 +3048,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String customImportSkipped(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 项界面不支持的设置',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get autoInclude => '自动包含';
-
-  @override
-  String get allReferencedProxies => '全部被引用的代理';
-
-  @override
-  String get allReferencedProxyProviders => '全部被引用的代理集';
-
-  @override
   String get clearDnsCache => '清除DNS缓存';
 
   @override
@@ -3706,23 +3063,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preferred => '首选';
 
   @override
-  String get addToLocalProxies => '添加到本地代理';
-
-  @override
-  String addedToLocalProxies(Object name) {
-    return '已将 $name 添加到本地代理';
-  }
-
-  @override
-  String alreadyInLocalProxies(Object name) {
-    return '本地代理中已有 $name';
-  }
-
-  @override
   String get method => '方法';
-
-  @override
-  String get originalUrl => '原 URL';
 
   @override
   String get response => '响应';
@@ -3746,28 +3087,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openSettings => '打开设置';
 
   @override
-  String get urlRewrite => 'URL 重写';
-
-  @override
-  String get headerRewrite => 'Header 重写';
-
-  @override
-  String get bodyRewrite => 'Body 重写';
-
-  @override
-  String get mapLocal => '本地映射';
-
-  @override
   String get arguments => '参数';
-
-  @override
-  String get skipServerCertVerify => '跳过服务器证书验证';
-
-  @override
-  String get blockQuic => '阻止 QUIC';
-
-  @override
-  String get decryptUntrusted => '本机未信任时也解密';
 
   @override
   String get downloadingUpdate => '正在下载更新';
@@ -3819,44 +3139,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateFileMissing => '未找到更新文件，请在发布页手动下载。';
-
-  @override
-  String get defaultNameserverDesc => '用于解析其他 DNS 服务器的域名，只能填写 IP 地址。';
-
-  @override
-  String get nameserverDesc =>
-      '默认使用的 DNS 服务器，如 223.5.5.5、tls://1.1.1.1、https://dns.google/dns-query。';
-
-  @override
-  String get fallbackDesc => 'Nameserver 的结果被 Fallback 过滤判定为污染时，改用这些服务器的结果。';
-
-  @override
-  String get proxyServerNameserverDesc => '仅用于解析代理服务器的域名。';
-
-  @override
-  String get proxyServerNameserverPolicyDesc =>
-      '匹配的代理服务器域名改用此处指定的 DNS 服务器，优先于 Proxy Server Nameserver。';
-
-  @override
-  String get directNameserverDesc => '用于解析直连连接的域名。';
-
-  @override
-  String get nameserverPolicyDesc =>
-      '匹配的域名改用此处指定的 DNS 服务器，优先于 Nameserver 和 Fallback。';
-
-  @override
-  String get fakeipFilterDesc =>
-      '这些域名不使用 Fake-IP，返回真实 IP；过滤模式为 whitelist 时则只有它们使用 Fake-IP。';
-
-  @override
-  String get fallbackFilterGeositeDesc => '属于这些 GeoSite 分类的域名直接使用 Fallback 解析。';
-
-  @override
-  String get fallbackFilterIpcidrDesc =>
-      'Nameserver 返回这些网段内的 IP 时，改用 Fallback 的结果。';
-
-  @override
-  String get fallbackFilterDomainDesc => '这些域名直接使用 Fallback 解析。';
 
   @override
   String get liveStatus => '实时状态';
@@ -3985,12 +3267,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statusCode => '状态码';
-
-  @override
-  String get selectHttpRequest => '选择一个请求';
-
-  @override
-  String get selectHttpRequestHint => '这里会显示它的请求、响应和耗时';
 
   @override
   String get meshNetworks => '组网';

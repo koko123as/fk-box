@@ -390,45 +390,45 @@ class ProfileItem extends ConsumerWidget {
           onPressed: () => syncProfile(ref, profile),
         ),
       PopupMenuItem(
-          glyph: AppGlyphs.moreCircle,
-          label: appLocalizations.more,
-          subItems: [
+        glyph: AppGlyphs.moreCircle,
+        label: appLocalizations.more,
+        subItems: [
+          PopupMenuItem(
+            glyph: AppGlyphs.eye,
+            label: appLocalizations.runtimeConfig,
+            onPressed: () {
+              _handlePreview(context);
+            },
+          ),
+          if (isUrl)
             PopupMenuItem(
-              glyph: AppGlyphs.eye,
-              label: appLocalizations.runtimeConfig,
+              glyph: AppGlyphs.copy,
+              label: appLocalizations.copyLink,
               onPressed: () {
-                _handlePreview(context);
+                _handleCopyLink(context);
               },
             ),
-            if (isUrl)
-              PopupMenuItem(
-                glyph: AppGlyphs.copy,
-                label: appLocalizations.copyLink,
-                onPressed: () {
-                  _handleCopyLink(context);
-                },
-              ),
-            if (isUrl)
-              PopupMenuItem(
-                glyph: AppGlyphs.qrCode,
-                label: appLocalizations.qrcode,
-                onPressed: () {
-                  dialogs.showQrCode(
-                    title: profile.realLabel,
-                    data: profile.url,
-                    message: appLocalizations.shareQrcodeTip,
-                  );
-                },
-              ),
+          if (isUrl)
             PopupMenuItem(
-              glyph: AppGlyphs.export,
-              label: appLocalizations.exportFile,
+              glyph: AppGlyphs.qrCode,
+              label: appLocalizations.qrcode,
               onPressed: () {
-                _handleExportFile(context);
+                dialogs.showQrCode(
+                  title: profile.realLabel,
+                  data: profile.url,
+                  message: appLocalizations.shareQrcodeTip,
+                );
               },
             ),
-          ],
-        ),
+          PopupMenuItem(
+            glyph: AppGlyphs.export,
+            label: appLocalizations.exportFile,
+            onPressed: () {
+              _handleExportFile(context);
+            },
+          ),
+        ],
+      ),
       PopupMenuItem(
         danger: true,
         glyph: AppGlyphs.delete,

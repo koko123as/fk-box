@@ -614,7 +614,6 @@ void main() {
       expect(replaced.readAsStringSync(), 'current');
       expect(added.existsSync(), isFalse);
     });
-
   });
 
   group('applyRestore writes the settings providers', () {

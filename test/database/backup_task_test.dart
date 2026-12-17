@@ -159,7 +159,7 @@ void main() {
           profilesDirPath: join(root.path, 'nope'),
           providersDirPath: join(root.path, 'nope'),
           scriptsDirPath: join(root.path, 'nope'),
-            providerCacheDirPath: join(root.path, 'missing'),
+          providerCacheDirPath: join(root.path, 'missing'),
         ),
         isEmpty,
       );
@@ -196,10 +196,7 @@ void main() {
       Map<String, Object?> configMap = const {'version': 1},
       List<String>? entries,
     }) async {
-      entries ??= BackupEntries.of(
-        profileIds: const [1],
-        scriptIds: const [2],
-      );
+      entries ??= BackupEntries.of(profileIds: const [1], scriptIds: const [2]);
       final archivePath = join(root.path, 'archive', '$uniqueId.zip');
       await writeBackupArchive(
         archivePath: archivePath,

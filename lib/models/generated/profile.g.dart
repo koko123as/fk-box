@@ -86,8 +86,4 @@ Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
   'overrides': instance.overrides,
 };
 
-const _$ProfileTypeEnumMap = {
-  ProfileType.file: 'file',
-  ProfileType.url: 'url',
-  ProfileType.custom: 'custom',
-};
+const _$ProfileTypeEnumMap = {ProfileType.file: 'file', ProfileType.url: 'url'};

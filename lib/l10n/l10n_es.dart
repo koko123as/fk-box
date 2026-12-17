@@ -811,9 +811,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectionInfo => 'Información';
 
   @override
-  String get decryption => 'Descifrado';
-
-  @override
   String connectionRuleIndex(Object number) {
     return 'n.º $number';
   }
@@ -891,20 +888,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get conditionOr => 'o';
-
-  @override
-  String get selectConnection => 'Selecciona una conexión';
-
-  @override
-  String get selectConnectionHint =>
-      'Aquí aparecerán su cronología, sus solicitudes HTTP y los datos de la conexión';
-
-  @override
-  String get selectDnsQuery => 'Selecciona una consulta';
-
-  @override
-  String get selectDnsQueryHint =>
-      'Aquí aparecerán las respuestas, el servidor ascendente y las conexiones relacionadas';
 
   @override
   String get relatedConnections => 'Conexiones relacionadas';
@@ -1150,9 +1133,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ruleProviders => 'Proveedores de reglas';
 
   @override
-  String get providerUrlTip => 'Solo se admiten proveedores remotos';
-
-  @override
   String get ruleSetEmptyTip =>
       'El conjunto de reglas no tiene entradas utilizables';
 
@@ -1220,10 +1200,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addOverrideEntry => 'Añadir entrada de sobrescritura';
 
   @override
-  String get dnsOverrideDesc =>
-      'Las entradas añadidas sustituyen el DNS de los perfiles de URL y de archivo.';
-
-  @override
   String get settingEntries => 'ajustes';
 
   @override
@@ -1246,23 +1222,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get status => 'Estado';
 
   @override
-  String get statusDesc => 'Con DNS desactivado, se usa el DNS del sistema.';
-
-  @override
   String get respectRules => 'Respetar reglas';
 
   @override
-  String get respectRulesDesc =>
-      'Respetar reglas requiere un Proxy Server Nameserver.';
-
-  @override
   String get dnsMode => 'Modo DNS';
-
-  @override
-  String get fakeipRange => 'Rango Fake-IP';
-
-  @override
-  String get fakeipFilter => 'Filtro Fake-IP';
 
   @override
   String get useHosts => 'Usar hosts';
@@ -1280,10 +1243,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listenRoutingMark => 'Marca de enrutamiento de escucha';
 
   @override
-  String get listenRoutingMarkDesc =>
-      'La marca de enrutamiento de escucha solo funciona en Linux.';
-
-  @override
   String get ipv6Timeout => 'Tiempo de espera IPv6 (ms)';
 
   @override
@@ -1291,15 +1250,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cacheMaxSize => 'Tamaño de caché';
-
-  @override
-  String get fakeipRange6 => 'Rango Fake-IP (IPv6)';
-
-  @override
-  String get fakeipFilterMode => 'Modo de filtro Fake-IP';
-
-  @override
-  String get fakeipTtl => 'TTL de Fake-IP';
 
   @override
   String get reset => 'Restablecer';
@@ -1487,175 +1437,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Error al actualizar. Se muestra la última lectura.';
 
   @override
-  String get memoryBody => 'Cuerpos MITM';
-
-  @override
-  String get memoryCapture => 'Capturas';
-
-  @override
-  String get memoryQuickJs => 'Cuota de QuickJS';
-
-  @override
-  String get memoryJq => 'Árboles de análisis jq';
-
-  @override
-  String get memoryUdpFlows => 'Flujos UDP';
-
-  @override
-  String get memoryDns => 'Caché DNS principal';
-
-  @override
-  String get memoryRules => 'Tabla de reglas principal';
-
-  @override
-  String get memoryProgramEstimated => 'Programa de reglas con tabla';
-
-  @override
-  String get memoryProviderCount => 'Cantidad de conjuntos de reglas';
-
-  @override
-  String get memoryProviderEstimated => 'Conjuntos de reglas (est.)';
-
-  @override
-  String get memoryCachedLeafCount => 'Certificados finales en caché';
-
-  @override
-  String get memoryCachedLeafDer => 'Certificados finales (DER)';
-
-  @override
-  String get memoryRecordEstimated => 'Registros de conexión (est.)';
-
-  @override
-  String get memoryUdpStateEstimated => 'Estado UDP (est.)';
-
-  @override
-  String get memoryCacheEntries => 'Entradas de caché DNS';
-
-  @override
-  String get memoryCacheStorageEstimated => 'Caché DNS (est.)';
-
-  @override
-  String get memoryFakeIpV4 => 'Fake-IP (IPv4)';
-
-  @override
-  String get memoryFakeIpV6 => 'Fake-IP (IPv6)';
-
-  @override
-  String get memoryFakeIpStorageEstimated => 'Almacenamiento Fake-IP (est.)';
-
-  @override
-  String get memoryIpSource => 'Tamaño de la fuente GeoIP';
-
-  @override
-  String get memoryAsnSource => 'Tamaño de la fuente ASN';
-
-  @override
-  String get memorySiteEstimated => 'GeoSite (est.)';
-
-  @override
-  String get memorySiteCount => 'Conjuntos GeoSite';
-
-  @override
-  String get memoryRssAnon => 'RSS anónima';
-
-  @override
-  String get memoryRssFile => 'RSS de archivos';
-
-  @override
-  String get memoryRssShmem => 'RSS de memoria compartida';
-
-  @override
-  String get memoryPhysicalFootprint => 'Huella física';
-
-  @override
-  String get memoryPrivateCommit => 'Memoria privada comprometida';
-
-  @override
-  String get memoryNativeHeapInUse => 'Memoria nativa en uso';
-
-  @override
-  String get memoryNativeHeapReserved => 'Memoria nativa reservada';
-
-  @override
-  String get memoryProcess => 'Memoria del proceso';
-
-  @override
-  String get memoryTailscale => 'Tailscale (incluye el entorno de Go)';
-
-  @override
-  String get memoryGoNote =>
-      'El entorno de Go proporciona este valor de Tailscale. El sistema mide la memoria de otra forma.';
-
-  @override
-  String get memoryBuffers => 'Búferes compartidos libres';
-
-  @override
-  String get memoryJsSlots => 'Cupos de QuickJS';
-
-  @override
-  String get memoryJqSlots => 'Cupos de jq';
-
-  @override
-  String get memoryNat => 'Entradas NAT';
-
-  @override
-  String get memoryRuleCount => 'Reglas principales';
-
-  @override
-  String get memoryDiagnostics => 'Diagnóstico';
-
-  @override
-  String get memoryScriptNetwork => 'Scripts y red';
-
-  @override
-  String get memoryRx => 'Paquetes recibidos';
-
-  @override
-  String get memoryDrop => 'Paquetes descartados';
-
-  @override
-  String get memoryTxErrors => 'Errores de envío';
-
-  @override
-  String get memoryHijack => 'Intercepciones DNS';
-
-  @override
-  String get memoryIcmp => 'Ecos ICMP';
-
-  @override
-  String get memoryTcpActive => 'Conexiones TCP activas';
-
-  @override
-  String get memoryTcpAccepted => 'Conexiones TCP aceptadas';
-
-  @override
-  String get memoryTcpRefused => 'Conexiones TCP rechazadas';
-
-  @override
-  String get memoryUdpSessions => 'Sesiones UDP';
-
-  @override
-  String get memoryUdpPackets => 'Paquetes UDP recibidos';
-
-  @override
-  String get memoryUdpReplies => 'Respuestas UDP';
-
-  @override
-  String get memoryUdpOversize => 'Paquetes UDP demasiado grandes';
-
-  @override
-  String get memoryRuntime => 'Entorno de Tokio';
-
-  @override
-  String get memoryWorkers => 'Hilos de trabajo';
-
-  @override
-  String get memoryTasks => 'Tareas activas';
-
-  @override
-  String get memoryQueue => 'Cola global de tareas listas';
-
-  @override
   String get memoryEstimateDesc =>
       'Estimado a partir de la memoria residente del proceso; puede diferir de lo que indica el sistema.';
 
@@ -1722,25 +1503,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get advancedConfig => 'Configuración avanzada';
 
   @override
-  String get addRule => 'Añadir regla';
-
-  @override
   String get content => 'Contenido';
 
   @override
   String get ruleTarget => 'Destino de la regla';
 
   @override
-  String get exitDefault => 'Predeterminado';
-
-  @override
   String get customExit => 'Salida personalizada';
-
-  @override
-  String get inputExitName => 'Introduce el nombre de la salida';
-
-  @override
-  String get scriptFailed => 'El script falló';
 
   @override
   String get noResolve => 'No resolver IP';
@@ -1749,13 +1518,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveChanges => '¿Guardar los cambios?';
 
   @override
-  String get applyNow => 'Aplicar ahora';
-
-  @override
   String get applied => 'Aplicado';
-
-  @override
-  String get cannotSave => 'No se puede guardar';
 
   @override
   String get navigationBarStyle => 'Barra inferior';
@@ -2063,55 +1826,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appendSystemDns => 'Añadir DNS del sistema';
 
   @override
-  String get editRule => 'Editar regla';
-
-  @override
   String get addedRules => 'Reglas añadidas';
 
   @override
-  String get addedRulesAfterScript =>
-      'Se insertan tras ejecutar el script, antes de las reglas del perfil';
-
-  @override
-  String get controlGlobalAddedRules =>
-      'Controlar las reglas añadidas globales';
-
-  @override
-  String get quickActions => 'Acciones rápidas';
-
-  @override
-  String get rulePresetBlockQuic => 'Bloquear QUIC';
-
-  @override
-  String get rulePresetBlockStun => 'Bloquear STUN';
-
-  @override
-  String get rulePresetBlockDot => 'Bloquear DNS sobre TLS';
-
-  @override
-  String get rulePresetBlockLoopback => 'Bloquear bucle del proxy';
-
-  @override
-  String get rulePresetSystemServicesDirect => 'Apple y Microsoft directos';
-
-  @override
-  String get rulePresetBittorrentDirect => 'BitTorrent directo';
-
-  @override
-  String get rulePresetLanDirect => 'LAN directa';
-
-  @override
   String get extendScript => 'Script de extensión';
-
-  @override
-  String get goToConfigureScript => 'Ir a la configuración del script';
-
-  @override
-  String get goToConfigureAddedRules =>
-      'Ir a la configuración de las reglas añadidas';
-
-  @override
-  String get editGlobalRules => 'Editar reglas globales';
 
   @override
   String get confirmForceCrashCore =>
@@ -2267,9 +1985,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta página tiene cambios. ¿Seguro que quieres restablecer?';
 
   @override
-  String get customProfile => 'Personalizado';
-
-  @override
   String get customResources => 'Personalizado';
 
   @override
@@ -2368,9 +2083,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delayTest => 'Prueba de latencia';
 
   @override
-  String get proxyGroupEmpty => 'El grupo de proxies está vacío';
-
-  @override
   String get confirmExitWindow =>
       '¿Seguro que quieres salir de la ventana actual?';
 
@@ -2379,9 +2091,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get maxFailedTimes => 'Máximo de fallos';
-
-  @override
-  String get testInterval => 'Intervalo de prueba';
 
   @override
   String get excludeFilter => 'Filtro de exclusión';
@@ -2394,9 +2103,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tolerance => 'Tolerancia';
-
-  @override
-  String get inputProxyGroupName => 'Introduce el nombre del grupo de proxies';
 
   @override
   String get helperCorruptTip =>
@@ -2423,65 +2129,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Smart App Control de Windows bloqueó MewBoxCore.exe porque no está firmado. Abre Seguridad de Windows → Control de aplicaciones y navegador → Configuración de Smart App Control, elige Desactivado y vuelve a iniciar MewBox. Smart App Control no se puede volver a activar sin reinstalar Windows.';
 
   @override
-  String get hideFromList => 'Ocultar de la lista';
-
-  @override
-  String get testWhenUsed => 'Probar al usarse';
-
-  @override
   String get disableUDP => 'Desactivar UDP';
-
-  @override
-  String get confirmDeleteProxyGroup =>
-      '¿Seguro que quieres eliminar este grupo de proxies?';
-
-  @override
-  String get ruleEmpty => 'La regla está vacía';
-
-  @override
-  String get inputRuleContent => 'Introduce el contenido de la regla';
 
   @override
   String get ruleSet => 'Conjunto de reglas';
 
   @override
-  String get selectRuleSet => 'Selecciona un conjunto de reglas';
-
-  @override
-  String get splitStrategy => 'Estrategia de división';
-
-  @override
-  String get selectSplitStrategy => 'Selecciona una estrategia de división';
-
-  @override
-  String get noResolveHostname => 'No resolver nombre de host';
-
-  @override
-  String get matchSourceIp => 'Coincidir con IP de origen';
-
-  @override
   String get basicInfo => 'Información básica';
-
-  @override
-  String get additionalParameters => 'Parámetros adicionales';
-
-  @override
-  String get proxyType => 'Tipo de proxy';
-
-  @override
-  String get basicStrategy => 'Estrategias básicas';
-
-  @override
-  String get editProxy => 'Editar proxy';
-
-  @override
-  String get addNodes => 'Añadir nodos';
-
-  @override
-  String get addProxyGroup => 'Añadir grupo de proxies';
-
-  @override
-  String get editProxyGroup => 'Editar grupo de proxies';
 
   @override
   String get iconUrl => 'URL del icono';
@@ -2625,37 +2279,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Coincide con todas las solicitudes, sin necesidad de condiciones';
 
   @override
-  String get contentNotEmpty => 'El contenido no puede estar vacío';
-
-  @override
-  String get splitStrategyNotEmpty =>
-      'La estrategia de división no puede estar vacía';
-
-  @override
   String get timeout => 'Tiempo agotado';
 
   @override
   String get delayFailed => 'Fallido';
-
-  @override
-  String invalidSubRule(Object subRule) {
-    return '$subRule no es una SUB_RULE válida';
-  }
-
-  @override
-  String invalidPolicy(Object target) {
-    return '$target no es una política válida';
-  }
-
-  @override
-  String invalidProxyProvider(Object providerName) {
-    return '$providerName no es un proveedor de proxies válido';
-  }
-
-  @override
-  String invalidRuleSet(Object ruleSet) {
-    return '$ruleSet no es un conjunto de reglas válido';
-  }
 
   @override
   String get invalidNetworkContent => 'Solo se admite tcp o udp';
@@ -2681,11 +2308,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get invalidListenContent =>
       'Introduce una dirección y un puerto, como 0.0.0.0:1053';
-
-  @override
-  String invalidProxy(Object proxyName) {
-    return '$proxyName no es un proxy válido';
-  }
 
   @override
   String get locationPermissionRequired => 'Se requiere permiso de ubicación';
@@ -2795,17 +2417,6 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$label reglas',
       one: '1 regla',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String proxyGroupsCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$label grupos de proxies',
-      one: '1 grupo de proxies',
     );
     return '$_temp0';
   }
@@ -3062,21 +2673,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este recurso externo no es un archivo de texto';
 
   @override
-  String get addCustomProxy => 'Añadir proxy';
-
-  @override
-  String get definitionNotMap =>
-      'La configuración debe ser un mapa YAML con un nombre y un tipo';
-
-  @override
-  String get ruleTextInvalid =>
-      'La regla debe empezar con un tipo admitido, por ejemplo DOMAIN,example.com,DIRECT';
-
-  @override
-  String get ruleListInvalid =>
-      'Las reglas deben ser una lista YAML con una regla por elemento, por ejemplo - DOMAIN,example.com,DIRECT';
-
-  @override
   String get shareLinksInvalid => 'No se pudo leer ningún proxy de los enlaces';
 
   @override
@@ -3090,10 +2686,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get singleShareLinkOnly =>
-      'Introduce aquí un solo enlace; para varios, usa la edición rápida de la lista';
-
-  @override
   String get username => 'Usuario';
 
   @override
@@ -3103,102 +2695,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get defaultSelected => 'Selección predeterminada';
 
   @override
-  String get hashByInUser => 'Hash por usuario de entrada';
-
-  @override
-  String get appProxiesEmpty => 'No hay proxies locales';
-
-  @override
   String get nodes => 'Nodos';
-
-  @override
-  String get localProxies => 'Proxies locales';
-
-  @override
-  String get customIssueEmptyName => 'El nombre está vacío';
-
-  @override
-  String customIssueReservedName(Object name) {
-    return '$name es un nombre de política integrada y no se puede usar aquí';
-  }
-
-  @override
-  String customIssueDuplicateName(Object name) {
-    return 'El nombre $name ya lo usa otro proxy o grupo de proxies';
-  }
-
-  @override
-  String customIssueCoreRejected(Object message) {
-    return 'El núcleo no puede interpretar este proxy: $message';
-  }
-
-  @override
-  String customIssueMissingProxies(Object names) {
-    return 'Estos proxies o políticas no existen: $names';
-  }
-
-  @override
-  String customIssueMissingProviders(Object names) {
-    return 'Estos proveedores de proxies no existen: $names';
-  }
-
-  @override
-  String get customIssueNoProxySource =>
-      'No hay proxies ni proveedores de proxies seleccionados, por lo que el núcleo rechaza este grupo';
-
-  @override
-  String customIssueGroupLoop(Object path) {
-    return 'Los grupos de proxies se referencian entre sí en bucle: $path';
-  }
-
-  @override
-  String customIssueInvalidEmptyFallback(Object name) {
-    return 'El respaldo si está vacío debe ser un proxy, pero $name no existe o es un grupo de proxies';
-  }
-
-  @override
-  String customIssueInvalidFilter(Object name, Object message) {
-    return '$name no es una expresión regular válida: $message';
-  }
-
-  @override
-  String customIssueMissingDialer(Object name) {
-    return 'El proxy de marcación $name no existe';
-  }
-
-  @override
-  String customIssueDialerLoop(Object proxy, Object target) {
-    return '$proxy marca a través de $target, que lleva de vuelta a $proxy, por lo que la marcación entra en bucle';
-  }
 
   @override
   String dialerProxyLoopStopped(Object name) {
     return 'La marcación a través de $name lleva de vuelta al proxy que lo usa, por lo que se detuvo la conexión';
-  }
-
-  @override
-  String customIssuesSummary(Object count) {
-    return '$count elementos tienen problemas, y aplicar este perfil puede fallar';
-  }
-
-  @override
-  String providerInUse(Object label, Object profiles) {
-    return '$label sigue en uso en $profiles, que dejarán de funcionar correctamente si se elimina. ¿Seguro que quieres eliminarlo?';
-  }
-
-  @override
-  String proxyGroupInUse(Object label) {
-    return '$label sigue mencionado por reglas, grupos de proxies, proxies de marcación, DNS o NTP de este perfil, que dejarán de funcionar si se elimina. ¿Seguro que quieres eliminarlo?';
-  }
-
-  @override
-  String proxiesRemovedTip(Object removed) {
-    return 'Se eliminarán estos proxies: $removed. Una línea cuyo nombre cambió cuenta como un proxy nuevo, y los perfiles personalizados que mencionen los eliminados los marcarán como ausentes. ¿Aplicar de todos modos?';
-  }
-
-  @override
-  String proxiesReplacedTip(Object removed, Object added) {
-    return 'Se eliminarán estos proxies: $removed. Se añadirán estos: $added. Una línea cuyo nombre cambió cuenta como un proxy nuevo, y los perfiles personalizados que mencionen los eliminados los marcarán como ausentes. ¿Aplicar de todos modos?';
   }
 
   @override
@@ -3346,22 +2847,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo para este perfil; tiene prioridad sobre las sobrescrituras de TUN de los ajustes de red.';
 
   @override
-  String settingsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ajustes',
-      one: '1 ajuste',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sectionsInEffect(Object count) {
-    return '$count en vigor';
-  }
-
-  @override
   String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3373,16 +2858,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get caCertificate => 'Certificado de la CA';
-
-  @override
-  String get valueSet => 'Configurado';
-
-  @override
   String get clearText => 'Borrar';
-
-  @override
-  String get clientCertificate => 'Certificado de cliente';
 
   @override
   String get clientPrivateKey => 'Clave privada del cliente';
@@ -3400,9 +2876,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ipVersion => 'Versión de IP';
 
   @override
-  String get addFilters => 'Añadir filtros';
-
-  @override
   String failedItem(Object label, Object message) {
     return '$label: $message';
   }
@@ -3413,30 +2886,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get importConfigInvalid =>
-      'Este archivo no es una configuración importable';
-
-  @override
-  String get importConfigReplaceTip =>
-      'Al importar se reemplazan los grupos de proxies, las reglas y los ajustes que tiene ahora este perfil';
-
-  @override
-  String get networkName => 'Nombre de la red';
-
-  @override
-  String get networkSecret => 'Clave de la red';
-
-  @override
   String get peers => 'Pares';
 
   @override
-  String get virtualIpv4 => 'IPv4 virtual';
-
-  @override
   String get hostname => 'Nombre de host';
-
-  @override
-  String get exitNodes => 'Nodos de salida';
 
   @override
   String get cipher => 'Cifrado';
@@ -3481,9 +2934,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pluginPassword => 'Contraseña del complemento';
 
   @override
-  String get pluginCipher => 'Cifrado del complemento';
-
-  @override
   String get privateKey => 'Clave privada';
 
   @override
@@ -3496,37 +2946,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get preSharedKey => 'Clave precompartida';
 
   @override
-  String get secretKey => 'Clave';
-
-  @override
   String get transport => 'Transporte';
-
-  @override
-  String get uploadBandwidth => 'Ancho de banda de subida';
-
-  @override
-  String get downloadBandwidth => 'Ancho de banda de descarga';
 
   @override
   String get protocolVersion => 'Versión del protocolo';
 
   @override
-  String get portHopping => 'Salto de puertos';
-
-  @override
   String get hopInterval => 'Intervalo de salto';
 
   @override
-  String get congestionControl => 'Control de congestión';
-
-  @override
   String get udpRelayMode => 'Modo de retransmisión UDP';
-
-  @override
-  String get certFingerprint => 'Huella del certificado';
-
-  @override
-  String get certVerifyName => 'Nombre de certificado a verificar';
 
   @override
   String get disableSni => 'Desactivar SNI';
@@ -3556,9 +2985,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get packetEncoding => 'Codificación de paquetes';
 
   @override
-  String get maxUdpPacketSize => 'Tamaño máx. de paquete UDP retransmitido';
-
-  @override
   String get encryption => 'Cifrado';
 
   @override
@@ -3574,36 +3000,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hostKeyAlgorithms => 'Algoritmos de clave de host';
 
   @override
-  String get serverIpRefreshInterval =>
-      'Intervalo de actualización de la IP del servidor (s)';
-
-  @override
-  String get pingInterval => 'Intervalo de ping (s)';
-
-  @override
-  String get pingRestartTimeout => 'Tiempo de reinicio sin ping (s)';
-
-  @override
-  String get transitionWindow => 'Ventana de transición (s)';
-
-  @override
   String get idleSessionCheckInterval =>
       'Intervalo de comprobación de sesiones inactivas (s)';
 
   @override
   String get idleSessionTimeout => 'Caducidad de sesiones inactivas (s)';
-
-  @override
-  String get minIdleSessions => 'Mín. de sesiones inactivas';
-
-  @override
-  String get maxConnections => 'Máx. de conexiones';
-
-  @override
-  String get minStreams => 'Mín. de flujos';
-
-  @override
-  String get maxStreams => 'Máx. de flujos';
 
   @override
   String get maxOpenStreams => 'Máx. de flujos abiertos';
@@ -3612,49 +3013,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insecureConcurrency => 'Concurrencia insegura';
 
   @override
-  String get maxBytesPerPost => 'Máx. de bytes por POST';
-
-  @override
-  String get minPostInterval => 'Intervalo mín. entre POST (ms)';
-
-  @override
   String get maxDatagramFrameSize => 'Tamaño máx. de trama de datagrama';
 
   @override
   String get streamReceiveWindow => 'Ventana de recepción por flujo';
 
   @override
-  String get connectionReceiveWindow => 'Ventana de recepción por conexión';
-
-  @override
-  String get initialStreamReceiveWindow => 'Ventana inicial por flujo';
-
-  @override
-  String get maxStreamReceiveWindow => 'Ventana máx. por flujo';
-
-  @override
-  String get initialConnectionReceiveWindow => 'Ventana inicial por conexión';
-
-  @override
-  String get maxConnectionReceiveWindow => 'Ventana máx. por conexión';
-
-  @override
   String get disableMtuDiscovery => 'Desactivar el descubrimiento de MTU';
-
-  @override
-  String get connectionReuse => 'Reutilización de conexiones';
 
   @override
   String get disableReuse => 'Desactivar la reutilización de conexiones';
 
   @override
   String get clientMetadata => 'Metadatos del cliente';
-
-  @override
-  String get minPacketSize => 'Tamaño mín. de paquete';
-
-  @override
-  String get maxPacketSize => 'Tamaño máx. de paquete';
 
   @override
   String get handshakeMode => 'Modo del protocolo de enlace';
@@ -3666,9 +3037,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get padding => 'Relleno';
 
   @override
-  String get tcpOnly => 'Solo TCP';
-
-  @override
   String get statistics => 'Estadísticas';
 
   @override
@@ -3676,9 +3044,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get forwarding => 'Reenvío';
-
-  @override
-  String get rematchName => 'Nombre de reevaluación';
 
   @override
   String get subRule => 'Subregla';
@@ -3690,27 +3055,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataCiphers => 'Cifrados de datos';
 
   @override
-  String get fallbackDataCipher => 'Cifrado de reserva';
-
-  @override
   String get peerInfo => 'Información del par';
-
-  @override
-  String get userKey => 'Clave de usuario';
 
   @override
   String get remoteDnsResolve => 'Resolución DNS remota';
 
   @override
   String get clientFingerprint => 'Huella del cliente';
-
-  @override
-  String get requestHeaders => 'Encabezados de solicitud';
-
-  @override
-  String transportHeaders(Object transport) {
-    return 'Encabezados $transport';
-  }
 
   @override
   String get required => 'Obligatorio';
@@ -3915,27 +3266,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String customImportSkipped(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Se omitieron $count ajustes que el editor no admite',
-      one: 'Se omitió 1 ajuste que el editor no admite',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get autoInclude => 'Incluir automáticamente';
-
-  @override
-  String get allReferencedProxies => 'Todos los proxies referenciados';
-
-  @override
-  String get allReferencedProxyProviders =>
-      'Todos los proveedores de proxies referenciados';
-
-  @override
   String get clearDnsCache => 'Borrar la caché DNS';
 
   @override
@@ -3951,23 +3281,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get preferred => 'Preferido';
 
   @override
-  String get addToLocalProxies => 'Añadir a proxies locales';
-
-  @override
-  String addedToLocalProxies(Object name) {
-    return '$name añadido a proxies locales';
-  }
-
-  @override
-  String alreadyInLocalProxies(Object name) {
-    return '$name ya está en proxies locales';
-  }
-
-  @override
   String get method => 'Método';
-
-  @override
-  String get originalUrl => 'URL original';
 
   @override
   String get response => 'Respuesta';
@@ -3991,29 +3305,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openSettings => 'Abrir ajustes';
 
   @override
-  String get urlRewrite => 'Reescritura de URL';
-
-  @override
-  String get headerRewrite => 'Reescritura de cabeceras';
-
-  @override
-  String get bodyRewrite => 'Reescritura del cuerpo';
-
-  @override
-  String get mapLocal => 'Mapeo local';
-
-  @override
   String get arguments => 'Argumentos';
-
-  @override
-  String get skipServerCertVerify =>
-      'Omitir la verificación del certificado del servidor';
-
-  @override
-  String get blockQuic => 'Bloquear QUIC';
-
-  @override
-  String get decryptUntrusted => 'Descifrar sin confianza local';
 
   @override
   String get downloadingUpdate => 'Descargando actualización';
@@ -4072,50 +3364,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get updateFileMissing =>
       'La versión no incluye el archivo de actualización. Descárgalo desde la página de la versión.';
-
-  @override
-  String get defaultNameserverDesc =>
-      'Resuelve los nombres de los demás servidores DNS. Solo direcciones IP.';
-
-  @override
-  String get nameserverDesc =>
-      'Servidores DNS predeterminados, como 223.5.5.5, tls://1.1.1.1 o https://dns.google/dns-query.';
-
-  @override
-  String get fallbackDesc =>
-      'Se usan en lugar de Nameserver cuando el filtro de respaldo considera contaminada su respuesta.';
-
-  @override
-  String get proxyServerNameserverDesc =>
-      'Solo resuelve los nombres de los servidores proxy.';
-
-  @override
-  String get proxyServerNameserverPolicyDesc =>
-      'Los nombres de servidores proxy coincidentes usan el servidor DNS indicado aquí en lugar de Proxy Server Nameserver.';
-
-  @override
-  String get directNameserverDesc =>
-      'Resuelve los dominios de las conexiones directas.';
-
-  @override
-  String get nameserverPolicyDesc =>
-      'Los dominios coincidentes usan el servidor DNS indicado aquí en lugar de Nameserver y Fallback.';
-
-  @override
-  String get fakeipFilterDesc =>
-      'Estos dominios reciben su IP real en lugar de una Fake-IP. En modo whitelist, solo ellos reciben Fake-IP.';
-
-  @override
-  String get fallbackFilterGeositeDesc =>
-      'Los dominios de estas categorías GeoSite se resuelven directamente con Fallback.';
-
-  @override
-  String get fallbackFilterIpcidrDesc =>
-      'Si Nameserver devuelve una IP de estos rangos, se usa la respuesta de Fallback.';
-
-  @override
-  String get fallbackFilterDomainDesc =>
-      'Estos dominios se resuelven directamente con Fallback.';
 
   @override
   String get liveStatus => 'Estado en vivo';
@@ -4252,13 +3500,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statusCode => 'Código de estado';
-
-  @override
-  String get selectHttpRequest => 'Selecciona una solicitud';
-
-  @override
-  String get selectHttpRequestHint =>
-      'Aquí aparecerán su solicitud, su respuesta y sus tiempos';
 
   @override
   String get meshNetworks => 'Red en malla';
