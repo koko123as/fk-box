@@ -345,6 +345,7 @@ final class SingBoxCoreApi implements CoreApi {
     _localTun = patch.tun?.enable ?? _localTun;
     _allowLan = patch.allowLan ?? _allowLan;
     final mode = patch.mode;
+    if (mode != null && _running != null) await _settled;
     final asked = mode != null && _mode != null && mode != _mode;
     final previous = _mode;
     _mode = mode ?? _mode;
@@ -363,7 +364,6 @@ final class SingBoxCoreApi implements CoreApi {
         details: {'clashMode': mode},
       );
     }
-    await _settled;
     final current = (await running.clash.configs())['mode'] as String? ?? '';
     if (current == target) return _seq;
     await running.clash.setMode(target);

@@ -42,14 +42,6 @@ void main() {
     );
     globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(900, 600);
-    banners = [];
-    final previousPrint = debugPrint;
-    debugPrint = (message, {wrapWidth}) {
-      if (message != null && message.contains('banner:')) {
-        banners.add(message);
-      }
-    };
-    addTearDown(() => debugPrint = previousPrint);
   });
 
   tearDown(() => container.dispose());
@@ -59,6 +51,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    banners = [];
+    final previousPrint = debugPrint;
+    debugPrint = (message, {wrapWidth}) {
+      if (message != null && message.contains('banner:')) {
+        banners.add(message);
+      }
+    };
+    addTearDown(() => debugPrint = previousPrint);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,

@@ -248,7 +248,7 @@ void main() {
   group('a recheck that falls due before the route is read again', () {
     Future<(ProviderContainer, _Probe)> failed(WidgetTester tester) async {
       final container = build();
-      final probe = container.read(_probeProvider.notifier);
+      final probe = container.read(_probeProvider.notifier)..recheck = true;
       probe.watch('a');
       await tester.pump();
       probe.answer({'a': timedOut});

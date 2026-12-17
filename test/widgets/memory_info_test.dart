@@ -596,6 +596,7 @@ void main() {
         final container = _containerWith(
           coreMocks().controller,
           CoreStatus.connected,
+          running: false,
         );
         addTearDown(container.dispose);
         container.read(viewSizeProvider.notifier).value = size;
@@ -949,6 +950,7 @@ void main() {
         final container = _containerWith(
           coreMocks().controller,
           CoreStatus.connected,
+          running: false,
         );
         addTearDown(container.dispose);
         container.read(viewSizeProvider.notifier).value = size;
@@ -1056,6 +1058,7 @@ void main() {
       final container = _containerWith(
         coreMocks().controller,
         CoreStatus.connected,
+        running: false,
       );
       addTearDown(container.dispose);
       container.listen(appSettingProvider, (_, _) {});
@@ -1724,6 +1727,7 @@ void main() {
       final container = _containerWith(
         coreMocks().controller,
         CoreStatus.disconnected,
+        running: false,
       );
       addTearDown(container.dispose);
       var next = Completer<MemorySnapshot>();
@@ -2667,6 +2671,7 @@ void main() {
         final container = _containerWith(
           coreMocks().controller,
           CoreStatus.disconnected,
+          running: false,
         );
         addTearDown(container.dispose);
         var mb = 150;
@@ -2903,7 +2908,7 @@ void main() {
         expect(find.text('4,321', findRichText: true), findsOneWidget);
 
         // Flush MemoryInfo's stale queued showOnBeat callback -> must be dropped!
-        cardContainer.read(runTimeProvider.notifier).value = null;
+        await tester.pump(const Duration(milliseconds: 1500));
         await tester.pump();
         await tester.pump();
         expect(find.text('7,700', findRichText: true), findsNothing);
