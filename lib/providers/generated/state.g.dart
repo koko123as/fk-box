@@ -622,7 +622,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'cfc4c37f25a5bfefa995cb5fae7b45c190d793c9';
+String _$trayStateHash() => r'58a200644daef8bcdc3afd14d4b4e1d9ab3f62e1';
 
 @ProviderFor(trayDelays)
 final trayDelaysProvider = TrayDelaysProvider._();
@@ -1377,7 +1377,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'c34885ac363bf8ab033cb514210956e8f907f450';
+String _$proxyStateHash() => r'0d7f6bff175c071a416f12211b1fc2e7b1e386cb';
 
 /// Watching the delay map instead would drop nodes one probe at a time, and
 /// reading it on any other rebuild would drop them whenever something

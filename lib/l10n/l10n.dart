@@ -2625,12 +2625,6 @@ abstract class AppLocalizations {
   /// **'This is a message.'**
   String get messageTestTip;
 
-  /// No description provided for @crashTest.
-  ///
-  /// In en, this message translates to:
-  /// **'Crash test'**
-  String get crashTest;
-
   /// No description provided for @crashDetected.
   ///
   /// In en, this message translates to:
@@ -3020,12 +3014,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Runs after the JSON override: main(config) receives the sing-box config as an object and returns the object that replaces it.'**
   String get extendScriptDesc;
-
-  /// No description provided for @confirmForceCrashCore.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to force crash the core?'**
-  String get confirmForceCrashCore;
 
   /// No description provided for @confirmClearAllData.
   ///
@@ -5588,6 +5576,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'sing-box did not start in time: its Clash API did not answer.'**
   String get coreStartTimeoutTip;
+
+  /// No description provided for @singBoxExitedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box exited unexpectedly (exit code {code})'**
+  String singBoxExitedTip(Object code);
+
+  /// No description provided for @singBoxStopFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box could not be stopped'**
+  String get singBoxStopFailedTip;
+
+  /// No description provided for @singBoxNoReleaseTip.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no official sing-box release for this platform'**
+  String get singBoxNoReleaseTip;
+
+  /// No description provided for @singBoxChecksumTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded sing-box failed its SHA-256 check'**
+  String get singBoxChecksumTip;
+
+  /// No description provided for @singBoxWrongVersionTip.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box {installed} was installed, but {version} was expected'**
+  String singBoxWrongVersionTip(Object installed, Object version);
+
+  /// No description provided for @singBoxNoBinaryTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The sing-box release archive has no sing-box binary'**
+  String get singBoxNoBinaryTip;
+
+  /// No description provided for @singBoxDownloadFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download sing-box: {detail}'**
+  String singBoxDownloadFailedTip(Object detail);
+
+  /// No description provided for @singBoxMissingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'This build does not include the sing-box core'**
+  String get singBoxMissingTip;
+
+  /// No description provided for @tailscalePingTimeoutTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale ping timed out'**
+  String get tailscalePingTimeoutTip;
+
+  /// No description provided for @tailscalePingFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale ping failed'**
+  String get tailscalePingFailedTip;
 }
 
 class _AppLocalizationsDelegate

@@ -15,11 +15,12 @@ class CoreGeneralAction extends _$CoreGeneralAction {
         setup.changeMode(mode);
       }
     }
-    ref.read(profileMixedPortProvider.notifier).value =
-        switch (general.mixedPort) {
-          final port? when isUsableMixedPort(port) => port,
-          _ => null,
-        };
+    ref
+        .read(profileMixedPortProvider.notifier)
+        .value = switch (general.mixedPort) {
+      final port? when isUsableMixedPort(port) => port,
+      _ => null,
+    };
     ref
         .read(patchClashConfigProvider.notifier)
         .update(

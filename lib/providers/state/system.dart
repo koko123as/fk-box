@@ -61,10 +61,7 @@ TrayState trayState(Ref ref) {
   );
   final clashConfig = ref.watch(
     patchClashConfigProvider.select(
-      (state) => (
-        mode: state.mode,
-        tunEnable: state.tun.enable,
-      ),
+      (state) => (mode: state.mode, tunEnable: state.tun.enable),
     ),
   );
   final appSetting = ref.watch(

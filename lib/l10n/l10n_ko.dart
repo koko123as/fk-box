@@ -1306,9 +1306,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get messageTestTip => '이것은 메시지입니다.';
 
   @override
-  String get crashTest => '비정상 종료 테스트';
-
-  @override
   String get crashDetected => '비정상 종료 감지됨';
 
   @override
@@ -1532,9 +1529,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get extendScriptDesc =>
       'JSON 덮어쓰기 후에 실행됩니다. main(config)는 sing-box 설정을 객체로 받아 이를 대체할 객체를 반환합니다.';
-
-  @override
-  String get confirmForceCrashCore => '코어를 강제로 비정상 종료시키시겠습니까?';
 
   @override
   String get confirmClearAllData => '모든 데이터를 지우시겠습니까?';
@@ -3053,4 +3047,40 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get coreStartTimeoutTip =>
       'sing-box 시작 시간이 초과되었습니다: Clash API가 응답하지 않습니다.';
+
+  @override
+  String singBoxExitedTip(Object code) {
+    return 'sing-box가 예기치 않게 종료되었습니다(종료 코드 $code)';
+  }
+
+  @override
+  String get singBoxStopFailedTip => 'sing-box를 중지하지 못했습니다';
+
+  @override
+  String get singBoxNoReleaseTip => '이 플랫폼용 공식 sing-box 릴리스가 없습니다';
+
+  @override
+  String get singBoxChecksumTip => '다운로드한 sing-box의 SHA-256 검증에 실패했습니다';
+
+  @override
+  String singBoxWrongVersionTip(Object installed, Object version) {
+    return 'sing-box $installed이(가) 설치되었지만 $version이(가) 필요합니다';
+  }
+
+  @override
+  String get singBoxNoBinaryTip => 'sing-box 릴리스 압축 파일에 sing-box 실행 파일이 없습니다';
+
+  @override
+  String singBoxDownloadFailedTip(Object detail) {
+    return 'sing-box를 다운로드하지 못했습니다: $detail';
+  }
+
+  @override
+  String get singBoxMissingTip => '이 빌드에는 sing-box 코어가 포함되어 있지 않습니다';
+
+  @override
+  String get tailscalePingTimeoutTip => 'Tailscale ping 시간이 초과되었습니다';
+
+  @override
+  String get tailscalePingFailedTip => 'Tailscale ping에 실패했습니다';
 }

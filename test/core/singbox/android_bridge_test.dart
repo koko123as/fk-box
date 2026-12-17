@@ -54,18 +54,21 @@ void main() {
     expect(status.available || status.selected || status.running, isFalse);
   });
 
-  test('a failure the host names by code reads in the user\'s language', () async {
-    await expectLater(
-      const SingBoxAndroidBridge().reload('{}'),
-      throwsA(
-        isA<MessageException>().having(
-          (error) => error.message,
-          'message',
-          'Core is not running',
+  test(
+    'a failure the host names by code reads in the user\'s language',
+    () async {
+      await expectLater(
+        const SingBoxAndroidBridge().reload('{}'),
+        throwsA(
+          isA<MessageException>().having(
+            (error) => error.message,
+            'message',
+            'Core is not running',
+          ),
         ),
-      ),
-    );
-  });
+      );
+    },
+  );
 
   test('a sing-box failure keeps sing-box\'s own message', () async {
     messenger.setMockMethodCallHandler(

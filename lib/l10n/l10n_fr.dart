@@ -1348,9 +1348,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get messageTestTip => 'Ceci est un message.';
 
   @override
-  String get crashTest => 'Test de plantage';
-
-  @override
   String get crashDetected => 'Plantage détecté';
 
   @override
@@ -1574,10 +1571,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get extendScriptDesc =>
       'S’exécute après la surcharge JSON : main(config) reçoit la configuration sing-box sous forme d’objet et renvoie l’objet qui la remplace.';
-
-  @override
-  String get confirmForceCrashCore =>
-      'Voulez-vous vraiment forcer le plantage du cœur ?';
 
   @override
   String get confirmClearAllData =>
@@ -3158,4 +3151,43 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get coreStartTimeoutTip =>
       'sing-box n’a pas démarré à temps : son API Clash ne répond pas.';
+
+  @override
+  String singBoxExitedTip(Object code) {
+    return 'sing-box s’est arrêté de façon inattendue (code de sortie $code)';
+  }
+
+  @override
+  String get singBoxStopFailedTip => 'Impossible d’arrêter sing-box';
+
+  @override
+  String get singBoxNoReleaseTip =>
+      'Aucune version officielle de sing-box n’existe pour cette plateforme';
+
+  @override
+  String get singBoxChecksumTip =>
+      'Le sing-box téléchargé n’a pas passé la vérification SHA-256';
+
+  @override
+  String singBoxWrongVersionTip(Object installed, Object version) {
+    return 'sing-box $installed a été installé, mais $version était attendu';
+  }
+
+  @override
+  String get singBoxNoBinaryTip =>
+      'L’archive de la version sing-box ne contient pas le binaire sing-box';
+
+  @override
+  String singBoxDownloadFailedTip(Object detail) {
+    return 'Impossible de télécharger sing-box : $detail';
+  }
+
+  @override
+  String get singBoxMissingTip => 'Cette version n’inclut pas le cœur sing-box';
+
+  @override
+  String get tailscalePingTimeoutTip => 'Le ping Tailscale a expiré';
+
+  @override
+  String get tailscalePingFailedTip => 'Le ping Tailscale a échoué';
 }
