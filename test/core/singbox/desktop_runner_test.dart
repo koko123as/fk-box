@@ -160,7 +160,28 @@ void main() {
 
     expect(await subject.check('{"a":1}'), isNull);
     expect(checked, ['sing-box', 'check', '-c', '{"a":1}']);
-    expect(File('${directory.path}/work/check.json').existsSync(), isFalse);
+    expect(Directory('${directory.path}/work').listSync(), isEmpty);
+  });
+
+  test('checks running at once each read their own config', () async {
+    final read = <String, String>{};
+    Future<ProcessResult> run(String executable, List<String> arguments) async {
+      await Future<void>.delayed(Duration.zero);
+      final config = File(arguments[2]).readAsStringSync();
+      read[config] = arguments[2];
+      return ProcessResult(1, config == '{"b":2}' ? 1 : 0, '', 'bad b');
+    }
+
+    final subject = runner(run: run);
+    final results = await Future.wait([
+      subject.check('{"a":1}'),
+      subject.check('{"b":2}'),
+    ]);
+
+    expect(results, [null, 'bad b']);
+    expect(read.keys, unorderedEquals(['{"a":1}', '{"b":2}']));
+    expect(read['{"a":1}'], isNot(read['{"b":2}']));
+    expect(Directory('${directory.path}/work').listSync(), isEmpty);
   });
 
   test('check turns the failure into a message', () async {

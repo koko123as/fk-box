@@ -67,6 +67,7 @@ final class SingBoxDesktopRunner {
   void Function(int exitCode)? onExit;
   Process? _process;
   ({String session, int pid})? _elevated;
+  var _checks = 0;
 
   SingBoxDesktopRunner({
     required this.executable,
@@ -95,7 +96,7 @@ final class SingBoxDesktopRunner {
   /// Null when `sing-box check` accepts [config], otherwise why it does not.
   Future<String?> check(String config) async {
     await Directory(workingDirectory).create(recursive: true);
-    final file = File(p.join(workingDirectory, 'check.json'));
+    final file = File(p.join(workingDirectory, 'check-${_checks++}.json'));
     await file.writeAsString(config, flush: true);
     try {
       final arguments = ['check', '-c', file.path, '-D', workingDirectory];
