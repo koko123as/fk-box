@@ -316,7 +316,6 @@ class TextOutput {
   );
 }
 
-
 @immutable
 class OutboundRef {
   final String name;

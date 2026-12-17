@@ -433,7 +433,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         );
   }
 
-
   void _onCrash(String message) {
     if (ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;

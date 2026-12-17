@@ -149,7 +149,6 @@ final class GeneralStateDto extends StateChange {
   );
 }
 
-
 final class DelayEvent extends CoreEventDto {
   final DelayResult result;
 

@@ -2122,7 +2122,6 @@ void main() {
       expect(scoped.read(patchClashConfigProvider).mixedPort, 7900);
       expect(repairing.repairs, 0);
     });
-
   });
 
   group('a lost Core session', () {

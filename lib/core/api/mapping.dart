@@ -200,7 +200,6 @@ models.ServiceCheckItem serviceCheckItemOf(ServiceItem item) =>
       routeVersion: item.stamp.version,
     );
 
-
 CoreOptionsArg coreOptionsArgOf(models.CoreOptions options) => CoreOptionsArg(
   testUrl: options.testUrl,
   skipCertVerify: options.skipCertVerify,
@@ -212,7 +211,9 @@ models.PatchClashConfig effectiveConfigOf(
   required bool tunAllowed,
   required bool safeMode,
 }) => config.copyWith(
-  tun: config.tun.copyWith(enable: config.tun.enable && tunAllowed && !safeMode),
+  tun: config.tun.copyWith(
+    enable: config.tun.enable && tunAllowed && !safeMode,
+  ),
 );
 
 /// The live patch of [config], which [effectiveConfigOf] made.

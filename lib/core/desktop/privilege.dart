@@ -149,7 +149,10 @@ class CorePrivilege {
         );
         return AuthorizeCode.error;
       }
-      final arguments = ['-e', appleScriptElevationCommand(appPath.singBoxPath)];
+      final arguments = [
+        '-e',
+        appleScriptElevationCommand(appPath.singBoxPath),
+      ];
       final result = await runProcess('osascript', arguments);
       if (result.exitCode != 0) {
         return AuthorizeCode.error;

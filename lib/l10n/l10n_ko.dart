@@ -263,9 +263,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get runtimeConfig => '런타임 구성';
 
   @override
-  String get allowLan => 'LAN 허용';
-
-  @override
   String get tun => 'TUN';
 
   @override
@@ -572,13 +569,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get password => '비밀번호';
 
   @override
-  String get authentication => '인증';
-
-  @override
-  String get authenticationSystemProxyDesc =>
-      '인증이 켜져 있는 동안에는 시스템 프록시가 적용되지 않습니다.';
-
-  @override
   String get checkUpdate => '업데이트 확인';
 
   @override
@@ -603,24 +593,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get allowBypass => '앱의 VPN 우회 허용';
 
   @override
-  String get externalController => '외부 컨트롤러';
-
-  @override
-  String get externalControllerDesc => '외부 컨트롤러는 9090 포트에서 수신합니다.';
-
-  @override
-  String get externalControllerSecret => '외부 컨트롤러 시크릿';
-
-  @override
-  String get externalControllerCors => '교차 출처 접근 허용';
-
-  @override
-  String get externalControllerCorsDesc => '웹 대시보드가 다른 사이트에서 연결할 수 있습니다.';
-
-  @override
-  String get ipv6Desc => 'IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.';
-
-  @override
   String get app => '앱';
 
   @override
@@ -634,12 +606,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userAgent => 'User-Agent';
-
-  @override
-  String get unifiedDelay => '통합 지연';
-
-  @override
-  String get tcpConcurrent => 'TCP 동시 연결';
 
   @override
   String get requests => '요청';
@@ -693,9 +659,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recentRequests => '최근 요청';
-
-  @override
-  String get alwaysFindProcess => '항상 프로세스 찾기';
 
   @override
   String get init => '초기화';
@@ -1006,9 +969,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filledIcons => '채워진 아이콘';
 
   @override
-  String get keepAliveIntervalDesc => 'TCP 킵얼라이브 간격';
-
-  @override
   String get entries => '개 항목';
 
   @override
@@ -1087,9 +1047,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get providers => '외부 리소스';
 
   @override
-  String get proxyProviders => '프록시 공급자';
-
-  @override
   String get ruleProviders => '규칙 공급자';
 
   @override
@@ -1105,67 +1062,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get server => '서버';
 
   @override
-  String get ntpInterval => '동기화 간격(분)';
-
-  @override
-  String get dialerProxy => '다이얼러 프록시';
-
-  @override
-  String get writeToSystem => '시스템에 기록';
-
-  @override
-  String get writeToSystemDesc => '시스템에 기록은 Android에서 적용되지 않습니다.';
-
-  @override
   String get sniffer => '스니퍼';
 
   @override
-  String get overrideDestination => '대상 덮어쓰기';
-
-  @override
-  String get forceDnsMapping => 'DNS 매핑 강제';
-
-  @override
-  String get parsePureIp => '순수 IP 분석';
-
-  @override
-  String get forceDomain => '강제 도메인';
-
-  @override
-  String get forceDomainDesc => '강제 도메인은 항상 스니핑합니다. 이미 도메인이 있는 다른 연결은 그대로 둡니다.';
-
-  @override
-  String get skipDomain => '건너뛸 도메인';
-
-  @override
-  String get skipSrcAddress => '건너뛸 출발지 주소';
-
-  @override
-  String get skipDstAddress => '건너뛸 목적지 주소';
-
-  @override
-  String get sniffProtocols => '프로토콜';
-
-  @override
   String get ports => '포트';
-
-  @override
-  String get overrideEntries => '덮어쓰기 항목';
-
-  @override
-  String get addOverrideEntry => '덮어쓰기 항목 추가';
-
-  @override
-  String get settingEntries => '설정';
-
-  @override
-  String get addSettingEntry => '설정 추가';
-
-  @override
-  String get profileSettingsDesc => '이 프로필에만 적용되며, 추가하지 않은 항목은 기본값을 사용합니다.';
-
-  @override
-  String get healthCheck => '상태 확인';
 
   @override
   String get discardChanges => '변경 사항을 취소하시겠습니까?';
@@ -1177,34 +1077,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get status => '상태';
 
   @override
-  String get respectRules => '규칙 준수';
-
-  @override
   String get dnsMode => 'DNS 모드';
 
   @override
-  String get useHosts => 'hosts 사용';
-
-  @override
-  String get useSystemHosts => '시스템 hosts 사용';
-
-  @override
-  String get fallbackFilter => '폴백 필터';
-
-  @override
   String get domain => '도메인';
-
-  @override
-  String get listenRoutingMark => '수신 라우팅 마크';
-
-  @override
-  String get ipv6Timeout => 'IPv6 타임아웃(ms)';
-
-  @override
-  String get cacheAlgorithm => '캐시 알고리즘';
-
-  @override
-  String get cacheMaxSize => '캐시 크기';
 
   @override
   String get reset => '초기화';
@@ -1340,18 +1216,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routeAddress => '라우팅 주소';
 
   @override
-  String get interfaceNameMode => '아웃바운드 인터페이스';
-
-  @override
-  String get interfaceNameModeClear => '지정 안 함';
-
-  @override
-  String get interfaceNameModeFollow => '구성 따르기';
-
-  @override
-  String get interfaceNameModeCustom => '사용자 지정';
-
-  @override
   String get interfaceName => '인터페이스 이름';
 
   @override
@@ -1451,15 +1315,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get content => '내용';
-
-  @override
-  String get ruleTarget => '규칙 대상';
-
-  @override
-  String get customExit => '사용자 지정 출구';
-
-  @override
-  String get noResolve => 'IP 확인 안 함';
 
   @override
   String get saveChanges => '변경 사항을 저장하시겠습니까?';
@@ -1606,11 +1461,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String numberRangeTip(Object label, Object min, Object max) {
-    return '$label은(는) $min에서 $max 사이여야 합니다';
-  }
-
-  @override
   String get interval => '간격';
 
   @override
@@ -1695,9 +1545,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get portConflictTip => '다른 포트를 입력하세요';
-
-  @override
   String get import => '가져오기';
 
   @override
@@ -1767,12 +1614,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coreStatus => '코어 상태';
-
-  @override
-  String get appendSystemDns => '시스템 DNS 추가';
-
-  @override
-  String get addedRules => '추가한 규칙';
 
   @override
   String get extendScript => '확장 스크립트';
@@ -2023,12 +1864,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get optional => '선택 사항';
 
   @override
-  String get maxFailedTimes => '최대 실패 횟수';
-
-  @override
-  String get excludeFilter => '제외 필터';
-
-  @override
   String get expectedStatus => '예상 상태';
 
   @override
@@ -2061,12 +1896,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '서명되지 않아 Windows Smart App Control이 MewBoxCore.exe를 차단했습니다. Windows 보안 → 앱 및 브라우저 컨트롤 → Smart App Control 설정에서 끔을 선택한 후 MewBox를 다시 시작하세요. Smart App Control은 Windows를 다시 설치하지 않으면 다시 켤 수 없습니다.';
 
   @override
-  String get disableUDP => 'UDP 사용 안 함';
-
-  @override
-  String get ruleSet => '규칙 세트';
-
-  @override
   String get basicInfo => '기본 정보';
 
   @override
@@ -2085,16 +1914,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get delayFailed => '실패';
 
   @override
-  String get invalidCidrContent => '192.168.0.0/16과 같은 CIDR 형식의 IP 범위를 입력하세요';
-
-  @override
-  String get invalidPortRangeContent => '443 또는 8000-9000과 같은 포트나 범위를 입력하세요';
-
-  @override
   String get invalidHostContent => '도메인 또는 IP 주소를 입력하세요';
-
-  @override
-  String get invalidListenContent => '0.0.0.0:1053과 같은 주소와 포트를 입력하세요';
 
   @override
   String get locationPermissionRequired => '위치 권한 필요';
@@ -2179,26 +1999,6 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count초',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String proxiesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '프록시 $label개',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String rulesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '규칙 $label개',
     );
     return '$_temp0';
   }
@@ -2448,9 +2248,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get no => '아니요';
 
   @override
-  String get nonTextProviderFile => '이 외부 리소스는 텍스트 파일이 아닙니다';
-
-  @override
   String get shareLinksInvalid => '링크에서 읽을 수 있는 프록시가 없습니다';
 
   @override
@@ -2470,15 +2267,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get emptyFallback => '빈 폴백';
 
   @override
-  String get defaultSelected => '기본 선택';
-
-  @override
   String get nodes => '노드';
-
-  @override
-  String dialerProxyLoopStopped(Object name) {
-    return '$name을(를) 거치는 다이얼이 이를 사용하는 프록시로 되돌아와 연결을 중단했습니다';
-  }
 
   @override
   String get fontSize => '크기';
@@ -2527,25 +2316,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get outbound => '아웃바운드';
 
   @override
-  String get strictRoute => '엄격한 라우팅';
-
-  @override
   String get congestionController => 'TCP 혼잡 제어';
 
   @override
-  String get routeExcludeAddress => '라우팅 제외 주소';
-
-  @override
-  String get keepAliveIdle => 'TCP 킵얼라이브 유휴 시간';
-
-  @override
-  String get disableKeepAlive => 'TCP 킵얼라이브 사용 안 함';
-
-  @override
   String get routingMark => '라우팅 마크';
-
-  @override
-  String get strictRouteDesc => 'IPv6가 꺼져 있으면 엄격한 라우팅이 이 기기의 IPv6 연결도 차단합니다.';
 
   @override
   String get initFailed => '시작 실패';
@@ -2570,57 +2344,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get bypassPrivateRoute => '사설 주소 우회';
-
-  @override
-  String get disableIcmpForwarding => 'ICMP 전달 사용 안 함';
-
-  @override
-  String get disableIcmpForwardingDesc =>
-      'ICMP 전달을 끄면 ping에 실제 지연 시간이 표시되지 않습니다.';
-
-  @override
-  String get excludeInterface => '제외할 인터페이스';
-
-  @override
-  String get includeInterface => '포함할 인터페이스';
-
-  @override
-  String get includeInterfaceDesc => '설정하면 제외할 인터페이스는 더 이상 적용되지 않습니다.';
-
-  @override
-  String get includeUid => '포함할 사용자 ID';
-
-  @override
-  String get excludeUid => '제외할 사용자 ID';
-
-  @override
-  String get excludeSrcPort => '제외할 소스 포트';
-
-  @override
-  String get excludeDstPort => '제외할 대상 포트';
-
-  @override
-  String get udpTimeout => 'UDP 시간 제한';
-
-  @override
-  String get udpTimeoutDesc => 'UDP 시간 제한은 초 단위입니다.';
-
-  @override
-  String get dnsHijackDesc => '추가하지 않으면 53번 포트로 가는 모든 DNS 쿼리를 하이재킹합니다(any:53).';
-
-  @override
-  String get tunOverrideDesc =>
-      '추가한 항목은 모든 프로필을 덮어쓰며, 사용자 지정 프로필 자체 항목이 우선합니다.';
-
-  @override
-  String get generalOverrideDesc => '추가한 항목은 모든 프로필의 해당 설정을 대체합니다.';
-
-  @override
-  String get profileTunSettingsDesc =>
-      '이 프로필에만 적용되며 네트워크 설정의 TUN 덮어쓰기보다 우선합니다.';
-
-  @override
   String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2635,12 +2358,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clientPrivateKey => '클라이언트 개인 키';
-
-  @override
-  String get additionalPrefix => '이름 접두사';
-
-  @override
-  String get additionalSuffix => '이름 접미사';
 
   @override
   String get skipCertVerify => '인증서 검증 건너뛰기';
@@ -2813,12 +2530,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quicVersions => 'QUIC 버전';
-
-  @override
-  String get forwarding => '포워딩';
-
-  @override
-  String get subRule => '하위 규칙';
 
   @override
   String get keyDirection => '키 방향';
@@ -3419,10 +3130,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get meshExitNodeNote =>
       '출구 노드는 규칙이나 프록시 그룹이 TAILSCALE로 보내는 트래픽에만 사용됩니다.';
-
-  @override
-  String get meshSubnetBypassNote =>
-      '사설 주소를 우회하는 동안에는 10.0.0.0/8 및 192.168.0.0/16의 서브넷 경로가 MewBox를 거치지 않습니다.';
 
   @override
   String get deviceName => '기기 이름';

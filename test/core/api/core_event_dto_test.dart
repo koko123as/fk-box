@@ -2,11 +2,7 @@ import 'package:mew_box/core/api/dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const settings = {
-    'mode': 'global',
-    'logLevel': 'info',
-    'mixedPort': 7890,
-  };
+  const settings = {'mode': 'global', 'logLevel': 'info', 'mixedPort': 7890};
 
   test('GeneralStateDto reads fellBack and defaults it to false', () {
     final normal = GeneralStateDto.fromJson({

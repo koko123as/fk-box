@@ -23,8 +23,7 @@ class CoreGeneralAction extends _$CoreGeneralAction {
         .update(
           (state) => state.copyWith(
             logLevel:
-                LogLevel.values.asNameMap()[general.logLevel] ??
-                state.logLevel,
+                LogLevel.values.asNameMap()[general.logLevel] ?? state.logLevel,
             mixedPort: refusedPort ? state.mixedPort : mixedPort,
           ),
         );

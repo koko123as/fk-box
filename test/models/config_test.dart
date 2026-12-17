@@ -21,11 +21,7 @@ T roundTrip<T>(
 ConfigPatch _patchOf(
   PatchClashConfig config, [
   CoreOptions options = const CoreOptions(testUrl: ''),
-]) => configPatchOf(
-  config,
-  hostCredential: 'host:secret',
-  options: options,
-);
+]) => configPatchOf(config, hostCredential: 'host:secret', options: options);
 
 void main() {
   group('GeoResource JSON', () {
@@ -597,7 +593,6 @@ void main() {
 
       expect(restored, config);
     });
-
   });
 
   group('PatchClashConfig mixed port', () {
@@ -611,7 +606,6 @@ void main() {
         expect(unusableMixedPort({'mixed-port': stored}), stored);
       }
     });
-
   });
 
   group('PatchClashConfig.setupOnly', () {
@@ -652,7 +646,6 @@ void main() {
       expect(_patchOf(config), _patchOf(defaultClashConfig));
       expect(config.setupOnly, isNot(defaultClashConfig.setupOnly));
     });
-
   });
 
   group('ProxiesStyleProps JSON round-trip', () {

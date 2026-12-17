@@ -202,7 +202,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   Future<int> updateConfig(ConfigPatch patch, {int? generation}) =>
       api.patchConfig(patch, generation: generation);
 
-
   Future<Map<String, dynamic>> getProfileOutbounds(int id) async {
     final outbounds = await api.profileOutbounds(
       await appPath.getProfilePath(id.toString()),
@@ -223,7 +222,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     final built = await api.buildProfile(base.path, base.overlay);
     return built.text ?? '';
   }
-
 }
 
 final coreController = CoreController();

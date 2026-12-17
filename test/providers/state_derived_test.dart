@@ -902,22 +902,24 @@ void main() {
     expect(vpnOptions.systemProxy, isFalse);
   });
 
-  test('the shared state carries the host credential a native start applies',
-      () {
-    loadAppLocalizations(const Locale('en'));
-    final scoped = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(TestProfiles.new),
-        hostCredentialProvider.overrideWithValue('h:s'),
-      ],
-    );
-    addTearDown(scoped.dispose);
-    scoped.listen(sharedStateProvider, (_, _) {});
+  test(
+    'the shared state carries the host credential a native start applies',
+    () {
+      loadAppLocalizations(const Locale('en'));
+      final scoped = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          hostCredentialProvider.overrideWithValue('h:s'),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      scoped.listen(sharedStateProvider, (_, _) {});
 
-    expect(scoped.read(sharedStateProvider).setupParams.host, {
-      'hostCredential': 'h:s',
-    });
-  });
+      expect(scoped.read(sharedStateProvider).setupParams.host, {
+        'hostCredential': 'h:s',
+      });
+    },
+  );
 
   test('selection and delay providers resolve groups and profile state', () {
     final profile = Profile.normal().copyWith(

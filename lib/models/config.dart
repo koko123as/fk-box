@@ -59,7 +59,6 @@ const defaultPacScript = '''function FindProxyForURL(url, host) {
 
 const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
 
-
 const defaultAppSettingProps = AppSettingProps();
 const defaultVpnProps = VpnProps();
 const defaultTailscale = Tailscale();
@@ -207,7 +206,6 @@ List<DashboardWidget> dashboardWidgetsFromJson(
   }
   return {DashboardWidget.currentOutbound, ...kept}.toList();
 }
-
 
 @freezed
 abstract class AppSettingProps with _$AppSettingProps {
@@ -391,7 +389,6 @@ abstract class VpnProps with _$VpnProps {
   factory VpnProps.fromJson(Map<String, Object?>? json) =>
       json == null ? defaultVpnProps : _$VpnPropsFromJson(json);
 }
-
 
 @freezed
 abstract class NetworkProps with _$NetworkProps {
@@ -580,4 +577,3 @@ abstract class Config with _$Config {
     return Config.fromJson(json);
   }
 }
-

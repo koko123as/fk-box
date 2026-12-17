@@ -90,7 +90,6 @@ void main() {
     );
   });
 
-
   test('bypasses the proxy when the core is not running', () {
     final container = buildContainer(running: false);
 

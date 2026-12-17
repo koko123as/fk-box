@@ -147,9 +147,7 @@ class _SetupConfigApplier {
     try {
       await _core().updateConfig(
         ConfigPatch(
-          host: HostSettings(
-            hostCredential: _ref.read(hostCredentialProvider),
-          ),
+          host: HostSettings(hostCredential: _ref.read(hostCredentialProvider)),
           options: coreOptionsArgOf(_ref.read(coreOptionsProvider)),
         ),
         generation: session?.connectionGeneration,

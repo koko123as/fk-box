@@ -597,12 +597,6 @@ abstract class AppLocalizations {
   /// **'Runtime config'**
   String get runtimeConfig;
 
-  /// No description provided for @allowLan.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow LAN'**
-  String get allowLan;
-
   /// No description provided for @tun.
   ///
   /// In en, this message translates to:
@@ -1197,18 +1191,6 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get password;
 
-  /// No description provided for @authentication.
-  ///
-  /// In en, this message translates to:
-  /// **'Authentication'**
-  String get authentication;
-
-  /// No description provided for @authenticationSystemProxyDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The system proxy is not applied while authentication is on.'**
-  String get authenticationSystemProxyDesc;
-
   /// No description provided for @checkUpdate.
   ///
   /// In en, this message translates to:
@@ -1257,42 +1239,6 @@ abstract class AppLocalizations {
   /// **'Allow apps to bypass VPN'**
   String get allowBypass;
 
-  /// No description provided for @externalController.
-  ///
-  /// In en, this message translates to:
-  /// **'External controller'**
-  String get externalController;
-
-  /// No description provided for @externalControllerDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The external controller listens on port 9090.'**
-  String get externalControllerDesc;
-
-  /// No description provided for @externalControllerSecret.
-  ///
-  /// In en, this message translates to:
-  /// **'External controller secret'**
-  String get externalControllerSecret;
-
-  /// No description provided for @externalControllerCors.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow cross-origin access'**
-  String get externalControllerCors;
-
-  /// No description provided for @externalControllerCorsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Web dashboards can connect from other sites.'**
-  String get externalControllerCorsDesc;
-
-  /// No description provided for @ipv6Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'IPv6 traffic is received only while IPv6 is on.'**
-  String get ipv6Desc;
-
   /// No description provided for @app.
   ///
   /// In en, this message translates to:
@@ -1322,18 +1268,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User-Agent'**
   String get userAgent;
-
-  /// No description provided for @unifiedDelay.
-  ///
-  /// In en, this message translates to:
-  /// **'Unified delay'**
-  String get unifiedDelay;
-
-  /// No description provided for @tcpConcurrent.
-  ///
-  /// In en, this message translates to:
-  /// **'TCP concurrent'**
-  String get tcpConcurrent;
 
   /// No description provided for @requests.
   ///
@@ -1436,12 +1370,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent requests'**
   String get recentRequests;
-
-  /// No description provided for @alwaysFindProcess.
-  ///
-  /// In en, this message translates to:
-  /// **'Always find process'**
-  String get alwaysFindProcess;
 
   /// No description provided for @init.
   ///
@@ -2025,12 +1953,6 @@ abstract class AppLocalizations {
   /// **'Filled icons'**
   String get filledIcons;
 
-  /// No description provided for @keepAliveIntervalDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'TCP keep-alive interval'**
-  String get keepAliveIntervalDesc;
-
   /// No description provided for @entries.
   ///
   /// In en, this message translates to:
@@ -2187,12 +2109,6 @@ abstract class AppLocalizations {
   /// **'External resources'**
   String get providers;
 
-  /// No description provided for @proxyProviders.
-  ///
-  /// In en, this message translates to:
-  /// **'Proxy providers'**
-  String get proxyProviders;
-
   /// No description provided for @ruleProviders.
   ///
   /// In en, this message translates to:
@@ -2223,131 +2139,17 @@ abstract class AppLocalizations {
   /// **'Server'**
   String get server;
 
-  /// No description provided for @ntpInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync interval (minutes)'**
-  String get ntpInterval;
-
-  /// No description provided for @dialerProxy.
-  ///
-  /// In en, this message translates to:
-  /// **'Dialer proxy'**
-  String get dialerProxy;
-
-  /// No description provided for @writeToSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'Write to system'**
-  String get writeToSystem;
-
-  /// No description provided for @writeToSystemDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Write to system has no effect on Android.'**
-  String get writeToSystemDesc;
-
   /// No description provided for @sniffer.
   ///
   /// In en, this message translates to:
   /// **'Sniffer'**
   String get sniffer;
 
-  /// No description provided for @overrideDestination.
-  ///
-  /// In en, this message translates to:
-  /// **'Override destination'**
-  String get overrideDestination;
-
-  /// No description provided for @forceDnsMapping.
-  ///
-  /// In en, this message translates to:
-  /// **'Force DNS mapping'**
-  String get forceDnsMapping;
-
-  /// No description provided for @parsePureIp.
-  ///
-  /// In en, this message translates to:
-  /// **'Parse pure IP'**
-  String get parsePureIp;
-
-  /// No description provided for @forceDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Force domains'**
-  String get forceDomain;
-
-  /// No description provided for @forceDomainDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Force domains are sniffed too; other connections that already have a domain are left alone.'**
-  String get forceDomainDesc;
-
-  /// No description provided for @skipDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip domains'**
-  String get skipDomain;
-
-  /// No description provided for @skipSrcAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip source addresses'**
-  String get skipSrcAddress;
-
-  /// No description provided for @skipDstAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip destination addresses'**
-  String get skipDstAddress;
-
-  /// No description provided for @sniffProtocols.
-  ///
-  /// In en, this message translates to:
-  /// **'Protocols'**
-  String get sniffProtocols;
-
   /// No description provided for @ports.
   ///
   /// In en, this message translates to:
   /// **'Ports'**
   String get ports;
-
-  /// No description provided for @overrideEntries.
-  ///
-  /// In en, this message translates to:
-  /// **'Override entries'**
-  String get overrideEntries;
-
-  /// No description provided for @addOverrideEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Add override entry'**
-  String get addOverrideEntry;
-
-  /// No description provided for @settingEntries.
-  ///
-  /// In en, this message translates to:
-  /// **'settings'**
-  String get settingEntries;
-
-  /// No description provided for @addSettingEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Add setting'**
-  String get addSettingEntry;
-
-  /// No description provided for @profileSettingsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Applies to this profile only; anything not added uses its default.'**
-  String get profileSettingsDesc;
-
-  /// No description provided for @healthCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Health check'**
-  String get healthCheck;
 
   /// No description provided for @discardChanges.
   ///
@@ -2367,65 +2169,17 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get status;
 
-  /// No description provided for @respectRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Respect rules'**
-  String get respectRules;
-
   /// No description provided for @dnsMode.
   ///
   /// In en, this message translates to:
   /// **'DNS mode'**
   String get dnsMode;
 
-  /// No description provided for @useHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Use hosts'**
-  String get useHosts;
-
-  /// No description provided for @useSystemHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Use system hosts'**
-  String get useSystemHosts;
-
-  /// No description provided for @fallbackFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Fallback filter'**
-  String get fallbackFilter;
-
   /// No description provided for @domain.
   ///
   /// In en, this message translates to:
   /// **'Domain'**
   String get domain;
-
-  /// No description provided for @listenRoutingMark.
-  ///
-  /// In en, this message translates to:
-  /// **'Listen routing mark'**
-  String get listenRoutingMark;
-
-  /// No description provided for @ipv6Timeout.
-  ///
-  /// In en, this message translates to:
-  /// **'IPv6 timeout (ms)'**
-  String get ipv6Timeout;
-
-  /// No description provided for @cacheAlgorithm.
-  ///
-  /// In en, this message translates to:
-  /// **'Cache algorithm'**
-  String get cacheAlgorithm;
-
-  /// No description provided for @cacheMaxSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Cache size'**
-  String get cacheMaxSize;
 
   /// No description provided for @reset.
   ///
@@ -2685,30 +2439,6 @@ abstract class AppLocalizations {
   /// **'Route addresses'**
   String get routeAddress;
 
-  /// No description provided for @interfaceNameMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Outbound interface'**
-  String get interfaceNameMode;
-
-  /// No description provided for @interfaceNameModeClear.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get interfaceNameModeClear;
-
-  /// No description provided for @interfaceNameModeFollow.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow config'**
-  String get interfaceNameModeFollow;
-
-  /// No description provided for @interfaceNameModeCustom.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get interfaceNameModeCustom;
-
   /// No description provided for @interfaceName.
   ///
   /// In en, this message translates to:
@@ -2900,24 +2630,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Content'**
   String get content;
-
-  /// No description provided for @ruleTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Rule target'**
-  String get ruleTarget;
-
-  /// No description provided for @customExit.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom exit'**
-  String get customExit;
-
-  /// No description provided for @noResolve.
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t resolve IP'**
-  String get noResolve;
 
   /// No description provided for @saveChanges.
   ///
@@ -3189,12 +2901,6 @@ abstract class AppLocalizations {
   /// **'{label} must be a number'**
   String numberTip(Object label);
 
-  /// No description provided for @numberRangeTip.
-  ///
-  /// In en, this message translates to:
-  /// **'{label} must be between {min} and {max}'**
-  String numberRangeTip(Object label, Object min, Object max);
-
   /// No description provided for @interval.
   ///
   /// In en, this message translates to:
@@ -3326,12 +3032,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{label} must be between 1024 and 49151'**
   String portTip(Object label);
-
-  /// No description provided for @portConflictTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a different port'**
-  String get portConflictTip;
 
   /// No description provided for @import.
   ///
@@ -3470,18 +3170,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Core status'**
   String get coreStatus;
-
-  /// No description provided for @appendSystemDns.
-  ///
-  /// In en, this message translates to:
-  /// **'Append system DNS'**
-  String get appendSystemDns;
-
-  /// No description provided for @addedRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Added rules'**
-  String get addedRules;
 
   /// No description provided for @extendScript.
   ///
@@ -3789,18 +3477,6 @@ abstract class AppLocalizations {
   /// **'Optional'**
   String get optional;
 
-  /// No description provided for @maxFailedTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'Max failures'**
-  String get maxFailedTimes;
-
-  /// No description provided for @excludeFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Exclude filter'**
-  String get excludeFilter;
-
   /// No description provided for @expectedStatus.
   ///
   /// In en, this message translates to:
@@ -3855,18 +3531,6 @@ abstract class AppLocalizations {
   /// **'Windows Smart App Control blocked MewBoxCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.'**
   String get coreBlockedBySmartAppControlTip;
 
-  /// No description provided for @disableUDP.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable UDP'**
-  String get disableUDP;
-
-  /// No description provided for @ruleSet.
-  ///
-  /// In en, this message translates to:
-  /// **'Rule set'**
-  String get ruleSet;
-
   /// No description provided for @basicInfo.
   ///
   /// In en, this message translates to:
@@ -3903,29 +3567,11 @@ abstract class AppLocalizations {
   /// **'Failed'**
   String get delayFailed;
 
-  /// No description provided for @invalidCidrContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter an IP range in CIDR form such as 192.168.0.0/16'**
-  String get invalidCidrContent;
-
-  /// No description provided for @invalidPortRangeContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a port or a range such as 443 or 8000-9000'**
-  String get invalidPortRangeContent;
-
   /// No description provided for @invalidHostContent.
   ///
   /// In en, this message translates to:
   /// **'Enter a domain or an IP address'**
   String get invalidHostContent;
-
-  /// No description provided for @invalidListenContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter an address and port such as 0.0.0.0:1053'**
-  String get invalidListenContent;
 
   /// No description provided for @locationPermissionRequired.
   ///
@@ -4070,18 +3716,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
   String secondsCount(num count);
-
-  /// No description provided for @proxiesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 proxy} other{{label} proxies}}'**
-  String proxiesCount(num count, Object label);
-
-  /// No description provided for @rulesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 rule} other{{label} rules}}'**
-  String rulesCount(num count, Object label);
 
   /// No description provided for @changelogBreaking.
   ///
@@ -4557,12 +4191,6 @@ abstract class AppLocalizations {
   /// **'No'**
   String get no;
 
-  /// No description provided for @nonTextProviderFile.
-  ///
-  /// In en, this message translates to:
-  /// **'This external resource is not a text file'**
-  String get nonTextProviderFile;
-
   /// No description provided for @shareLinksInvalid.
   ///
   /// In en, this message translates to:
@@ -4593,23 +4221,11 @@ abstract class AppLocalizations {
   /// **'Empty fallback'**
   String get emptyFallback;
 
-  /// No description provided for @defaultSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Default selection'**
-  String get defaultSelected;
-
   /// No description provided for @nodes.
   ///
   /// In en, this message translates to:
   /// **'Nodes'**
   String get nodes;
-
-  /// No description provided for @dialerProxyLoopStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Dialing through {name} leads back to the proxy that uses it, so the connection was stopped'**
-  String dialerProxyLoopStopped(Object name);
 
   /// No description provided for @fontSize.
   ///
@@ -4701,47 +4317,17 @@ abstract class AppLocalizations {
   /// **'Outbound'**
   String get outbound;
 
-  /// No description provided for @strictRoute.
-  ///
-  /// In en, this message translates to:
-  /// **'Strict route'**
-  String get strictRoute;
-
   /// No description provided for @congestionController.
   ///
   /// In en, this message translates to:
   /// **'TCP congestion control'**
   String get congestionController;
 
-  /// No description provided for @routeExcludeAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Route exclude addresses'**
-  String get routeExcludeAddress;
-
-  /// No description provided for @keepAliveIdle.
-  ///
-  /// In en, this message translates to:
-  /// **'TCP keep-alive idle'**
-  String get keepAliveIdle;
-
-  /// No description provided for @disableKeepAlive.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable TCP keep-alive'**
-  String get disableKeepAlive;
-
   /// No description provided for @routingMark.
   ///
   /// In en, this message translates to:
   /// **'Routing mark'**
   String get routingMark;
-
-  /// No description provided for @strictRouteDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'With IPv6 off, strict route also blocks this device’s IPv6 connections.'**
-  String get strictRouteDesc;
 
   /// No description provided for @initFailed.
   ///
@@ -4779,102 +4365,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t clear the data: {detail}'**
   String clearDataFailed(Object detail);
 
-  /// No description provided for @bypassPrivateRoute.
-  ///
-  /// In en, this message translates to:
-  /// **'Bypass private addresses'**
-  String get bypassPrivateRoute;
-
-  /// No description provided for @disableIcmpForwarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable ICMP forwarding'**
-  String get disableIcmpForwarding;
-
-  /// No description provided for @disableIcmpForwardingDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'With ICMP forwarding disabled, ping no longer shows the real latency.'**
-  String get disableIcmpForwardingDesc;
-
-  /// No description provided for @excludeInterface.
-  ///
-  /// In en, this message translates to:
-  /// **'Excluded interfaces'**
-  String get excludeInterface;
-
-  /// No description provided for @includeInterface.
-  ///
-  /// In en, this message translates to:
-  /// **'Included interfaces'**
-  String get includeInterface;
-
-  /// No description provided for @includeInterfaceDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Once set, excluded interfaces no longer apply.'**
-  String get includeInterfaceDesc;
-
-  /// No description provided for @includeUid.
-  ///
-  /// In en, this message translates to:
-  /// **'Included user IDs'**
-  String get includeUid;
-
-  /// No description provided for @excludeUid.
-  ///
-  /// In en, this message translates to:
-  /// **'Excluded user IDs'**
-  String get excludeUid;
-
-  /// No description provided for @excludeSrcPort.
-  ///
-  /// In en, this message translates to:
-  /// **'Excluded source ports'**
-  String get excludeSrcPort;
-
-  /// No description provided for @excludeDstPort.
-  ///
-  /// In en, this message translates to:
-  /// **'Excluded destination ports'**
-  String get excludeDstPort;
-
-  /// No description provided for @udpTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'UDP timeout'**
-  String get udpTimeout;
-
-  /// No description provided for @udpTimeoutDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The UDP timeout is in seconds.'**
-  String get udpTimeoutDesc;
-
-  /// No description provided for @dnsHijackDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Without this entry, TUN hijacks every DNS query to port 53 (any:53).'**
-  String get dnsHijackDesc;
-
-  /// No description provided for @tunOverrideDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Added entries override every profile; a custom profile’s own entries win.'**
-  String get tunOverrideDesc;
-
-  /// No description provided for @generalOverrideDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Added entries replace every profile’s own setting.'**
-  String get generalOverrideDesc;
-
-  /// No description provided for @profileTunSettingsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'For this profile only; wins over the TUN overrides in network settings.'**
-  String get profileTunSettingsDesc;
-
   /// No description provided for @itemsCount.
   ///
   /// In en, this message translates to:
@@ -4892,18 +4382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Client private key'**
   String get clientPrivateKey;
-
-  /// No description provided for @additionalPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Name prefix'**
-  String get additionalPrefix;
-
-  /// No description provided for @additionalSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'Name suffix'**
-  String get additionalSuffix;
 
   /// No description provided for @skipCertVerify.
   ///
@@ -5240,18 +4718,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QUIC versions'**
   String get quicVersions;
-
-  /// No description provided for @forwarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Forwarding'**
-  String get forwarding;
-
-  /// No description provided for @subRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Sub-rule'**
-  String get subRule;
 
   /// No description provided for @keyDirection.
   ///
@@ -6272,12 +5738,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The exit node only carries traffic that rules or proxy groups send to TAILSCALE.'**
   String get meshExitNodeNote;
-
-  /// No description provided for @meshSubnetBypassNote.
-  ///
-  /// In en, this message translates to:
-  /// **'While private addresses are bypassed, subnet routes in 10.0.0.0/8 and 192.168.0.0/16 do not go through MewBox.'**
-  String get meshSubnetBypassNote;
 
   /// No description provided for @deviceName.
   ///

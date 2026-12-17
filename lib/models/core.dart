@@ -41,7 +41,6 @@ abstract class SetupBase with _$SetupBase {
   }) = _SetupBase;
 }
 
-
 @freezed
 abstract class VpnOptions with _$VpnOptions {
   const factory VpnOptions({

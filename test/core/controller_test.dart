@@ -632,7 +632,6 @@ void main() {
         isEmpty,
       );
     });
-
   });
 
   group('model views of the API', () {
