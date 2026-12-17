@@ -5,7 +5,8 @@ internal class SingBoxConfigException(message: String) : Exception(message)
 internal interface CarriedRun {
     fun reload(config: String)
 
-    fun fail()
+    /** Ends the run, for [reason] when libbox gave one. */
+    fun fail(reason: String?)
 }
 
 /** [keep]s [config] only once [run] took it, or with no run once libbox accepts it; any refusal ends [run]. */
@@ -16,14 +17,14 @@ internal fun takeConfig(
     keep: (String) -> Unit,
 ) {
     refusal(config)?.let { issue ->
-        run?.fail()
+        run?.fail(issue)
         throw SingBoxConfigException(issue)
     }
     if (run != null) {
         try {
             run.reload(config)
         } catch (error: Exception) {
-            run.fail()
+            run.fail(error.message)
             throw error
         }
     }

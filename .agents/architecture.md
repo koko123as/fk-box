@@ -59,6 +59,19 @@ Android:
   running sing-box reloads it, and keeps in the app's files only one that passed and, while a run is up, that the run
   took, so a run the system starts after the process restarted (boot, the quick settings tile, always-on VPN) runs
   sing-box from the last config that could run.
+- The libbox integration follows SFA 1.14.9 (`clients/android` of the sing-box tag) wherever SFA has a counterpart;
+  check a change to `:singbox` against SFA's `Application.setupLibbox`, `bg/BoxService.kt`, `bg/VPNService.kt`,
+  `bg/PlatformInterfaceWrapper.kt`, `bg/DefaultNetworkMonitor.kt`, `bg/DefaultNetworkListener.kt` and
+  `bg/LocalResolver.kt`. `BoxService.setup` passes SFA's `SetupOptions` (`fixAndroidStack` for debug builds, API
+  24–25 and API 28+; base path `filesDir`, working path the external files directory, falling back to
+  `<files>/sing-box`). `BoxService.start` keeps SFA's order: command server, then the default network monitor, then
+  `startOrReloadService`, then the Wi-Fi permission check; its stop closes the TUN descriptor first. The default
+  network is reported to sing-box at once on the thread that asks. What SFA has and MewBox does not: root (shell,
+  bridge, neighbor table), the OOM and power report screens, and SFA's own settings, for which MewBox passes SFA's
+  defaults.
+- sing-box's own log reaches logcat under the `sing-box` tag through a log subscription on the command socket while a
+  service runs (a debug build's libbox writes it there itself); its warnings and errors also reach the app log as
+  `[APP] sing-box: …`. A start libbox refuses logs `Log.e` and carries libbox's message to Dart.
 - CI builds `libbox.aar` from the official sing-box tag with gomobile (`.github/actions/build-libbox`) and publishes it
   to `android/singbox/libs/maven`; `settings.gradle.kts` includes `:singbox` only when it is there. Without it the app
   builds `src/nosingbox/`, whose plugin answers that sing-box is unavailable.
@@ -123,8 +136,8 @@ then writes what the app needs over the result, so neither an override nor a scr
   its secret;
 - `experimental.cache_file`, `enabled` and `path` only, at `<home>/sing-box/cache.db`; sing-box keeps a selector's
   pick there whenever the cache file is enabled, and 1.14 refuses unknown fields such as `store_selected`;
-- on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none, with the included and excluded
-  packages of access control;
+- on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none; access control's packages
+  reach the TUN as libbox's `OverrideOptions`, added to the profile's own lists as SFA's per-app proxy adds them;
 - on desktop, read from `SingBoxCoreApi.localInbounds` at each build: a mixed inbound (`mewbox-mixed-in`) on
   `127.0.0.1:<mixed port>` when the profile has no mixed inbound, which the system proxy points at, and, while the TUN
   switch is on and granted, a TUN inbound (`tun-in`, `auto_route`, `strict_route`, sing-box's default stack) when the
@@ -353,9 +366,11 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
 - sing-box that can no longer carry its run ends it the same way, as SFA's `stopAndAlert` does: Dart's `stop` (an empty
   profile), a config libbox refuses, or a reload that fails stops sing-box and calls the failure hook the run's tunnel
   was opened with; the refusal or reload error also answers Dart's call, which shows it. `ManagedRuns` ends that run if
-  it is still the service's, and the service sends `RUN_FAILED` with its `RunId`. `handleRevoke` takes it back as above,
-  stops the service and publishes the `service` failure, which Flutter shows as its failure banner, or a toast when no
-  Flutter is attached. A run that is not committed yet fails its own start instead.
+  it is still the service's, and the service sends `RUN_FAILED` with its `RunId` and sing-box's message. `handleRevoke`
+  takes it back as above, stops the service and publishes the `service` failure, which Flutter shows as its failure
+  banner, or a toast when no Flutter is attached. A run that is not committed yet fails its own start instead. Either
+  way the observation carries libbox's message as `failureReason`, which the banner shows after "The VPN service
+  could not start:" and the app log records.
 - Every new request withdraws the VPN consent an older start waits for in the same locked section that mints it, so
   a later start never waits on an earlier dialog and an older request never takes a newer one's wait. A start
   registers its wait only while its request is current.

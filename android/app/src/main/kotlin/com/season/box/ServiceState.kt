@@ -25,6 +25,6 @@ object ServiceState {
 
     fun handleBootCompleted() = machine.handleBootCompleted()
 
-    fun handleBroadcast(action: BroadcastAction, extra: (String) -> Long?) =
-        machine.handleBroadcast(action, extra)
+    fun handleBroadcast(action: BroadcastAction, extra: (String) -> Long?, reason: String?) =
+        machine.handleBroadcast(action, extra, reason)
 }

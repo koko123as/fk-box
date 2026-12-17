@@ -2,6 +2,7 @@ package com.season.box.service
 
 import android.app.Service
 import com.season.box.common.BroadcastAction
+import com.season.box.common.EXTRA_FAILURE_REASON
 import com.season.box.common.GlobalState
 import com.season.box.common.RunId
 import com.season.box.common.putRunId
@@ -28,7 +29,10 @@ internal fun Service.notifyVpnRevoked(run: RunId) {
     BroadcastAction.VPN_REVOKED.sendBroadcast { putRunId(run) }
 }
 
-internal fun Service.notifyRunFailed(run: RunId) {
-    GlobalState.log("The Core ended its run")
-    BroadcastAction.RUN_FAILED.sendBroadcast { putRunId(run) }
+internal fun Service.notifyRunFailed(run: RunId, reason: String?) {
+    GlobalState.log("The Core ended its run: ${reason ?: "no reason given"}")
+    BroadcastAction.RUN_FAILED.sendBroadcast {
+        putRunId(run)
+        reason?.let { putExtra(EXTRA_FAILURE_REASON, it) }
+    }
 }

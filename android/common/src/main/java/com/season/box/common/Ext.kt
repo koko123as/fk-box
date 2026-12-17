@@ -46,6 +46,9 @@ val BroadcastAction.action: String
 private const val EXTRA_RUN_GENERATION = "run_generation"
 private const val EXTRA_RUN_SERIAL = "run_serial"
 
+/** sing-box's own words for why a run failed, sent with `RUN_FAILED`. */
+const val EXTRA_FAILURE_REASON = "failure_reason"
+
 fun RunId.extras(): Map<String, Long> =
     mapOf(EXTRA_RUN_GENERATION to generation, EXTRA_RUN_SERIAL to serial)
 

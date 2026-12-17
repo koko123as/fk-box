@@ -30,7 +30,7 @@ private class Resources : RunResources {
     var failAttach = false
     var duringOpen: () -> Unit = {}
     var duringAttach: () -> Unit = {}
-    var failed: () -> Unit = {}
+    var failed: (String?) -> Unit = {}
 
     override fun startModules() {
         events += "modules up"
@@ -40,11 +40,11 @@ private class Resources : RunResources {
         events += "modules down"
     }
 
-    override fun runFailed(run: RunId) {
-        events += "run ${run.serial} failed"
+    override fun runFailed(run: RunId, reason: String?) {
+        events += "run ${run.serial} failed" + reason?.let { ": $it" }.orEmpty()
     }
 
-    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel {
+    override fun openTunnel(options: VpnOptions, failed: (String?) -> Unit): Tunnel {
         this.failed = failed
         duringOpen()
         return object : Tunnel {
@@ -168,13 +168,13 @@ class ManagedRunsTest {
     fun `a Core that can no longer carry its run ends and reports it once`() {
         start(1)
 
-        resources.failed()
-        resources.failed()
+        resources.failed("initial rule-set: geosite-cn: timeout")
+        resources.failed(null)
 
         assertFalse(runs.holds(RunId(1, 1)))
         assertNull(runs.end())
         assertEquals(
-            listOf("modules up", "attach", "modules down", "detach", "run 1 failed"),
+            listOf("modules up", "attach", "modules down", "detach", "run 1 failed: initial rule-set: geosite-cn: timeout"),
             resources.events,
         )
     }
@@ -184,7 +184,7 @@ class ManagedRunsTest {
         start(1)
         runs.end()
 
-        resources.failed()
+        resources.failed(null)
 
         assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
     }
@@ -195,7 +195,7 @@ class ManagedRunsTest {
         val previous = resources.failed
         start(2)
 
-        previous()
+        previous(null)
 
         assertTrue(runs.holds(RunId(1, 2)))
         assertFalse(resources.events.any { it.endsWith("failed") })

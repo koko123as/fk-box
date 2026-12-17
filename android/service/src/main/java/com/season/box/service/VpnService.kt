@@ -49,10 +49,10 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         revoked?.let(::notifyVpnRevoked)
     }
 
-    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel =
+    override fun openTunnel(options: VpnOptions, failed: (String?) -> Unit): Tunnel =
         TunEngines.require().open(this, options, failed)
 
-    override fun runFailed(run: RunId) = notifyRunFailed(run)
+    override fun runFailed(run: RunId, reason: String?) = notifyRunFailed(run, reason)
 
     override fun start(run: RunId, options: VpnOptions, admitted: () -> Boolean) =
         runs.start(run, options, admitted)

@@ -46,41 +46,43 @@ class SingBoxRunConfigTest {
 
     @Test
     fun theTunTakesOnlyTheAcceptedAppsAndTheAppItself() {
-        val run = SingBoxRunConfig.of(
-            profile,
+        val packages = SingBoxRunConfig.packages(
             options(access = access(AccessControlMode.ACCEPT_SELECTED, listOf("org.browser"), listOf("x"))),
             "season.box",
         )
 
-        val tun = inbounds(run).first()
-        assertEquals(listOf("org.browser", "season.box"), tun.strings("include_package"))
-        assertNull(tun.strings("exclude_package"))
+        assertEquals(SingBoxRunConfig.Packages(listOf("org.browser", "season.box"), emptyList()), packages)
     }
 
     @Test
     fun theTunSparesTheRejectedAppsButNeverTheAppItself() {
-        val run = SingBoxRunConfig.of(
-            profile,
+        val packages = SingBoxRunConfig.packages(
             options(access = access(AccessControlMode.REJECT_SELECTED, emptyList(), listOf("org.bank", "season.box"))),
             "season.box",
         )
 
-        val tun = inbounds(run).first()
-        assertEquals(listOf("org.bank"), tun.strings("exclude_package"))
-        assertNull(tun.strings("include_package"))
+        assertEquals(SingBoxRunConfig.Packages(emptyList(), listOf("org.bank")), packages)
     }
 
     @Test
-    fun accessControlOffClearsWhatThePackagesListedBefore() {
-        val tun = inbounds(SingBoxRunConfig.of(profile, options(), "season.box")).first()
+    fun accessControlOffAddsNothingAndKeepsTheProfilesOwnPackages() {
+        val tun = inbounds(SingBoxRunConfig.of(profile, options())).first()
 
-        assertNull(tun.strings("include_package"))
+        assertEquals(SingBoxRunConfig.Packages(emptyList(), emptyList()), SingBoxRunConfig.packages(options(), "season.box"))
+        assertEquals(listOf("stale"), tun.strings("include_package"))
         assertNull(tun.strings("exclude_package"))
     }
 
     @Test
+    fun aProxyRunTakesNoPackages() {
+        val proxy = options(vpn = false, access = access(AccessControlMode.ACCEPT_SELECTED, listOf("org.browser"), emptyList()))
+
+        assertEquals(SingBoxRunConfig.Packages(emptyList(), emptyList()), SingBoxRunConfig.packages(proxy, "season.box"))
+    }
+
+    @Test
     fun aVpnRunWithNoTunGetsOne() {
-        val run = SingBoxRunConfig.of("""{"outbounds": []}""", options(), "season.box")
+        val run = SingBoxRunConfig.of("""{"outbounds": []}""", options())
 
         val tun = inbounds(run).single()
         assertEquals("tun", tun.get("type").asString)
@@ -89,7 +91,7 @@ class SingBoxRunConfigTest {
 
     @Test
     fun aProxyRunDropsTheTunAndListensOnTheProxyPort() {
-        val run = SingBoxRunConfig.of(profile, options(vpn = false, port = 7891), "season.box")
+        val run = SingBoxRunConfig.of(profile, options(vpn = false, port = 7891))
 
         val types = inbounds(run).map { it.get("type").asString }
         assertFalse("tun" in types)
@@ -101,7 +103,7 @@ class SingBoxRunConfigTest {
 
     @Test
     fun aProxyRunOpensItsProxyPortToTheLanWhenAsked() {
-        val run = SingBoxRunConfig.of(profile, options(vpn = false).copy(allowLan = true), "season.box")
+        val run = SingBoxRunConfig.of(profile, options(vpn = false).copy(allowLan = true))
 
         assertEquals("0.0.0.0", inbounds(run).last().get("listen").asString)
     }
@@ -110,14 +112,14 @@ class SingBoxRunConfigTest {
     fun aProxyRunKeepsTheProfilesOwnProxyInbound() {
         val config = """{"inbounds": [{"type": "socks", "tag": "s", "listen_port": 1080}, {"type": "tun"}]}"""
 
-        val run = SingBoxRunConfig.of(config, options(vpn = false, port = 0), "season.box")
+        val run = SingBoxRunConfig.of(config, options(vpn = false, port = 0))
 
         assertEquals(listOf("socks"), inbounds(run).map { it.get("type").asString })
     }
 
     @Test
     fun aProxyRunWithNoPortFallsBackToTheDefault() {
-        val run = SingBoxRunConfig.of("{}", options(vpn = false, port = 0), "season.box")
+        val run = SingBoxRunConfig.of("{}", options(vpn = false, port = 0))
 
         assertEquals(SingBoxRunConfig.DEFAULT_PORT, inbounds(run).single().get("listen_port").asInt)
     }

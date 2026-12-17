@@ -61,10 +61,12 @@ internal class ServiceRunner(
         if (bound?.lost == true) release() else stop()
     }
 
+    /** [failed] hears why a start that returns false failed. */
     suspend fun start(
         options: VpnOptions,
         admitted: () -> Boolean,
         commit: (RunId) -> Boolean,
+        failed: (Throwable) -> Unit = {},
     ): Boolean {
         val mode = ServiceMode.of(options)
         val reusable = bound?.takeUnless { it.lost || it.mode != mode }
@@ -80,6 +82,7 @@ internal class ServiceRunner(
             check(commit(run)) { "The run ended before its commit" }
         }.onFailure { error ->
             log("Unable to start background service: $error")
+            failed(error)
             owner.binding?.connectedService()?.let { service ->
                 runCatching(service::stop).onFailure {
                     log("Unable to clean up failed background service start: $it")

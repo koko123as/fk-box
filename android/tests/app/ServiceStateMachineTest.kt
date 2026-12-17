@@ -132,7 +132,7 @@ private class FakeService : ManagedService, RunResources {
     var discarded = 0
     var detached = 0
     val failedRuns = mutableListOf<RunId>()
-    private var coreFailed: () -> Unit = {}
+    private var coreFailed: (String?) -> Unit = {}
 
     val tunnelsHeld: Int
         get() = attached - detached
@@ -157,12 +157,12 @@ private class FakeService : ManagedService, RunResources {
     fun revoke(): RunId? = runs.end()
 
     /** sing-box ending the run it carries; the run the service then names in its broadcast. */
-    fun failCore(): RunId? {
-        coreFailed()
+    fun failCore(reason: String? = null): RunId? {
+        coreFailed(reason)
         return failedRuns.lastOrNull()
     }
 
-    override fun runFailed(run: RunId) {
+    override fun runFailed(run: RunId, reason: String?) {
         failedRuns += run
     }
 
@@ -174,7 +174,7 @@ private class FakeService : ManagedService, RunResources {
         modulesUp--
     }
 
-    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel? {
+    override fun openTunnel(options: VpnOptions, failed: (String?) -> Unit): Tunnel? {
         if (!options.enable) return null
         coreFailed = failed
         afterTunnelOpened?.invoke()
@@ -482,8 +482,8 @@ private suspend fun ServiceStateMachine.deliverRevoke(run: RunId) =
     handleBroadcast(BroadcastAction.VPN_REVOKED, run.extras()::get).await()
 
 /** The broadcast a service sends once the Core ended its run. */
-private suspend fun ServiceStateMachine.deliverFailure(run: RunId) =
-    handleBroadcast(BroadcastAction.RUN_FAILED, run.extras()::get).await()
+private suspend fun ServiceStateMachine.deliverFailure(run: RunId, reason: String? = null) =
+    handleBroadcast(BroadcastAction.RUN_FAILED, run.extras()::get, reason).await()
 
 /** The broadcast VpnService.onStartCommand sends when the system starts it on its own. */
 private suspend fun ServiceStateMachine.deliverSystemStart() =
@@ -586,6 +586,7 @@ class ServiceStateMachineTest {
         assertFalse(machine.isRunRequested)
         assertEquals(1, host.stoppedNotifications)
         assertEquals(StartFailure.SERVICE.code, machine.changes.value!!.failure)
+        assertEquals("The service refused to start", machine.changes.value!!.failureReason)
     }
 
     @Test
@@ -1048,7 +1049,7 @@ class ServiceStateMachineTest {
         machine.sync(configuredState())
         machine.requestStart(vpnOptions(), 1).await()
 
-        machine.deliverFailure(requireNotNull(host.service.failCore()))
+        machine.deliverFailure(requireNotNull(host.service.failCore()), "initial rule-set: geosite-cn: timeout")
 
         assertEquals(1, host.stopCalls)
         assertEquals(RunState.STOPPED, machine.runState.value)
@@ -1057,6 +1058,7 @@ class ServiceStateMachineTest {
         assertEquals(listOf(1), host.deliveredStops)
         assertEquals(StartFailure.SERVICE.code, machine.changes.value!!.failure)
         assertEquals(1, machine.changes.value!!.failedOperation)
+        assertEquals("initial rule-set: geosite-cn: timeout", machine.changes.value!!.failureReason)
         assertTrue(host.toasts.contains(START_FAILED_MESSAGE))
     }
 

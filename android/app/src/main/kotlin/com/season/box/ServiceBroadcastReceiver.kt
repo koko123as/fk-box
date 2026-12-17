@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import com.season.box.common.BroadcastAction
 import com.season.box.common.BroadcastLease
+import com.season.box.common.EXTRA_FAILURE_REASON
 import com.season.box.common.GlobalState
 import com.season.box.common.action
 import com.season.box.common.longExtra
@@ -18,7 +19,7 @@ class ServiceBroadcastReceiver : BroadcastReceiver() {
         val action = intent?.action ?: return
         handleAsync(action) {
             val known = BroadcastAction.entries.firstOrNull { it.action == action } ?: return@handleAsync null
-            ServiceState.handleBroadcast(known, intent::longExtra)
+            ServiceState.handleBroadcast(known, intent::longExtra, intent.getStringExtra(EXTRA_FAILURE_REASON))
         }
     }
 }

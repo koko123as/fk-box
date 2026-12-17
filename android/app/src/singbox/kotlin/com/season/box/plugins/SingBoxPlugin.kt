@@ -43,10 +43,17 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         tailscale.setStreamHandler(TailscaleStream())
         // Dart attaches the Clash API once the VPN service has started sing-box, and detaches it as it stops.
         SingBoxEngine.onStatus = { status -> main.post { channel.invokeMethod("status", status) } }
+        // Logcat has every line; the app log takes warnings and errors, as the Clash API feeds the logs page the rest.
+        SingBoxEngine.onLog = { lines ->
+            val notable = lines.filter { it.isWarning }
+                .map { mapOf("level" to it.level, "message" to it.message) }
+            if (notable.isNotEmpty()) main.post { channel.invokeMethod("log", notable) }
+        }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         SingBoxEngine.onStatus = null
+        SingBoxEngine.onLog = null
         channel.setMethodCallHandler(null)
         tailscale.setStreamHandler(null)
         tailscaleCalls.execute { closeTailscaleWatch() }
