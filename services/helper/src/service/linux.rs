@@ -67,11 +67,15 @@ pub(super) fn ensure_owner_run(directory: &str) -> Result<(), Error> {
     let directory = Path::new(directory);
     let held = fs::symlink_metadata(directory)?;
     if !is_owned_directory(held.is_dir(), held.uid(), held.mode(), owner.uid) {
-        return Err(Error::other("sing-box directory is not the Helper owner's alone"));
+        return Err(Error::other(
+            "sing-box directory is not the Helper owner's alone",
+        ));
     }
     let config = fs::symlink_metadata(directory.join("config.json"))?;
     if !config.file_type().is_file() || config.uid() != owner.uid {
-        return Err(Error::other("sing-box config is not a file of the Helper owner"));
+        return Err(Error::other(
+            "sing-box config is not a file of the Helper owner",
+        ));
     }
     Ok(())
 }

@@ -135,7 +135,7 @@ final class SingBoxCoreInstaller {
 Map<String, Uint8List> unpackSingBoxRelease(String name, List<int> bytes) {
   final archive = name.endsWith('.zip')
       ? ZipDecoder().decodeBytes(bytes)
-      : TarDecoder().decodeBytes(GZipDecoder().decodeBytes(bytes));
+      : TarDecoder().decodeBytes(const GZipDecoder().decodeBytes(bytes));
   final files = <String, Uint8List>{};
   for (final file in archive.files) {
     final base = p.posix.basename(file.name);

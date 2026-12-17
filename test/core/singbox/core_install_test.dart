@@ -112,7 +112,7 @@ void main() {
         ..addFile(ArchiveFile.string('$folder/sing-box', printed))
         ..addFile(ArchiveFile.string('$folder/LICENSE', 'GPL'))
         ..addFile(ArchiveFile.string('$folder/libcronet.so', 'lib'));
-      return GZipEncoder().encodeBytes(TarEncoder().encodeBytes(archive));
+      return const GZipEncoder().encodeBytes(TarEncoder().encodeBytes(archive));
     }
 
     test('leaves a sing-box of the version alone', () async {

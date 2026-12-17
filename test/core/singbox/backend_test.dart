@@ -440,5 +440,6 @@ void main() {
 
     expect(controller.androidService, isNull);
     expect(controller.api, same(api));
+    expect(controller.takesTunWithConfig, isTrue);
   });
 }

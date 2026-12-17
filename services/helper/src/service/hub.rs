@@ -651,7 +651,6 @@ mod tests {
     };
     use std::io;
 
-
     async fn response_bytes(response: HttpResponse) -> Bytes {
         response.into_body().collect().await.unwrap().to_bytes()
     }

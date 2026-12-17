@@ -19,6 +19,10 @@ abstract class CoreBackend {
   /// Core to write to.
   bool get bindsSessions => false;
 
+  /// Whether a TUN grant is taken with the next config the Core builds, so a
+  /// Core with no [session] needs no restart for it.
+  bool get takesTunWithConfig => false;
+
   /// The service plugin that runs the VPN service on Android, null on desktop.
   Service? get androidService => null;
 

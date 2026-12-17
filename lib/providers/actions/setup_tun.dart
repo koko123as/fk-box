@@ -48,7 +48,7 @@ mixin _SetupTunAuthorization on _$SetupAction {
       return false;
     }
     if (session == null) {
-      return !_core.bindsSessions;
+      return _core.takesTunWithConfig;
     }
     final fresh = switch (grant.freshAfter) {
       null => true,
