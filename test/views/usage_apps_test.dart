@@ -119,11 +119,7 @@ void main() {
 
     await _askToClear(tester);
     await tester.tap(_action('Cancel'));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
+    await _until(tester, () => !_shows(find.byType(AlertDialog)));
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('alpha'), findsOneWidget);
@@ -144,9 +140,9 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(_action('Clear statistics'));
-    await _until(tester, () => _shows(find.text('No data')));
+    await _until(tester, () => !_shows(find.text('alpha')));
 
-    expect(find.text('alpha'), findsNothing);
+    expect(find.text('No data'), findsOneWidget);
     final left = await tester.runAsync(
       () => usageDatabase.ranking(UsageDimension.app, 0, 99999999),
     );
