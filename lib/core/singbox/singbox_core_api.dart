@@ -256,11 +256,11 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   @override
-  Future<void> setExitNode(String endpoint, String peer) =>
+  Future<void> setExitNode(String endpoint, String peer) async =>
       _tailnetHost('Tailscale 出口节点').setExitNode(endpoint, peer);
 
   @override
-  Future<void> logoutTailnet(String endpoint) =>
+  Future<void> logoutTailnet(String endpoint) async =>
       _tailnetHost('Tailscale 登出').logout(endpoint);
 
   @override
@@ -268,7 +268,7 @@ final class SingBoxCoreApi implements CoreApi {
     String endpoint,
     String addr, {
     required Duration timeout,
-  }) => _tailnetHost('Tailscale ping').ping(endpoint, addr, timeout);
+  }) async => _tailnetHost('Tailscale ping').ping(endpoint, addr, timeout);
 
   SingBoxTailnetHost _tailnetHost(String what) =>
       tailnet ?? (throw _unsupported(what));
