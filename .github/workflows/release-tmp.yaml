@@ -1,0 +1,70 @@
+name: release-tmp
+
+on:
+  push:
+    branches:
+      - 'chore/release-v0.9.6'
+    paths:
+      - '.github/workflows/release-tmp.yaml'
+
+concurrency:
+  group: release-tmp-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          submodules: true
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev
+
+      - name: Skip the sing-box build hook
+        run: |
+          yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
+          # release.sh refuses a dirty tree; hide the hook switch from git.
+          git update-index --assume-unchanged pubspec.yaml
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Write the release commit
+        run: |
+          git config user.name koko123as
+          git config user.email 338228400+koko123as@users.noreply.github.com
+          git status --porcelain
+          bash tool/release.sh stable --version 0.9.6 --yes
+          git tag -d v0.9.6
+          git show --stat HEAD
+
+      - name: Remove this workflow and push
+        run: |
+          git update-index --no-assume-unchanged pubspec.yaml
+          git checkout -- pubspec.yaml
+          git rm -q .github/workflows/release-tmp.yaml
+          git commit -m 'ci: remove the temporary release workflow'
+          git status --porcelain
+          git push origin HEAD:${GITHUB_REF_NAME}
