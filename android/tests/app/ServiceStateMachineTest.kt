@@ -119,7 +119,7 @@ private class MainThreadApp : AppGateway {
 
 /** The service end of a run: the production [ManagedRuns]; only the descriptor and Core are fake. */
 private class FakeService : ManagedService, RunResources {
-    private val runs = ManagedRuns(this)
+    private val runs = ManagedRuns(this) { it.run() }
     var starts = 0
     var stops = 0
     var failStart = false
@@ -131,6 +131,8 @@ private class FakeService : ManagedService, RunResources {
     var attached = 0
     var discarded = 0
     var detached = 0
+    val failedRuns = mutableListOf<RunId>()
+    private var coreFailed: () -> Unit = {}
 
     val tunnelsHeld: Int
         get() = attached - detached
@@ -154,6 +156,16 @@ private class FakeService : ManagedService, RunResources {
     /** What VpnService.onRevoke does before its broadcast. */
     fun revoke(): RunId? = runs.end()
 
+    /** sing-box ending the run it carries; the run the service then names in its broadcast. */
+    fun failCore(): RunId? {
+        coreFailed()
+        return failedRuns.lastOrNull()
+    }
+
+    override fun runFailed(run: RunId) {
+        failedRuns += run
+    }
+
     override fun startModules() {
         modulesUp++
     }
@@ -162,8 +174,9 @@ private class FakeService : ManagedService, RunResources {
         modulesUp--
     }
 
-    override fun openTunnel(options: VpnOptions): Tunnel? {
+    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel? {
         if (!options.enable) return null
+        coreFailed = failed
         afterTunnelOpened?.invoke()
         return object : Tunnel {
             override fun attach() {
@@ -467,6 +480,10 @@ private fun ServiceStateMachine.restartAsFlutter(): Deferred<Boolean> =
 /** The broadcast VpnService.onRevoke sends, through the extras its intent carries. */
 private suspend fun ServiceStateMachine.deliverRevoke(run: RunId) =
     handleBroadcast(BroadcastAction.VPN_REVOKED, run.extras()::get).await()
+
+/** The broadcast a service sends once the Core ended its run. */
+private suspend fun ServiceStateMachine.deliverFailure(run: RunId) =
+    handleBroadcast(BroadcastAction.RUN_FAILED, run.extras()::get).await()
 
 /** The broadcast VpnService.onStartCommand sends when the system starts it on its own. */
 private suspend fun ServiceStateMachine.deliverSystemStart() =
@@ -1018,6 +1035,56 @@ class ServiceStateMachineTest {
         machine.restartAsFlutter().await()
 
         machine.deliverRevoke(revoked)
+
+        assertEquals(1, host.stopCalls)
+        assertEquals(RunState.STARTED, machine.runState.value)
+        assertEquals(0, host.stoppedNotifications)
+    }
+
+    @Test
+    fun `a Core that ends its run stops the service and reports a service failure`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.sync(configuredState())
+        machine.requestStart(vpnOptions(), 1).await()
+
+        machine.deliverFailure(requireNotNull(host.service.failCore()))
+
+        assertEquals(1, host.stopCalls)
+        assertEquals(RunState.STOPPED, machine.runState.value)
+        assertNull(host.runtime)
+        assertEquals(0, host.service.tunnelsHeld)
+        assertEquals(listOf(1), host.deliveredStops)
+        assertEquals(StartFailure.SERVICE.code, machine.changes.value!!.failure)
+        assertEquals(1, machine.changes.value!!.failedOperation)
+        assertTrue(host.toasts.contains(START_FAILED_MESSAGE))
+    }
+
+    @Test
+    fun `a Core failure with Flutter attached leaves the report to Flutter`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.sync(configuredState())
+        machine.startAsFlutter().await()
+        wire(host)
+
+        machine.deliverFailure(requireNotNull(host.service.failCore()))
+
+        assertEquals(RunState.STOPPED, machine.runState.value)
+        assertEquals(1, host.stoppedNotifications)
+        assertFalse(host.toasts.contains(START_FAILED_MESSAGE))
+    }
+
+    @Test
+    fun `a failure naming an earlier run leaves the current one running`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.sync(configuredState())
+        machine.startAsFlutter().await()
+        val failed = requireNotNull(host.runtime).run
+        machine.restartAsFlutter().await()
+
+        machine.deliverFailure(failed)
 
         assertEquals(1, host.stopCalls)
         assertEquals(RunState.STARTED, machine.runState.value)

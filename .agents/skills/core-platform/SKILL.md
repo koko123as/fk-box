@@ -39,7 +39,8 @@ Every behavior here has one authoritative owner, and a change lands there:
 
 An owner has more entry paths than the UI: provider calls, Quick Settings, notification actions, Always-on VPN, revoke
 callbacks, application exit, and crash/disconnect recovery all reach it. Always-on startup is explicit through
-`VPN_START_REQUESTED` and revoke through `VPN_REVOKED`; service creation or destruction is never read as intent.
+`VPN_START_REQUESTED`, revoke through `VPN_REVOKED` and a run sing-box could no longer carry through `RUN_FAILED`;
+service creation or destruction is never read as intent.
 
 ## Config Keys Sent To The Core
 

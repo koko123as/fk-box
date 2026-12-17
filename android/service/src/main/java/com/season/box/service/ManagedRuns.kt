@@ -1,7 +1,10 @@
 package com.season.box.service
 
+import com.season.box.common.GlobalState
 import com.season.box.common.RunId
 import com.season.box.service.models.VpnOptions
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 interface RunResources {
@@ -9,8 +12,10 @@ interface RunResources {
 
     fun stopModules()
 
-    /** Null for a service that has none. */
-    fun openTunnel(options: VpnOptions): Tunnel?
+    /** Null for a service that has none; [failed] ends the run whose Core can no longer carry it. */
+    fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel?
+
+    fun runFailed(run: RunId)
 }
 
 interface Tunnel {
@@ -22,7 +27,10 @@ interface Tunnel {
 }
 
 /** [end] invalidates the run at once, never waiting for a start in flight, and releases only what it took. */
-class ManagedRuns(private val resources: RunResources) {
+class ManagedRuns(
+    private val resources: RunResources,
+    private val releases: Executor = RELEASES,
+) {
     private class Run(val id: RunId) {
         var modules = false
         var tunnel: Tunnel? = null
@@ -42,7 +50,7 @@ class ManagedRuns(private val resources: RunResources) {
                 resources.startModules()
                 run.modules = true
             }
-            val tunnel = resources.openTunnel(options) ?: return
+            val tunnel = resources.openTunnel(options) { fail(run) } ?: return
             synchronized(lock) {
                 // Taken before the Core has it: a Core that fails to take the descriptor still
                 // leaves the system routing into it, so the failure has to release it too.
@@ -64,8 +72,19 @@ class ManagedRuns(private val resources: RunResources) {
 
     fun end(): RunId? {
         val run = current.getAndSet(null) ?: return null
-        synchronized(lock) { release(run) }
+        releaseLater(run)
         return run.id
+    }
+
+    private fun fail(run: Run) {
+        if (!current.compareAndSet(run, null)) return
+        releaseLater(run)
+        resources.runFailed(run.id)
+    }
+
+    private fun releaseLater(run: Run) = releases.execute {
+        runCatching { synchronized(lock) { release(run) } }
+            .onFailure { GlobalState.log("Unable to release run ${run.id}: $it") }
     }
 
     private fun release(run: Run) {
@@ -82,6 +101,12 @@ class ManagedRuns(private val resources: RunResources) {
                 run.tunnel = null
                 tunnel.detach()
             }
+        }
+    }
+
+    private companion object {
+        val RELEASES: Executor = Executors.newSingleThreadExecutor { task ->
+            Thread(task, "managed-runs").apply { isDaemon = true }
         }
     }
 }
