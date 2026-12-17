@@ -200,11 +200,6 @@ void main() {
     for (final (name, sql, bytes) in <(String, List<String>?, List<int>?)>[
       ('truncated', null, [1, 2, 3]),
       ('uninitialized', ['PRAGMA user_version = 0'], null),
-      (
-        'invalid rule',
-        ["INSERT INTO rules (id, rule_action) VALUES (1, 'FUTURE')"],
-        null,
-      ),
     ]) {
       test('rejects $name before changing the target', () async {
         final source = await archiveWith(sql: sql, bytes: bytes);

@@ -3088,11 +3088,12 @@ void main() {
     testWidgets(
       'queued delayed publish on card and detail drops stale reading across session change',
       (tester) async {
-        const staleStats = CoreMemoryStats(rss: 4 << 20, connections: 77);
-        const freshStats = CoreMemoryStats(rss: 4 << 20, connections: 4);
+        const staleStats = CoreMemoryStats(rss: 4 << 20, connections: 7700);
+        const freshStats = CoreMemoryStats(rss: 4 << 20, connections: 4321);
 
-        // 1. Home card: TrafficBeatMixin.showOnBeat queues stale publish (77 MB),
-        // then detail opens on a new session (4 MB) before showOnBeat flushes.
+        // 1. Home card: TrafficBeatMixin.showOnBeat queues a stale publish
+        // (7,700 connections), then detail opens on a new session (4,321)
+        // before showOnBeat flushes.
         final cardContainer = _containerWith(
           coreMocks().controller,
           CoreStatus.connected,
@@ -3136,7 +3137,7 @@ void main() {
         await tester.pump();
         expect(find.text('260 MB', findRichText: true), findsOneWidget);
 
-        // Read #2 (77 MB stale) completes and queues in MemoryInfo.showOnBeat.
+        // Read #2 (7,700 stale) completes and queues in MemoryInfo.showOnBeat.
         await tester.pump(const Duration(seconds: 1));
         await tester.pump();
         expect(cardCall, 2);
@@ -3146,21 +3147,21 @@ void main() {
         await tester.tap(find.byType(MemoryInfo));
         await tester.pumpAndSettle();
 
-        // Switch Core session inside detail so new session publishes 120 MB / 4 MB.
+        // Switch Core session inside detail so new session publishes 120 MB / 4,321 connections.
         cardContainer.read(coreStatusProvider.notifier).value =
             CoreStatus.disconnected;
         cardContainer.read(coreStatusProvider.notifier).value =
             CoreStatus.connected;
         await tester.pump();
         await tester.pump();
-        expect(find.text('4 MB', findRichText: true), findsOneWidget);
+        expect(find.text('4,321', findRichText: true), findsOneWidget);
 
         // Flush MemoryInfo's stale queued showOnBeat callback -> must be dropped!
         cardContainer.read(runTimeProvider.notifier).value = null;
         await tester.pump();
         await tester.pump();
-        expect(find.text('77 MB', findRichText: true), findsNothing);
-        expect(find.text('4 MB', findRichText: true), findsOneWidget);
+        expect(find.text('7,700', findRichText: true), findsNothing);
+        expect(find.text('4,321', findRichText: true), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
 
         // 2. Detail sheet: RouteMotionHoldMixin queues stale failed read while opening,

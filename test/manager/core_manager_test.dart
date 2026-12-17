@@ -2842,6 +2842,11 @@ void main() {
           isEmpty,
         );
 
+        await tester.runAsync(() async {
+          final file = File(await appPath.getProfilePath('${broken.id}'));
+          await file.parent.create(recursive: true);
+          await file.writeAsString('{}');
+        });
         when(() => secondHarness.mocks.api.inspectProfile(any())).thenAnswer(
           (_) async => const ProfileInspect(
             config: {},

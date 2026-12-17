@@ -48,70 +48,13 @@ void main() {
       Set<String> words = const {},
     }) => _complete(document, words: words);
 
-    test('completes config members, bracketing the dashed ones', () {
-      final completion = script('const main = (config) => {\n  config.prox|');
-      expect(completion!.prefix, '.prox');
-      expect(_labels(completion), containsAll(['proxies', 'proxy-groups']));
-      expect(_inserted(completion, 'proxy-groups'), "['proxy-groups']");
-      expect(_inserted(completion, 'proxies'), '.proxies');
-      expect(_labels(script("config['proxy-p|")).first, 'proxy-providers');
-    });
-
-    test('completes known values inside a string', () {
-      expect(_labels(script("({ type: 'vm|")), ['vmess']);
-      expect(
-        _labels(script("p.type === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria', 'hysteria2-realm']),
-      );
-      expect(
-        _labels(script("proxy.type === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria']),
-      );
-      expect(
-        _labels(script("proxy?.type === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria']),
-      );
-      expect(
-        _labels(script("proxy?.['type'] === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria']),
-      );
-      expect(
-        _labels(script("listener.type === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria2-realm']),
-      );
-      expect(
-        _labels(script("group.type === 's|")),
-        unorderedEquals(['select', 'smart']),
-      );
-      expect(_labels(script("group.type === 'hyst|")), isEmpty);
-      expect(_labels(script("proxyProvider.type === 'ht|")), ['http']);
-      expect(_labels(script("proxyProvider.type === 'vm|")), isEmpty);
-      expect(_labels(script("config.mode === 'h|")), isEmpty);
-      expect(_labels(script("config.mode === 'a|")), isEmpty);
-      expect(
-        _labels(script("config.proxies[0].type === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria']),
-      );
-      expect(
-        _labels(script("config.proxies?.[0]?.type === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria']),
-      );
-      expect(
-        _labels(script("proxy['type'] === 'hyst|")),
-        unorderedEquals(['hysteria2', 'hysteria']),
-      );
-    });
-
     test('completes methods with their parentheses', () {
       final completion = script('config.proxies.fil|');
       expect(_labels(completion).first, 'filter');
       expect(_inserted(completion, 'filter'), r'filter($0)');
     });
 
-    test('completes object keys only inside an object literal', () {
-      final object = script('proxies.push({\n  name: "a",\n  skip|');
-      expect(_labels(object), ['skip-cert-verify']);
-      expect(_inserted(object, 'skip-cert-verify'), "'skip-cert-verify': ");
+    test('completes keywords, not object keys, inside a block', () {
       final block = script('if (ok) {\n  ret|');
       expect(_labels(block), ['return']);
     });

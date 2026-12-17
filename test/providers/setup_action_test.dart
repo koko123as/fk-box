@@ -325,22 +325,6 @@ Future<List<WarningInfo>> _applied(MockCoreApi api) => api.applyConfig(
   generation: any(named: 'generation'),
 );
 
-ProfileInspect _inspected({
-  String digest = 'd',
-  Map<String, dynamic> config = const {},
-  List<String> matchRules = const [],
-  int proxies = 0,
-  int proxyGroups = 0,
-  int rules = 0,
-}) => ProfileInspect(
-  config: config,
-  digest: digest,
-  matchRules: matchRules,
-  proxies: proxies,
-  proxyGroups: proxyGroups,
-  rules: rules,
-);
-
 ProxyGroupsDto _listing(String group) => ProxyGroupsDto(
   order: [group, 'GLOBAL'],
   groups: [
@@ -4625,7 +4609,6 @@ void main() {
         ({
           ProviderContainer container,
           SetupAction action,
-          List<bool> atInspect,
           List<bool> atApply,
         })
       >
@@ -4635,14 +4618,9 @@ void main() {
         List<Override> extra = const [],
       }) async {
         final api = mocks.api;
-        final atInspect = <bool>[];
         final atApply = <bool>[];
         late ProviderContainer scoped;
         bool loading() => scoped.read(loadingProvider(LoadingTag.proxies));
-        when(() => api.inspectProfile(any())).thenAnswer((_) async {
-          atInspect.add(loading());
-          return _inspected(config: const {'mixed-port': 1});
-        });
         when(() => _applied(api)).thenAnswer((_) async {
           atApply.add(loading());
           return const [];
@@ -4667,21 +4645,20 @@ void main() {
         addTearDown(scoped.dispose);
         globalState.container = scoped;
         addTearDown(() => globalState.appliedConfig = const AppliedUnknown());
+        await _writeProfileFile(profile.id);
         return (
           container: scoped,
           action: scoped.read(setupActionProvider.notifier),
-          atInspect: atInspect,
           atApply: atApply,
         );
       }
 
-      test('runs from the first Core read to the end of the push', () async {
+      test('runs to the end of the push', () async {
         final mocks = coreMocks();
         final run = await scene(mocks, Profile.normal(label: 'p'));
 
         expect(await run.action.applyProfile(force: true), isTrue);
 
-        expect(run.atInspect, [true]);
         expect(run.atApply, [true]);
         await Future<void>.delayed(settled);
         expect(run.container.read(loadingProvider(LoadingTag.proxies)), false);
@@ -4695,7 +4672,6 @@ void main() {
 
         await run.action.applyProfile();
 
-        expect(run.atInspect, [true, true]);
         expect(run.atApply, hasLength(1));
         await Future<void>.delayed(settled);
         expect(run.container.read(loadingProvider(LoadingTag.proxies)), false);
@@ -5833,13 +5809,12 @@ void main() {
       late SetupAction setup;
       late ProxiesAction proxies;
 
-      setUp(() {
+      setUp(() async {
+        await _writeProfileFile(first.id);
+        await _writeProfileFile(second.id);
         final mocks = coreMocks();
         api = mocks.api;
         watches = [];
-        when(
-          () => api.inspectProfile(any()),
-        ).thenAnswer((_) async => _inspected());
         when(() => api.providers()).thenAnswer((_) async => []);
         when(() => _applied(api)).thenAnswer((_) async => const []);
         registerFallbackValue(const ConfigPatch());
