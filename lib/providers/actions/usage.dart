@@ -2,6 +2,9 @@ part of '../action.dart';
 
 const usageLastTimeout = Duration(seconds: 1);
 
+/// A batch above this size is decoded off the UI isolate.
+const usageOffloadBytes = 51200;
+
 /// A quarter hour of ordinary use keeps under 100 KiB, so this many files are
 /// ordinarily a few MiB however long the backlog, and about 80 MiB if each is at
 /// the Core's cap.
@@ -176,7 +179,7 @@ class UsageAction extends _$UsageAction {
 
   Future<UsageStored?> _parse(String file, String text) async {
     try {
-      return text.length < coreOffloadBytes
+      return text.length < usageOffloadBytes
           ? _decode(text)
           : await Isolate.run(() => _decode(text));
     } catch (error) {

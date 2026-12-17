@@ -5,7 +5,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/core/singbox/backend.dart';
 import 'package:mew_box/core/singbox/platform.dart';
-import 'package:mew_box/core/singbox/selection.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/app.dart';
@@ -20,7 +19,7 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   static CoreController? _instance;
 
   factory CoreController() {
-    return _instance ??= CoreController._(_selectedBackend());
+    return _instance ??= CoreController._(singBoxBackend);
   }
 
   @visibleForTesting
@@ -66,11 +65,7 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     }
   }
 
-  Service? get androidService => switch (_backend) {
-    final CoreLib lib => lib.androidService,
-    final SingBoxBackend singBox => singBox.androidService,
-    _ => null,
-  };
+  Service? get androidService => _backend.androidService;
 
   /// sing-box runs the profile's own JSON, not a config Concord builds.
   bool get isSingBox => _backend is SingBoxBackend;
@@ -253,10 +248,5 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     return (base: base.copyWith(config: config), path: path);
   }
 }
-
-CoreBackend _selectedBackend() => switch (selectedProxyCore) {
-  ProxyCoreKind.singBox => singBoxBackend,
-  ProxyCoreKind.concord => system.isAndroid ? coreLib! : coreService!,
-};
 
 final coreController = CoreController();

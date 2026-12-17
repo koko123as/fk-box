@@ -103,7 +103,6 @@ class SetupAction extends _$SetupAction
         request: (
           value?.intent,
           value?.run,
-          _service.frames.generation,
           ref.read(coreStatusProvider),
           _service.minimumSeen,
           view.known,
@@ -462,7 +461,7 @@ class SetupAction extends _$SetupAction
     final dispatch = _dispatch;
     final run = _latestRunRequest;
     if (dispatch is! _AndroidRun || run == null) return;
-    final restart = _VpnRestart(target, dispatch._service.frames.generation);
+    final restart = _VpnRestart(target);
     final control = run.revision;
     final task = _preparing;
     if (task == null) await _initialRun;

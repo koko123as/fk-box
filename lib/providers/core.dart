@@ -1,3 +1,4 @@
+import 'package:mew_box/common/system.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -12,7 +13,7 @@ CoreController coreHandler(Ref ref) =>
 
 /// Whether the Core runs in its own process rather than inside the app.
 @Riverpod(keepAlive: true)
-bool separateCore(Ref ref) => coreLib == null;
+bool separateCore(Ref ref) => !system.isAndroid;
 
 /// Kept apart from the state it feeds: the Core's stream moves it, and the
 /// pages that show connections read it on their own cadence.

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/native.dart';
-import 'package:mew_box/core/api/core_client.dart' show coreOffloadBytes;
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/enum/enum.dart';
@@ -353,7 +352,7 @@ void main() {
         ),
     ];
     final large = _kept('a.json', UsageBatch(id: 3, entries: entries));
-    expect(large.batch.length, greaterThan(coreOffloadBytes));
+    expect(large.batch.length, greaterThan(usageOffloadBytes));
     spool.kept = [large];
 
     await action().collect();

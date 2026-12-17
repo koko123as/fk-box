@@ -1,9 +1,6 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/core/api/channels/ffi_channel.dart';
-import 'package:mew_box/core/api/frame_channel.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart';
@@ -68,15 +65,6 @@ abstract mixin class ServiceListener {
 class Service {
   static Service? _instance;
   late MethodChannel methodChannel;
-
-  @visibleForTesting
-  static SessionFrameChannel Function({void Function(int session)? onSession})
-  framesFactory = FfiFrameChannel.new;
-
-  /// The frames of the Core's JSON-RPC session.
-  late final SessionFrameChannel frames = framesFactory(
-    onSession: _attachSession,
-  );
 
   final ObserverList<ServiceListener> _listeners =
       ObserverList<ServiceListener>();
@@ -233,20 +221,6 @@ class Service {
 
   Future<String> init() async {
     return await methodChannel.invokeMethod<String>('init') ?? '';
-  }
-
-  /// Tells the platform which session the engine owns, so that it ends with the engine.
-  void _attachSession(int session) {
-    unawaited(
-      methodChannel.invokeMethod<void>('session', session).catchError((
-        Object error,
-      ) {
-        commonPrint.log(
-          'Unable to report the Core session: $error',
-          logLevel: LogLevel.debug,
-        );
-      }),
-    );
   }
 
   Future<String> syncState(SharedState state) async {

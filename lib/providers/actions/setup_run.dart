@@ -190,7 +190,6 @@ final class _AndroidRun extends _RunDispatch {
         !observed.paused &&
         observed.owner == run.revision &&
         observed.run == restart.target.id &&
-        _service.frames.generation == restart.session &&
         _ref.read(coreStatusProvider) == CoreStatus.connected &&
         !_ref.read(suspendProvider);
   }

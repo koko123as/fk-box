@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mew_box/core/singbox/platform.dart';
-import 'package:mew_box/core/singbox/selection.dart';
 import 'package:mew_box/enum/enum.dart';
 
 import 'app.dart';
@@ -50,15 +49,10 @@ final class CoreFeatures {
     concordTuning: false,
     modesFromProfile: true,
   );
-
-  static CoreFeatures of(ProxyCoreKind core) => switch (core) {
-    ProxyCoreKind.concord => concord,
-    ProxyCoreKind.singBox => singBox,
-  };
 }
 
 final coreFeaturesProvider = Provider<CoreFeatures>(
-  (ref) => CoreFeatures.of(selectedProxyCore),
+  (ref) => CoreFeatures.singBox,
 );
 
 /// The `clash_mode` values the applied sing-box profile's rules match.

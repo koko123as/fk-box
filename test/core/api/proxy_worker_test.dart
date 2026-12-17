@@ -1,9 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 
-import 'package:mew_box/core/api/core_client.dart';
-import 'package:mew_box/core/api/rpc_core_api.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
@@ -12,7 +9,6 @@ import 'package:freezed_annotation/freezed_annotation.dart'
     show EqualUnmodifiableListView;
 
 import '../../helpers/core_mocks.dart';
-import 'fake_channel.dart';
 
 GroupInfo _group(
   String name, {
@@ -76,28 +72,6 @@ Future<List<Group>?> _build(
   defaultTestUrl: defaultTestUrl,
 );
 
-/// The first update `proxy.watch` gives for an answer carrying [snapshot]
-/// byte for byte.
-Future<ProxyUpdate> _watched(String snapshot) async {
-  final channel = FakeFrameChannel()..connect();
-  final client = CoreClient(channel);
-  addTearDown(() async {
-    await client.close();
-    await channel.close();
-  });
-  final first = RpcCoreApi(client).watchProxies().first;
-  await Future<void>.delayed(Duration.zero);
-  channel.answerHello();
-  await Future<void>.delayed(Duration.zero);
-  final id = channel.lastCall('proxy.watch')['id'];
-  channel.pushRaw(
-    utf8.encode(
-      '{"jsonrpc":"2.0","id":$id,"result":{"sub":7,"snapshot":$snapshot}}',
-    ),
-  );
-  return first.timeout(const Duration(seconds: 2));
-}
-
 void main() {
   late ProxyWorker worker;
 
@@ -107,51 +81,6 @@ void main() {
 
   tearDown(() {
     worker.close();
-  });
-
-  test('decodes the listing the Core sent', () async {
-    worker.apply(
-      await _watched(
-        json.encode({
-          'order': ['G'],
-          'groups': [
-            {
-              'name': 'G',
-              'type': 'Selector',
-              'now': 'a',
-              'all': ['a'],
-              'testUrl': '',
-              'hidden': false,
-              'icon': '',
-              'emptyFallback': '',
-            },
-          ],
-          'nodes': [
-            {'name': 'a', 'type': 'ss'},
-          ],
-        }),
-      ),
-    );
-
-    final groups = await _build(worker);
-
-    expect(groups!.single.name, 'G');
-    expect(groups.single.all.single.name, 'a');
-  });
-
-  test('the listing reaches the worker undecoded, and one it cannot read '
-      'fails the worker', () async {
-    final failure = Completer<Object>();
-    worker.onFailed = failure.complete;
-
-    final update = await _watched('{"order":[not json');
-    expect(update, isA<ProxiesReset>());
-    worker.apply(update);
-
-    expect(
-      await failure.future.timeout(const Duration(seconds: 2)),
-      isA<FormatException>(),
-    );
   });
 
   test(
