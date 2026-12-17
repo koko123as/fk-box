@@ -58,10 +58,33 @@ Android:
 
 Desktop:
 
-- `sing-box` runs as an unprivileged child process of the app, from `appPath.singBoxPath` beside the executable, with
-  its working directory, `config.json` and `cache.db` under `<home>/sing-box`.
+- `sing-box` runs from `appPath.singBoxPath` beside the executable, with its working directory, `config.json` and
+  `cache.db` under `<home>/sing-box`. A config without a TUN inbound runs as an unprivileged child process of the app.
+- A config with a TUN inbound needs sing-box elevated. On Windows and on Linux with systemd the runner asks the
+  Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which starts `sing-box run -c
+  <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
+  on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
+  directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
+  it cannot write. The runner gets no exit report for a run the Helper owns.
+- `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
+  when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
+  another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet
+  GitHub release, checks it against `singBoxReleaseSha256` (the same sums as `tool/singbox/sing-box-<version>.sha256`)
+  and unpacks it beside the app. A failed update keeps the binary that is there; with none there, the start fails.
+  There is no UI for it.
 - The setup build hook stages the binary (see Build System); `tool/singbox/fetch.sh` downloads and checksums the
   release first.
+
+### Helper
+
+`services/helper` is a small Rust service (`MewBoxHelperService`): a Windows service listening on loopback, or a
+systemd unit on a Unix socket on Linux, that only the user who installed it may drive. The setup build hook builds it
+for Windows and Linux pinned to the SHA-256 of the bundled sing-box (`CORE_SHA256`, also written as `coreSha256` in the
+artifact manifest the app reads), so it starts only that binary, from beside itself (a Program Files copy on
+Windows). `POST /start` takes a session ID, `config` and `directory`; it accepts only `config.json` inside a directory
+named `sing-box` given as a plain absolute path, and on Linux only one owned by the owner and not writable by others.
+It runs `sing-box run -c <config> -D <directory> --disable-color` with nothing on standard input and keeps the
+process until `POST /stop` with the same session. A reload through the Helper is a stop and start.
 
 ## Profile Config Pipeline
 
@@ -83,7 +106,12 @@ then writes what the app needs over the result, so neither an override nor a scr
 - `experimental.cache_file`, enabled with `store_selected`, at `<home>/sing-box/cache.db`, so a selector's pick
   survives a restart;
 - on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none, with the included and excluded
-  packages of access control.
+  packages of access control;
+- on desktop, read from `SingBoxCoreApi.localInbounds` at each build: a mixed inbound (`mewbox-mixed-in`) on
+  `127.0.0.1:<mixed port>` when the profile has no mixed inbound, which the system proxy points at, and, while the TUN
+  switch is on and granted, a TUN inbound (`tun-in`, `auto_route`, `strict_route`, sing-box's default stack) when the
+  profile has none, with `route.auto_detect_interface` unless the profile sets it. A patch that changes either calls
+  `SingBoxBackend.reinject`, which builds the applied profile again and runs it if the config changed.
 
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the
@@ -182,13 +210,13 @@ behind its one queue, and each public lifecycle call takes a new revision.
   itself runs only once a profile is applied while the app listens (`startEngine`); `stopEngine` and a restart stop
   the process.
 - `SingBoxDesktopRunner` owns at most one process. A config change while it runs is a reload: SIGHUP on macOS and
-  Linux, a stop and start on Windows. A stop sends SIGTERM and kills the process past the runner's timeout; a stop that
+  Linux, a stop and start on Windows, through the Helper, or when the TUN turns on or off. A stop sends SIGTERM and kills the process past the runner's timeout; a stop that
   cannot confirm the exit throws `SingBoxStopException`.
 - An exit nobody asked for detaches the Clash API and reports the exit code through `crashes`, which takes the normal
   UI recovery path.
 - `close()` is terminal: it stops sing-box, drops the engine's listener and closes the backend's streams.
 
-sing-box runs as the user on every desktop platform; nothing launches it elevated.
+sing-box runs as the user unless the config has a TUN inbound; see Desktop under Core Integration.
 
 ### Android Service Lifecycle
 

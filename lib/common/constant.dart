@@ -1,7 +1,6 @@
 // ignore_for_file: constant_identifier_names
 
 import 'dart:io';
-import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:mew_box/enum/enum.dart';
@@ -11,8 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'layout.dart';
 import 'system.dart';
 
-/// Subscription servers match it in the User-Agent and the Helper accepts a
-/// Core socket only under a directory of this name.
+/// Subscription servers match it in the User-Agent.
 const appName = 'MewBox';
 
 /// The status card's glow while su is granted stays off until the card shows
@@ -24,8 +22,6 @@ const coreManifestName = 'manifest.json';
 const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const packageName = 'com.season.box';
-final unixSocketPath = _privateSocketPath();
-final windowsPipeName = '\\\\.\\pipe\\MewBoxCore_${_randomId()}';
 const helperPort = 47890;
 const helperServiceKey =
     'SYSTEM\\CurrentControlSet\\Services\\$appHelperService';
@@ -36,34 +32,11 @@ const helperUnitName = 'mewbox-helper.service';
 const helperUnitPath = '/etc/systemd/system/$helperUnitName';
 const linuxUrlHandlerDesktopId = 'mewbox-url-handler.desktop';
 const helperProtocolVersionHeader = 'x-mewbox-helper-protocol';
-final helperProtocolVersion = Platform.isWindows ? '10' : '7';
+final helperProtocolVersion = Platform.isWindows ? '11' : '8';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 
 const safeModeBuild = bool.fromEnvironment('SAFE_MODE');
-
-String _privateSocketPath() {
-  final runtime = Platform.environment['XDG_RUNTIME_DIR'];
-  final String base;
-  if (Platform.isLinux) {
-    base = runtime != null && RegExp(r'^/run/user/\d{1,10}$').hasMatch(runtime)
-        ? runtime
-        : '/tmp';
-  } else {
-    base = runtime == null || runtime.isEmpty
-        ? Directory.systemTemp.path
-        : runtime;
-  }
-  return '$base/$appName/${_randomId()}.sock';
-}
-
-String _randomId() {
-  final random = Random.secure();
-  return List.generate(
-    16,
-    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ).join();
-}
 
 /// Depends on [context]'s text scaler, so the caller rebuilds when the system
 /// font scale changes.

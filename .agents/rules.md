@@ -201,10 +201,10 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
   effective uid is the app's own or root: the Core connects as root whenever it runs setuid for TUN or under the Linux
   Helper. A launch mode that runs the Core as any other user has to widen `admit` in `ipc/access.rs`, and Windows
   keeps its identity check on the Dart side, which compares the named-pipe peer PID with the Core it launched.
-- Both ends then prove they hold the session token before `core.hello`, in the transport and not in the RPC layer. The
-  token is the launch's `sessionId`; the Core reads it from one line of standard input and it never goes into argv, the
-  environment, a log line or an error message. Changing the handshake changes the wire format
-  both ends must pin, and `helperProtocolVersion` moves with it.
+- The Helper runs only the sing-box its build pinned, only as `sing-box run` on `config.json` in a `sing-box`
+  directory (`is_allowed_run` in `services/helper/src/service/protocol.rs`), and nothing reaches its argv from the
+  caller but those two paths. Changing `/start` or `/stop` changes the wire format both ends must pin, and
+  `helperProtocolVersion` moves with `PROTOCOL_VERSION`.
 - Delay-test progress lives in `pendingDelayTestsProvider`, never as a sentinel value in `DelayDataSource`, so a result
   and the state of a test cannot overwrite each other and no card spins on after the Core restarts. A test owns its
   key until its `delay.test` call settles, which the call's guard bounds, so nothing depends on a reply arriving; core

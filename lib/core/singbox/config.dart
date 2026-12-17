@@ -6,6 +6,10 @@ import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/task.dart';
 
 const singBoxTunTag = 'tun-in';
+const singBoxMixedTag = 'mewbox-mixed-in';
+
+/// The TUN switch and the system proxy's port a desktop build adds inbounds for.
+typedef SingBoxLocalInbounds = ({bool tun, int mixedPort});
 
 const _clashKeys = {
   'proxies',
@@ -23,6 +27,11 @@ final class SingBoxInjection {
   final String logLevel;
   final String? cacheFilePath;
 
+  /// Written by an elevated sing-box, so never shared with an ordinary run.
+  final String? elevatedCacheFilePath;
+
+  final SingBoxLocalInbounds Function()? localInbounds;
+
   /// Adds the TUN inbound Android's VpnService opens if the profile has none.
   final bool platformTun;
   final List<String> includePackages;
@@ -37,6 +46,8 @@ final class SingBoxInjection {
     required this.clashApiSecret,
     this.logLevel = 'info',
     this.cacheFilePath,
+    this.elevatedCacheFilePath,
+    this.localInbounds,
     this.platformTun = false,
     this.includePackages = const [],
     this.excludePackages = const [],
@@ -135,6 +146,12 @@ SingBoxConfig buildSingBoxConfig({
     config = mergeSingBoxJson(config, parseSingBoxOverride(override));
   }
   final controller = '127.0.0.1:${injection.clashApiPort}';
+  final local = injection.localInbounds?.call();
+  if (local != null) {
+    config['inbounds'] = _withLocalInbounds(config['inbounds'], local);
+  }
+  final elevated =
+      local != null && _hasTun(config['inbounds'] as List<Object?>);
   config = mergeSingBoxJson(config, {
     'log': {'level': injection.logLevel},
     'experimental': {
@@ -145,19 +162,20 @@ SingBoxConfig buildSingBoxConfig({
       'cache_file': {
         'enabled': true,
         'store_selected': true,
-        'path': ?injection.cacheFilePath,
+        'path': ?(elevated
+            ? injection.elevatedCacheFilePath ?? injection.cacheFilePath
+            : injection.cacheFilePath),
       },
     },
   });
   if (injection.platformTun) {
     config['inbounds'] = _withPlatformTun(config['inbounds'], injection);
   }
-  final route = config['route'];
-  if (injection.findProcess &&
-      (route is! Map || !route.containsKey('find_process'))) {
-    config = mergeSingBoxJson(config, {
-      'route': {'find_process': true},
-    });
+  if (injection.findProcess) {
+    config = _withRouteDefault(config, 'find_process');
+  }
+  if (local != null && local.tun) {
+    config = _withRouteDefault(config, 'auto_detect_interface');
   }
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
@@ -224,11 +242,50 @@ Map<String, Object?> parseSingBoxOverride(String source) {
   return value;
 }
 
-List<Object?> _withPlatformTun(Object? inbounds, SingBoxInjection injection) {
+Map<String, Object?> _withRouteDefault(Map<String, Object?> config, String key) {
+  final route = config['route'];
+  if (route is Map && route.containsKey(key)) return config;
+  return mergeSingBoxJson(config, {
+    'route': {key: true},
+  });
+}
+
+List<Object?> _inboundList(Object? inbounds) {
   if (inbounds != null && inbounds is! List) {
     throw const MessageException('inbounds 必须是数组');
   }
-  final list = <Object?>[...?inbounds as List?];
+  return <Object?>[...?inbounds as List?];
+}
+
+bool _hasTun(List<Object?> inbounds) =>
+    inbounds.any((inbound) => inbound is Map && inbound['type'] == 'tun');
+
+List<Object?> _withLocalInbounds(Object? inbounds, SingBoxLocalInbounds local) {
+  final list = _inboundList(inbounds);
+  if (!list.any((inbound) => inbound is Map && inbound['type'] == 'mixed')) {
+    list.add({
+      'type': 'mixed',
+      'tag': singBoxMixedTag,
+      'listen': '127.0.0.1',
+      'listen_port': local.mixedPort,
+    });
+  }
+  if (local.tun && !_hasTun(list)) {
+    list.insert(0, {
+      'type': 'tun',
+      'tag': singBoxTunTag,
+      'address': _tunAddresses,
+      'auto_route': true,
+      'strict_route': true,
+    });
+  }
+  return list;
+}
+
+const _tunAddresses = ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'];
+
+List<Object?> _withPlatformTun(Object? inbounds, SingBoxInjection injection) {
+  final list = _inboundList(inbounds);
   var hasTun = false;
   for (var i = 0; i < list.length; i++) {
     final inbound = list[i];
@@ -241,7 +298,7 @@ List<Object?> _withPlatformTun(Object? inbounds, SingBoxInjection injection) {
     final tun = <String, Object?>{
       'type': 'tun',
       'tag': singBoxTunTag,
-      'address': ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
+      'address': _tunAddresses,
       'auto_route': true,
       'strict_route': true,
     };

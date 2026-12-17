@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
 import 'package:path/path.dart' as p;
 
 typedef SingBoxProcessStarter =
@@ -12,6 +13,31 @@ typedef SingBoxProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
 
 final _ansi = RegExp(r'\x1B\[[0-9;]*m');
+
+/// Runs sing-box elevated for a config with a TUN inbound.
+abstract interface class SingBoxElevation {
+  Future<bool> get ready;
+
+  Future<int> start({
+    required String sessionId,
+    required String config,
+    required String directory,
+  });
+
+  Future<void> stop(String sessionId);
+}
+
+bool singBoxNeedsElevation(String config) {
+  final Object? value;
+  try {
+    value = jsonDecode(config);
+  } on FormatException {
+    return false;
+  }
+  final inbounds = value is Map ? value['inbounds'] : null;
+  return inbounds is List &&
+      inbounds.any((inbound) => inbound is Map && inbound['type'] == 'tun');
+}
 
 /// sing-box prints the error last.
 String singBoxCheckMessage(String output) {
@@ -36,10 +62,12 @@ final class SingBoxDesktopRunner {
   final SingBoxProcessStarter _start;
   final SingBoxProcessRunner _run;
   final void Function(String line)? _onLog;
+  final SingBoxElevation? _elevation;
 
   /// Told the exit code when sing-box exits on its own, not when stopped.
   void Function(int exitCode)? onExit;
   Process? _process;
+  ({String session, int pid})? _elevated;
 
   SingBoxDesktopRunner({
     required this.executable,
@@ -49,17 +77,21 @@ final class SingBoxDesktopRunner {
     SingBoxProcessStarter? start,
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
+    SingBoxElevation? elevation,
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
        _start = start ?? Process.start,
        _run = run ?? Process.run,
-       _onLog = onLog;
+       _onLog = onLog,
+       _elevation = elevation;
 
   String get configPath => p.join(workingDirectory, 'config.json');
 
-  bool get isRunning => _process != null;
+  bool get isRunning => _process != null || _elevated != null;
 
-  int? get pid => _process?.pid;
+  bool get isElevated => _elevated != null;
+
+  int? get pid => _process?.pid ?? _elevated?.pid;
 
   /// Null when `sing-box check` accepts [config], otherwise why it does not.
   Future<String?> check(String config) async {
@@ -79,6 +111,19 @@ final class SingBoxDesktopRunner {
   Future<void> start(String config) async {
     await stop();
     await _write(config);
+    final elevation = _elevation;
+    if (elevation != null &&
+        singBoxNeedsElevation(config) &&
+        await elevation.ready) {
+      final session = createCoreSessionId();
+      final pid = await elevation.start(
+        sessionId: session,
+        config: configPath,
+        directory: workingDirectory,
+      );
+      _elevated = (session: session, pid: pid);
+      return;
+    }
     final arguments = [
       'run',
       '-c',
@@ -105,10 +150,11 @@ final class SingBoxDesktopRunner {
 
   Future<void> reload(String config) async {
     final process = _process;
-    if (process == null) {
+    if (process == null && _elevated == null) {
       throw const MessageException('sing-box 未运行');
     }
-    if (!reloadsBySignal) {
+    final elevates = _elevation != null && singBoxNeedsElevation(config);
+    if (process == null || !reloadsBySignal || elevates) {
       return start(config);
     }
     await _write(config);
@@ -116,6 +162,17 @@ final class SingBoxDesktopRunner {
   }
 
   Future<bool> stop() async {
+    final elevated = _elevated;
+    if (elevated != null) {
+      _elevated = null;
+      try {
+        await _elevation!.stop(elevated.session);
+        return true;
+      } on Exception catch (error) {
+        _log('Helper 未能停止 sing-box：$error');
+        return false;
+      }
+    }
     final process = _process;
     if (process == null) return true;
     _process = null;

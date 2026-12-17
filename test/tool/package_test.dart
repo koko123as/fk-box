@@ -180,10 +180,10 @@ hooks:
   });
 
   test('refuses a macOS binary that is not exactly the packaged slice', () {
-    checkMacosSlice('MewBoxCore', 'x86_64\n', 'x86_64');
+    checkMacosSlice('sing-box', 'x86_64\n', 'x86_64');
     for (final archs in ['arm64\n', 'x86_64 arm64\n']) {
       expect(
-        () => checkMacosSlice('MewBoxCore', archs, 'x86_64'),
+        () => checkMacosSlice('sing-box', archs, 'x86_64'),
         throwsA(isA<PackageError>()),
       );
     }

@@ -9,6 +9,8 @@ import 'package:mew_box/core/desktop/helper_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _sessionId = '0123456789abcdef0123456789abcdef';
+const _directory = '/data/MewBox/sing-box';
+const _config = '/data/MewBox/sing-box/config.json';
 const _coreSha256 =
     '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
@@ -19,16 +21,18 @@ void main() {
       final adapter = _ResponseAdapter((options) {
         expect(options.path, endsWith('/start'));
         expect(options.data, {
-          'address': r'\\.\pipe\MewBoxCore_abc',
           'sessionId': _sessionId,
+          'config': _config,
+          'directory': _directory,
         });
         return _jsonResponse({'sessionId': _sessionId, 'pid': 6456});
       });
       final client = _client(adapter);
 
       final response = await client.start(
-        address: r'\\.\pipe\MewBoxCore_abc',
         sessionId: _sessionId,
+        config: _config,
+        directory: _directory,
       );
 
       expect(response.pid, 6456);
@@ -45,7 +49,7 @@ void main() {
       }),
     );
 
-    await client.start(address: 'test-address', sessionId: _sessionId);
+    await client.start(sessionId: _sessionId, config: _config, directory: _directory);
 
     expect(receiveTimeout, HelperClient.startTimeout);
     expect(receiveTimeout, greaterThan(const Duration(seconds: 2)));
@@ -63,7 +67,7 @@ void main() {
     );
 
     await expectLater(
-      client.start(address: 'test-address', sessionId: _sessionId),
+      client.start(sessionId: _sessionId, config: _config, directory: _directory),
       throwsA(
         isA<HelperException>()
             .having((error) => error.code, 'code', 'processLaunchFailed')
@@ -83,7 +87,7 @@ void main() {
     );
 
     await expectLater(
-      client.start(address: 'test-address', sessionId: _sessionId),
+      client.start(sessionId: _sessionId, config: _config, directory: _directory),
       throwsA(
         isA<HelperException>().having(
           (error) => error.code,
@@ -537,7 +541,7 @@ void main() {
     final client = _client(adapter);
 
     await expectLater(
-      client.start(address: 'test-address', sessionId: 'ABCDEF'),
+      client.start(sessionId: 'ABCDEF', config: _config, directory: _directory),
       throwsA(isA<HelperException>()),
     );
     expect(adapter.requestCount, 0);

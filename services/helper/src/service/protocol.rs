@@ -1,24 +1,25 @@
 use http::uri::Authority;
 use serde::{Deserialize, Serialize};
+use std::ffi::OsStr;
+use std::path::{Component, Path};
 
-#[cfg(not(target_os = "linux"))]
-const CORE_PIPE_PREFIX: &str = r"\\.\pipe\MewBoxCore_";
-#[cfg(target_os = "linux")]
-const CORE_SOCKET_SUFFIX: &str = ".sock";
+const RUN_DIRECTORY_NAME: &str = "sing-box";
+const RUN_CONFIG_NAME: &str = "config.json";
 
 pub(super) const PROTOCOL_VERSION_HEADER: &str = "x-mewbox-helper-protocol";
 #[cfg(windows)]
-pub(super) const PROTOCOL_VERSION: &str = "10";
+pub(super) const PROTOCOL_VERSION: &str = "11";
 #[cfg(not(windows))]
-pub(super) const PROTOCOL_VERSION: &str = "7";
+pub(super) const PROTOCOL_VERSION: &str = "8";
 pub(super) const MAX_REQUEST_BODY_BYTES: u64 = 4096;
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct StartParams {
-    pub address: String,
     #[serde(rename = "sessionId")]
     pub session_id: String,
+    pub config: String,
+    pub directory: String,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -130,39 +131,24 @@ fn hex_nibble(byte: u8) -> Option<u8> {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
-pub(super) fn is_allowed_core_address(address: &str) -> bool {
-    let Some(suffix) = address.strip_prefix(CORE_PIPE_PREFIX) else {
-        return false;
-    };
-    is_valid_session_id(suffix)
+/// A caller cannot point the elevated Core at any other file.
+pub(super) fn is_allowed_run(config: &str, directory: &str) -> bool {
+    let directory = Path::new(directory);
+    directory.is_absolute()
+        && directory.file_name() == Some(OsStr::new(RUN_DIRECTORY_NAME))
+        && directory.components().all(is_plain)
+        && Path::new(config) == directory.join(RUN_CONFIG_NAME)
 }
 
-#[cfg(target_os = "linux")]
-pub(super) fn is_allowed_core_address(address: &str) -> bool {
-    let Some(name) = address.strip_suffix(CORE_SOCKET_SUFFIX) else {
-        return false;
-    };
-    let Some((directory, id)) = name.rsplit_once('/') else {
-        return false;
-    };
-    is_valid_session_id(id) && is_core_socket_directory(directory)
-}
-
-/// The app's private runtime directory, or the temp directory it falls back to
-/// without one; `ensure_owner_socket` checks who owns what it finds there.
-#[cfg(target_os = "linux")]
-fn is_core_socket_directory(directory: &str) -> bool {
-    if directory == "/tmp/MewBox" {
-        return true;
+fn is_plain(component: Component<'_>) -> bool {
+    match component {
+        Component::Prefix(_) | Component::RootDir | Component::Normal(_) => true,
+        Component::CurDir | Component::ParentDir => false,
     }
-    let Some(user) = directory
-        .strip_prefix("/run/user/")
-        .and_then(|rest| rest.strip_suffix("/MewBox"))
-    else {
-        return false;
-    };
-    !user.is_empty() && user.len() <= 10 && user.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+pub(super) fn core_arguments<'a>(config: &'a str, directory: &'a str) -> [&'a str; 6] {
+    ["run", "-c", config, "-D", directory, "--disable-color"]
 }
 
 pub(super) fn is_valid_session_id(value: &str) -> bool {
@@ -178,7 +164,7 @@ mod tests {
 
     #[test]
     fn protocol_uses_lowercase_session_ownership() {
-        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "10" } else { "7" });
+        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "11" } else { "8" });
         assert!(is_valid_session_id("0123456789abcdef0123456789abcdef"));
         assert!(!is_valid_session_id("ABCDEF0123456789abcdef0123456789"));
         assert!(!is_valid_session_id("0123456789abcdef"));
@@ -216,55 +202,45 @@ mod tests {
         assert!(!is_allowed_host(Some("[invalid")));
     }
 
-    #[cfg(not(target_os = "linux"))]
-    #[test]
-    fn only_accepts_random_core_pipe_namespace() {
-        assert!(is_allowed_core_address(
-            r"\\.\pipe\MewBoxCore_0123456789abcdef0123456789abcdef"
-        ));
-        assert!(!is_allowed_core_address(r"\\.\pipe\MewBoxCore"));
-        assert!(!is_allowed_core_address(
-            r"\\.\pipe\Other_0123456789abcdef0123456789abcdef"
-        ));
-        assert!(!is_allowed_core_address(
-            r"\\.\pipe\MewBoxCore_0123456789abcdef"
-        ));
-        assert!(!is_allowed_core_address(
-            r"\\.\pipe\MewBoxCore_0123456789abcdef0123456789abcdeg"
-        ));
-        assert!(!is_allowed_core_address(
-            r"\\.\pipe\MewBoxCore_ABCDEF0123456789abcdef0123456789"
-        ));
+    #[cfg(not(windows))]
+    const RUN_DIRECTORY: &str = "/home/user/.local/share/MewBox/sing-box";
+    #[cfg(windows)]
+    const RUN_DIRECTORY: &str = r"C:\Users\user\AppData\Roaming\MewBox\sing-box";
+
+    fn config_in(directory: &str) -> String {
+        Path::new(directory)
+            .join("config.json")
+            .to_str()
+            .unwrap()
+            .to_string()
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
-    fn only_accepts_random_core_socket_namespace() {
-        let id = "0123456789abcdef0123456789abcdef";
-        assert!(is_allowed_core_address(&format!(
-            "/run/user/1000/MewBox/{id}.sock"
-        )));
-        assert!(is_allowed_core_address(&format!("/tmp/MewBox/{id}.sock")));
-        assert!(!is_allowed_core_address("/tmp/MewBoxSocket_4821.sock"));
-        assert!(!is_allowed_core_address(&format!("/tmp/{id}.sock")));
-        assert!(!is_allowed_core_address(&format!("/tmp/MewBox/{id}")));
-        assert!(!is_allowed_core_address(&format!(
-            "/run/user//MewBox/{id}.sock"
-        )));
-        assert!(!is_allowed_core_address(&format!(
-            "/run/user/1000/../MewBox/{id}.sock"
-        )));
-        assert!(!is_allowed_core_address(&format!(
-            "/run/user/1000/MewBox/x/{id}.sock"
-        )));
-        assert!(!is_allowed_core_address(&format!(
-            "/run/user/1000/Other/{id}.sock"
-        )));
-        assert!(!is_allowed_core_address(
-            "/run/user/1000/MewBox/0123456789abcdef.sock"
-        ));
-        assert!(!is_allowed_core_address(
-            "/run/user/1000/MewBox/ABCDEF0123456789abcdef0123456789.sock"
-        ));
+    fn runs_only_the_config_in_the_apps_sing_box_directory() {
+        assert!(is_allowed_run(&config_in(RUN_DIRECTORY), RUN_DIRECTORY));
+        let other = Path::new(RUN_DIRECTORY).with_file_name("other");
+        let other = other.to_str().unwrap();
+        assert!(!is_allowed_run(&config_in(other), other));
+        let check = Path::new(RUN_DIRECTORY).join("check.json");
+        assert!(!is_allowed_run(check.to_str().unwrap(), RUN_DIRECTORY));
+        assert!(!is_allowed_run("config.json", "sing-box"));
+        let climbing = Path::new(RUN_DIRECTORY).join("..").join("sing-box");
+        let climbing = climbing.to_str().unwrap();
+        assert!(!is_allowed_run(&config_in(climbing), climbing));
+    }
+
+    #[test]
+    fn builds_the_sing_box_run_command_line() {
+        assert_eq!(
+            core_arguments("/d/sing-box/config.json", "/d/sing-box"),
+            [
+                "run",
+                "-c",
+                "/d/sing-box/config.json",
+                "-D",
+                "/d/sing-box",
+                "--disable-color",
+            ]
+        );
     }
 }

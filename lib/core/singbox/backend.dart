@@ -68,6 +68,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   bool _started = false;
   bool _listening = false;
   SingBoxInjection? _injected;
+  String? _profileText;
   SingBoxConfig? _config;
 
   SingBoxBackend({
@@ -184,12 +185,25 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   Future<void> applyProfile(String? profilePath) => _serial(() async {
     final text = await _readText(profilePath ?? await _runConfigPath());
     if (text.trim().isEmpty) {
+      _profileText = null;
       _setConfig(null);
       await _halt();
       return;
     }
     final injection = _injected ??= await _injection();
     final config = buildSingBoxConfig(profile: text, injection: injection);
+    _profileText = text;
+    _setConfig(config);
+    if (_engine.followsVpnService || _listening) await _run(config);
+  });
+
+  @override
+  Future<void> reinject() => _serial(() async {
+    final text = _profileText;
+    final injection = _injected;
+    if (text == null || injection == null) return;
+    final config = buildSingBoxConfig(profile: text, injection: injection);
+    if (config.json == _config?.json) return;
     _setConfig(config);
     if (_engine.followsVpnService || _listening) await _run(config);
   });

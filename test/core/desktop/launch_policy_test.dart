@@ -38,7 +38,7 @@ void main() {
   });
 
   test('reads the OS error from a direct launch failure', () {
-    const error = ProcessException('MewBoxCore.exe', [], 'refused', 225);
+    const error = ProcessException('sing-box.exe', [], 'refused', 225);
 
     expect(launchOsError(error), 225);
     expect(isPolicyBlockedLaunch(error), isTrue);
@@ -49,7 +49,7 @@ void main() {
       code: 'start_failed',
       phase: DesktopCorePhase.starting,
       revision: 1,
-      cause: ProcessException('MewBoxCore.exe', [], 'refused', 577),
+      cause: ProcessException('sing-box.exe', [], 'refused', 577),
     );
 
     expect(launchOsError(failure), 577);
@@ -59,7 +59,7 @@ void main() {
   test('a missing file or a plain crash is not a policy block', () {
     expect(
       isPolicyBlockedLaunch(
-        const ProcessException('MewBoxCore.exe', [], 'not found', 2),
+        const ProcessException('sing-box.exe', [], 'not found', 2),
       ),
       isFalse,
     );

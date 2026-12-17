@@ -240,8 +240,8 @@ flutter test test/views/dashboard/live_status_test.dart
 What those suites own:
 
 - `test/core/singbox/`: the sing-box integration: config building and merging (`config_test.dart`), the Clash API
-  client and its mapping, the desktop runner, the Android bridge, the engines, the backend lifecycle and
-  `SingBoxCoreApi`.
+  client and its mapping, the desktop runner and its elevation, the release installer (`core_install_test.dart`), the
+  Android bridge, the engines, the backend lifecycle and `SingBoxCoreApi`.
 - `test/core/desktop/`: the Helper client and its service key, launch policy, launcher leases and process probes.
 - `test/core/api/`: the connection and proxy books, the proxy worker and DTO decoding.
 - `test/providers/action_test.dart`: Core start/restart orchestration and overlapping restart requests.

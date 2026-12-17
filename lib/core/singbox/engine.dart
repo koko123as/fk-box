@@ -72,8 +72,16 @@ final class DesktopSingBoxEngine implements SingBoxEngine {
 
   DesktopSingBoxEngine(this._makeRunner);
 
+  /// A runner that could not be made is made again at the next call.
   Future<SingBoxDesktopRunner> get _ready async {
-    final runner = await (_runner ??= _makeRunner());
+    final making = _runner ??= _makeRunner();
+    final SingBoxDesktopRunner runner;
+    try {
+      runner = await making;
+    } catch (_) {
+      if (identical(_runner, making)) _runner = null;
+      rethrow;
+    }
     runner.onExit = _onExit;
     return runner;
   }

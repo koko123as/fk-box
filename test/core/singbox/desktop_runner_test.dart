@@ -25,6 +25,7 @@ void main() {
     bool reloadsBySignal = true,
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
+    SingBoxElevation? elevation,
   }) {
     return SingBoxDesktopRunner(
       executable: 'sing-box',
@@ -42,8 +43,98 @@ void main() {
       },
       run: run,
       onLog: onLog,
+      elevation: elevation,
     );
   }
+
+  const tunConfig = '{"inbounds":[{"type":"tun","tag":"tun-in"}]}';
+
+  test('only a config with a TUN inbound needs sing-box elevated', () {
+    expect(singBoxNeedsElevation(tunConfig), isTrue);
+    expect(
+      singBoxNeedsElevation('{"inbounds":[{"type":"mixed"}]}'),
+      isFalse,
+    );
+    expect(singBoxNeedsElevation('{}'), isFalse);
+    expect(singBoxNeedsElevation('not json'), isFalse);
+  });
+
+  test('a TUN config runs through the elevation in the sing-box directory', () async {
+    final elevation = _FakeElevation();
+    final subject = runner(elevation: elevation);
+
+    await subject.start(tunConfig);
+
+    expect(started, isEmpty);
+    expect(subject.isRunning, isTrue);
+    expect(subject.isElevated, isTrue);
+    expect(subject.pid, 4242);
+    final run = elevation.started.single;
+    expect(run.config, subject.configPath);
+    expect(run.directory, '${directory.path}/work');
+    expect(run.sessionId, matches(RegExp(r'^[0-9a-f]{32}$')));
+    expect(File(subject.configPath).readAsStringSync(), tunConfig);
+
+    expect(await subject.stop(), isTrue);
+    expect(elevation.stopped, [run.sessionId]);
+    expect(subject.isRunning, isFalse);
+  });
+
+  test('a TUN config runs as the user while the elevation is not ready', () async {
+    final elevation = _FakeElevation()..isReady = false;
+    final subject = runner(elevation: elevation);
+
+    await subject.start(tunConfig);
+
+    expect(elevation.started, isEmpty);
+    expect(started, hasLength(1));
+    expect(subject.isElevated, isFalse);
+  });
+
+  test('a config without TUN runs as the user beside a ready elevation', () async {
+    final elevation = _FakeElevation();
+    final subject = runner(elevation: elevation);
+
+    await subject.start('{}');
+
+    expect(elevation.started, isEmpty);
+    expect(started, hasLength(1));
+  });
+
+  test('reload restarts an elevated run and moves off it without TUN', () async {
+    final elevation = _FakeElevation();
+    final subject = runner(elevation: elevation);
+    await subject.start(tunConfig);
+
+    await subject.reload(tunConfig);
+    expect(elevation.started, hasLength(2));
+    expect(elevation.stopped, [elevation.started.first.sessionId]);
+
+    await subject.reload('{}');
+    expect(elevation.stopped, hasLength(2));
+    expect(started, hasLength(1));
+    expect(subject.isElevated, isFalse);
+  });
+
+  test('a running process is restarted elevated when TUN is turned on', () async {
+    final elevation = _FakeElevation();
+    final subject = runner(elevation: elevation);
+    await subject.start('{}');
+
+    await subject.reload(tunConfig);
+
+    expect(processes.single.signals, [ProcessSignal.sigterm]);
+    expect(elevation.started, hasLength(1));
+  });
+
+  test('an elevated stop the Helper refuses is reported', () async {
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation);
+    await subject.start(tunConfig);
+
+    expect(await subject.stop(), isFalse);
+    expect(subject.isRunning, isFalse);
+  });
 
   test('check passes a temporary config to sing-box check', () async {
     final checked = <String>[];
@@ -174,6 +265,32 @@ void main() {
 
     expect(exits, isEmpty);
   });
+}
+
+final class _FakeElevation implements SingBoxElevation {
+  bool isReady = true;
+  bool failStop = false;
+  final started = <({String sessionId, String config, String directory})>[];
+  final stopped = <String>[];
+
+  @override
+  Future<bool> get ready async => isReady;
+
+  @override
+  Future<int> start({
+    required String sessionId,
+    required String config,
+    required String directory,
+  }) async {
+    started.add((sessionId: sessionId, config: config, directory: directory));
+    return 4242;
+  }
+
+  @override
+  Future<void> stop(String sessionId) async {
+    stopped.add(sessionId);
+    if (failStop) throw Exception('sessionMismatch');
+  }
 }
 
 class _FakeProcess implements Process {

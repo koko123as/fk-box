@@ -6,7 +6,7 @@ use anyhow::{bail, Context, Result};
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::{Error, ErrorKind};
-use std::os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt};
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -61,33 +61,23 @@ pub(super) fn core_owner() -> Result<(u32, u32), Error> {
     Ok((owner.uid, owner.gid))
 }
 
-pub(super) fn ensure_owner_socket(address: &str) -> Result<(), Error> {
+/// sing-box runs as root, so what it reads must be the owner's alone to change.
+pub(super) fn ensure_owner_run(directory: &str) -> Result<(), Error> {
     let owner = owner_from_env().map_err(Error::other)?;
-    let metadata = fs::symlink_metadata(address)?;
-    if !metadata.file_type().is_socket() || metadata.uid() != owner.uid {
-        return Err(Error::other(
-            "Core address is not a socket owned by the Helper owner",
-        ));
+    let directory = Path::new(directory);
+    let held = fs::symlink_metadata(directory)?;
+    if !is_owned_directory(held.is_dir(), held.uid(), held.mode(), owner.uid) {
+        return Err(Error::other("sing-box directory is not the Helper owner's alone"));
     }
-    let directory = Path::new(address)
-        .parent()
-        .ok_or_else(|| Error::other("Core address has no directory"))?;
-    let directory = fs::symlink_metadata(directory)?;
-    if !is_private_directory(
-        directory.is_dir(),
-        directory.uid(),
-        directory.mode(),
-        owner.uid,
-    ) {
-        return Err(Error::other(
-            "Core socket directory is not private to the Helper owner",
-        ));
+    let config = fs::symlink_metadata(directory.join("config.json"))?;
+    if !config.file_type().is_file() || config.uid() != owner.uid {
+        return Err(Error::other("sing-box config is not a file of the Helper owner"));
     }
     Ok(())
 }
 
-fn is_private_directory(is_directory: bool, uid: u32, mode: u32, owner: u32) -> bool {
-    is_directory && uid == owner && mode & 0o077 == 0
+fn is_owned_directory(is_directory: bool, uid: u32, mode: u32, owner: u32) -> bool {
+    is_directory && uid == owner && mode & 0o022 == 0
 }
 
 fn owner_from_env() -> Result<Owner> {
@@ -355,12 +345,13 @@ mod tests {
     }
 
     #[test]
-    fn a_core_socket_directory_is_the_owners_and_closed_to_others() {
-        assert!(is_private_directory(true, 1000, 0o040_700, 1000));
-        assert!(!is_private_directory(true, 1000, 0o040_755, 1000));
-        assert!(!is_private_directory(true, 1000, 0o041_777, 1000));
-        assert!(!is_private_directory(true, 1001, 0o040_700, 1000));
-        assert!(!is_private_directory(false, 1000, 0o120_700, 1000));
+    fn a_sing_box_directory_is_the_owners_and_closed_to_writes_by_others() {
+        assert!(is_owned_directory(true, 1000, 0o040_755, 1000));
+        assert!(is_owned_directory(true, 1000, 0o040_700, 1000));
+        assert!(!is_owned_directory(true, 1000, 0o040_775, 1000));
+        assert!(!is_owned_directory(true, 1000, 0o041_777, 1000));
+        assert!(!is_owned_directory(true, 1001, 0o040_755, 1000));
+        assert!(!is_owned_directory(false, 1000, 0o120_755, 1000));
     }
 
     #[test]

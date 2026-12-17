@@ -98,6 +98,40 @@ void main() {
   }
 
   group('desktop', () {
+    test('a patch that turns the TUN on runs the profile again with it', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = SingBoxBackend(
+        engine: engine,
+        api: api,
+        runConfigPath: () async => '${directory.path}/config.yaml',
+        injection: () async => SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 'secret',
+          localInbounds: () => api.localInbounds,
+        ),
+        ready: (config) async => readied.add(config),
+      );
+      await subject.start();
+      write('config.yaml', _profile);
+      await subject.applyProfile(null);
+      await subject.startEngine();
+
+      await api.patchConfig(
+        const ConfigPatch(tun: TunPatchArg(enable: true), mixedPort: 7890),
+      );
+      await api.patchConfig(
+        const ConfigPatch(tun: TunPatchArg(enable: true), mixedPort: 7890),
+      );
+
+      expect(engine.runConfigs, hasLength(2));
+      List<Object?> typesOf(String config) => [
+        for (final inbound in (jsonDecode(config) as Map)['inbounds'] as List)
+          (inbound as Map)['type'],
+      ];
+      expect(typesOf(engine.runConfigs.first), ['mixed']);
+      expect(typesOf(engine.runConfigs.last), ['tun', 'mixed']);
+    });
+
     test('start launches nothing until a profile runs', () async {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);

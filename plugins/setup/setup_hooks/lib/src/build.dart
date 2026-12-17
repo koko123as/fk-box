@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
@@ -5,6 +8,7 @@ import 'artifact_set.dart';
 import 'build_cache.dart';
 import 'error.dart';
 import 'fingerprint.dart';
+import 'helper_builder.dart';
 import 'singbox.dart';
 import 'target.dart';
 
@@ -45,7 +49,10 @@ class BuildReport {
   final String current;
 }
 
-Future<BuildReport> buildPlatform(BuildRequest request) async {
+Future<BuildReport> buildPlatform(
+  BuildRequest request, {
+  HelperBuild? buildHelper,
+}) async {
   final stopwatch = Stopwatch()..start();
   final target = request.target;
   final rootDir = request.rootDir;
@@ -64,13 +71,33 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
         '`bash tool/singbox/fetch.sh <linux|windows|macos> <x64|arm64>` first',
       );
     }
+    final inputs = {...files.values, ...harnessInputs};
+    final core = files['$singBoxName${target.executableExtension}'];
+    String? coreSha256;
+    if (target.hasHelper && core != null) {
+      coreSha256 = sha256.convert(File(core).readAsBytesSync()).toString();
+      final helper =
+          await (buildHelper ??
+              HelperBuilder(
+                rootDir: rootDir,
+                cache: cache,
+                harnessInputs: harnessInputs,
+              ).build)(
+            target,
+            coreSha256: coreSha256,
+            library: helperLibraryOf(files.keys),
+          );
+      files['$helperName${target.executableExtension}'] = helper.path;
+      inputs.addAll(helper.inputs);
+    }
     final set = await publishSet(
       p.join(rootDir, artifactsDir, target.key),
       files,
+      coreSha256: coreSha256,
     );
     _log.info('Done in ${stopwatch.elapsed}: $set');
     return BuildReport(
-      inputs: {...files.values, ...harnessInputs}.toList()..sort(),
+      inputs: inputs.toList()..sort(),
       inputDirectories: [stage],
       outputDirectory: set,
       current: p.join(p.dirname(set), currentName),

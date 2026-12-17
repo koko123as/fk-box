@@ -1,6 +1,10 @@
 fn main() {
     let core_sha256 = std::env::var("CORE_SHA256").unwrap_or_default();
-    let core_name = std::env::var("CORE_NAME").unwrap_or_else(|_| "sing-box.exe".to_string());
+    let default_name = match std::env::var("CARGO_CFG_TARGET_OS").as_deref() {
+        Ok("windows") => "sing-box.exe",
+        _ => "sing-box",
+    };
+    let core_name = std::env::var("CORE_NAME").unwrap_or_else(|_| default_name.to_string());
     println!("cargo:rustc-env=CORE_SHA256={}", core_sha256);
     println!("cargo:rustc-env=CORE_NAME={}", core_name);
     let core_library = std::env::var("CORE_LIBRARY").unwrap_or_default();
