@@ -1,7 +1,6 @@
 import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/app_ports.dart';
 import 'package:mew_box/common/constant.dart';
-import 'package:mew_box/common/system.dart';
 import 'package:mew_box/common/tray.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
