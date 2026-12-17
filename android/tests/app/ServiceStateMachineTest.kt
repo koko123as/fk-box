@@ -119,7 +119,7 @@ private class MainThreadApp : AppGateway {
 
 /** The service end of a run: the production [ManagedRuns]; only the descriptor and Core are fake. */
 private class FakeService : ManagedService, RunResources {
-    private val runs = ManagedRuns(this)
+    private val runs = ManagedRuns(this) { it.run() }
     var starts = 0
     var stops = 0
     var failStart = false

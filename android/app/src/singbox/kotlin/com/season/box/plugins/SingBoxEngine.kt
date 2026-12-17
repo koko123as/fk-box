@@ -120,30 +120,40 @@ object SingBoxEngine : TunEngine {
     override fun openProxy(service: Service, options: VpnOptions): Tunnel = tunnel(service, options)
 
     private fun tunnel(service: Service, options: VpnOptions): Tunnel = object : Tunnel {
-        override fun attach() = start(service, options)
+        private var own: BoxService? = null
+
+        override fun attach() {
+            own = start(service, options)
+        }
 
         override fun discard() {}
 
-        override fun detach() = release()
+        override fun detach() {
+            own?.let(::release)
+        }
     }
 
-    private fun start(service: Service, options: VpnOptions) {
-        synchronized(this) {
+    private fun start(service: Service, options: VpnOptions): BoxService {
+        val next = synchronized(this) {
             val current = config ?: error("sing-box has no config to run")
             box?.stop()
             box = null
             run = options to service.packageName
             val platform = LibboxPlatform(service, service.getString(CommonR.string.app_name))
-            val next = BoxService(service, platform)
-            next.start(forRun(current))
-            box = next
+            BoxService(service, platform).also {
+                it.start(forRun(current))
+                box = it
+            }
         }
         report()
+        return next
     }
 
-    private fun release() {
+    /** A run ended late, after a newer one took sing-box over, leaves the newer one running. */
+    private fun release(own: BoxService) {
         synchronized(this) {
-            box?.stop()
+            own.stop()
+            if (box !== own) return
             box = null
             run = null
         }

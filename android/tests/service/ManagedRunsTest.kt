@@ -9,6 +9,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 private val options = VpnOptions(
     enable = true,
@@ -25,6 +29,7 @@ private class Resources : RunResources {
     val events = mutableListOf<String>()
     var failAttach = false
     var duringOpen: () -> Unit = {}
+    var duringAttach: () -> Unit = {}
 
     override fun startModules() {
         events += "modules up"
@@ -39,6 +44,7 @@ private class Resources : RunResources {
         return object : Tunnel {
             override fun attach() {
                 events += "attach"
+                duringAttach()
                 check(!failAttach) { "the core is not running" }
             }
 
@@ -55,7 +61,9 @@ private class Resources : RunResources {
 
 class ManagedRunsTest {
     private val resources = Resources()
-    private val runs = ManagedRuns(resources)
+    private val runs = ManagedRuns(resources) { it.run() }
+    private val releases = ArrayDeque<Runnable>()
+    private val deferred = ManagedRuns(resources) { releases.addLast(it) }
 
     private fun start(serial: Long, admitted: () -> Boolean = { true }) =
         runs.start(RunId(1, serial), options, admitted)
@@ -111,5 +119,42 @@ class ManagedRunsTest {
 
         assertTrue(error is IllegalStateException)
         assertEquals(listOf("modules up", "modules down", "discard"), resources.events)
+    }
+
+    @Test
+    fun `an end leaves the release to its executor`() {
+        deferred.start(RunId(1, 1), options) { true }
+
+        assertEquals(RunId(1, 1), deferred.end())
+        assertFalse(deferred.holds(RunId(1, 1)))
+        assertEquals(listOf("modules up", "attach"), resources.events)
+
+        releases.removeFirst().run()
+        assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
+        assertNull(deferred.end())
+    }
+
+    @Test
+    fun `an end returns while a start is still attaching`() {
+        val attaching = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        resources.duringAttach = {
+            attaching.countDown()
+            proceed.await(5, TimeUnit.SECONDS)
+        }
+        val starting = thread { runCatching { deferred.start(RunId(1, 1), options) { true } } }
+        assertTrue(attaching.await(5, TimeUnit.SECONDS))
+
+        val ended = AtomicReference<RunId?>()
+        val ending = thread { ended.set(deferred.end()) }
+        ending.join(5_000)
+        val returned = !ending.isAlive
+        proceed.countDown()
+        starting.join(5_000)
+
+        assertTrue(returned)
+        assertEquals(RunId(1, 1), ended.get())
+        releases.removeFirst().run()
+        assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
     }
 }

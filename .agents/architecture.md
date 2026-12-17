@@ -275,8 +275,10 @@ Android publishes the service state to Flutter on the service observation EventC
   the transition in flight. The tile collects the state on
   `Dispatchers.Main`, never inline, so its `updateTile` call runs after the lock is left.
 - Both services keep their run in `ManagedRuns`. `end()` (a stop, a revoke, `onDestroy`) ends the run at once,
-  without waiting for a start in flight, and then releases only what that run took: its modules and the tunnel the
-  Core holds. A tunnel opened for a run ended or no longer wanted meanwhile is discarded, never handed to the Core.
+  without waiting for a start in flight, and hands the release of only what that run took, its modules and the
+  tunnel the Core holds, to a background thread: `onRevoke` and `onDestroy` run on the main thread and never wait for
+  libbox to start or close. A tunnel released after a newer run took sing-box over stops only the sing-box it
+  started. A tunnel opened for a run ended or no longer wanted meanwhile is discarded, never handed to the Core.
   Closing Dart's side never ends the run: Android keeps an
   established `VpnService` alive through its own connection, so a binding dropped on exit left a tunnel that was
   reported as running but that neither a stop nor a revoke could reach.

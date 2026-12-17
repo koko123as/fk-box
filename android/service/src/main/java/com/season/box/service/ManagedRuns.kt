@@ -1,7 +1,10 @@
 package com.season.box.service
 
+import com.season.box.common.GlobalState
 import com.season.box.common.RunId
 import com.season.box.service.models.VpnOptions
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 interface RunResources {
@@ -22,7 +25,10 @@ interface Tunnel {
 }
 
 /** [end] invalidates the run at once, never waiting for a start in flight, and releases only what it took. */
-class ManagedRuns(private val resources: RunResources) {
+class ManagedRuns(
+    private val resources: RunResources,
+    private val releases: Executor = RELEASES,
+) {
     private class Run(val id: RunId) {
         var modules = false
         var tunnel: Tunnel? = null
@@ -64,7 +70,10 @@ class ManagedRuns(private val resources: RunResources) {
 
     fun end(): RunId? {
         val run = current.getAndSet(null) ?: return null
-        synchronized(lock) { release(run) }
+        releases.execute {
+            runCatching { synchronized(lock) { release(run) } }
+                .onFailure { GlobalState.log("Unable to release run ${run.id}: $it") }
+        }
         return run.id
     }
 
@@ -82,6 +91,12 @@ class ManagedRuns(private val resources: RunResources) {
                 run.tunnel = null
                 tunnel.detach()
             }
+        }
+    }
+
+    private companion object {
+        val RELEASES: Executor = Executors.newSingleThreadExecutor { task ->
+            Thread(task, "managed-runs").apply { isDaemon = true }
         }
     }
 }
