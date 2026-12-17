@@ -65,7 +65,7 @@ void main() {
 
     test('a service that cannot answer has no run kept', () async {
       messenger.setMockMethodCallHandler(channel, (call) async {
-        throw const PlatformException(code: 'unavailable');
+        throw PlatformException(code: 'unavailable');
       });
 
       expect(await engine.runningConfig(), isNull);
