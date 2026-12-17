@@ -1421,6 +1421,10 @@ class ServiceStateMachineTest {
         assertEquals(RunState.STARTED, machine.runState.value)
     }
 
+    private fun TestScope.wireChannel(host: FakeHost) = ServiceWire().also { wire ->
+        host.channel = ServiceChannel(wire, host.machine, backgroundScope) { _, result -> result.notImplemented() }
+    }
+
     @Test
     fun `syncState applies each snapshot before the handler returns`() = runTest {
         val host = FakeHost(backgroundScope)
@@ -2467,7 +2471,7 @@ class ServiceStateMachineTest {
     fun `a revoke or loss in preparation belongs only to the old run`() = runTest {
         for (lost in listOf(false, true)) for (method in listOf("start", "restore")) {
             val host = FakeHost(backgroundScope)
-            val wire = usageChannel(host)
+            val wire = wireChannel(host)
             host.machine.startAsFlutter().await()
             val old = requireNotNull(host.runtime)
             if (method == "restore") assertEquals(old.startedAtMillis, wire.command("restore", 1).await())
@@ -2533,7 +2537,7 @@ class ServiceStateMachineTest {
         for (fails in listOf(true, false)) {
             val jobs = QueuedMain()
             val host = FakeHost(CoroutineScope(backgroundScope.coroutineContext + jobs))
-            val wire = usageChannel(host)
+            val wire = wireChannel(host)
             val initial = host.machine.startAsFlutter()
             jobs.drain()
             initial.await()
@@ -2561,7 +2565,7 @@ class ServiceStateMachineTest {
     fun `restore claims with the snapshot before dispatch`() = runTest {
         for (running in listOf(false, true)) {
             val host = FakeHost(backgroundScope)
-            val wire = usageChannel(host)
+            val wire = wireChannel(host)
             assertNull(wire.command("restore", 1).await())
             assertFalse(host.machine.isRunRequested)
             if (running) host.machine.startAsFlutter().await()
@@ -2758,7 +2762,7 @@ class ServiceStateMachineTest {
     fun `pause and resume retain only conditional rights until stop or rollback`() = runTest {
         for (end in listOf("stop", "rollback")) for (phase in 0..2) {
             val host = FakeHost(backgroundScope)
-            val wire = usageChannel(host)
+            val wire = wireChannel(host)
             wire.command("claim", 1).await()
             assertEquals(0L, wire.command("pause", 2, 1).await())
             wire.command("start", 1, options = vpnOptions()).await()

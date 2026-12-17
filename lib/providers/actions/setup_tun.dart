@@ -1,8 +1,6 @@
 part of '../action.dart';
 
 mixin _SetupTunAuthorization on _$SetupAction {
-  CoreController get _core;
-
   TunAuthorization get _tun => ref.read(tunAuthorizationStateProvider);
 
   set _tun(TunAuthorization next) =>

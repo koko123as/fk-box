@@ -1,4 +1,3 @@
-import 'dart:collection';
 
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart';
@@ -36,26 +35,6 @@ class _ThrowingGroupsDto extends ProxyGroupsDto {
 
   @override
   List<GroupInfo> get groups => throw const FormatException('bad groups dto');
-}
-
-class _ThrowingDelayMap extends MapBase<String, Map<String, int?>> {
-  const _ThrowingDelayMap();
-
-  @override
-  Map<String, int?>? operator [](Object? key) =>
-      throw StateError('delay map lookup failed');
-
-  @override
-  void operator []=(String key, Map<String, int?> value) {}
-
-  @override
-  void clear() {}
-
-  @override
-  Iterable<String> get keys => const [];
-
-  @override
-  Map<String, int?>? remove(Object? key) => null;
 }
 
 Future<List<Group>?> _build(

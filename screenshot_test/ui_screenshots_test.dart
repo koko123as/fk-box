@@ -86,7 +86,6 @@ Future<void> _loadFonts() async {
 List<Override> _statusOverrides({String country = 'JP'}) => [
   profilesProvider.overrideWithValue(const [_profile]),
   suspendProvider.overrideWithValue(false),
-  rootAccessProvider.overrideWith((_) async => false),
   outboundIpProbeProvider.overrideWithBuild(
     (_, _) => RoutedProbeState({
       routedOutbound: ProbeEntry(

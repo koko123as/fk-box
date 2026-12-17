@@ -1,6 +1,5 @@
 import 'package:mew_box/common/system.dart';
 import 'package:mew_box/core/core.dart';
-import 'package:mew_box/providers/action.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/core.g.dart';

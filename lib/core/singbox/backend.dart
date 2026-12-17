@@ -95,7 +95,6 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   @override
   int get lifecycleRevision => _revision;
 
-  @override
   /// The config sing-box runs, or runs once the app listens.
   SingBoxConfig? get config => _config;
 
