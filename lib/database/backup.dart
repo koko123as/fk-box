@@ -156,19 +156,12 @@ Future<MigrationData> readBackupArchive({
     throw const BackupException(BackupFailure.invalid);
   }
   final configMap = _decodeConfig(await configFile.readAsString());
-  final version = configMap.containsKey('version') ? configMap['version'] : 0;
-  if (version is! int || version < 0) {
+  final version = configMap['version'];
+  if (version is! int || version < 1) {
     throw const BackupException(BackupFailure.invalid);
   }
   if (version > Migration.currentVersion) {
     throw const BackupException(BackupFailure.newerVersion);
-  }
-  if (version == 0) {
-    return migrateLegacyConfig(
-      configMap: configMap,
-      sourcePath: stagingDirPath,
-      targetPath: stagingDirPath,
-    );
   }
   final databaseFile = File(join(stagingDirPath, backupDatabaseName));
   if (!await databaseFile.exists()) {

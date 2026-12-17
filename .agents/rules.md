@@ -120,7 +120,6 @@ These directories are excluded from analysis:
 - `core/**`
 - `services/**`
 - `dist/**`
-- `concord/**`
 - `lib/l10n/**`
 - `lib/**/generated/**`
 - `plugins/**`
@@ -223,8 +222,6 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
   their probes and no reply to them lands; a `delay` event the Core had already sent still can. A Core that cannot be
   reached cancels the whole window, but a call past its guard drops only its own node, since a health-check timeout the
   config declares may outlast the guard.
-- Whether a key MewBox sends takes effect is what `concord -t` reports through `tool/check_sent_config.dart` and what
-  `test/core/sent_config_golden_test.dart` pins, never what a search for the key name suggests.
 
 ### Core Constants
 
@@ -411,10 +408,6 @@ as it needs anywhere else, so this part is about where work runs, not how much o
 
 ## Testing Rules
 
-The Concord workspace is checked by the CI `rust-core` job (see `.agents/commands.md`);
-verify cross-language protocol behavior through the contract test `test/core/api/contract_test.dart` against
-`concord/schema/api.json` and native platform build checks.
-
 Register fallback values for freezed params used with `any()` matchers.
 
 `tool/check_coverage.dart` enforces a total floor passed by CI plus per-group floors declared in `_groupFloors`. Raise a
@@ -429,13 +422,6 @@ Inject a fake `CoreController` in tests with `coreHandlerProvider.overrideWithVa
 `CoreController.scoped` never claims the process-wide singleton, so each `ProviderContainer` stays isolated in a shared
 isolate and any call site that still reaches the global `coreController` fails instead of silently reading another
 test's fake.
-
-No tracked file carries a published third-party module, not even with its author header removed, no tracked file or
-commit message names such a module's author or channel or links a module or script file beyond the official references
-in `tool/hooks/mitm_links.txt`, and MITM sources, tests and fixtures name only reserved hosts (`a.test`, `example.com`,
-or one `test/lint/mitm_fixture_hosts.txt` lists with its reason) and neutral samples written for the test, never a real
-app's ad or tracking endpoint; `test/lint/mitm_fixtures_test.dart` and the commit-msg hook check the names, links and
-hosts.
 
 ### Shared Test Isolate
 
@@ -657,22 +643,12 @@ says so without blocking.
 
 ## Migrations
 
-An upgrade starts from the last release, not from the previous development build. Before writing a legacy reader, a
-data move, or a test for one, check that the state it reads shipped: `git tag --contains <commit>` on the commit that
-introduced it, or `git show <tag>:<path>` for the file as the release had it. A state that only ever existed between
-two releases gets no migration; a development install holding it may lose that setting or fall back to its default.
-
-A release that resets or rewrites settings, instead of reading their old shape, adds a step to `_upgrades` in
-`lib/database/migration.dart` under the next `upgradeVersion`. A step takes and returns the `Config`, runs once on an
-install that already had settings, and never on a new one. Leave `currentVersion` for changes to the stored format:
-backups carry it, and an older app refuses a backup stamped newer than its own, so bumping it for a reset would strand
-backups between devices on different releases.
-
-The database takes one migration step per release. The newest step in `lib/database/database.dart` has not shipped
-while `schemaVersion` at the last release tag is below its number; a schema change then goes into that step, raising
-`schemaVersion` and the step's condition together so a development install runs the step again, instead of adding a
-step of its own. Every operation in it checks the shape it finds, a missing table or column or a column under its old
-name, so it can run again on a database that went through part of it. Its tests start from the released shape.
+MewBox carries no data from older apps or earlier development builds: there are no legacy readers, data moves or
+setting resets. `currentVersion` in `lib/database/migration.dart` stamps the stored format; backups carry it, and an app
+refuses a backup stamped newer than its own. `schemaVersion` in `lib/database/database.dart` stays at 1 until the first
+release ships; until then a schema change edits the tables in place and a development install starts from a fresh
+database. After the first release, each release that changes the schema takes one migration step, tested from the
+released shape.
 
 ## Generated Code
 

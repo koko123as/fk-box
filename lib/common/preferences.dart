@@ -89,16 +89,6 @@ class Preferences {
     await preferences?.setInt('version', version);
   }
 
-  Future<int> getUpgradeVersion() async {
-    final preferences = await _store.value;
-    return preferences?.getInt('upgradeVersion') ?? 0;
-  }
-
-  Future<void> setUpgradeVersion(int version) async {
-    final preferences = await _store.value;
-    await preferences?.setInt('upgradeVersion', version);
-  }
-
   Future<void> saveShareState(SharedState shareState) async {
     final preferences = await _store.value;
     await preferences?.setString('sharedState', json.encode(shareState));
@@ -154,35 +144,6 @@ class Preferences {
         logLevel: LogLevel.warning,
       );
       return null;
-    }
-  }
-
-  Future<Map<String, Object?>?> getClashConfigMap() async {
-    try {
-      final preferences = await _store.value;
-      final clashConfigString = preferences?.getString(clashConfigKey);
-      if (clashConfigString == null) return null;
-      return json.decode(clashConfigString);
-    } catch (e) {
-      commonPrint.log(
-        'getClashConfigMap error ${e.toString()}',
-        logLevel: LogLevel.warning,
-      );
-      return null;
-    }
-  }
-
-  Future<void> clearClashConfig() async {
-    try {
-      final preferences = await _store.value;
-      await preferences?.remove(clashConfigKey);
-      return;
-    } catch (e) {
-      commonPrint.log(
-        'clearClashConfig error ${e.toString()}',
-        logLevel: LogLevel.warning,
-      );
-      return;
     }
   }
 

@@ -347,17 +347,10 @@ void _applyProviders(
       // Two providers may share a URL and differ only by header.
       final url = provider['url'];
       final hasUrl = url is String && url.isNotEmpty;
-      final path = providerFilePath(
+      provider['path'] = providerFilePath(
         type,
         hasUrl ? '$name@$url' : '$section/$name',
       );
-      if (hasUrl) {
-        _migrateLegacyProviderFile(
-          legacyPath: providerFilePath(type, url),
-          newPath: path,
-        );
-      }
-      provider['path'] = path;
     }
   }
 
@@ -564,24 +557,6 @@ List<String> shakeOrphanFiles({
   );
   scanDirectory(Directory(scriptsDirPath), isLiveId(scriptIds));
   return targets;
-}
-
-// Best-effort: a legacy url shared by two providers, or any rename failure,
-// just leaves the file to be re-downloaded under the new path.
-void _migrateLegacyProviderFile({
-  required String legacyPath,
-  required String newPath,
-}) {
-  if (legacyPath == newPath || File(newPath).existsSync()) {
-    return;
-  }
-  try {
-    final legacyFile = File(legacyPath);
-    if (legacyFile.existsSync()) {
-      Directory(dirname(newPath)).createSync(recursive: true);
-      legacyFile.renameSync(newPath);
-    }
-  } catch (_) {}
 }
 
 Future<String> encodeLogsTask(List<Log> data) async {

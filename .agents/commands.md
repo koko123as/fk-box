@@ -306,42 +306,6 @@ test -f local.properties ||
 Always-on VPN entry, system VPN revoke, actual permission UI, and rapid device start/stop still require Android device or
 emulator validation; Kotlin compilation cannot prove those system callbacks.
 
-## Concord Core
-
-Concord is the Rust core in `concord/` (see Concord Core in `architecture.md`). A normal `flutter test`, `flutter run` or
-`tool/package.dart` build compiles it through the setup hook, and Android through the `:core` Gradle module, so `cargo` and
-the toolchain pinned in `concord/rust-toolchain.toml` must be installed.
-
-Work inside it from `concord/`:
-
-```bash
-cargo build --release -p concord-desktop          # target/release/concord
-cargo fmt --check
-cargo clippy --workspace --all-targets -- -D warnings
-CONCORD_REQUIRE_APP_TREE=1 cargo test --workspace
-cargo run -p xtask -- check-layers
-cargo run -p xtask -- schema                      # rewrite concord/schema/, then commit it
-cargo run -p xtask -- schema --check
-cargo deny check
-cargo run -p xtask -- check-size target/release/concord <bytes>   # CORE_MAX_BYTES in the Makefile
-```
-
-`make core-sent-config` (`dart tool/check_sent_config.dart` from the repository root, part of `make core-gate` and CI's
-Core job) loads each `test/fixtures/sent_config/` golden with `concord -t`; see Config Keys Sent To The Core in the
-`core-platform` skill.
-
-`CONCORD_REQUIRE_APP_TREE=1` turns the contract tests that read `lib/` from a skip into a failure when the MewBox tree
-is missing. Tests marked `#[ignore]` need an external peer; `concord/.agents/commands.md` lists the environment variables.
-
-Disk: the workspace has one target directory, `concord/target`, and it grows past 10 GB with debug, release and the
-Android and Windows targets. Never point cargo at another target directory, never keep one per crate or per agent, and
-do not `cargo clean` a tree someone else is building. Release uses fat LTO, so build it only when its size or speed is
-the question. Run `cargo` with `CARGO_INCREMENTAL=0` and without a stale `all_proxy`.
-
-CI runs the `rust-core` job in `build.yaml`, and `concord/.github/workflows/ci.yaml` runs Concord's own gate inside the
-Concord repository, with its own `CORE_MAX_BYTES`. The first checks the public `concord-net/concord` submodule out into
-`concord/` without a token, and `upload` waits for it before publishing a release.
-
 ## Changelog And Release
 
 The changelog is derived from Conventional Commits by `tool/changelog.dart` and written to two committed files:
