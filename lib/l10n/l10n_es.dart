@@ -860,6 +860,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get intranetIP => 'IP de intranet';
 
   @override
+  String get allowLan => 'Permitir LAN';
+
+  @override
   String get view => 'Ver';
 
   @override
@@ -1208,9 +1211,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get releaseMemory => 'Liberar memoria';
-
-  @override
   String get memoryCoreNotRunning => 'El núcleo no se está ejecutando';
 
   @override
@@ -1220,17 +1220,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get memoryEstimateDesc =>
       'Estimado a partir de la memoria residente del proceso; puede diferir de lo que indica el sistema.';
-
-  @override
-  String get memoryReleased => 'Se solicitó liberar memoria';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return 'Se observó una disminución de $size';
-  }
-
-  @override
-  String get releaseMemoryFailed => 'No se pudo liberar la memoria';
 
   @override
   String get dialog => 'Diálogo';
@@ -2679,9 +2668,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get select => 'Seleccionar';
 
   @override
-  String get preferred => 'Preferido';
-
-  @override
   String get method => 'Método';
 
   @override
@@ -2790,6 +2776,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get coreUnavailableTip =>
       'El núcleo no está en marcha. Inténtalo de nuevo cuando haya arrancado.';
+
+  @override
+  String get coreUnsupportedTip => 'El núcleo sing-box no admite esta acción.';
+
+  @override
+  String get modeUnavailableTip =>
+      'El perfil actual no tiene reglas para este modo.';
 
   @override
   String mixedPortReset(Object value, Object port) {

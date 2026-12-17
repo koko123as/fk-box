@@ -852,6 +852,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intranetIP => 'Внутренний IP';
 
   @override
+  String get allowLan => 'Разрешить LAN';
+
+  @override
   String get view => 'Просмотр';
 
   @override
@@ -1198,9 +1201,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get total => 'Всего';
 
   @override
-  String get releaseMemory => 'Освободить память';
-
-  @override
   String get memoryCoreNotRunning => 'Ядро не запущено';
 
   @override
@@ -1210,17 +1210,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get memoryEstimateDesc =>
       'Оценка по резидентной памяти процессов; может отличаться от данных системы.';
-
-  @override
-  String get memoryReleased => 'Запрошено освобождение памяти';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return 'Использование памяти снизилось на $size';
-  }
-
-  @override
-  String get releaseMemoryFailed => 'Не удалось освободить память';
 
   @override
   String get dialog => 'Диалог';
@@ -2637,9 +2626,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get select => 'Выбрать';
 
   @override
-  String get preferred => 'Предпочтительный';
-
-  @override
   String get method => 'Метод';
 
   @override
@@ -2747,6 +2733,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get coreUnavailableTip =>
       'Ядро не запущено. Повторите попытку после его запуска.';
+
+  @override
+  String get coreUnsupportedTip =>
+      'Ядро sing-box не поддерживает это действие.';
+
+  @override
+  String get modeUnavailableTip =>
+      'В текущем профиле нет правил для этого режима.';
 
   @override
   String mixedPortReset(Object value, Object port) {

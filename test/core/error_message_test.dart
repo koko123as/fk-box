@@ -228,7 +228,10 @@ void main() {
       expect(userFacingErrorMessage(noMode, l10n), l10n.modeUnavailableTip);
     }
     expect(
-      userFacingErrorMessage(noMode, lookupAppLocalizations(const Locale('zh'))),
+      userFacingErrorMessage(
+        noMode,
+        lookupAppLocalizations(const Locale('zh')),
+      ),
       '当前配置没有该模式的规则',
     );
   });

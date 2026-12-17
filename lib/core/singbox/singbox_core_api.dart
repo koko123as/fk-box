@@ -281,7 +281,8 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Stream<List<MeshStatus>> watchTailnets() {
     final host = tailnet;
-    if (host == null) return Stream.error(_unsupported('report Tailscale status'));
+    if (host == null)
+      return Stream.error(_unsupported('report Tailscale status'));
     return host.watch().map((statuses) => _tailnets = statuses);
   }
 
@@ -737,7 +738,9 @@ final class SingBoxCoreApi implements CoreApi {
     required int timeout,
     Duration? guard,
   }) async {
-    final route = _probeRoute(proxy) ?? (throw _unsupported('check services through one node'));
+    final route =
+        _probeRoute(proxy) ??
+        (throw _unsupported('check services through one node'));
     return probeServices(
       route,
       names,
@@ -751,14 +754,15 @@ final class SingBoxCoreApi implements CoreApi {
     if (proxy.isNotEmpty && !direct) return null;
     return ProbeRoute(
       fetch: _fetch,
-      proxyPort: direct ? null : running.mixedPort ?? _serviceMixedPort(running),
+      proxyPort: direct
+          ? null
+          : running.mixedPort ?? _serviceMixedPort(running),
       stamp: _stamp,
       chainsOf: direct
           ? null
           : (host) => connectionChainsTo(running.clash.connections, host),
     );
   }
-
 }
 
 /// A stream for what sing-box never reports: it stays open and quiet.

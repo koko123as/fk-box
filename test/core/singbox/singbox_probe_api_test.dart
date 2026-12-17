@@ -159,16 +159,19 @@ void main() {
     expect([for (final f in fetched) f.port], [7891, 7891, 7890, null]);
   });
 
-  test('a profile\'s own proxy inbound wins over the service\'s port', () async {
-    api.serviceProxyPort = () => 7891;
-    api.attach(config());
+  test(
+    'a profile\'s own proxy inbound wins over the service\'s port',
+    () async {
+      api.serviceProxyPort = () => 7891;
+      api.attach(config());
 
-    await api.outboundIp('', const [
-      'https://www.cloudflare.com/cdn-cgi/trace',
-    ], timeout: 3000);
+      await api.outboundIp('', const [
+        'https://www.cloudflare.com/cdn-cgi/trace',
+      ], timeout: 3000);
 
-    expect(fetched.single.port, 2080);
-  });
+      expect(fetched.single.port, 2080);
+    },
+  );
 
   test('the route moves on attach, a pick and a group moving', () async {
     final stamps = <RouteStampDto>[];

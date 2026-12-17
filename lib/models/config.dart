@@ -150,9 +150,7 @@ List<DashboardWidget> dashboardWidgetsFromJson(
   List<dynamic>? dashboardWidgets,
 ) {
   final byName = DashboardWidget.values.asNameMap();
-  final kept = {
-    for (final name in dashboardWidgets ?? const []) ?byName[name],
-  };
+  final kept = {for (final name in dashboardWidgets ?? const []) ?byName[name]};
   if (kept.isEmpty) return platformDefaultDashboardWidgets;
   return {
     if (!kept.contains(DashboardWidget.currentOutbound))

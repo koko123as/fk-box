@@ -860,6 +860,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intranetIP => 'IP du réseau local';
 
   @override
+  String get allowLan => 'Autoriser le LAN';
+
+  @override
   String get view => 'Afficher';
 
   @override
@@ -1208,9 +1211,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get releaseMemory => 'Libérer la mémoire';
-
-  @override
   String get memoryCoreNotRunning => 'Le cœur n’est pas en cours d’exécution';
 
   @override
@@ -1220,17 +1220,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get memoryEstimateDesc =>
       'Estimation d’après la mémoire résidente du processus ; elle peut différer de ce qu’indique le système.';
-
-  @override
-  String get memoryReleased => 'Libération de mémoire demandée';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return 'Baisse de mémoire observée de $size';
-  }
-
-  @override
-  String get releaseMemoryFailed => 'Échec de la libération de la mémoire';
 
   @override
   String get dialog => 'Boîte de dialogue';
@@ -2682,9 +2671,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get select => 'Sélectionner';
 
   @override
-  String get preferred => 'Préféré';
-
-  @override
   String get method => 'Méthode';
 
   @override
@@ -2796,6 +2782,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get coreUnavailableTip =>
       'Le cœur n’est pas en marche. Réessayez une fois qu’il aura démarré.';
+
+  @override
+  String get coreUnsupportedTip =>
+      'Le cœur sing-box ne prend pas en charge cette action.';
+
+  @override
+  String get modeUnavailableTip =>
+      'Le profil actuel n’a pas de règles pour ce mode.';
 
   @override
   String mixedPortReset(Object value, Object port) {

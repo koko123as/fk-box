@@ -1595,63 +1595,62 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets(
-    'detail shares the card cadence without dropping peaks',
-    (tester) async {
-      final container = _containerWith(
-        coreMocks().controller,
-        CoreStatus.connected,
-      );
-      addTearDown(container.dispose);
-      var reads = 0;
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(
-            homeBuilder: _scaffoldBody,
-            child: MediaQuery(
-              data: const MediaQueryData(disableAnimations: true),
-              child: MemoryInfo(
-                coreInProcess: true,
-                memoryReader: () async =>
-                    MemorySnapshot(app: (100 + ++reads) << 20),
-              ),
+  testWidgets('detail shares the card cadence without dropping peaks', (
+    tester,
+  ) async {
+    final container = _containerWith(
+      coreMocks().controller,
+      CoreStatus.connected,
+    );
+    addTearDown(container.dispose);
+    var reads = 0;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          homeBuilder: _scaffoldBody,
+          child: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: MemoryInfo(
+              coreInProcess: true,
+              memoryReader: () async =>
+                  MemorySnapshot(app: (100 + ++reads) << 20),
             ),
           ),
         ),
-      );
+      ),
+    );
+    await tester.pump();
+    // Advance into the 2s phase (t=10s) so sheet open/close stays within one beat.
+    for (var i = 1; i <= 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
       await tester.pump();
-      // Advance into the 2s phase (t=10s) so sheet open/close stays within one beat.
-      for (var i = 1; i <= 10; i++) {
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pump();
-      }
-      expect(reads, 11);
-      final due = tester.binding.clock.now().add(const Duration(seconds: 2));
-      await tester.tap(find.byType(MemoryInfo));
-      await tester.pumpAndSettle();
-      expect(reads, 12);
-      Finder inSheet(String label) => find.descendant(
-        of: find.byType(MemoryDetailSheet),
-        matching: find.text(label),
-      );
-      expect(inSheet('10s ago'), findsOneWidget);
-      await tester.pump(due.difference(tester.binding.clock.now()));
-      await tester.pump();
-      expect(reads, 13);
-      expect(inSheet('113'), findsOneWidget);
-      expect(inSheet('12s ago'), findsOneWidget);
-      Navigator.of(tester.element(find.byType(MemoryDetailSheet))).pop();
-      await tester.pumpAndSettle();
-      expect(find.byType(MemoryDetailSheet), findsNothing);
-      expect(_graphRange('12s ago'), findsOneWidget);
-      final returned = reads;
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pump();
-      expect(reads, returned + 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+    }
+    expect(reads, 11);
+    final due = tester.binding.clock.now().add(const Duration(seconds: 2));
+    await tester.tap(find.byType(MemoryInfo));
+    await tester.pumpAndSettle();
+    expect(reads, 12);
+    Finder inSheet(String label) => find.descendant(
+      of: find.byType(MemoryDetailSheet),
+      matching: find.text(label),
+    );
+    expect(inSheet('10s ago'), findsOneWidget);
+    await tester.pump(due.difference(tester.binding.clock.now()));
+    await tester.pump();
+    expect(reads, 13);
+    expect(inSheet('113'), findsOneWidget);
+    expect(inSheet('12s ago'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(MemoryDetailSheet))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(MemoryDetailSheet), findsNothing);
+    expect(_graphRange('12s ago'), findsOneWidget);
+    final returned = reads;
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(reads, returned + 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('accessible legend readings keep the unit on the same line', (
     tester,

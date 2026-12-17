@@ -40,6 +40,7 @@ _PatchClashConfig _$PatchClashConfigFromJson(Map<String, dynamic> json) =>
       mixedPort: json['mixed-port'] == null
           ? defaultMixedPort
           : _mixedPortFromJson(json['mixed-port']),
+      allowLan: json['allow-lan'] as bool? ?? false,
       mode: $enumDecodeNullable(_$ModeEnumMap, json['mode']) ?? Mode.rule,
       logLevel:
           $enumDecodeNullable(_$LogLevelEnumMap, json['log-level']) ??
@@ -57,6 +58,7 @@ _PatchClashConfig _$PatchClashConfigFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PatchClashConfigToJson(_PatchClashConfig instance) =>
     <String, dynamic>{
       'mixed-port': instance.mixedPort,
+      'allow-lan': instance.allowLan,
       'mode': _$ModeEnumMap[instance.mode]!,
       'log-level': _$LogLevelEnumMap[instance.logLevel]!,
       'tun': instance.tun,

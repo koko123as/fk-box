@@ -1683,6 +1683,12 @@ abstract class AppLocalizations {
   /// **'Intranet IP'**
   String get intranetIP;
 
+  /// No description provided for @allowLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow LAN'**
+  String get allowLan;
+
   /// No description provided for @view.
   ///
   /// In en, this message translates to:
@@ -2355,12 +2361,6 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get total;
 
-  /// No description provided for @releaseMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'Release memory'**
-  String get releaseMemory;
-
   /// No description provided for @memoryCoreNotRunning.
   ///
   /// In en, this message translates to:
@@ -2378,24 +2378,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimated from process resident memory; it may differ from what the system reports.'**
   String get memoryEstimateDesc;
-
-  /// No description provided for @memoryReleased.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory release requested'**
-  String get memoryReleased;
-
-  /// No description provided for @memoryReleasedSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Observed memory decrease of {size}'**
-  String memoryReleasedSize(Object size);
-
-  /// No description provided for @releaseMemoryFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to release memory'**
-  String get releaseMemoryFailed;
 
   /// No description provided for @dialog.
   ///
@@ -4833,12 +4815,6 @@ abstract class AppLocalizations {
   /// **'Select'**
   String get select;
 
-  /// No description provided for @preferred.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferred'**
-  String get preferred;
-
   /// No description provided for @method.
   ///
   /// In en, this message translates to:
@@ -5036,6 +5012,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The core is not running. Try again once it has started.'**
   String get coreUnavailableTip;
+
+  /// No description provided for @coreUnsupportedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The sing-box core does not support this.'**
+  String get coreUnsupportedTip;
+
+  /// No description provided for @modeUnavailableTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The current profile has no rules for this mode.'**
+  String get modeUnavailableTip;
 
   /// No description provided for @mixedPortReset.
   ///

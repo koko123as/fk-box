@@ -215,7 +215,9 @@ void main() {
         ['outboundModeV2', 'trafficUsage', 'tunButton', 'runTime'],
       ]) {
         expect(
-          AppSettingProps.fromJson({'dashboardWidgets': saved}).dashboardWidgets,
+          AppSettingProps.fromJson({
+            'dashboardWidgets': saved,
+          }).dashboardWidgets,
           platformDefaultDashboardWidgets,
         );
       }

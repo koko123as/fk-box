@@ -248,7 +248,7 @@ Map<String, dynamic> _$TrafficToJson(_Traffic instance) => <String, dynamic>{
 };
 
 _Group _$GroupFromJson(Map<String, dynamic> json) => _Group(
-  type: GroupType.parse(json['type'] as String),
+  type: GroupType.fromJson(json['type'] as String),
   all:
       (json['all'] as List<dynamic>?)
           ?.map((e) => Proxy.fromJson(e as Map<String, dynamic>))

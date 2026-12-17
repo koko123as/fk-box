@@ -851,6 +851,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intranetIP => 'Intranet IP';
 
   @override
+  String get allowLan => 'Allow LAN';
+
+  @override
   String get view => 'View';
 
   @override
@@ -1197,9 +1200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get releaseMemory => 'Release memory';
-
-  @override
   String get memoryCoreNotRunning => 'Core is not running';
 
   @override
@@ -1208,17 +1208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memoryEstimateDesc =>
       'Estimated from process resident memory; it may differ from what the system reports.';
-
-  @override
-  String get memoryReleased => 'Memory release requested';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return 'Observed memory decrease of $size';
-  }
-
-  @override
-  String get releaseMemoryFailed => 'Failed to release memory';
 
   @override
   String get dialog => 'Dialog';
@@ -2661,9 +2650,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get select => 'Select';
 
   @override
-  String get preferred => 'Preferred';
-
-  @override
   String get method => 'Method';
 
   @override
@@ -2770,6 +2756,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coreUnavailableTip =>
       'The core is not running. Try again once it has started.';
+
+  @override
+  String get coreUnsupportedTip => 'The sing-box core does not support this.';
+
+  @override
+  String get modeUnavailableTip =>
+      'The current profile has no rules for this mode.';
 
   @override
   String mixedPortReset(Object value, Object port) {

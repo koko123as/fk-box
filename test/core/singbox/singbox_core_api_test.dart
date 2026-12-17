@@ -76,8 +76,7 @@ final class _Host implements SingBoxEngineHost {
   Future<void> applyProfile(String? profilePath) async => onApply();
 
   @override
-  Future<List<IssueInfo>> validateProfile(String profilePath) async =>
-      const [];
+  Future<List<IssueInfo>> validateProfile(String profilePath) async => const [];
 
   @override
   Future<void> reinject() async => reinjected++;
@@ -304,27 +303,29 @@ void main() {
       for (final r in server.requests)
         if (r.path.endsWith('/delay')) r.query,
     ];
-    expect([for (final q in tests) q['timeout']], [
-      '1',
-      '$singBoxMaxDelayTimeout',
-      '5000',
-    ]);
+    expect(
+      [for (final q in tests) q['timeout']],
+      ['1', '$singBoxMaxDelayTimeout', '5000'],
+    );
     expect(tests.last['url'], singBoxDefaultTestUrl);
   });
 
-  test('a plain http URL is tested over https and kept under its own key', () async {
-    api.attach(config());
-    server.json('GET', '/proxies/hk/delay', {'delay': 42});
+  test(
+    'a plain http URL is tested over https and kept under its own key',
+    () async {
+      api.attach(config());
+      server.json('GET', '/proxies/hk/delay', {'delay': 42});
 
-    final result = await api.testDelay('hk', url: 'http://cp.example');
+      final result = await api.testDelay('hk', url: 'http://cp.example');
 
-    expect(result.value, 42);
-    expect(result.url, 'http://cp.example');
-    expect(
-      server.sent('GET', '/proxies/hk/delay').single.query['url'],
-      singBoxDefaultTestUrl,
-    );
-  });
+      expect(result.value, 42);
+      expect(result.url, 'http://cp.example');
+      expect(
+        server.sent('GET', '/proxies/hk/delay').single.query['url'],
+        singBoxDefaultTestUrl,
+      );
+    },
+  );
 
   test('a group delay test reads each member', () async {
     api.attach(config());
@@ -578,14 +579,17 @@ void main() {
       expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Global'});
     });
 
-    test('Rule, which sing-box adds as its default, is switched back to', () async {
-      mode = 'Global';
-      api.attach(config(modes: const ['Rule', 'Global', 'Direct']));
-      await api.general();
+    test(
+      'Rule, which sing-box adds as its default, is switched back to',
+      () async {
+        mode = 'Global';
+        api.attach(config(modes: const ['Rule', 'Global', 'Direct']));
+        await api.general();
 
-      expect(await api.patchConfig(const ConfigPatch(mode: 'rule')), 1);
-      expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Rule'});
-    });
+        expect(await api.patchConfig(const ConfigPatch(mode: 'rule')), 1);
+        expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Rule'});
+      },
+    );
 
     test('a mode asked for while sing-box is stopped waits for the next '
         'run', () async {

@@ -829,6 +829,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get intranetIP => 'イントラネットIP';
 
   @override
+  String get allowLan => 'LANプロキシ';
+
+  @override
   String get view => '表示';
 
   @override
@@ -1172,9 +1175,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get total => '合計';
 
   @override
-  String get releaseMemory => 'メモリを解放';
-
-  @override
   String get memoryCoreNotRunning => 'コアは実行されていません';
 
   @override
@@ -1182,17 +1182,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryEstimateDesc => 'プロセスの常駐メモリからの推定値で、システムの表示とは異なる場合があります。';
-
-  @override
-  String get memoryReleased => 'メモリ解放を要求しました';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return 'メモリ使用量が $size 減少しました';
-  }
-
-  @override
-  String get releaseMemoryFailed => 'メモリの解放に失敗しました';
 
   @override
   String get dialog => 'ダイアログ';
@@ -2532,9 +2521,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get select => '選択';
 
   @override
-  String get preferred => '優先';
-
-  @override
   String get method => 'メソッド';
 
   @override
@@ -2635,6 +2621,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get coreUnavailableTip => 'コアが動いていません。起動してからもう一度お試しください。';
+
+  @override
+  String get coreUnsupportedTip => 'sing-box コアはこの操作に対応していません。';
+
+  @override
+  String get modeUnavailableTip => '現在のプロファイルにはこのモードのルールがありません。';
 
   @override
   String mixedPortReset(Object value, Object port) {

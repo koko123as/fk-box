@@ -172,8 +172,7 @@ void main() {
           clashApiSecret: 's',
           cacheFilePath: 'cache.db',
           elevatedCacheFilePath: 'cache-elevated.db',
-          localInbounds: () =>
-              (tun: tun, mixedPort: port, allowLan: allowLan),
+          localInbounds: () => (tun: tun, mixedPort: port, allowLan: allowLan),
         ),
       );
 

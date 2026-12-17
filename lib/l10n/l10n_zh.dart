@@ -826,6 +826,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get intranetIP => '内网 IP';
 
   @override
+  String get allowLan => '局域网代理';
+
+  @override
   String get view => '查看';
 
   @override
@@ -1168,9 +1171,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get total => '总计';
 
   @override
-  String get releaseMemory => '释放内存';
-
-  @override
   String get memoryCoreNotRunning => '内核未运行';
 
   @override
@@ -1178,17 +1178,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get memoryEstimateDesc => '基于进程常驻内存估算，可能与系统显示的数值不同。';
-
-  @override
-  String get memoryReleased => '已请求释放内存';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return '观测到的内存下降为 $size';
-  }
-
-  @override
-  String get releaseMemoryFailed => '释放内存失败';
 
   @override
   String get dialog => '对话框';
@@ -2517,9 +2506,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get select => '选中';
 
   @override
-  String get preferred => '首选';
-
-  @override
   String get method => '方法';
 
   @override
@@ -2619,6 +2605,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coreUnavailableTip => '核心未运行，请在核心启动后重试';
+
+  @override
+  String get coreUnsupportedTip => 'sing-box 核心不支持此操作';
+
+  @override
+  String get modeUnavailableTip => '当前配置没有该模式的规则';
 
   @override
   String mixedPortReset(Object value, Object port) {
