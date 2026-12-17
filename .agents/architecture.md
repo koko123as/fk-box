@@ -24,9 +24,17 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
   while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
-  Tailscale, outbound IP and service checks or rule set dumps, throws a
-  `CoreMethodException` with code `unsupported`; streams sing-box never reports (DNS queries, route counters, core
-  events) stay open and quiet.
+  Tailscale or rule set dumps, throws a `CoreMethodException` with code `unsupported`; streams sing-box never reports
+  (DNS queries, core events) stay open and quiet.
+- `probe.dart` runs the outbound IP and service checks in Dart: a plain GET through the config's first mixed inbound
+  (`HttpClient` proxied to `127.0.0.1:<listen_port>`), or out of the device's own route (the TUN while it runs) when
+  the config has none, and DIRECT always goes straight out. The outbound IP lookup asks `ipInfoSources` in order, each
+  with at most half the timeout while another remains, and takes the first 200 whose body `acceptIpInfoBody` parses;
+  it answers `timeout` only when every source timed out. A service is reachable on any HTTP answer except 403/451
+  (`blocked`) and 5xx (`unavailable`); a `cdn-cgi/trace` page also gives the region and address, and ChatGPT seen from
+  a region OpenAI does not serve is `unsupported-region`. No other region scraping. The chain comes from the newest
+  `/connections` entry to the host, read while the request is still open. sing-box cannot pin one request to a node,
+  so a pinned node (anything but the routed lookup or `DIRECT`) answers `unsupported`.
 - `clash_mapping.dart` turns Clash API answers into app models: selectors are select groups, urltest outbounds url-test
   groups, sing-box's `GLOBAL` stand-in is no outbound, and `ConnectionIds` gives sing-box's connection UUIDs the int ids
   the app keys connections by.
@@ -405,8 +413,9 @@ force or is being asked again. The mechanism has three parts.
   outlives (a config apply, a start or a stop, a network change), and a route version, a move that may send a host to
   another exit (a pick changing, a mode switch), each with `running`, whether the Core was up as of the last reset.
   Every probe answer carries the counters it started under. sing-box's Clash API reports no such counters, so
-  `SingBoxCoreApi.watchRoute` stays open and quiet, and its outbound IP and service checks answer `unsupported`; the
-  host-side epoch and `markPicked` below are what move the cache.
+  `SingBoxCoreApi.watchRoute` keeps its own: attach and detach move the epoch; a pick, a mode switch, a config apply,
+  or a selector or urltest group moving on its own (`GET /proxies` read every `proxyPollInterval`) moves the version.
+  The probe cache's settle and throttle debounce those moves.
 - `routeTrackerProvider` in `lib/providers/route_state.dart` merges that with the host's side: a host epoch that a
   connectivity event moves, and `synced`, which is false until `route.watch` has returned a snapshot and again after
   a Core disconnect. `proxied`, which decides whether the routed target is asked through the rules or pinned to

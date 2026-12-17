@@ -4,20 +4,16 @@ import 'dart:io';
 
 import 'package:mew_box/core/api/dto.dart';
 
-/// What one probe request got back.
 final class ProbeResponse {
   final int status;
   final String body;
 
-  /// Milliseconds until the response headers arrived.
   final int delay;
 
   const ProbeResponse(this.status, this.body, {this.delay = 0});
 }
 
-/// A GET of [url] through the mixed inbound on [proxyPort], or out of the
-/// device's own route when it is null. [whileOpen] runs once the headers are
-/// in and before the connection closes, so sing-box still lists it.
+/// [whileOpen] runs before the connection closes, so sing-box still lists it.
 typedef ProbeFetch =
     Future<ProbeResponse> Function(
       Uri url, {
@@ -91,10 +87,8 @@ const serviceProbeUrls = {
   'cloudflare': 'https://www.cloudflare.com/cdn-cgi/trace',
 };
 
-/// Regions OpenAI does not serve, read off the ChatGPT trace page.
 const _openAiBlockedRegions = {'CN', 'HK', 'MO', 'RU', 'IR', 'KP', 'SY', 'CU'};
 
-/// The `key=value` lines of a Cloudflare trace page.
 Map<String, String> traceFieldsOf(String body) => {
   for (final line in const LineSplitter().convert(body))
     if (line.indexOf('=') case final at when at > 0)
@@ -119,7 +113,6 @@ ServiceVerdict serviceVerdictOf(String name, ProbeResponse response) {
   return (status: status, region: region, ip: ip);
 }
 
-/// The status for a request that got no HTTP answer.
 String serviceFailureOf(Object error) => switch (error) {
   TimeoutException() => 'timeout',
   SocketException(:final message) when message.contains('timed out') =>
@@ -127,10 +120,8 @@ String serviceFailureOf(Object error) => switch (error) {
   _ => 'failed',
 };
 
-/// The outbound chain sing-box took to [host], newest connection first.
 typedef ProbeChains = Future<List<String>> Function(String host);
 
-/// Where a probe run sends its requests and what it stamps on its answers.
 final class ProbeRoute {
   final ProbeFetch fetch;
   final int? proxyPort;
@@ -164,9 +155,8 @@ final class ProbeRoute {
 
 bool _anyBody(String url, String body) => body.trim().isNotEmpty;
 
-/// Asks [urls] in order, each with what is left of [timeout] (at most half of
-/// it while another source remains), and answers with the first 200 whose body
-/// [accept] reads. With none, the error says whether they all timed out.
+/// The first 200 whose body [accept] reads, each source getting at most half
+/// of [timeout] while another remains.
 Future<OutboundIp> probeOutboundIp(
   ProbeRoute route,
   List<String> urls, {
@@ -207,8 +197,7 @@ Future<OutboundIp> probeOutboundIp(
   );
 }
 
-/// Checks each of [names] at once; an empty list checks every service in
-/// [serviceProbeUrls] and an unknown name answers failed.
+/// An empty [names] checks every service in [serviceProbeUrls].
 Future<List<ServiceItem>> probeServices(
   ProbeRoute route,
   List<String> names, {
@@ -255,14 +244,12 @@ Future<ServiceItem> _probeService(
   }
 }
 
-/// What sing-box lists for the selectors and groups: which member each picks.
 String routeKeyOf(Map<String, JsonMap> proxies) => [
   for (final MapEntry(key: name, value: proxy) in proxies.entries)
     if (proxy['now'] case final String now) '$name=$now',
 ].join('\u0000');
 
-/// The chain of the newest connection to [host]; empty when sing-box lists
-/// none or does not answer in time.
+/// The chain of the newest connection to [host], or none.
 Future<List<String>> connectionChainsTo(
   Future<JsonMap> Function() connections,
   String host,

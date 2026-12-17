@@ -392,6 +392,31 @@ void main() {
     expect(find.text('All available'), findsNothing);
   });
 
+  testWidgets('Telegram and Cloudflare show a refusal and an outage', (
+    tester,
+  ) async {
+    answer(
+      (params) => [
+        for (final name in params.names)
+          _item(
+            name,
+            name == 'telegram'
+                ? ServiceProbeStatus.blocked
+                : ServiceProbeStatus.unavailable,
+          ),
+      ],
+    );
+    await tester.pumpWidget(
+      app(settings: only([ServiceTarget.telegram, ServiceTarget.cloudflare])),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tile(ServiceTarget.telegram), findsOneWidget);
+    expect(tile(ServiceTarget.cloudflare), findsOneWidget);
+    expect(find.text('All available'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('checks the shown service directly while the proxy is off', (
     tester,
   ) async {
@@ -1253,7 +1278,7 @@ void main() {
             name,
             params.proxyName == directOutbound
                 ? ServiceProbeStatus.available
-                : ServiceProbeStatus.timeout,
+                : ServiceProbeStatus.unavailable,
           ),
       ],
     );

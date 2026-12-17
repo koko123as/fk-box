@@ -168,7 +168,6 @@ final class SingBoxCoreApi implements CoreApi {
     _routeMoved.add(null);
   }
 
-  /// A pick, a mode switch or a reload: what the rules send where may differ.
   void _moveRoute() {
     _routeVersion++;
     _routeKey = null;
@@ -633,9 +632,8 @@ final class SingBoxCoreApi implements CoreApi {
 
   Future<String> version() => _clash.version();
 
-  /// The counters now, then again on each move: an attach or detach moves the
-  /// epoch; a pick, mode switch, reload, or a group moving on its own (read
-  /// every [proxyPollInterval]) moves the version.
+  /// Attach and detach move the epoch; a pick, mode switch, reload or a group
+  /// moving on its own moves the version.
   @override
   Stream<RouteStampDto> watchRoute() {
     late final StreamController<RouteStampDto> controller;
@@ -683,10 +681,8 @@ final class SingBoxCoreApi implements CoreApi {
     bool state = false,
   }) => _silent();
 
-  /// Through the config's mixed inbound when it has one, else out of the
-  /// device's own route (the TUN, while it runs). sing-box cannot pin one
-  /// request to a node, so a node other than the routed lookup (an empty
-  /// [proxy]) or DIRECT fails.
+  /// sing-box cannot pin one request to a node: only the routed lookup (an
+  /// empty [proxy]) and DIRECT are answered.
   @override
   Future<OutboundIp> outboundIp(
     String proxy,
