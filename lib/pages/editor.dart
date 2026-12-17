@@ -112,7 +112,7 @@ class EditorPage extends ConsumerStatefulWidget {
     this.confirmSave,
     this.onPop,
     this.readOnly,
-    this.language = Language.yaml,
+    this.language = Language.json,
   }) : assert(content == null || load == null);
 
   @override

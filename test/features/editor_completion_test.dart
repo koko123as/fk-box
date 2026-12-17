@@ -35,7 +35,7 @@ String? _inserted(CodeForgeCompletion? completion, String label) => completion!
     ?.body;
 
 void main() {
-  test('YAML and the other document languages get no completion', () {
+  test('JSON and the other document languages get no completion', () {
     for (final language in Language.values) {
       if (language == Language.javaScript) continue;
       expect(editorCompletionSource(language), isNull);
