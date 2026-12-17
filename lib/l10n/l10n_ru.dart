@@ -264,9 +264,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get runtimeConfig => 'Конфигурация выполнения';
 
   @override
-  String get allowLan => 'Разрешить LAN';
-
-  @override
   String get tun => 'TUN';
 
   @override
@@ -588,13 +585,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get password => 'Пароль';
 
   @override
-  String get authentication => 'Аутентификация';
-
-  @override
-  String get authenticationSystemProxyDesc =>
-      'Пока включена аутентификация, системный прокси не применяется.';
-
-  @override
   String get checkUpdate => 'Проверить обновления';
 
   @override
@@ -619,25 +609,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allowBypass => 'Разрешить приложениям обходить VPN';
 
   @override
-  String get externalController => 'Внешний контроллер';
-
-  @override
-  String get externalControllerDesc => 'Внешний контроллер слушает порт 9090.';
-
-  @override
-  String get externalControllerSecret => 'Секрет внешнего контроллера';
-
-  @override
-  String get externalControllerCors => 'Разрешить кросс-доменный доступ';
-
-  @override
-  String get externalControllerCorsDesc =>
-      'Веб-панели смогут подключаться с других сайтов.';
-
-  @override
-  String get ipv6Desc => 'Трафик IPv6 принимается, только когда IPv6 включён.';
-
-  @override
   String get app => 'Приложение';
 
   @override
@@ -651,12 +622,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get userAgent => 'User-Agent';
-
-  @override
-  String get unifiedDelay => 'Единая задержка';
-
-  @override
-  String get tcpConcurrent => 'Параллельный TCP';
 
   @override
   String get requests => 'Запросы';
@@ -710,9 +675,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recentRequests => 'Последние запросы';
-
-  @override
-  String get alwaysFindProcess => 'Всегда искать процесс';
 
   @override
   String get init => 'Инициализация';
@@ -1033,9 +995,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filledIcons => 'Заполненные значки';
 
   @override
-  String get keepAliveIntervalDesc => 'Интервал TCP keep-alive';
-
-  @override
   String get entries => ' записей';
 
   @override
@@ -1115,9 +1074,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get providers => 'Внешние ресурсы';
 
   @override
-  String get proxyProviders => 'Провайдеры прокси';
-
-  @override
   String get ruleProviders => 'Провайдеры правил';
 
   @override
@@ -1133,70 +1089,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get server => 'Сервер';
 
   @override
-  String get ntpInterval => 'Интервал синхронизации (минуты)';
-
-  @override
-  String get dialerProxy => 'Прокси для подключения';
-
-  @override
-  String get writeToSystem => 'Записывать в систему';
-
-  @override
-  String get writeToSystemDesc =>
-      '«Записывать в систему» не действует на Android.';
-
-  @override
   String get sniffer => 'Сниффер';
 
   @override
-  String get overrideDestination => 'Подменять адрес назначения';
-
-  @override
-  String get forceDnsMapping => 'Принудительно для DNS-сопоставлений';
-
-  @override
-  String get parsePureIp => 'Разбирать чистые IP';
-
-  @override
-  String get forceDomain => 'Принудительные домены';
-
-  @override
-  String get forceDomainDesc =>
-      'Принудительные домены тоже анализируются; остальные соединения с доменом не затрагиваются.';
-
-  @override
-  String get skipDomain => 'Пропускаемые домены';
-
-  @override
-  String get skipSrcAddress => 'Пропускаемые адреса источника';
-
-  @override
-  String get skipDstAddress => 'Пропускаемые адреса назначения';
-
-  @override
-  String get sniffProtocols => 'Протоколы';
-
-  @override
   String get ports => 'Порты';
-
-  @override
-  String get overrideEntries => 'Переопределяемые параметры';
-
-  @override
-  String get addOverrideEntry => 'Добавить параметр';
-
-  @override
-  String get settingEntries => 'параметры';
-
-  @override
-  String get addSettingEntry => 'Добавить параметр';
-
-  @override
-  String get profileSettingsDesc =>
-      'Действует только для этого профиля; не добавленные параметры используют значения по умолчанию.';
-
-  @override
-  String get healthCheck => 'Проверка состояния';
 
   @override
   String get discardChanges => 'Отменить изменения?';
@@ -1208,34 +1104,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get status => 'Статус';
 
   @override
-  String get respectRules => 'Соблюдать правила';
-
-  @override
   String get dnsMode => 'Режим DNS';
 
   @override
-  String get useHosts => 'Использовать hosts';
-
-  @override
-  String get useSystemHosts => 'Использовать системный hosts';
-
-  @override
-  String get fallbackFilter => 'Фильтр fallback';
-
-  @override
   String get domain => 'Домен';
-
-  @override
-  String get listenRoutingMark => 'Метка маршрутизации';
-
-  @override
-  String get ipv6Timeout => 'Тайм-аут IPv6 (мс)';
-
-  @override
-  String get cacheAlgorithm => 'Алгоритм кэша';
-
-  @override
-  String get cacheMaxSize => 'Размер кэша';
 
   @override
   String get reset => 'Сброс';
@@ -1374,18 +1246,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get routeAddress => 'Адреса маршрутов';
 
   @override
-  String get interfaceNameMode => 'Исходящий интерфейс';
-
-  @override
-  String get interfaceNameModeClear => 'Очистить';
-
-  @override
-  String get interfaceNameModeFollow => 'Как в конфигурации';
-
-  @override
-  String get interfaceNameModeCustom => 'Вручную';
-
-  @override
   String get interfaceName => 'Имя интерфейса';
 
   @override
@@ -1486,15 +1346,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get content => 'Содержимое';
-
-  @override
-  String get ruleTarget => 'Цель правила';
-
-  @override
-  String get customExit => 'Свой выход';
-
-  @override
-  String get noResolve => 'Не разрешать IP';
 
   @override
   String get saveChanges => 'Сохранить изменения?';
@@ -1642,11 +1493,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String numberRangeTip(Object label, Object min, Object max) {
-    return 'Значение «$label» должно быть от $min до $max';
-  }
-
-  @override
   String get interval => 'Интервал';
 
   @override
@@ -1731,9 +1577,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get portConflictTip => 'Введите другой порт';
-
-  @override
   String get import => 'Импорт';
 
   @override
@@ -1803,12 +1646,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coreStatus => 'Статус ядра';
-
-  @override
-  String get appendSystemDns => 'Добавлять системный DNS';
-
-  @override
-  String get addedRules => 'Добавленные правила';
 
   @override
   String get extendScript => 'Скрипт расширения';
@@ -2067,12 +1904,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get optional => 'Необязательно';
 
   @override
-  String get maxFailedTimes => 'Макс. число неудач';
-
-  @override
-  String get excludeFilter => 'Фильтр исключения';
-
-  @override
   String get expectedStatus => 'Ожидаемый статус';
 
   @override
@@ -2106,12 +1937,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Smart App Control в Windows заблокировал неподписанный MewBoxCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите MewBox. Повторно включить Smart App Control без переустановки Windows нельзя.';
 
   @override
-  String get disableUDP => 'Отключить UDP';
-
-  @override
-  String get ruleSet => 'Набор правил';
-
-  @override
   String get basicInfo => 'Основная информация';
 
   @override
@@ -2130,19 +1955,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delayFailed => 'Сбой';
 
   @override
-  String get invalidCidrContent =>
-      'Введите диапазон IP в формате CIDR, например 192.168.0.0/16';
-
-  @override
-  String get invalidPortRangeContent =>
-      'Введите порт или диапазон, например 443 или 8000-9000';
-
-  @override
   String get invalidHostContent => 'Введите домен или IP-адрес';
-
-  @override
-  String get invalidListenContent =>
-      'Введите адрес и порт, например 0.0.0.0:1053';
 
   @override
   String get locationPermissionRequired => 'Требуется разрешение на геолокацию';
@@ -2232,29 +2045,6 @@ class AppLocalizationsRu extends AppLocalizations {
       many: '$count секунд',
       few: '$count секунды',
       one: '$count секунда',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String proxiesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$label прокси',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String rulesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$label правила',
-      many: '$label правил',
-      few: '$label правила',
-      one: '$label правило',
     );
     return '$_temp0';
   }
@@ -2506,10 +2296,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get no => 'Нет';
 
   @override
-  String get nonTextProviderFile =>
-      'Этот внешний ресурс не является текстовым файлом';
-
-  @override
   String get shareLinksInvalid => 'Не удалось прочитать прокси из ссылок';
 
   @override
@@ -2529,15 +2315,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyFallback => 'Резерв для пустой группы';
 
   @override
-  String get defaultSelected => 'Выбор по умолчанию';
-
-  @override
   String get nodes => 'Узлы';
-
-  @override
-  String dialerProxyLoopStopped(Object name) {
-    return 'Подключение через $name ведёт обратно к прокси, который его использует, поэтому соединение остановлено';
-  }
 
   @override
   String get fontSize => 'Размер';
@@ -2586,26 +2364,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get outbound => 'Исходящие';
 
   @override
-  String get strictRoute => 'Строгая маршрутизация';
-
-  @override
   String get congestionController => 'Управление перегрузкой TCP';
 
   @override
-  String get routeExcludeAddress => 'Исключённые адреса маршрутов';
-
-  @override
-  String get keepAliveIdle => 'Простой TCP keep-alive';
-
-  @override
-  String get disableKeepAlive => 'Отключить TCP keep-alive';
-
-  @override
   String get routingMark => 'Метка маршрутизации';
-
-  @override
-  String get strictRouteDesc =>
-      'При выключенном IPv6 строгая маршрутизация блокирует IPv6-соединения этого устройства.';
 
   @override
   String get initFailed => 'Не удалось запустить';
@@ -2630,60 +2392,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get bypassPrivateRoute => 'Обходить частные адреса';
-
-  @override
-  String get disableIcmpForwarding => 'Отключить пересылку ICMP';
-
-  @override
-  String get disableIcmpForwardingDesc =>
-      'При отключённой пересылке ICMP ping больше не показывает реальную задержку.';
-
-  @override
-  String get excludeInterface => 'Исключённые интерфейсы';
-
-  @override
-  String get includeInterface => 'Включённые интерфейсы';
-
-  @override
-  String get includeInterfaceDesc =>
-      'После этого исключённые интерфейсы больше не действуют.';
-
-  @override
-  String get includeUid => 'Включённые ID пользователей';
-
-  @override
-  String get excludeUid => 'Исключённые ID пользователей';
-
-  @override
-  String get excludeSrcPort => 'Исключённые исходные порты';
-
-  @override
-  String get excludeDstPort => 'Исключённые порты назначения';
-
-  @override
-  String get udpTimeout => 'Тайм-аут UDP';
-
-  @override
-  String get udpTimeoutDesc => 'Тайм-аут UDP задаётся в секундах.';
-
-  @override
-  String get dnsHijackDesc =>
-      'Без этого параметра TUN перехватывает все DNS-запросы на порт 53 (any:53).';
-
-  @override
-  String get tunOverrideDesc =>
-      'Добавленные параметры переопределяют все профили; собственные параметры пользовательского профиля важнее.';
-
-  @override
-  String get generalOverrideDesc =>
-      'Добавленные параметры заменяют настройки всех профилей.';
-
-  @override
-  String get profileTunSettingsDesc =>
-      'Только для этого профиля; важнее переопределений TUN в настройках сети.';
-
-  @override
   String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2701,12 +2409,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clientPrivateKey => 'Закрытый ключ клиента';
-
-  @override
-  String get additionalPrefix => 'Префикс имени';
-
-  @override
-  String get additionalSuffix => 'Суффикс имени';
 
   @override
   String get skipCertVerify => 'Пропускать проверку сертификата';
@@ -2880,12 +2582,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quicVersions => 'Версии QUIC';
-
-  @override
-  String get forwarding => 'Переадресация';
-
-  @override
-  String get subRule => 'Подправило';
 
   @override
   String get keyDirection => 'Направление ключа';
@@ -3492,10 +3188,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get meshExitNodeNote =>
       'Выходной узел используется только для трафика, который правила или группы направляют в TAILSCALE.';
-
-  @override
-  String get meshSubnetBypassNote =>
-      'Пока частные адреса идут в обход, маршруты в 10.0.0.0/8 и 192.168.0.0/16 не проходят через MewBox.';
 
   @override
   String get deviceName => 'Имя устройства';

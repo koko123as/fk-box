@@ -15,20 +15,8 @@ final class DecodedProxiesReset extends ProxiesReset {
 GeneralSettings generalSettings({
   String mode = 'rule',
   String logLevel = 'error',
-  bool allowLan = false,
-  bool ipv6 = false,
   int mixedPort = 7890,
-  bool tcpConcurrent = true,
-  String findProcessMode = 'strict',
-}) => GeneralSettings(
-  mode: mode,
-  logLevel: logLevel,
-  allowLan: allowLan,
-  ipv6: ipv6,
-  mixedPort: mixedPort,
-  tcpConcurrent: tcpConcurrent,
-  findProcessMode: findProcessMode,
-);
+}) => GeneralSettings(mode: mode, logLevel: logLevel, mixedPort: mixedPort);
 
 GeneralStateDto generalState(
   int seq, {

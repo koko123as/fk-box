@@ -21,12 +21,7 @@ T roundTrip<T>(
 ConfigPatch _patchOf(
   PatchClashConfig config, [
   CoreOptions options = const CoreOptions(testUrl: ''),
-]) => configPatchOf(
-  config,
-  authentication: const [],
-  hostCredential: 'host:secret',
-  options: options,
-);
+]) => configPatchOf(config, hostCredential: 'host:secret', options: options);
 
 void main() {
   group('GeoResource JSON', () {
@@ -60,18 +55,6 @@ void main() {
       expect(config.geoXUrl, {
         GeoResource.GEOSITE: 'https://example.com/legacy-geosite.dat',
       });
-    });
-
-    test('drops the GeoIP.dat urls saved configs still hold', () {
-      final config = PatchClashConfig.fromJson({
-        'geox-url': {
-          'geoip': 'https://example.com/geoip.dat',
-          'geo-ip': 'https://example.com/legacy-geoip.dat',
-          'mmdb': 'https://example.com/mmdb',
-        },
-      });
-
-      expect(config.geoXUrl, {GeoResource.MMDB: 'https://example.com/mmdb'});
     });
 
     test('GeoXUrl defaults use GeoResource keys', () {
@@ -121,37 +104,6 @@ void main() {
       });
     });
 
-    test('configPatchOf lets other sites reach the controller unless the '
-        'user turns it off, and sends the refusal too', () {
-      expect(
-        _patchOf(const PatchClashConfig()).toJson()['externalControllerCors'],
-        {
-          'allowOrigins': ['*'],
-          'allowPrivateNetwork': true,
-        },
-      );
-      expect(
-        _patchOf(
-          const PatchClashConfig(externalControllerCors: false),
-        ).toJson()['externalControllerCors'],
-        {'allowOrigins': <String>[], 'allowPrivateNetwork': false},
-      );
-    });
-
-    test('configPatchOf keeps the controller closed without a secret', () {
-      String? controllerOf(String secret) =>
-          _patchOf(
-                PatchClashConfig(
-                  externalController: ExternalControllerStatus.open,
-                  secret: secret,
-                ),
-              ).toJson()['externalController']
-              as String?;
-
-      expect(controllerOf(''), ExternalControllerStatus.close.value);
-      expect(controllerOf('token'), ExternalControllerStatus.open.value);
-    });
-
     test('configPatchOf sends the Core options under options', () {
       final json = _patchOf(
         const PatchClashConfig(),
@@ -188,7 +140,6 @@ void main() {
       expect(restored.minimizeOnExit, true);
       expect(restored.restoreStrategy, RestoreStrategy.compatible);
       expect(restored.userAgents, defaultUserAgents);
-      expect(restored.filters, defaultFilters);
     });
 
     test('a saved outboundModeV2 card folds into outboundMode', () {
@@ -424,7 +375,6 @@ void main() {
         autoLaunch: true,
         closeConnections: false,
         userAgents: ['CustomUA/1.0'],
-        filters: [Filter(label: 'Asia', regex: 'hk`jp')],
       );
       final restored = roundTrip(
         () => props.toJson(),
@@ -435,7 +385,6 @@ void main() {
       expect(restored.autoLaunch, true);
       expect(restored.closeConnections, false);
       expect(restored.userAgents, ['CustomUA/1.0']);
-      expect(restored.filters, [const Filter(label: 'Asia', regex: 'hk`jp')]);
     });
 
     test('safeFromJson returns default on null', () {
@@ -525,8 +474,6 @@ void main() {
       const props = NetworkProps();
       expect(props.systemProxy, true);
       expect(props.bypassDomain, defaultBypassDomain);
-      expect(props.bypassPrivateRoute, true);
-      expect(props.appendSystemDns, false);
     });
 
     test(
@@ -552,12 +499,10 @@ void main() {
       const props = NetworkProps(
         systemProxy: false,
         bypassDomain: ['example.com'],
-        bypassPrivateRoute: true,
       );
       final restored = roundTrip(() => props.toJson(), NetworkProps.fromJson);
       expect(restored.systemProxy, false);
       expect(restored.bypassDomain, ['example.com']);
-      expect(restored.bypassPrivateRoute, true);
     });
   });
 
@@ -610,11 +555,9 @@ void main() {
       const config = PatchClashConfig();
 
       expect(config.mixedPort, defaultMixedPort);
-      expect(config.allowLan, false);
       expect(config.mode, Mode.rule);
-      expect(config.externalController, ExternalControllerStatus.close);
-      expect(config.interfaceNameMode, InterfaceNameMode.clear);
-      expect(config.interfaceName, '');
+      expect(config.tun.enable, isFalse);
+      expect(config.testUrl, defaultTestUrl);
       expect(config.geoAutoUpdate, isTrue);
       expect(config.geoUpdateInterval, 24);
     });
@@ -635,13 +578,12 @@ void main() {
 
     test('custom values survive round-trip', () {
       const config = PatchClashConfig(
-        mixedPort: 7890,
-        allowLan: true,
-        mode: Mode.rule,
+        mixedPort: 7899,
+        mode: Mode.global,
         logLevel: LogLevel.debug,
-        externalController: ExternalControllerStatus.open,
-        interfaceNameMode: InterfaceNameMode.custom,
-        interfaceName: 'eth0',
+        tun: Tun(enable: true),
+        globalUa: 'ua',
+        testUrl: 'https://probe.test/204',
       );
 
       final restored = roundTrip(
@@ -649,44 +591,7 @@ void main() {
         PatchClashConfig.fromJson,
       );
 
-      expect(restored.mixedPort, 7890);
-      expect(restored.allowLan, true);
-      expect(restored.mode, Mode.rule);
-      expect(restored.logLevel, LogLevel.debug);
-      expect(restored.externalController, ExternalControllerStatus.open);
-      expect(restored.interfaceNameMode, InterfaceNameMode.custom);
-      expect(restored.interfaceName, 'eth0');
-    });
-
-    test('the controller secret survives round-trip and defaults to none', () {
-      expect(const PatchClashConfig().secret, isEmpty);
-
-      final restored = roundTrip(
-        () => const PatchClashConfig(secret: 'abc').toJson(),
-        PatchClashConfig.fromJson,
-      );
-
-      expect(restored.secret, 'abc');
-    });
-
-    test('unknown interface-name-mode falls back to clear', () {
-      final restored = PatchClashConfig.fromJson({
-        'interface-name-mode': 'unknown',
-      });
-
-      expect(restored.interfaceNameMode, InterfaceNameMode.clear);
-    });
-
-    test('find process defaults to strict and a saved off reads as strict', () {
-      expect(const PatchClashConfig().findProcessMode, FindProcessMode.strict);
-      for (final saved in ['off', 'strict']) {
-        final restored = PatchClashConfig.fromJson({
-          'find-process-mode': saved,
-        });
-        expect(restored.findProcessMode, FindProcessMode.strict, reason: saved);
-      }
-      final always = PatchClashConfig.fromJson({'find-process-mode': 'always'});
-      expect(always.findProcessMode, FindProcessMode.always);
+      expect(restored, config);
     });
   });
 
@@ -701,164 +606,15 @@ void main() {
         expect(unusableMixedPort({'mixed-port': stored}), stored);
       }
     });
-
-    test('a usable port and the other ports at 0 are kept', () {
-      final config = PatchClashConfig.fromJson({
-        'mixed-port': 7899,
-        'port': 0,
-        'socks-port': 0,
-      });
-
-      expect(config.mixedPort, 7899);
-      expect(config.port, 0);
-      expect(config.socksPort, 0);
-      expect(unusableMixedPort({'mixed-port': 7899}), isNull);
-      expect(unusableMixedPort(const <String, Object?>{}), isNull);
-      expect(unusableMixedPort('not a map'), isNull);
-    });
-  });
-
-  group('PatchClashConfig.ensureControllerSecret', () {
-    const open = PatchClashConfig(
-      externalController: ExternalControllerStatus.open,
-    );
-
-    test('leaves a closed controller without a secret as it is', () {
-      const closed = PatchClashConfig();
-
-      expect(identical(closed.ensureControllerSecret(), closed), isTrue);
-    });
-
-    test('gives an open controller a secret of its own', () {
-      final ensured = open.ensureControllerSecret();
-
-      expect(ensured.secret, matches(RegExp(r'^[A-Za-z0-9]{32}$')));
-      expect(ensured.externalController, ExternalControllerStatus.open);
-    });
-
-    test('is idempotent, so a secret the user chose or was shown stays', () {
-      final ensured = open.ensureControllerSecret();
-
-      expect(ensured.ensureControllerSecret().secret, ensured.secret);
-      expect(
-        open.copyWith(secret: 'mine').ensureControllerSecret().secret,
-        'mine',
-      );
-    });
-
-    test(
-      'drops the secret with the controller, and opening again rotates it',
-      () {
-        final first = open.ensureControllerSecret();
-        final closed = first
-            .copyWith(externalController: ExternalControllerStatus.close)
-            .ensureControllerSecret();
-        final second = closed
-            .copyWith(externalController: ExternalControllerStatus.open)
-            .ensureControllerSecret();
-
-        expect(closed.secret, isEmpty);
-        expect(second.secret, isNot(first.secret));
-      },
-    );
-
-    test('reaches the Core through the config patch', () {
-      final patch = _patchOf(open.copyWith(secret: 'abc'));
-
-      expect(patch.host?.secret, 'abc');
-      expect(patch.toJson()['secret'], 'abc');
-    });
-  });
-
-  group('PatchClashConfig general overrides', () {
-    Map<String, Object?> savedBefore(Map<String, Object?> changes) => {
-      ...(jsonDecode(jsonEncode(defaultClashConfig)) as Map<String, Object?>)
-        ..remove('general-override-keys')
-        ..remove('test-url'),
-      ...changes,
-    };
-
-    test('a legacy config keeps overriding what it used to, defaults '
-        'included', () {
-      final config = PatchClashConfig.fromJson(
-        savedBefore({'tcp-concurrent': false}),
-      );
-
-      expect(config.generalOverrideKeys, {
-        GeneralOverrideKey.unifiedDelay,
-        GeneralOverrideKey.tcpConcurrent,
-        GeneralOverrideKey.ipv6,
-      });
-      expect(config.tcpConcurrent, false);
-      expect(config.ipv6, false);
-      expect(config.unifiedDelay, true);
-    });
-
-    test('saved keys are taken as they are', () {
-      final config = PatchClashConfig.fromJson({
-        ...savedBefore({'ipv6': true}),
-        'general-override-keys': ['unified-delay'],
-      });
-
-      expect(config.generalOverrideKeys, {GeneralOverrideKey.unifiedDelay});
-    });
-
-    test('the Go core settings a saved config carries are dropped', () {
-      final config = PatchClashConfig.fromJson({
-        ...savedBefore({'geodata-loader': 'standard'}),
-        'general-override-keys': ['geodata-loader', 'ipv6'],
-        'tun': {'enable': true, 'stack': 'gvisor', 'mtu': 1400},
-        'tun-override': {'gso': true, 'mtu': 1400},
-        'tun-override-keys': ['gso', 'mtu'],
-      });
-
-      expect(config.generalOverrideKeys, {GeneralOverrideKey.ipv6});
-      expect(config.tunOverrideKeys, {TunOverrideKey.mtu});
-      expect(config.tun.enable, isTrue);
-      expect(config.tunOverride.mtu, 1400);
-      expect(config.toJson(), isNot(contains('geodata-loader')));
-      expect(config.tun.toJson(), isNot(contains('stack')));
-      expect(config.tunOverride.toJson(), isNot(contains('gso')));
-    });
-
-    test('only picked keys reach the Core live', () {
-      final patch = _patchOf(
-        defaultClashConfig.copyWith(
-          ipv6: true,
-          tcpConcurrent: false,
-          generalOverrideKeys: {GeneralOverrideKey.ipv6},
-        ),
-      ).toJson();
-
-      expect(patch['ipv6'], true);
-      expect(patch['tcpConcurrent'], isNull);
-      expect(patch['unifiedDelay'], isNull);
-    });
-
-    test('picking a key reloads the profile', () {
-      final picked = defaultClashConfig.copyWith(
-        generalOverrideKeys: {GeneralOverrideKey.ipv6},
-      );
-
-      expect(picked.setupOnly, isNot(defaultClashConfig.setupOnly));
-    });
   });
 
   group('PatchClashConfig.setupOnly', () {
     test('drops every field the update params patch live', () {
       final live = defaultClashConfig.copyWith(
-        tun: const Tun(enable: true, mtu: 1500),
+        tun: const Tun(enable: true),
         mixedPort: 8899,
-        allowLan: true,
-        findProcessMode: FindProcessMode.always,
         mode: Mode.global,
         logLevel: LogLevel.debug,
-        ipv6: true,
-        tcpConcurrent: false,
-        externalController: ExternalControllerStatus.open,
-        secret: 'secret',
-        externalControllerCors: false,
-        unifiedDelay: false,
         geoAutoUpdate: false,
         geoUpdateInterval: 6,
         geoXUrl: {...defaultGeoXUrl, GeoResource.MMDB: 'https://mmdb.test'},
@@ -884,25 +640,11 @@ void main() {
       expect(live.setupOnly, defaultClashConfig.setupOnly);
     });
 
-    test('keeps each field only a full setup carries', () {
-      final setupOnlyChanges = [
-        defaultClashConfig.copyWith(socksPort: 7891),
-        defaultClashConfig.copyWith(redirPort: 7892),
-        defaultClashConfig.copyWith(keepAliveInterval: 60),
-        defaultClashConfig.copyWith(interfaceName: 'wlan0'),
-        defaultClashConfig.copyWith(routingMark: 6666),
-        defaultClashConfig.copyWith(globalUa: 'ua'),
-        defaultClashConfig.copyWith(hosts: const {'a.test': '1.1.1.1'}),
-        defaultClashConfig.copyWith(dns: defaultDns.copyWith(ipv6: true)),
-        defaultClashConfig.copyWith(
-          tunOverrideKeys: {TunOverrideKey.strictRoute},
-        ),
-      ];
+    test('keeps the user agent, which only a full setup carries', () {
+      final config = defaultClashConfig.copyWith(globalUa: 'ua');
 
-      for (final config in setupOnlyChanges) {
-        expect(_patchOf(config), _patchOf(defaultClashConfig));
-        expect(config.setupOnly, isNot(defaultClashConfig.setupOnly));
-      }
+      expect(_patchOf(config), _patchOf(defaultClashConfig));
+      expect(config.setupOnly, isNot(defaultClashConfig.setupOnly));
     });
   });
 
@@ -1125,78 +867,6 @@ void main() {
       expect(restored.vpnProps.enable, true);
       expect(restored.hotKeyActions, isEmpty);
     });
-
-    test('a legacy bypass-private route mode drops the routes it ignored', () {
-      final config = Config.realFromJson({
-        'themeProps': const ThemeProps().toJson(),
-        'networkProps': {'routeMode': 'bypassPrivate'},
-        'patchClashConfig': {
-          'tun': {
-            'route-address': ['10.0.0.0/8'],
-          },
-        },
-      });
-
-      expect(config.networkProps.bypassPrivateRoute, true);
-      expect(config.patchClashConfig.tun.routeAddress, isEmpty);
-    });
-
-    test('a legacy config route mode keeps its routes', () {
-      final config = Config.realFromJson({
-        'themeProps': const ThemeProps().toJson(),
-        'networkProps': {'routeMode': 'config'},
-        'patchClashConfig': {
-          'tun': {
-            'route-address': ['10.0.0.0/8'],
-          },
-        },
-      });
-
-      expect(config.networkProps.bypassPrivateRoute, false);
-      expect(config.patchClashConfig.tun.routeAddress, ['10.0.0.0/8']);
-    });
-
-    test('a legacy custom test URL becomes a general override', () {
-      final config = Config.realFromJson({
-        'themeProps': const ThemeProps().toJson(),
-        'appSettingProps': {'testUrl': 'https://probe.test/204'},
-      });
-
-      expect(config.patchClashConfig.testUrl, 'https://probe.test/204');
-      expect(
-        config.patchClashConfig.generalOverrideKeys,
-        contains(GeneralOverrideKey.testUrl),
-      );
-    });
-
-    test('a legacy default test URL stays unpicked', () {
-      final config = Config.realFromJson({
-        'themeProps': const ThemeProps().toJson(),
-        'appSettingProps': {'testUrl': defaultTestUrl},
-      });
-
-      expect(
-        config.patchClashConfig.generalOverrideKeys,
-        isNot(contains(GeneralOverrideKey.testUrl)),
-      );
-    });
-
-    for (final (overrideDns, keys) in [
-      (true, {DnsOverrideKey.nameserver}),
-      (false, <DnsOverrideKey>{}),
-    ]) {
-      test('a legacy overrideDns $overrideDns keeps $keys', () {
-        final config = Config.realFromJson({
-          'themeProps': const ThemeProps().toJson(),
-          'overrideDns': overrideDns,
-          'patchClashConfig': {
-            'dns-override-keys': ['nameserver', 'nameserver-policy'],
-          },
-        });
-
-        expect(config.patchClashConfig.dnsOverrideKeys, keys);
-      });
-    }
 
     test('drops only the dashboard cards it does not know', () {
       final props = AppSettingProps.safeFromJson({

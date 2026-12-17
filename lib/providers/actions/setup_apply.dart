@@ -86,7 +86,6 @@ class _SetupConfigApplier {
     DesktopCoreSession? session,
   ) => effectiveConfigOf(
     config,
-    trafficStatistics: _ref.read(appSettingProvider).trafficStatistics,
     tunAllowed: _admitsTun(session),
     safeMode: _ref.read(safeModeProvider),
   );
@@ -148,11 +147,7 @@ class _SetupConfigApplier {
     try {
       await _core().updateConfig(
         ConfigPatch(
-          host: hostSettingsOf(
-            config,
-            credential: _ref.read(hostCredentialProvider),
-            safeMode: _ref.read(safeModeProvider),
-          ),
+          host: HostSettings(hostCredential: _ref.read(hostCredentialProvider)),
           options: coreOptionsArgOf(_ref.read(coreOptionsProvider)),
         ),
         generation: session?.connectionGeneration,

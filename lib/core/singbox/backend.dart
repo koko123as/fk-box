@@ -46,8 +46,7 @@ Future<void> waitForSingBoxClashApi(
   }
 }
 
-/// The Core lifecycle while sing-box is the selected core. No Concord process
-/// or session runs: sing-box runs through [SingBoxEngine] once a profile is
+/// The Core lifecycle: sing-box runs through [SingBoxEngine] once a profile is
 /// applied, and [api] reaches its Clash API while it runs.
 final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   @override

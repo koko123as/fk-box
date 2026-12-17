@@ -7,7 +7,6 @@ sealed class CoreEventDto {
   factory CoreEventDto.fromJson(JsonMap json) => switch (json['type']) {
     'resourceUpdate' => ResourceUpdateEvent.fromJson(json),
     'stateChanged' => StateChangedEvent.fromJson(json),
-    'dialerLoop' => DialerLoopEvent(json['name'] as String),
     'delay' => DelayEvent(
       DelayResult(
         name: json['name'] as String,
@@ -102,30 +101,18 @@ final class SelectedChange extends StateChange {
 class GeneralSettings {
   final String mode;
   final String logLevel;
-  final bool allowLan;
-  final bool ipv6;
   final int mixedPort;
-  final bool tcpConcurrent;
-  final String findProcessMode;
 
   const GeneralSettings({
     required this.mode,
     required this.logLevel,
-    required this.allowLan,
-    required this.ipv6,
     required this.mixedPort,
-    required this.tcpConcurrent,
-    required this.findProcessMode,
   });
 
   factory GeneralSettings.fromJson(JsonMap json) => GeneralSettings(
     mode: json['mode'] as String,
     logLevel: json['logLevel'] as String,
-    allowLan: json['allowLan'] as bool,
-    ipv6: json['ipv6'] as bool,
     mixedPort: json['mixedPort'] as int,
-    tcpConcurrent: json['tcpConcurrent'] as bool,
-    findProcessMode: json['findProcessMode'] as String,
   );
 }
 
@@ -160,12 +147,6 @@ final class GeneralStateDto extends StateChange {
     },
     fellBack: json['fellBack'] as bool? ?? false,
   );
-}
-
-final class DialerLoopEvent extends CoreEventDto {
-  final String name;
-
-  const DialerLoopEvent(this.name);
 }
 
 final class DelayEvent extends CoreEventDto {

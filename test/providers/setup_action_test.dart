@@ -743,7 +743,7 @@ void main() {
           // Bypassing private addresses computes the routes in Isolate.run, which
           // the fake clock never lets finish.
           networkSettingProvider.overrideWithBuild(
-            (_, _) => const NetworkProps(bypassPrivateRoute: false),
+            (_, _) => const NetworkProps(),
           ),
         ],
       );
@@ -2100,11 +2100,11 @@ void main() {
 
       scoped
           .read(coreGeneralActionProvider.notifier)
-          .adopt(generalSettings(mixedPort: 0, allowLan: true));
+          .adopt(generalSettings(mixedPort: 0, logLevel: 'debug'));
 
       final config = scoped.read(patchClashConfigProvider);
       expect(config.mixedPort, 7899);
-      expect(config.allowLan, isTrue);
+      expect(config.logLevel, LogLevel.debug);
       expect(repairing.repairs, 1);
       expect(
         banners,
@@ -2121,34 +2121,6 @@ void main() {
 
       expect(scoped.read(patchClashConfigProvider).mixedPort, 7900);
       expect(repairing.repairs, 0);
-    });
-
-    test('reads a find process mode the app does not offer as strict', () {
-      scoped
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(trafficStatistics: false));
-      FindProcessMode adopted(String mode) {
-        scoped
-            .read(coreGeneralActionProvider.notifier)
-            .adopt(generalSettings(findProcessMode: mode));
-        return scoped.read(patchClashConfigProvider).findProcessMode;
-      }
-
-      expect(adopted('always'), FindProcessMode.always);
-      expect(adopted('off'), FindProcessMode.strict);
-      expect(adopted('always'), FindProcessMode.always);
-      expect(adopted('strict'), FindProcessMode.strict);
-    });
-
-    test('keeps the picked find process mode while statistics force it', () {
-      final picked = scoped.read(patchClashConfigProvider).findProcessMode;
-
-      scoped
-          .read(coreGeneralActionProvider.notifier)
-          .adopt(generalSettings(findProcessMode: 'always'));
-
-      expect(picked, FindProcessMode.strict);
-      expect(scoped.read(patchClashConfigProvider).findProcessMode, picked);
     });
   });
 
@@ -2580,113 +2552,6 @@ void main() {
               as ConfigPatch;
       expect(patch.tun?.enable, isFalse);
       expect(scopedAction.authorizeCalls, 0);
-    });
-
-    test('safe mode closes the external controller', () async {
-      final mocks = coreMocks();
-      when(() => mocks.api.patchConfig(any())).thenAnswer((_) async => 1);
-      final scopedAction = TestSetupAction();
-      final scoped = ProviderContainer(
-        overrides: [
-          profilesProvider.overrideWith(TestProfiles.new),
-          setupActionProvider.overrideWith(() => scopedAction),
-          coreHandlerProvider.overrideWithValue(mocks.controller),
-          safeModeProvider.overrideWithValue(true),
-        ],
-      );
-      addTearDown(scoped.dispose);
-      scoped.read(setupActionProvider.notifier);
-      scoped
-          .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(
-              externalController: ExternalControllerStatus.open,
-            ),
-          );
-
-      await scopedAction.updateConfig();
-
-      final patch =
-          verify(() => mocks.api.patchConfig(captureAny())).captured.single
-              as ConfigPatch;
-      expect(
-        patch.host?.externalController,
-        ExternalControllerStatus.close.value,
-      );
-      expect(
-        scoped.read(patchClashConfigProvider).externalController,
-        ExternalControllerStatus.open,
-      );
-    });
-
-    Future<ConfigPatch> updateWith(PatchClashConfig patchConfig) async {
-      final mocks = coreMocks();
-      when(() => mocks.api.patchConfig(any())).thenAnswer((_) async => 1);
-      final scopedAction = TestSetupAction();
-      final scoped = ProviderContainer(
-        overrides: [
-          profilesProvider.overrideWith(TestProfiles.new),
-          setupActionProvider.overrideWith(() => scopedAction),
-          coreHandlerProvider.overrideWithValue(mocks.controller),
-        ],
-      );
-      addTearDown(scoped.dispose);
-      scoped.read(setupActionProvider.notifier);
-      scoped.read(patchClashConfigProvider.notifier).value = patchConfig;
-
-      await scopedAction.updateConfig();
-
-      return verify(() => mocks.api.patchConfig(captureAny())).captured.single
-          as ConfigPatch;
-    }
-
-    test('hands the Core the controller secret with the address', () async {
-      final patch = await updateWith(
-        const PatchClashConfig(
-          externalController: ExternalControllerStatus.open,
-          secret: 'abc',
-        ),
-      );
-
-      expect(
-        patch.host?.externalController,
-        ExternalControllerStatus.open.value,
-      );
-      expect(patch.host?.secret, 'abc');
-    });
-
-    test('hands the Core the cross-origin choice with the address', () async {
-      final allowed = await updateWith(
-        const PatchClashConfig(
-          externalController: ExternalControllerStatus.open,
-          secret: 'abc',
-        ),
-      );
-      final refused = await updateWith(
-        const PatchClashConfig(
-          externalController: ExternalControllerStatus.open,
-          secret: 'abc',
-          externalControllerCors: false,
-        ),
-      );
-
-      expect(allowed.host?.externalControllerCors.allowOrigins, ['*']);
-      expect(allowed.host?.externalControllerCors.allowPrivateNetwork, isTrue);
-      expect(refused.host?.externalControllerCors.allowOrigins, isEmpty);
-      expect(refused.host?.externalControllerCors.allowPrivateNetwork, isFalse);
-    });
-
-    test('never opens the controller without a secret', () async {
-      final patch = await updateWith(
-        const PatchClashConfig(
-          externalController: ExternalControllerStatus.open,
-        ),
-      );
-
-      expect(
-        patch.host?.externalController,
-        ExternalControllerStatus.close.value,
-      );
     });
   });
 
@@ -3986,7 +3851,7 @@ void main() {
     );
 
     test('a resume that finds the config already applied still hands the '
-        'Core the external controller and the host credential', () async {
+        'Core the host credential', () async {
       final profile = Profile.normal(label: 'p', url: 'http://127.0.0.1:9/');
       final mocks = coreMocks();
       when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
@@ -4003,13 +3868,6 @@ void main() {
         ],
       );
       addTearDown(scoped.dispose);
-      scoped.listen(patchClashConfigProvider, (_, _) {});
-      scoped
-          .read(patchClashConfigProvider.notifier)
-          .value = const PatchClashConfig(
-        externalController: ExternalControllerStatus.open,
-        secret: 's',
-      );
       final action = scoped.read(setupActionProvider.notifier);
       expect(await action.applyProfile(force: true), isTrue);
       clearInteractions(mocks.api);
@@ -4020,8 +3878,6 @@ void main() {
       final patch =
           verify(() => mocks.api.patchConfig(captureAny())).captured.single
               as ConfigPatch;
-      expect(patch.host?.externalController, '127.0.0.1:9090');
-      expect(patch.host?.secret, 's');
       expect(patch.host?.hostCredential, 'h:s');
     });
 
@@ -4234,9 +4090,6 @@ void main() {
       addTearDown(() => mockPreferences());
       final profile = Profile.normal(label: 'broken');
       final mocks = coreMocks();
-      when(
-        () => mocks.api.inspectProfile(any()),
-      ).thenThrow(Exception('broken yaml'));
       when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
       final scoped = ProviderContainer(
         overrides: [
@@ -4279,9 +4132,6 @@ void main() {
       addTearDown(() => mockPreferences());
       final profile = Profile.normal(label: 'broken');
       final mocks = coreMocks();
-      when(
-        () => mocks.api.inspectProfile(any()),
-      ).thenThrow(Exception('broken yaml'));
       when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
       final scoped = ProviderContainer(
         overrides: [
@@ -4420,9 +4270,6 @@ void main() {
         addTearDown(() => mockPreferences());
         final profile = Profile.normal(label: 'p');
         final mocks = coreMocks();
-        when(
-          () => mocks.api.inspectProfile(any()),
-        ).thenThrow(Exception('broken yaml'));
         String? pushedConfig;
         when(() => _applied(mocks.api)).thenAnswer((_) async {
           pushedConfig = await File(
@@ -5735,7 +5582,7 @@ void main() {
             .read(patchClashConfigProvider.notifier)
             .update(
               (state) => state.copyWith(
-                allowLan: false,
+                mode: Mode.rule,
                 tun: state.tun.copyWith(enable: true),
               ),
             );
@@ -5746,7 +5593,7 @@ void main() {
             .read(patchClashConfigProvider.notifier)
             .update(
               (state) => state.copyWith(
-                allowLan: true,
+                mode: Mode.global,
                 tun: state.tun.copyWith(enable: false),
               ),
             );
@@ -5757,7 +5604,7 @@ void main() {
 
         final sent = patches();
         expect(sent, hasLength(2));
-        expect(sent.map((patch) => patch.allowLan), everyElement(isTrue));
+        expect(sent.map((patch) => patch.mode), everyElement('global'));
         expect(sent.map((patch) => patch.tun?.enable), everyElement(isFalse));
       });
 
@@ -5778,7 +5625,7 @@ void main() {
           () => api.patchConfig(any(), generation: any(named: 'generation')),
         ).thenAnswer((invocation) async {
           final patch = invocation.positionalArguments.single as ConfigPatch;
-          sent.add('patch allowLan=${patch.allowLan}');
+          sent.add('patch mode=${patch.mode}');
           return 1;
         });
 
@@ -5786,13 +5633,13 @@ void main() {
         await pumpEventQueue();
         scoped
             .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith(allowLan: true));
+            .update((state) => state.copyWith(mode: Mode.global));
         final patch = setupAction.updateConfig();
         await pumpEventQueue();
         building.complete(nullProfileSetupState);
         await Future.wait([apply, patch]);
 
-        expect(sent, ['apply', 'patch allowLan=true']);
+        expect(sent, ['apply', 'patch mode=global']);
       });
     });
 

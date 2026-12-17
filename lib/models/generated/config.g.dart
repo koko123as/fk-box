@@ -6,14 +6,6 @@ part of '../config.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_Filter _$FilterFromJson(Map<String, dynamic> json) =>
-    _Filter(label: json['label'] as String, regex: json['regex'] as String);
-
-Map<String, dynamic> _$FilterToJson(_Filter instance) => <String, dynamic>{
-  'label': instance.label,
-  'regex': instance.regex,
-};
-
 _AppSettingProps _$AppSettingPropsFromJson(
   Map<String, dynamic> json,
 ) => _AppSettingProps(
@@ -63,11 +55,6 @@ _AppSettingProps _$AppSettingPropsFromJson(
           ?.map((e) => e as String)
           .toList() ??
       defaultUserAgents,
-  filters:
-      (json['filters'] as List<dynamic>?)
-          ?.map((e) => Filter.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      defaultFilters,
   hideIp: json['hideIp'] as bool? ?? false,
   editorLineWrap: json['editorLineWrap'] as bool? ?? false,
   editorFontSize:
@@ -137,7 +124,6 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'monochromeTrayIcon': instance.monochromeTrayIcon,
       'checkCertificate': instance.checkCertificate,
       'userAgents': instance.userAgents,
-      'filters': instance.filters,
       'hideIp': instance.hideIp,
       'editorLineWrap': instance.editorLineWrap,
       'editorFontSize': _$EditorFontSizeEnumMap[instance.editorFontSize]!,
@@ -385,21 +371,6 @@ Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
   'accessControlProps': instance.accessControlProps,
 };
 
-_AuthenticationProps _$AuthenticationPropsFromJson(Map<String, dynamic> json) =>
-    _AuthenticationProps(
-      enable: json['enable'] as bool? ?? false,
-      username: json['username'] as String? ?? '',
-      password: json['password'] as String? ?? '',
-    );
-
-Map<String, dynamic> _$AuthenticationPropsToJson(
-  _AuthenticationProps instance,
-) => <String, dynamic>{
-  'enable': instance.enable,
-  'username': instance.username,
-  'password': instance.password,
-};
-
 _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
     _NetworkProps(
       systemProxy: json['systemProxy'] as bool? ?? true,
@@ -410,13 +381,6 @@ _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
           defaultBypassDomain,
       pacMode: json['pacMode'] as bool? ?? false,
       pacScript: json['pacScript'] as String? ?? defaultPacScript,
-      bypassPrivateRoute: json['bypassPrivateRoute'] as bool? ?? true,
-      appendSystemDns: json['appendSystemDns'] as bool? ?? false,
-      authentication: json['authentication'] == null
-          ? defaultAuthenticationProps
-          : AuthenticationProps.fromJson(
-              json['authentication'] as Map<String, dynamic>?,
-            ),
     );
 
 Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
@@ -425,9 +389,6 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
       'bypassDomain': instance.bypassDomain,
       'pacMode': instance.pacMode,
       'pacScript': instance.pacScript,
-      'bypassPrivateRoute': instance.bypassPrivateRoute,
-      'appendSystemDns': instance.appendSystemDns,
-      'authentication': instance.authentication,
     };
 
 _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>

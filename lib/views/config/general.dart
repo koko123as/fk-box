@@ -1,19 +1,12 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/views/config/on_demand.dart';
-import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/views/config/user_agents.dart';
 import 'package:mew_box/widgets/widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-part 'general/overrides.dart';
-part 'general/port_form.dart';
 
 class UaItem extends ConsumerWidget {
   const UaItem({super.key});
@@ -49,165 +42,66 @@ class DelayTestTimeoutItem extends ConsumerWidget {
   }
 }
 
+const _minPort = 1024;
+const _maxPort = 49151;
+
 class PortItem extends ConsumerWidget {
   const PortItem({super.key});
 
-  Future<void> handleShowPortForm(BuildContext context) async {
-    await showFormSheet<void>(
-      context: context,
-      builder: (_) => const _PortForm(),
-    );
-  }
-
   @override
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
+    final label = appLocalizations.mixedPort;
     final mixedPort = ref.watch(
       patchClashConfigProvider.select((state) => state.mixedPort),
     );
-    return ListItem(
-      title: Text(appLocalizations.port),
+    return ListItem.input(
+      title: Text(label),
       subtitle: Text('$mixedPort'),
-      onTap: () {
-        handleShowPortForm(context);
+      dialogTitle: label,
+      value: '$mixedPort',
+      resetValue: '$defaultMixedPort',
+      maxLength: TextInputLimits.port,
+      keyboardType: TextInputType.number,
+      validator: (value) {
+        final port = int.tryParse(value?.trim() ?? '');
+        if (port == null) {
+          return appLocalizations.numberTip(label);
+        }
+        return port < _minPort || port > _maxPort
+            ? appLocalizations.portTip(label)
+            : null;
       },
-    );
-  }
-}
-
-class HostsItem extends ConsumerWidget {
-  const HostsItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    final appLocalizations = context.appLocalizations;
-    final hosts = ref.watch(
-      patchClashConfigProvider.select((state) => state.hosts),
-    );
-    return ListItem.open(
-      title: const Text('Hosts'),
-      subtitle: Text(
-        hosts.isEmpty
-            ? appLocalizations.none
-            : appLocalizations.itemsCount(hosts.length),
-      ),
-      widget: MapEditView(
-        title: 'Hosts',
-        entries: hosts,
-        keyMaxLength: TextInputLimits.domain,
-        valueMaxLength: TextInputLimits.hostValue,
-        titleBuilder: (item) => Text(item.key),
-        subtitleBuilder: (item) => Text(item.value),
-      ),
       onChanged: (value) {
-        if (value is! Map<String, String>) {
+        if (value == null) {
           return;
         }
         ref
             .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith(hosts: value));
+            .update((state) => state.copyWith(mixedPort: int.parse(value)));
       },
     );
   }
 }
 
-class AuthenticationItem extends ConsumerWidget {
-  const AuthenticationItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigToggleItem(
-      title: (l) => l.authentication,
-      selector: networkSettingProvider.select(
-        (state) => state.authentication.enable,
-      ),
-      onChanged: (ref, value) =>
-          ref.read(networkSettingProvider.notifier).update((state) {
-            var authentication = state.authentication.copyWith(enable: value);
-            if (value && authentication.username.isEmpty) {
-              authentication = authentication.copyWith(
-                username: generateRandomSecret(8),
-                password: generateRandomSecret(16),
-              );
-            }
-            return state.copyWith(authentication: authentication);
-          }),
-    );
-  }
-}
-
-class AuthenticationAccountItem extends ConsumerWidget {
-  const AuthenticationAccountItem({super.key});
+class TestUrlItem extends ConsumerWidget {
+  const TestUrlItem({super.key});
 
   @override
   Widget build(BuildContext context, ref) {
     return ConfigTextItem(
-      title: (l) => l.account,
-      maxLength: TextInputLimits.userName,
+      title: (l) => l.testUrl,
+      maxLength: TextInputLimits.url,
       keyboardType: TextInputType.url,
-      selector: networkSettingProvider.select(
-        (state) => state.authentication.username,
-      ),
-      // mihomo and the Dart proxy string both split user:pass on the first
-      // colon, so a colon in the username breaks authentication.
-      normalize: (value) => value.trim().replaceAll(':', ''),
-      onChanged: (ref, value) => ref
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith.authentication(username: value)),
-    );
-  }
-}
-
-class AuthenticationPasswordItem extends ConsumerWidget {
-  const AuthenticationPasswordItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigTextItem(
-      title: (l) => l.password,
-      maxLength: TextInputLimits.password,
-      keyboardType: TextInputType.url,
-      selector: networkSettingProvider.select(
-        (state) => state.authentication.password,
-      ),
+      selector: patchClashConfigProvider.select((state) => state.testUrl),
       normalize: (value) => value.trim(),
-      onChanged: (ref, value) => ref
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith.authentication(password: value)),
-    );
-  }
-}
-
-class ExternalControllerSecretItem extends ConsumerWidget {
-  const ExternalControllerSecretItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigTextItem(
-      title: (l) => l.externalControllerSecret,
-      maxLength: TextInputLimits.password,
-      keyboardType: TextInputType.url,
-      selector: patchClashConfigProvider.select((state) => state.secret),
-      normalize: (value) => value.trim(),
+      validator: (value, l) =>
+          value?.isUrl == true ? null : l.urlTip(l.testUrl),
       onChanged: (ref, value) => ref
           .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(secret: value)),
+          .update((state) => state.copyWith(testUrl: value)),
     );
   }
-}
-
-ConfigToggleItem _clashToggle({
-  required ConfigLabel title,
-  required bool Function(PatchClashConfig state) select,
-  required PatchClashConfig Function(PatchClashConfig state, bool value) update,
-}) {
-  return ConfigToggleItem(
-    title: title,
-    selector: patchClashConfigProvider.select(select),
-    onChanged: (ref, value) => ref
-        .read(patchClashConfigProvider.notifier)
-        .update((state) => update(state, value)),
-  );
 }
 
 ConfigToggleItem _appSettingToggle({
@@ -271,48 +165,10 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _inboundItems({
-    required bool authentication,
-    required bool externalController,
-  }) {
-    return [
-      const PortItem(),
-      _clashToggle(
-        title: (l) => l.allowLan,
-        select: (state) => state.allowLan,
-        update: (state, value) => state.copyWith(allowLan: value),
-      ),
-      _clashToggle(
-        title: (l) => l.externalController,
-        select: (state) =>
-            state.externalController == ExternalControllerStatus.open,
-        update: (state, value) => state
-            .copyWith(
-              externalController: value
-                  ? ExternalControllerStatus.open
-                  : ExternalControllerStatus.close,
-            )
-            .ensureControllerSecret(),
-      ),
-      if (externalController) ...[
-        const ExternalControllerSecretItem(),
-        _clashToggle(
-          title: (l) => l.externalControllerCors,
-          select: (state) => state.externalControllerCors,
-          update: (state, value) =>
-              state.copyWith(externalControllerCors: value),
-        ),
-      ],
-      const AuthenticationItem(),
-      if (authentication) ...const [
-        AuthenticationAccountItem(),
-        AuthenticationPasswordItem(),
-      ],
-    ];
-  }
-
   List<Widget> _connectionItems() {
     return [
+      const PortItem(),
+      const TestUrlItem(),
       const DelayTestTimeoutItem(),
       _appSettingToggle(
         title: (l) => l.trafficUsage,
@@ -343,22 +199,6 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _coreItems() {
-    return [
-      const HostsItem(key: ValueKey(#hosts)),
-      ConfigToggleItem(
-        key: const ValueKey(#appendSystemDns),
-        title: (l) => l.appendSystemDns,
-        selector: networkSettingProvider.select(
-          (state) => state.appendSystemDns,
-        ),
-        onChanged: (ref, value) => ref
-            .read(networkSettingProvider.notifier)
-            .update((state) => state.copyWith(appendSystemDns: value)),
-      ),
-    ];
-  }
-
   List<Widget> _logItems() {
     return [
       _appSettingToggle(
@@ -372,14 +212,6 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
-    final authentication = ref.watch(
-      networkSettingProvider.select((state) => state.authentication.enable),
-    );
-    final externalController = ref.watch(
-      patchClashConfigProvider.select(
-        (state) => state.externalController == ExternalControllerStatus.open,
-      ),
-    );
     return BaseScaffold(
       title: appLocalizations.general,
       body: ListView(
@@ -399,25 +231,8 @@ class GeneralView extends ConsumerWidget {
             footer: appLocalizations.checkCertificateDesc,
           ),
           generateSection(
-            title: appLocalizations.inbound,
-            items: _inboundItems(
-              authentication: authentication,
-              externalController: externalController,
-            ),
-            footer: [
-              appLocalizations.externalControllerDesc,
-              if (externalController)
-                appLocalizations.externalControllerCorsDesc,
-            ].join('\n'),
-          ),
-          generateSection(
             title: appLocalizations.connection,
             items: _connectionItems(),
-          ),
-          OverrideSection(
-            title: appLocalizations.core,
-            spec: _coreOverrideSpec,
-            items: _coreItems(),
           ),
           generateSection(
             title: appLocalizations.logsAndDiagnostics,

@@ -263,9 +263,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get runtimeConfig => 'ランタイム設定';
 
   @override
-  String get allowLan => 'LANプロキシ';
-
-  @override
   String get tun => 'TUN';
 
   @override
@@ -573,12 +570,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get password => 'パスワード';
 
   @override
-  String get authentication => '認証';
-
-  @override
-  String get authenticationSystemProxyDesc => '認証が有効な間、システムプロキシは適用されません。';
-
-  @override
   String get checkUpdate => '更新を確認';
 
   @override
@@ -603,24 +594,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allowBypass => 'アプリによるVPNバイパスを許可';
 
   @override
-  String get externalController => '外部コントローラー';
-
-  @override
-  String get externalControllerDesc => '外部コントローラーはポート 9090 で待ち受けます。';
-
-  @override
-  String get externalControllerSecret => '外部コントローラーのシークレット';
-
-  @override
-  String get externalControllerCors => 'クロスオリジンアクセスを許可';
-
-  @override
-  String get externalControllerCorsDesc => 'Web パネルが他のサイトから接続できるようにします。';
-
-  @override
-  String get ipv6Desc => 'IPv6 トラフィックは IPv6 が有効なときだけ受信します。';
-
-  @override
   String get app => 'アプリ';
 
   @override
@@ -634,12 +607,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userAgent => 'User-Agent';
-
-  @override
-  String get unifiedDelay => '統一遅延';
-
-  @override
-  String get tcpConcurrent => 'TCP同時接続';
 
   @override
   String get requests => 'リクエスト';
@@ -693,9 +660,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get recentRequests => '最近のリクエスト';
-
-  @override
-  String get alwaysFindProcess => '常にプロセスを検出';
 
   @override
   String get init => '初期化';
@@ -1006,9 +970,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filledIcons => '塗りつぶしアイコン';
 
   @override
-  String get keepAliveIntervalDesc => 'TCPキープアライブ間隔';
-
-  @override
   String get entries => ' 件';
 
   @override
@@ -1087,9 +1048,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get providers => '外部リソース';
 
   @override
-  String get proxyProviders => 'プロキシプロバイダー';
-
-  @override
   String get ruleProviders => 'ルールプロバイダー';
 
   @override
@@ -1105,67 +1063,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get server => 'サーバー';
 
   @override
-  String get ntpInterval => '同期間隔（分）';
-
-  @override
-  String get dialerProxy => 'ダイヤラープロキシ';
-
-  @override
-  String get writeToSystem => 'システムに書き込む';
-
-  @override
-  String get writeToSystemDesc => 'システムに書き込むは Android では無効です。';
-
-  @override
   String get sniffer => 'スニッファー';
 
   @override
-  String get overrideDestination => '宛先を上書き';
-
-  @override
-  String get forceDnsMapping => 'DNSマッピングを強制';
-
-  @override
-  String get parsePureIp => '純粋なIPを解析';
-
-  @override
-  String get forceDomain => '強制するドメイン';
-
-  @override
-  String get forceDomainDesc => '強制するドメインもスニッフィングします。ドメインを持つその他の接続は対象外です。';
-
-  @override
-  String get skipDomain => 'スキップするドメイン';
-
-  @override
-  String get skipSrcAddress => 'スキップする送信元アドレス';
-
-  @override
-  String get skipDstAddress => 'スキップする宛先アドレス';
-
-  @override
-  String get sniffProtocols => 'プロトコル';
-
-  @override
   String get ports => 'ポート';
-
-  @override
-  String get overrideEntries => '上書き項目';
-
-  @override
-  String get addOverrideEntry => '上書き項目を追加';
-
-  @override
-  String get settingEntries => '設定項目';
-
-  @override
-  String get addSettingEntry => '設定項目を追加';
-
-  @override
-  String get profileSettingsDesc => 'このプロファイルにのみ適用されます。追加していない項目はデフォルト値を使用します。';
-
-  @override
-  String get healthCheck => 'ヘルスチェック';
 
   @override
   String get discardChanges => '変更を破棄しますか？';
@@ -1177,34 +1078,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get status => '状態';
 
   @override
-  String get respectRules => 'ルールに従う';
-
-  @override
   String get dnsMode => 'DNSモード';
 
   @override
-  String get useHosts => 'Hostsを使用';
-
-  @override
-  String get useSystemHosts => 'システムのHostsを使用';
-
-  @override
-  String get fallbackFilter => 'フォールバックフィルター';
-
-  @override
   String get domain => 'ドメイン';
-
-  @override
-  String get listenRoutingMark => 'リッスンのルーティングマーク';
-
-  @override
-  String get ipv6Timeout => 'IPv6タイムアウト（ms）';
-
-  @override
-  String get cacheAlgorithm => 'キャッシュアルゴリズム';
-
-  @override
-  String get cacheMaxSize => 'キャッシュサイズ';
 
   @override
   String get reset => 'リセット';
@@ -1341,18 +1218,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routeAddress => 'ルートアドレス';
 
   @override
-  String get interfaceNameMode => 'アウトバウンドインターフェース';
-
-  @override
-  String get interfaceNameModeClear => 'クリア';
-
-  @override
-  String get interfaceNameModeFollow => '設定に従う';
-
-  @override
-  String get interfaceNameModeCustom => 'カスタム';
-
-  @override
   String get interfaceName => 'インターフェース名';
 
   @override
@@ -1451,15 +1316,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get content => '内容';
-
-  @override
-  String get ruleTarget => 'ルールターゲット';
-
-  @override
-  String get customExit => 'カスタム出口';
-
-  @override
-  String get noResolve => 'IPを解決しない';
 
   @override
   String get saveChanges => '変更を保存しますか？';
@@ -1606,11 +1462,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String numberRangeTip(Object label, Object min, Object max) {
-    return '$labelは$minから$maxの範囲で指定してください';
-  }
-
-  @override
   String get interval => '間隔';
 
   @override
@@ -1695,9 +1546,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get portConflictTip => '別のポートを入力してください';
-
-  @override
   String get import => 'インポート';
 
   @override
@@ -1767,12 +1615,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get coreStatus => 'コアの状態';
-
-  @override
-  String get appendSystemDns => 'システムDNSを追加';
-
-  @override
-  String get addedRules => '追加ルール';
 
   @override
   String get extendScript => '拡張スクリプト';
@@ -1969,12 +1811,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get optional => '任意';
 
   @override
-  String get maxFailedTimes => '最大失敗回数';
-
-  @override
-  String get excludeFilter => '除外フィルター';
-
-  @override
   String get expectedStatus => '期待するステータス';
 
   @override
@@ -2007,12 +1843,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'Windows のスマート アプリ コントロールが、署名されていない MewBoxCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、MewBox を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
 
   @override
-  String get disableUDP => 'UDPを無効化';
-
-  @override
-  String get ruleSet => 'ルールセット';
-
-  @override
   String get basicInfo => '基本情報';
 
   @override
@@ -2031,17 +1861,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get delayFailed => '失敗';
 
   @override
-  String get invalidCidrContent =>
-      '192.168.0.0/16 のような CIDR 形式の IP 範囲を入力してください';
-
-  @override
-  String get invalidPortRangeContent => '443 や 8000-9000 のようなポートまたは範囲を入力してください';
-
-  @override
   String get invalidHostContent => 'ドメインまたは IP アドレスを入力してください';
-
-  @override
-  String get invalidListenContent => '0.0.0.0:1053 のようなアドレスとポートを入力してください';
 
   @override
   String get locationPermissionRequired => '位置情報の権限が必要です';
@@ -2124,26 +1944,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String secondsCount(num count) {
     return '$count 秒';
-  }
-
-  @override
-  String proxiesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'プロキシ $label 件',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String rulesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ルール $label 件',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -2391,9 +2191,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get no => 'いいえ';
 
   @override
-  String get nonTextProviderFile => 'この外部リソースはテキストファイルではありません';
-
-  @override
   String get shareLinksInvalid => 'リンクからプロキシを読み取れませんでした';
 
   @override
@@ -2413,15 +2210,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emptyFallback => '空グループのフォールバック';
 
   @override
-  String get defaultSelected => 'デフォルトの選択';
-
-  @override
   String get nodes => 'ノード';
-
-  @override
-  String dialerProxyLoopStopped(Object name) {
-    return '$name 経由の接続が使用元のプロキシに戻るため、接続を中止しました';
-  }
 
   @override
   String get fontSize => 'サイズ';
@@ -2470,25 +2259,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get outbound => 'アウトバウンド';
 
   @override
-  String get strictRoute => '厳格なルーティング';
-
-  @override
   String get congestionController => 'TCP 輻輳制御';
 
   @override
-  String get routeExcludeAddress => 'ルート除外アドレス';
-
-  @override
-  String get keepAliveIdle => 'TCP キープアライブ待機時間';
-
-  @override
-  String get disableKeepAlive => 'TCP キープアライブを無効化';
-
-  @override
   String get routingMark => 'ルーティングマーク';
-
-  @override
-  String get strictRouteDesc => 'IPv6 がオフの場合、厳格なルーティングはこの端末の IPv6 通信も遮断します。';
 
   @override
   String get initFailed => '起動に失敗しました';
@@ -2513,58 +2287,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get bypassPrivateRoute => 'プライベートアドレスをバイパス';
-
-  @override
-  String get disableIcmpForwarding => 'ICMP 転送を無効化';
-
-  @override
-  String get disableIcmpForwardingDesc =>
-      'ICMP 転送を無効にすると、ping に実際の遅延が表示されなくなります。';
-
-  @override
-  String get excludeInterface => '除外インターフェース';
-
-  @override
-  String get includeInterface => '対象インターフェース';
-
-  @override
-  String get includeInterfaceDesc => '設定すると、除外インターフェースは無効になります。';
-
-  @override
-  String get includeUid => '対象ユーザー ID';
-
-  @override
-  String get excludeUid => '除外ユーザー ID';
-
-  @override
-  String get excludeSrcPort => '除外送信元ポート';
-
-  @override
-  String get excludeDstPort => '除外宛先ポート';
-
-  @override
-  String get udpTimeout => 'UDP タイムアウト';
-
-  @override
-  String get udpTimeoutDesc => 'UDP タイムアウトは秒単位です。';
-
-  @override
-  String get dnsHijackDesc =>
-      '追加しない場合、ポート 53 宛てのすべての DNS 問い合わせをハイジャックします（any:53）。';
-
-  @override
-  String get tunOverrideDesc =>
-      '追加した項目はすべてのプロファイルを上書きします。カスタムプロファイル自身の項目が優先されます。';
-
-  @override
-  String get generalOverrideDesc => '追加した項目はすべてのプロファイルの該当設定を上書きします。';
-
-  @override
-  String get profileTunSettingsDesc =>
-      'このプロファイルのみに適用され、ネットワーク設定の TUN 上書きより優先されます。';
-
-  @override
   String itemsCount(num count) {
     return '$count 件';
   }
@@ -2574,12 +2296,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clientPrivateKey => 'クライアント秘密鍵';
-
-  @override
-  String get additionalPrefix => '名前のプレフィックス';
-
-  @override
-  String get additionalSuffix => '名前のサフィックス';
 
   @override
   String get skipCertVerify => '証明書の検証をスキップ';
@@ -2752,12 +2468,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quicVersions => 'QUIC バージョン';
-
-  @override
-  String get forwarding => '転送';
-
-  @override
-  String get subRule => 'サブルール';
 
   @override
   String get keyDirection => '鍵の方向';
@@ -3336,10 +3046,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get meshExitNodeNote =>
       '出口ノードは、ルールやプロキシグループが TAILSCALE に向けた通信にのみ使われます。';
-
-  @override
-  String get meshSubnetBypassNote =>
-      'プライベートアドレスをバイパス中は、10.0.0.0/8 と 192.168.0.0/16 のサブネットルートは MewBox を経由しません。';
 
   @override
   String get deviceName => 'デバイス名';

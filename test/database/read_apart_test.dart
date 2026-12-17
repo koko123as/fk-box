@@ -84,10 +84,7 @@ void main() {
     final db = Database.onFile(file);
     addTearDown(db.close);
 
-    const overrides = ProfileOverrides(
-      dns: Dns(nameserver: ['1.1.1.1']),
-      dnsOverrideKeys: {DnsOverrideKey.nameserver},
-    );
+    const overrides = ProfileOverrides(tailscaleDialerProxy: 'exit');
     await db.profiles.put(
       const Profile(
         id: 7,

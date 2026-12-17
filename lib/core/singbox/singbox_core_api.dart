@@ -292,11 +292,7 @@ final class SingBoxCoreApi implements CoreApi {
       general: GeneralSettings(
         mode: known ? mode : Mode.rule.name,
         logLevel: logLevelNameOf(configs['log-level'] as String? ?? ''),
-        allowLan: false,
-        ipv6: false,
         mixedPort: mixedPort,
-        tcpConcurrent: false,
-        findProcessMode: 'off',
       ),
       selections: selectionsOf(proxies),
     );
@@ -312,16 +308,6 @@ final class SingBoxCoreApi implements CoreApi {
     String key, {
     String? outputFile,
   }) async => throw _unsupported('加密配置');
-
-  @override
-  Future<ConfigReadOutput> readConfig(
-    String profilePath, {
-    String? outputFile,
-  }) async => throw _unsupported('读取 Clash 配置');
-
-  @override
-  Future<ProfileInspect> inspectProfile(String profilePath) async =>
-      throw _unsupported('检查 Clash 配置');
 
   @override
   Future<ProfileOutbounds> profileOutbounds(String profilePath) async =>

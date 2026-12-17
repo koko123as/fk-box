@@ -136,22 +136,17 @@ void main() {
       final sent = <String, Object?>{};
       mockChannel((_) async => null);
       const all = ['0.0.0.0/0', '::/0'];
-      for (final (name, tun, bypass, ipv6) in [
-        ('all', const Tun(), false, true),
-        ('ipv4', const Tun(), false, false),
-        ('excluded', const Tun(routeExcludeAddress: all), false, true),
-        (
-          'private',
-          const Tun(routeAddress: ['10.0.0.0/8', 'fc00::/7']),
-          true,
-          true,
-        ),
-        ('ipv6', const Tun(routeExcludeAddress: ['0.0.0.0/0']), false, true),
+      for (final (name, routes, ipv6) in [
+        ('all', all, true),
+        ('ipv4', all, false),
+        ('excluded', const <String>[], true),
+        ('private', const <String>[], true),
+        ('ipv6', const ['::/0'], true),
       ]) {
         final options = _options.copyWith(
           enable: true,
           ipv6: ipv6,
-          routeAddress: await tun.vpnRouteAddress(bypassPrivateRoute: bypass),
+          routeAddress: routes,
         );
         await Service().syncState(
           SharedState(

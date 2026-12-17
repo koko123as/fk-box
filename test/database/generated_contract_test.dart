@@ -31,9 +31,7 @@ void main() {
       selectedMap: const {'Select': 'DIRECT'},
       unfoldSet: const {'Select'},
       order: 3,
-      overrides: const ProfileOverrides(
-        dnsOverrideKeys: {DnsOverrideKey.nameserver},
-      ),
+      overrides: const ProfileOverrides(tailscaleDialerProxy: 'exit'),
     );
 
     expect(profile.toColumns(true), hasLength(19));

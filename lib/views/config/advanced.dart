@@ -3,6 +3,7 @@ import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/ui/ui.dart';
 import 'package:mew_box/views/config/icon_sets.dart';
 import 'package:mew_box/views/config/network.dart';
+import 'package:mew_box/views/config/scripts.dart';
 import 'package:mew_box/views/config/tailscale.dart';
 import 'package:flutter/widgets.dart';
 
@@ -44,6 +45,11 @@ class AdvancedConfigView extends StatelessWidget {
                 title: Text(appLocalizations.iconSets),
                 leading: const GlyphIcon(AppGlyphs.photos),
                 widget: const IconSetsView(),
+              ),
+              ListItem.open(
+                title: Text(appLocalizations.script),
+                leading: const GlyphIcon(AppGlyphs.code),
+                widget: const ScriptsView(),
               ),
             ],
           ),

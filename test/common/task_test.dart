@@ -39,15 +39,6 @@ void main() {
     expect(config['proxy-groups'].first['proxies'], [name]);
   });
 
-  group('transparent ports', () {
-    test('follow what each platform can open', () {
-      expect(transparentPortsOf('linux'), (redir: true, tproxy: true));
-      expect(transparentPortsOf('android'), (redir: true, tproxy: true));
-      expect(transparentPortsOf('macos'), (redir: true, tproxy: false));
-      expect(transparentPortsOf('windows'), (redir: false, tproxy: false));
-    });
-  });
-
   test('log and list tasks produce stable mapped output', () async {
     final logs = [
       const Log(

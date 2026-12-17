@@ -3,7 +3,6 @@
 # Exempt: lists that grow by one declaration per feature.
 file-exempt lib/core/api/dto.dart
 file-exempt lib/enum/enum.dart
-file-exempt lib/models/clash_config.dart
 file-exempt lib/ui/icons/app_glyphs.dart
 file-lines lib/models/common.dart 974
 file-lines lib/views/dashboard/widgets/connections_table.dart 902

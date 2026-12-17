@@ -40,7 +40,7 @@ void main() {
         // Bypassing private addresses computes the routes in Isolate.run, which
         // the fake clock never lets finish.
         networkSettingProvider.overrideWithBuild(
-          (_, _) => const NetworkProps(bypassPrivateRoute: false),
+          (_, _) => const NetworkProps(),
         ),
       ],
     );
@@ -143,34 +143,6 @@ void main() {
     expect(tip(), findsOneWidget);
     await drainTimers(tester);
   });
-
-  for (final (name, tun) in [
-    ('custom', const Tun(routeAddress: ['10.0.0.0/8'])),
-    ('empty', const Tun(routeExcludeAddress: ['0.0.0.0/0', '::/0'])),
-  ]) {
-    testWidgets('a route change asks once its routes are computed ($name)', (
-      tester,
-    ) async {
-      await pumpVpnManager(tester);
-      startService();
-
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(tun: tun));
-      await tester.pump();
-      expect(container.read(vpnOptionsProvider).isLoading, isTrue);
-      expect(tip(), findsNothing);
-
-      for (var i = 0; i < 100 && tip().evaluate().isEmpty; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump();
-      }
-      expect(tip(), findsOneWidget);
-      await drainTimers(tester);
-    });
-  }
 
   testWidgets('no tip while no service is running', (tester) async {
     await pumpVpnManager(tester);
@@ -340,20 +312,16 @@ void main() {
       await pumpVpnManager(tester);
       container
           .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(tun: state.tun.copyWith(mtu: 1500)),
-          );
+          .update((state) => state.copyWith(mixedPort: 7500));
       await settle(tester);
       final mtu1500 = container.read(vpnOptionsProvider).requireValue;
-      final mtu1400 = mtu1500.copyWith(mtu: 1400);
+      final mtu1400 = mtu1500.copyWith(port: 7400);
       startService(mtu1500);
       await settle(tester);
 
       container
           .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(tun: state.tun.copyWith(mtu: 1300)),
-          );
+          .update((state) => state.copyWith(mixedPort: 7300));
       await settle(tester);
       expect(tip(), findsOneWidget);
       await outlastTip(tester);
@@ -365,9 +333,7 @@ void main() {
 
       container
           .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(tun: state.tun.copyWith(mtu: 1200)),
-          );
+          .update((state) => state.copyWith(mixedPort: 7200));
       await settle(tester);
       expect(tip(), findsOneWidget);
       await drainTimers(tester);

@@ -31,7 +31,7 @@ class CorePrivilege {
         : ['-c', '%U:%G %A', corePath];
   }
 
-  /// Execute for others fails it, so an older `+sx` Core is re-authorized.
+  /// Execute for others fails it, so an older `+sx` sing-box is re-authorized.
   @visibleForTesting
   static bool isPrivilegedStatOutput(
     String output, {
@@ -93,7 +93,7 @@ class CorePrivilege {
     if (system.isMacOS) {
       final result = await runProcess(
         'stat',
-        statArguments(appPath.corePath, isMacOS: true),
+        statArguments(appPath.singBoxPath, isMacOS: true),
       );
       return isPrivilegedStatOutput(
         result.stdout.toString(),
@@ -103,7 +103,7 @@ class CorePrivilege {
     if (system.isLinux) {
       final result = await runProcess(
         'stat',
-        statArguments(appPath.corePath, isMacOS: false),
+        statArguments(appPath.singBoxPath, isMacOS: false),
       );
       return isPrivilegedStatOutput(
         result.stdout.toString(),
@@ -130,7 +130,7 @@ class CorePrivilege {
     if (system.isAppImage) {
       commonPrint.log(
         'TUN cannot be authorized inside an AppImage: '
-        'the bundled Core is on a read-only nosuid mount',
+        'the bundled sing-box is on a read-only nosuid mount',
         logLevel: LogLevel.error,
       );
       return AuthorizeCode.error;
@@ -144,12 +144,15 @@ class CorePrivilege {
       if (!await _isInAdminGroup()) {
         commonPrint.log(
           'TUN needs an administrator account: only the admin group may run '
-          'the elevated Core',
+          'the elevated sing-box',
           logLevel: LogLevel.error,
         );
         return AuthorizeCode.error;
       }
-      final arguments = ['-e', appleScriptElevationCommand(appPath.corePath)];
+      final arguments = [
+        '-e',
+        appleScriptElevationCommand(appPath.singBoxPath),
+      ];
       final result = await runProcess('osascript', arguments);
       if (result.exitCode != 0) {
         return AuthorizeCode.error;
@@ -159,7 +162,7 @@ class CorePrivilege {
       final elevated = await linuxElevation.elevate([
         '/bin/sh',
         '-c',
-        linuxElevationShell(appPath.corePath),
+        linuxElevationShell(appPath.singBoxPath),
       ]);
       return elevated ? AuthorizeCode.success : AuthorizeCode.error;
     }

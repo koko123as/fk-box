@@ -53,15 +53,6 @@ ConfigCounts configCountsOf(Map<Object?, Object?> config) {
   );
 }
 
-typedef TransparentPorts = ({bool redir, bool tproxy});
-
-/// Where the Core can open each port: redir needs the original-destination
-/// lookup, tproxy needs IP_TRANSPARENT.
-TransparentPorts transparentPortsOf(String os) =>
-    (redir: os != 'windows', tproxy: os == 'linux' || os == 'android');
-
-final transparentPorts = transparentPortsOf(Platform.operatingSystem);
-
 typedef ShakingStoreArgs = ({
   Iterable<int> profileIds,
   Iterable<int> scriptIds,

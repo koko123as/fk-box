@@ -458,7 +458,7 @@ final class UpdateParamsProvider
   }
 }
 
-String _$updateParamsHash() => r'a56973e2dac05deba63d962edd5fa1731382cab2';
+String _$updateParamsHash() => r'c14f877f6803dd5f7ac5c69f540cc3bd3a397570';
 
 @ProviderFor(coreOptions)
 final coreOptionsProvider = CoreOptionsProvider._();
@@ -540,7 +540,7 @@ final class ConfigInputsProvider
   }
 }
 
-String _$configInputsHash() => r'08be0e5ac3b43ab403c4464c39746e7b1f4faf03';
+String _$configInputsHash() => r'5c016fd4112dda0c46a8508e81351a89e5ec8b75';
 
 @ProviderFor(setupPatch)
 final setupPatchProvider = SetupPatchProvider._();
@@ -581,7 +581,7 @@ final class SetupPatchProvider
   }
 }
 
-String _$setupPatchHash() => r'79120eba2ee31545d5cad61552d23b6665106289';
+String _$setupPatchHash() => r'68ef2eeadb0609c8c0fe5152d469ffc55a9cc45f';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
@@ -822,7 +822,7 @@ final class SetupParamsProvider
   }
 }
 
-String _$setupParamsHash() => r'1569653194dea8fd59e6fcc4116e6c568d7f52b2';
+String _$setupParamsHash() => r'e35f900de391e18c1636675edfe8f365e2846815';
 
 @ProviderFor(sharedState)
 final sharedStateProvider = SharedStateProvider._();
@@ -865,45 +865,6 @@ final class SharedStateProvider
 
 String _$sharedStateHash() => r'0da1d1413cea46273b26407e507b1103b1222687';
 
-@ProviderFor(vpnRouteAddress)
-final vpnRouteAddressProvider = VpnRouteAddressProvider._();
-
-final class VpnRouteAddressProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<String>>,
-          List<String>,
-          FutureOr<List<String>>
-        >
-    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
-  VpnRouteAddressProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'vpnRouteAddressProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$vpnRouteAddressHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<List<String>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<String>> create(Ref ref) {
-    return vpnRouteAddress(ref);
-  }
-}
-
-String _$vpnRouteAddressHash() => r'd2eb7ea431e630ce2ddfc634238251ed58c0bd2c';
-
 @ProviderFor(vpnOptions)
 final vpnOptionsProvider = VpnOptionsProvider._();
 
@@ -940,7 +901,7 @@ final class VpnOptionsProvider
   }
 }
 
-String _$vpnOptionsHash() => r'22f0c54eef8cef66cca23488ecff1a45018e7c5f';
+String _$vpnOptionsHash() => r'6d604326d5ce5717b03154f48cc892aa999d5346';
 
 @ProviderFor(AccessControlState)
 final accessControlStateProvider = AccessControlStateProvider._();
@@ -2747,7 +2708,7 @@ final class ProfileOverridesProvider
   }
 }
 
-String _$profileOverridesHash() => r'2ded5e7a49032adcefe6768e1e8d7fc121dd9821';
+String _$profileOverridesHash() => r'0985ba57e0bf50367e1579a7aa269dd09423b988';
 
 /// What the user set over the profile: the app's overrides.
 

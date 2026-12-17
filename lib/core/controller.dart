@@ -202,18 +202,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   Future<int> updateConfig(ConfigPatch patch, {int? generation}) =>
       api.patchConfig(patch, generation: generation);
 
-  Future<Map<String, dynamic>> readConfig(
-    int id, {
-    bool requiredContent = false,
-  }) async {
-    final path = await appPath.getProfilePath(id.toString());
-    final read = await api.readConfig(path);
-    if (requiredContent && read.config == null) {
-      throw StateError('Missing profile content');
-    }
-    return read.config ?? {};
-  }
-
   Future<Map<String, dynamic>> getProfileOutbounds(int id) async {
     final outbounds = await api.profileOutbounds(
       await appPath.getProfilePath(id.toString()),
@@ -233,14 +221,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   Future<String> buildProfile(SetupBase base) async {
     final built = await api.buildProfile(base.path, base.overlay);
     return built.text ?? '';
-  }
-
-  Future<({ProfileBase base, String path})> getProfileBase(int id) async {
-    final path = await appPath.getProfilePath(id.toString());
-    final inspect = await api.inspectProfile(path);
-    final base = profileBaseOf(inspect);
-    final config = Map<String, dynamic>.from(base.config)..remove('rule');
-    return (base: base.copyWith(config: config), path: path);
   }
 }
 

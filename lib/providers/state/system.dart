@@ -2,28 +2,16 @@ part of '../state.dart';
 
 @riverpod
 ConfigPatch updateParams(Ref ref) {
-  final authentication = ref.watch(
-    networkSettingProvider.select((state) => state.authentication),
-  );
   final options = ref.watch(coreOptionsProvider);
   final hostCredential = ref.watch(hostCredentialProvider);
   final tunDisabled = ref.watch(
     tunAuthorizationStateProvider.select((state) => state is TunDisabled),
   );
-  final trafficStatistics = ref.watch(
-    appSettingProvider.select((state) => state.trafficStatistics),
-  );
   final safeMode = ref.watch(safeModeProvider);
   return ref.watch(
     patchClashConfigProvider.select(
       (state) => configPatchOf(
-        effectiveConfigOf(
-          state,
-          trafficStatistics: trafficStatistics,
-          tunAllowed: !tunDisabled,
-          safeMode: safeMode,
-        ),
-        authentication: authentication.credentials,
+        effectiveConfigOf(state, tunAllowed: !tunDisabled, safeMode: safeMode),
         hostCredential: hostCredential,
         options: options,
       ),
@@ -53,20 +41,8 @@ CoreOptions coreOptions(Ref ref) {
 
 @riverpod
 ConfigInputs configInputs(Ref ref) {
-  final network = ref.watch(
-    networkSettingProvider.select(
-      (state) => (
-        appendSystemDns: state.appendSystemDns,
-        bypassPrivateRoute: state.bypassPrivateRoute,
-        authentication: state.authentication,
-      ),
-    ),
-  );
   return ConfigInputs(
     patchConfig: ref.watch(patchClashConfigProvider),
-    appendSystemDns: network.appendSystemDns,
-    bypassPrivateRoute: network.bypassPrivateRoute,
-    authentication: network.authentication,
     tailscale: ref.watch(tailscaleSettingProvider),
   );
 }
@@ -75,12 +51,7 @@ ConfigInputs configInputs(Ref ref) {
 ConfigInputs setupPatch(Ref ref) {
   return ref.watch(
     configInputsProvider.select(
-      (inputs) => inputs.copyWith(
-        patchConfig: inputs.patchConfig.setupOnly,
-        authentication: defaultAuthenticationProps,
-        // Android's VPN service takes it on its next start instead.
-        bypassPrivateRoute: system.isDesktop && inputs.bypassPrivateRoute,
-      ),
+      (inputs) => inputs.copyWith(patchConfig: inputs.patchConfig.setupOnly),
     ),
   );
 }
@@ -253,19 +224,10 @@ HotKeyAction getHotKeyAction(Ref ref, HotAction hotAction) {
 @riverpod
 SetupParams setupParams(Ref ref) {
   final hostCredential = ref.watch(hostCredentialProvider);
-  final safeMode = ref.watch(safeModeProvider);
   return SetupParams(
     selectedMap: ref.watch(selectedMapProvider),
     options: ref.watch(coreOptionsProvider),
-    host: ref.watch(
-      patchClashConfigProvider.select(
-        (config) => hostSettingsOf(
-          config,
-          credential: hostCredential,
-          safeMode: safeMode,
-        ).toJson(),
-      ),
-    ),
+    host: HostSettings(hostCredential: hostCredential).toJson(),
   );
 }
 
@@ -296,55 +258,24 @@ SharedState sharedState(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
-Future<List<String>> vpnRouteAddress(Ref ref) async {
-  final routes = ref.watch(
-    patchClashConfigProvider.select(
-      (state) => Tun(
-        routeAddress: state.tun.routeAddress,
-        routeExcludeAddress: state.tun.routeExcludeAddress,
-      ),
-    ),
-  );
-  final bypassPrivateRoute = ref.watch(
-    networkSettingProvider.select((state) => state.bypassPrivateRoute),
-  );
-  return routes.vpnRouteAddress(bypassPrivateRoute: bypassPrivateRoute);
-}
-
-@Riverpod(keepAlive: true)
 Future<VpnOptions> vpnOptions(Ref ref) async {
-  final networkSetting = ref.watch(
-    networkSettingProvider.select(
-      (state) => (
-        bypassDomain: state.bypassDomain,
-        authenticated: state.authentication.credentials.isNotEmpty,
-      ),
-    ),
+  final bypassDomain = ref.watch(
+    networkSettingProvider.select((state) => state.bypassDomain),
   );
-  final clashConfig = ref.watch(
-    patchClashConfigProvider.select(
-      (state) => (tun: state.tun, mixedPort: state.mixedPort),
-    ),
+  final mixedPort = ref.watch(
+    patchClashConfigProvider.select((state) => state.mixedPort),
   );
   final vpnSetting = ref.watch(vpnSettingProvider);
   final safeMode = ref.watch(safeModeProvider);
-  final routeAddress = ref.watch(vpnRouteAddressProvider.future);
-  final tun = clashConfig.tun;
   return VpnOptions(
     enable: vpnSetting.enable && !safeMode,
-    // VpnService.setHttpProxy cannot carry credentials, so an authenticated
-    // mixed port is left to TUN instead of declared as the system proxy.
-    systemProxy:
-        vpnSetting.systemProxy && !networkSetting.authenticated && !safeMode,
-    port: clashConfig.mixedPort,
+    systemProxy: vpnSetting.systemProxy && !safeMode,
+    port: mixedPort,
     ipv6: vpnSetting.ipv6,
     dnsHijacking: vpnSetting.dnsHijacking,
     accessControlProps: vpnSetting.accessControlProps,
     allowBypass: vpnSetting.allowBypass,
-    bypassDomain: networkSetting.bypassDomain,
-    routeAddress: await routeAddress,
-    mtu: tun.mtu,
-    congestionController: tun.congestionController,
+    bypassDomain: bypassDomain,
   );
 }
 

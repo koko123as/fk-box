@@ -172,10 +172,6 @@ enum ResultType {
   error,
 }
 
-enum FindProcessMode { always, strict }
-
-enum InterfaceNameMode { clear, follow, custom }
-
 enum RestoreOption { all, onlyProfiles }
 
 enum ProxiesType { tab, list }
@@ -191,171 +187,6 @@ enum DnsMode {
   @JsonValue('redir-host')
   redirHost,
   hosts,
-}
-
-enum DnsCacheAlgorithm { lru, arc }
-
-enum FakeIpFilterMode { blacklist, whitelist, rule }
-
-mixin OverrideKey on Enum {
-  String get path;
-
-  String? get parent {
-    final dot = path.indexOf('.');
-    return dot < 0 ? null : path.substring(0, dot);
-  }
-
-  String get field => path.substring(path.indexOf('.') + 1);
-}
-
-@JsonEnum(valueField: 'path')
-enum DnsOverrideKey with OverrideKey {
-  enable('enable'),
-  listen('listen'),
-  listenRoutingMark('listen-routing-mark'),
-  useHosts('use-hosts'),
-  useSystemHosts('use-system-hosts'),
-  ipv6('ipv6'),
-  ipv6Timeout('ipv6-timeout'),
-  respectRules('respect-rules'),
-  preferH3('prefer-h3'),
-  cacheAlgorithm('cache-algorithm'),
-  cacheMaxSize('cache-max-size'),
-  enhancedMode('enhanced-mode'),
-  fakeIpRange('fake-ip-range'),
-  fakeIpRange6('fake-ip-range6'),
-  fakeIpFilter('fake-ip-filter'),
-  fakeIpFilterMode('fake-ip-filter-mode'),
-  fakeIpTtl('fake-ip-ttl'),
-  defaultNameserver('default-nameserver'),
-  nameserverPolicy('nameserver-policy'),
-  nameserver('nameserver'),
-  fallback('fallback'),
-  fallbackLazyQuery('fallback-lazy-query'),
-  proxyServerNameserver('proxy-server-nameserver'),
-  proxyServerNameserverPolicy('proxy-server-nameserver-policy'),
-  directNameserver('direct-nameserver'),
-  directNameserverFollowPolicy('direct-nameserver-follow-policy'),
-  fallbackFilterGeoip('fallback-filter.geoip'),
-  fallbackFilterGeoipCode('fallback-filter.geoip-code'),
-  fallbackFilterGeosite('fallback-filter.geosite'),
-  fallbackFilterIpcidr('fallback-filter.ipcidr'),
-  fallbackFilterDomain('fallback-filter.domain');
-
-  const DnsOverrideKey(this.path);
-
-  @override
-  final String path;
-
-  static const fallbackFilterSection = 'fallback-filter';
-
-  /// What a subscription or file profile may override: nothing that names its
-  /// groups or rule sets, which change with every update.
-  static const normalProfileKeys = {
-    listen,
-    useHosts,
-    useSystemHosts,
-    ipv6,
-    respectRules,
-    preferH3,
-    cacheAlgorithm,
-    enhancedMode,
-    fakeIpFilter,
-    fakeIpFilterMode,
-    defaultNameserver,
-    nameserver,
-    fallback,
-    proxyServerNameserver,
-    directNameserver,
-  };
-}
-
-@JsonEnum(valueField: 'path')
-enum NtpOverrideKey with OverrideKey {
-  enable('enable'),
-  server('server'),
-  port('port'),
-  interval('interval'),
-  dialerProxy('dialer-proxy'),
-  writeToSystem('write-to-system');
-
-  const NtpOverrideKey(this.path);
-
-  @override
-  final String path;
-}
-
-@JsonEnum(valueField: 'path')
-enum SnifferOverrideKey with OverrideKey {
-  enable('enable'),
-  overrideDest('override-destination'),
-  forceDnsMapping('force-dns-mapping'),
-  parsePureIp('parse-pure-ip'),
-  forceDomain('force-domain'),
-  skipDomain('skip-domain'),
-  skipSrcAddress('skip-src-address'),
-  skipDstAddress('skip-dst-address'),
-  sniffHttp('sniff.HTTP'),
-  sniffTls('sniff.TLS'),
-  sniffQuic('sniff.QUIC');
-
-  const SnifferOverrideKey(this.path);
-
-  @override
-  final String path;
-
-  static const sniffSection = 'sniff';
-}
-
-/// Written over the profile's `tun` section, which Android's VPN never reads,
-/// so these apply on desktop only, beside the keys of `Tun.coreJson`.
-@JsonEnum(valueField: 'path')
-enum TunOverrideKey with OverrideKey {
-  mtu('mtu'),
-  congestionController('congestion-controller'),
-  strictRoute('strict-route'),
-  routeAddress('route-address'),
-  routeExcludeAddress('route-exclude-address'),
-  dnsHijack('dns-hijack'),
-  udpTimeout('udp-timeout'),
-  disableIcmpForwarding('disable-icmp-forwarding'),
-  includeInterface('include-interface'),
-  excludeInterface('exclude-interface'),
-  includeUid('include-uid'),
-  excludeUid('exclude-uid'),
-  excludeSrcPort('exclude-src-port'),
-  excludeDstPort('exclude-dst-port');
-
-  const TunOverrideKey(this.path);
-
-  @override
-  final String path;
-}
-
-/// Top-level profile keys, except `test-url`: the Core takes that one apart
-/// as the URL of every group and provider that names none.
-@JsonEnum(valueField: 'path')
-enum GeneralOverrideKey with OverrideKey {
-  testUrl('test-url'),
-  unifiedDelay('unified-delay'),
-  tcpConcurrent('tcp-concurrent'),
-  ipv6('ipv6');
-
-  const GeneralOverrideKey(this.path);
-
-  @override
-  final String path;
-}
-
-enum ExternalControllerStatus {
-  @JsonValue('')
-  close(''),
-  @JsonValue('127.0.0.1:9090')
-  open('127.0.0.1:9090');
-
-  final String value;
-
-  const ExternalControllerStatus(this.value);
 }
 
 enum KeyboardModifier {
@@ -413,7 +244,6 @@ enum FunctionTag {
   saveSharedFile,
   suspend,
   coreErrorNotifier,
-  dialerLoopNotifier,
   reloadPackages,
   networkChange,
   configWarnings,

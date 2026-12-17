@@ -263,9 +263,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get runtimeConfig => '运行时配置';
 
   @override
-  String get allowLan => '局域网代理';
-
-  @override
   String get tun => '虚拟网卡';
 
   @override
@@ -570,12 +567,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get password => '密码';
 
   @override
-  String get authentication => '认证';
-
-  @override
-  String get authenticationSystemProxyDesc => '认证启用时，系统代理不生效。';
-
-  @override
   String get checkUpdate => '检查更新';
 
   @override
@@ -600,24 +591,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allowBypass => '允许应用绕过VPN';
 
   @override
-  String get externalController => '外部控制器';
-
-  @override
-  String get externalControllerDesc => '外部控制器监听 9090 端口。';
-
-  @override
-  String get externalControllerSecret => '外部控制器密钥';
-
-  @override
-  String get externalControllerCors => '允许跨域访问';
-
-  @override
-  String get externalControllerCorsDesc => '允许网页面板从其他网址连接。';
-
-  @override
-  String get ipv6Desc => '开启 IPv6 后才会接收 IPv6 流量。';
-
-  @override
   String get app => '应用';
 
   @override
@@ -631,12 +604,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userAgent => '用户代理';
-
-  @override
-  String get unifiedDelay => '统一延迟';
-
-  @override
-  String get tcpConcurrent => 'TCP并发';
 
   @override
   String get requests => '请求';
@@ -690,9 +657,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recentRequests => '最近请求';
-
-  @override
-  String get alwaysFindProcess => '始终查找进程';
 
   @override
   String get init => '初始化';
@@ -1003,9 +967,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filledIcons => '填充图标';
 
   @override
-  String get keepAliveIntervalDesc => 'TCP保持活动间隔';
-
-  @override
   String get entries => '个条目';
 
   @override
@@ -1084,9 +1045,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get providers => '外部资源';
 
   @override
-  String get proxyProviders => '代理集';
-
-  @override
   String get ruleProviders => '规则集';
 
   @override
@@ -1102,67 +1060,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get server => '服务器';
 
   @override
-  String get ntpInterval => '同步间隔（分钟）';
-
-  @override
-  String get dialerProxy => '拨号代理';
-
-  @override
-  String get writeToSystem => '写入系统';
-
-  @override
-  String get writeToSystemDesc => '写入系统在 Android 上不生效。';
-
-  @override
   String get sniffer => '域名嗅探';
 
   @override
-  String get overrideDestination => '覆盖目标地址';
-
-  @override
-  String get forceDnsMapping => '强制DNS映射';
-
-  @override
-  String get parsePureIp => '解析纯IP';
-
-  @override
-  String get forceDomain => '强制嗅探域名';
-
-  @override
-  String get forceDomainDesc => '强制嗅探域名中的域名同样会被嗅探，其余已有域名的连接不嗅探。';
-
-  @override
-  String get skipDomain => '跳过域名';
-
-  @override
-  String get skipSrcAddress => '跳过来源地址';
-
-  @override
-  String get skipDstAddress => '跳过目标地址';
-
-  @override
-  String get sniffProtocols => '协议';
-
-  @override
   String get ports => '端口';
-
-  @override
-  String get overrideEntries => '覆写项';
-
-  @override
-  String get addOverrideEntry => '添加覆写项';
-
-  @override
-  String get settingEntries => '设置项';
-
-  @override
-  String get addSettingEntry => '添加设置项';
-
-  @override
-  String get profileSettingsDesc => '仅作用于当前配置，未添加的项使用默认值。';
-
-  @override
-  String get healthCheck => '健康检查';
 
   @override
   String get discardChanges => '是否放弃更改？';
@@ -1174,34 +1075,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get status => '状态';
 
   @override
-  String get respectRules => '遵守规则';
-
-  @override
   String get dnsMode => 'DNS模式';
 
   @override
-  String get useHosts => '使用Hosts';
-
-  @override
-  String get useSystemHosts => '使用系统Hosts';
-
-  @override
-  String get fallbackFilter => 'Fallback过滤';
-
-  @override
   String get domain => '域名';
-
-  @override
-  String get listenRoutingMark => '监听路由标记';
-
-  @override
-  String get ipv6Timeout => 'IPv6超时（毫秒）';
-
-  @override
-  String get cacheAlgorithm => '缓存算法';
-
-  @override
-  String get cacheMaxSize => '缓存大小';
 
   @override
   String get reset => '重置';
@@ -1337,18 +1214,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routeAddress => '路由地址';
 
   @override
-  String get interfaceNameMode => '出站网卡';
-
-  @override
-  String get interfaceNameModeClear => '清空';
-
-  @override
-  String get interfaceNameModeFollow => '跟随配置';
-
-  @override
-  String get interfaceNameModeCustom => '自定义';
-
-  @override
   String get interfaceName => '网卡名称';
 
   @override
@@ -1447,15 +1312,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get content => '内容';
-
-  @override
-  String get ruleTarget => '规则目标';
-
-  @override
-  String get customExit => '自定义出口';
-
-  @override
-  String get noResolve => '不解析IP';
 
   @override
   String get saveChanges => '是否保存更改？';
@@ -1601,11 +1457,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String numberRangeTip(Object label, Object min, Object max) {
-    return '$label必须在 $min 到 $max 之间';
-  }
-
-  @override
   String get interval => '间隔';
 
   @override
@@ -1690,9 +1541,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get portConflictTip => '请输入不同的端口';
-
-  @override
   String get import => '导入';
 
   @override
@@ -1762,12 +1610,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coreStatus => '核心状态';
-
-  @override
-  String get appendSystemDns => '追加系统DNS';
-
-  @override
-  String get addedRules => '附加规则';
 
   @override
   String get extendScript => '扩展脚本';
@@ -1959,12 +1801,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get optional => '可选';
 
   @override
-  String get maxFailedTimes => '最大失败次数';
-
-  @override
-  String get excludeFilter => '排除筛选';
-
-  @override
   String get expectedStatus => '预期状态';
 
   @override
@@ -1996,12 +1832,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'Windows 智能应用控制拦截了未签名的 MewBoxCore.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 MewBox。智能应用控制关闭后无法再开启，除非重装 Windows。';
 
   @override
-  String get disableUDP => '禁用UDP';
-
-  @override
-  String get ruleSet => '规则集';
-
-  @override
   String get basicInfo => '基础信息';
 
   @override
@@ -2020,16 +1850,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get delayFailed => '失败';
 
   @override
-  String get invalidCidrContent => '请输入 CIDR 格式的 IP 段，如 192.168.0.0/16';
-
-  @override
-  String get invalidPortRangeContent => '请输入端口或范围，如 443 或 8000-9000';
-
-  @override
   String get invalidHostContent => '请输入域名或 IP 地址';
-
-  @override
-  String get invalidListenContent => '请输入地址和端口，如 0.0.0.0:1053';
 
   @override
   String get locationPermissionRequired => '需要位置权限';
@@ -2111,26 +1932,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String secondsCount(num count) {
     return '$count 秒';
-  }
-
-  @override
-  String proxiesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$label 个代理',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String rulesCount(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$label 条规则',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -2377,9 +2178,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get no => '否';
 
   @override
-  String get nonTextProviderFile => '该外部资源不是文本文件';
-
-  @override
   String get shareLinksInvalid => '无法从链接中读取代理';
 
   @override
@@ -2399,15 +2197,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyFallback => '空组兜底';
 
   @override
-  String get defaultSelected => '默认选中';
-
-  @override
   String get nodes => '节点';
-
-  @override
-  String dialerProxyLoopStopped(Object name) {
-    return '经 $name 拨号会绕回使用它的代理，连接已中止';
-  }
 
   @override
   String get fontSize => '大小';
@@ -2455,25 +2245,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get outbound => '出站';
 
   @override
-  String get strictRoute => '严格路由';
-
-  @override
   String get congestionController => 'TCP 拥塞控制';
 
   @override
-  String get routeExcludeAddress => '排除路由地址';
-
-  @override
-  String get keepAliveIdle => 'TCP 保持活动空闲时间';
-
-  @override
-  String get disableKeepAlive => '禁用 TCP 保持活动';
-
-  @override
   String get routingMark => '路由标记';
-
-  @override
-  String get strictRouteDesc => '关闭 IPv6 时，严格路由会阻断本机的 IPv6 连接。';
 
   @override
   String get initFailed => '启动失败';
@@ -2497,54 +2272,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get bypassPrivateRoute => '绕过私有路由地址';
-
-  @override
-  String get disableIcmpForwarding => '禁用ICMP转发';
-
-  @override
-  String get disableIcmpForwardingDesc => '禁用 ICMP 转发后，ping 不再显示真实延迟。';
-
-  @override
-  String get excludeInterface => '排除网卡';
-
-  @override
-  String get includeInterface => '包含网卡';
-
-  @override
-  String get includeInterfaceDesc => '设置后排除网卡不再生效。';
-
-  @override
-  String get includeUid => '包含用户 ID';
-
-  @override
-  String get excludeUid => '排除用户 ID';
-
-  @override
-  String get excludeSrcPort => '排除源端口';
-
-  @override
-  String get excludeDstPort => '排除目标端口';
-
-  @override
-  String get udpTimeout => 'UDP 超时';
-
-  @override
-  String get udpTimeoutDesc => 'UDP 超时以秒为单位。';
-
-  @override
-  String get dnsHijackDesc => '未添加时劫持所有发往 53 端口的 DNS 请求（any:53）。';
-
-  @override
-  String get tunOverrideDesc => '添加的项覆写所有配置的设置，自定义配置自己的项优先。';
-
-  @override
-  String get generalOverrideDesc => '添加的项覆写所有配置的对应设置。';
-
-  @override
-  String get profileTunSettingsDesc => '仅作用于当前配置，优先于网络设置中的覆写项。';
-
-  @override
   String itemsCount(num count) {
     return '$count 项';
   }
@@ -2554,12 +2281,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clientPrivateKey => '客户端私钥';
-
-  @override
-  String get additionalPrefix => '名称前缀';
-
-  @override
-  String get additionalSuffix => '名称后缀';
 
   @override
   String get skipCertVerify => '跳过证书验证';
@@ -2732,12 +2453,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quicVersions => 'QUIC 版本';
-
-  @override
-  String get forwarding => '转发';
-
-  @override
-  String get subRule => '子规则';
 
   @override
   String get keyDirection => '密钥方向';
@@ -3313,10 +3028,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get meshExitNodeNote => '出口节点只用于规则或代理组中指向 TAILSCALE 的流量。';
-
-  @override
-  String get meshSubnetBypassNote =>
-      '开启“绕过私有路由地址”时，10.0.0.0/8 和 192.168.0.0/16 内的子网路由不经过 MewBox。';
 
   @override
   String get deviceName => '设备名称';

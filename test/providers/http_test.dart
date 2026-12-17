@@ -81,29 +81,9 @@ void main() {
     );
   });
 
-  test('carries the host credential, never a local user\'s', () {
+  test('carries the host credential', () {
     final container = buildContainer();
-    container.read(networkSettingProvider.notifier).value = const NetworkProps()
-        .copyWith(
-          authentication: const AuthenticationProps(
-            enable: true,
-            username: 'user',
-            password: 'pass',
-          ),
-        );
 
-    expect(
-      MewBoxHttpOverrides.findProxyFor(container, remote),
-      'PROXY host:secret@localhost:7890',
-    );
-
-    container.read(networkSettingProvider.notifier).value = const NetworkProps()
-        .copyWith(
-          authentication: const AuthenticationProps(
-            enable: false,
-            username: 'user',
-          ),
-        );
     expect(
       MewBoxHttpOverrides.findProxyFor(container, remote),
       'PROXY host:secret@localhost:7890',

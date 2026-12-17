@@ -33,29 +33,6 @@ Map<String, dynamic> _$CoreOptionsToJson(_CoreOptions instance) =>
       'delayTestTimeout': instance.delayTestTimeout,
     };
 
-_ProfileBase _$ProfileBaseFromJson(Map<String, dynamic> json) => _ProfileBase(
-  config: json['config'] as Map<String, dynamic>,
-  digest: json['digest'] as String,
-  matchRules:
-      (json['matchRules'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList() ??
-      const [],
-  proxies: (json['proxies'] as num?)?.toInt() ?? 0,
-  proxyGroups: (json['proxyGroups'] as num?)?.toInt() ?? 0,
-  rules: (json['rules'] as num?)?.toInt() ?? 0,
-);
-
-Map<String, dynamic> _$ProfileBaseToJson(_ProfileBase instance) =>
-    <String, dynamic>{
-      'config': instance.config,
-      'digest': instance.digest,
-      'matchRules': instance.matchRules,
-      'proxies': instance.proxies,
-      'proxyGroups': instance.proxyGroups,
-      'rules': instance.rules,
-    };
-
 _VpnOptions _$VpnOptionsFromJson(Map<String, dynamic> json) => _VpnOptions(
   enable: json['enable'] as bool,
   port: (json['port'] as num).toInt(),

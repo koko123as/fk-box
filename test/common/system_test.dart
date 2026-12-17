@@ -276,7 +276,7 @@ void main() {
         processes.stub('stat', 'root:admin -rwsr-x---');
 
         expect(await corePrivilege.checkIsAdmin(), isTrue);
-        expect(processes.argumentsFor('stat').last, appPath.corePath);
+        expect(processes.argumentsFor('stat').last, appPath.singBoxPath);
       });
 
       test(

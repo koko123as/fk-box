@@ -35,18 +35,8 @@ Future<TailnetProxies> tailnetTargets(Ref ref, int id) async {
 @riverpod
 ProfileOverrides profileOverrides(Ref ref, int? profileId) {
   final profile = ref.watch(profileProvider(profileId));
-  return ref.watch(
-    patchClashConfigProvider.select(
-      (state) => ProfileOverrides(
-        tailscaleDialerProxy: profile?.overrides.tailscaleDialerProxy,
-        dns: state.dns,
-        dnsOverrideKeys: state.dnsOverrideKeys.intersection(
-          DnsOverrideKey.normalProfileKeys,
-        ),
-        tun: state.tunOverride,
-        tunOverrideKeys: state.tunOverrideKeys,
-      ),
-    ),
+  return ProfileOverrides(
+    tailscaleDialerProxy: profile?.overrides.tailscaleDialerProxy,
   );
 }
 

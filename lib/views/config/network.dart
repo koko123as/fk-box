@@ -7,8 +7,6 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/config.dart';
-import 'package:mew_box/views/config/override.dart';
-import 'package:mew_box/views/config/tun.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,60 +154,6 @@ class DNSHijackingItem extends ConsumerWidget {
   }
 }
 
-class InterfaceNameModeItem extends ConsumerWidget {
-  const InterfaceNameModeItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    final appLocalizations = context.appLocalizations;
-    return ConfigOptionsItem<InterfaceNameMode>(
-      title: (l) => l.interfaceNameMode,
-      options: InterfaceNameMode.values,
-      textBuilder: (mode) => switch (mode) {
-        InterfaceNameMode.clear => appLocalizations.interfaceNameModeClear,
-        InterfaceNameMode.follow => appLocalizations.interfaceNameModeFollow,
-        InterfaceNameMode.custom => appLocalizations.interfaceNameModeCustom,
-      },
-      selector: patchClashConfigProvider.select(
-        (state) => state.interfaceNameMode,
-      ),
-      onChanged: _tunWriter(
-        (state, value) => state.copyWith(interfaceNameMode: value),
-      ),
-    );
-  }
-}
-
-class InterfaceNameItem extends ConsumerWidget {
-  const InterfaceNameItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigTextItem(
-      title: (l) => l.interfaceName,
-      maxLength: TextInputLimits.name,
-      keyboardType: TextInputType.url,
-      selector: patchClashConfigProvider.select((state) => state.interfaceName),
-      onChanged: _tunWriter(
-        (state, value) => state.copyWith(interfaceName: value.trim()),
-      ),
-    );
-  }
-}
-
-class BypassPrivateRouteItem extends ConsumerWidget {
-  const BypassPrivateRouteItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _networkToggle(
-      title: (l) => l.bypassPrivateRoute,
-      select: (state) => state.bypassPrivateRoute,
-      update: (state, value) => state.copyWith(bypassPrivateRoute: value),
-    );
-  }
-}
-
 class BypassDomainItem extends ConsumerWidget {
   const BypassDomainItem({super.key});
 
@@ -223,25 +167,6 @@ class BypassDomainItem extends ConsumerWidget {
       selector: networkSettingProvider.select((state) => state.bypassDomain),
       onChanged: _networkWriter(
         (state, value) => state.copyWith(bypassDomain: value),
-      ),
-    );
-  }
-}
-
-class RouteAddressItem extends ConsumerWidget {
-  const RouteAddressItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigListEditItem(
-      title: (l) => l.routeAddress,
-      itemMaxLength: TextInputLimits.cidr,
-      itemValidator: validateCidr,
-      selector: patchClashConfigProvider.select(
-        (state) => state.tun.routeAddress,
-      ),
-      onChanged: _tunWriter(
-        (state, value) => state.copyWith.tun(routeAddress: value),
       ),
     );
   }
@@ -307,187 +232,12 @@ class LoopbackItem extends StatelessWidget {
   }
 }
 
-const _maxUint32 = 0xFFFFFFFF;
-
-class _NumberItem extends ConsumerWidget {
-  const _NumberItem({
-    required this.title,
-    required this.select,
-    required this.update,
-    this.isSeconds = false,
-    this.min = 0,
-    this.max = _maxUint32,
-  });
-
-  final ConfigLabel title;
-  final int Function(PatchClashConfig state) select;
-  final _TunUpdate<int> update;
-  final bool isSeconds;
-  final int min;
-  final int max;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final label = title(appLocalizations);
-    final value = ref.watch(patchClashConfigProvider.select(select));
-    return ListItem.input(
-      title: Text(label),
-      subtitle: Text(
-        isSeconds ? appLocalizations.secondsCount(value) : '$value',
-      ),
-      dialogTitle: label,
-      value: '$value',
-      resetValue: '${select(defaultClashConfig)}',
-      suffixText: isSeconds ? appLocalizations.seconds : null,
-      maxLength: TextInputLimits.number,
-      keyboardType: TextInputType.number,
-      validator: (value) {
-        final number = int.tryParse(value?.trim() ?? '');
-        if (number == null) {
-          return appLocalizations.numberTip(label);
-        }
-        return number < min || number > max
-            ? appLocalizations.numberRangeTip(label, '$min', '$max')
-            : null;
-      },
-      onChanged: (value) {
-        if (value == null) {
-          return;
-        }
-        ref
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => update(state, int.parse(value.trim())));
-      },
-    );
-  }
-}
-
-// Android's VPN service starts from these rows; the desktop TUN takes the
-// same keys as overrides, so a profile's own values apply unless picked.
-List<Widget> tunItems() {
-  return [
-    _NumberItem(
-      title: (l) => 'MTU',
-      min: minTunMtu,
-      max: maxTunMtu,
-      select: (state) => state.tun.mtu,
-      update: (state, value) => state.copyWith.tun(mtu: value),
-    ),
-    ConfigOptionsItem<String>(
-      title: (l) => l.congestionController,
-      options: congestionControllers,
-      available: tunCongestionAvailable,
-      textBuilder: (value) => value,
-      selector: patchClashConfigProvider.select(
-        (state) => state.tun.congestionController,
-      ),
-      onChanged: _tunWriter(
-        (state, value) => state.copyWith.tun(congestionController: value),
-      ),
-    ),
-    const BypassPrivateRouteItem(),
-    const RouteAddressItem(),
-    ConfigListEditItem(
-      title: (l) => l.routeExcludeAddress,
-      itemMaxLength: TextInputLimits.cidr,
-      itemValidator: validateCidr,
-      selector: patchClashConfigProvider.select(
-        (state) => state.tun.routeExcludeAddress,
-      ),
-      onChanged: _tunWriter(
-        (state, value) => state.copyWith.tun(routeExcludeAddress: value),
-      ),
-    ),
-  ];
-}
-
-class TunSection extends ConsumerWidget {
-  const TunSection({
-    super.key,
-    required this.isDesktop,
-    required this.isLinux,
-    required this.isWindows,
-  });
-
-  final bool isDesktop;
-  final bool isLinux;
-  final bool isWindows;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    if (!isDesktop) {
-      return generateSection(title: appLocalizations.tun, items: tunItems());
-    }
-    return OverrideSection(
-      title: appLocalizations.tun,
-      spec: appTunOverrideSpec(isLinux: isLinux, isWindows: isWindows),
-      items: const [BypassPrivateRouteItem(key: ValueKey(#bypassPrivateRoute))],
-    );
-  }
-}
-
-// mihomo keeps TCP keep-alive off on Android whatever the config says
-// (component/keepalive), and only Linux honours a routing mark.
-List<Widget> outboundItems({required bool isDesktop, required bool isLinux}) {
-  return [
-    if (isDesktop) ...[
-      ConfigToggleItem(
-        title: (l) => l.disableKeepAlive,
-        selector: patchClashConfigProvider.select(
-          (state) => state.disableKeepAlive,
-        ),
-        onChanged: _tunWriter(
-          (state, value) => state.copyWith(disableKeepAlive: value),
-        ),
-      ),
-      _NumberItem(
-        title: (l) => l.keepAliveIdle,
-        isSeconds: true,
-        select: (state) => state.keepAliveIdle,
-        update: (state, value) => state.copyWith(keepAliveIdle: value),
-      ),
-      _NumberItem(
-        title: (l) => l.keepAliveIntervalDesc,
-        isSeconds: true,
-        select: (state) => state.keepAliveInterval,
-        update: (state, value) => state.copyWith(keepAliveInterval: value),
-      ),
-    ],
-    if (isLinux)
-      _NumberItem(
-        title: (l) => l.routingMark,
-        select: (state) => state.routingMark,
-        update: (state, value) => state.copyWith(routingMark: value),
-      ),
-  ];
-}
-
-List<Widget> networkOptionsItems({
-  required bool isDesktop,
-  required bool isCustomInterfaceName,
-}) {
-  return [
-    if (isDesktop) const TUNItem(),
-    // The profile build drops interface-name on Android, so these rows only
-    // apply on desktop.
-    if (isDesktop) ...[
-      const InterfaceNameModeItem(),
-      if (isCustomInterfaceName) const InterfaceNameItem(),
-    ],
-  ];
-}
-
 class VpnSections extends ConsumerWidget {
   const VpnSections({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final authenticationEnable = ref.watch(
-      networkSettingProvider.select((state) => state.authentication.enable),
-    );
     return Column(
       children: [
         generateSection(items: const [VPNItem()]),
@@ -500,11 +250,7 @@ class VpnSections extends ConsumerWidget {
             Ipv6Item(),
             DNSHijackingItem(),
           ],
-          footer: [
-            if (authenticationEnable)
-              appLocalizations.authenticationSystemProxyDesc,
-            appLocalizations.bypassDomainDesc,
-          ].join('\n'),
+          footer: appLocalizations.bypassDomainDesc,
         ),
       ],
     );
@@ -532,28 +278,6 @@ class SystemProxySection extends ConsumerWidget {
   }
 }
 
-class NetworkOptionsSection extends ConsumerWidget {
-  const NetworkOptionsSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isCustomInterfaceName = ref.watch(
-      patchClashConfigProvider.select(
-        (state) => state.interfaceNameMode == InterfaceNameMode.custom,
-      ),
-    );
-    final appLocalizations = context.appLocalizations;
-    return generateSection(
-      title: appLocalizations.options,
-      items: networkOptionsItems(
-        isDesktop: system.isDesktop,
-        isCustomInterfaceName: isCustomInterfaceName,
-      ),
-      footer: system.isDesktop ? appLocalizations.tunDesc : null,
-    );
-  }
-}
-
 class NetworkListView extends StatelessWidget {
   const NetworkListView({super.key});
 
@@ -566,20 +290,14 @@ class NetworkListView extends StatelessWidget {
       ),
       children: [
         if (system.isAndroid) const VpnSections(),
-        if (system.isDesktop) const SystemProxySection(),
-        const NetworkOptionsSection(),
-        TunSection(
-          isDesktop: system.isDesktop,
-          isLinux: system.isLinux,
-          isWindows: system.isWindows,
-        ),
-        generateSection(
-          title: context.appLocalizations.outbound,
-          items: outboundItems(
-            isDesktop: system.isDesktop,
-            isLinux: system.isLinux,
+        if (system.isDesktop) ...[
+          const SystemProxySection(),
+          generateSection(
+            title: context.appLocalizations.options,
+            items: const [TUNItem()],
+            footer: context.appLocalizations.tunDesc,
           ),
-        ),
+        ],
       ],
     );
   }

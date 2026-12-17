@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'2b003362fb652775e7584e5eb3785a90bafa6f1b';
+String _$setupActionHash() => r'e12cb55bf1b92f4027270ef3d34cb883273b87c7';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -198,7 +198,7 @@ final class CoreGeneralActionProvider
   }
 }
 
-String _$coreGeneralActionHash() => r'c49d33733a89369befca0b6b75c11b42fe3f340e';
+String _$coreGeneralActionHash() => r'4454bf655c2bea1e4139d836512562788a72867d';
 
 /// Takes the general settings the Core reports into the saved ones.
 
