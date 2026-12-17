@@ -265,14 +265,14 @@ void main() {
     await tester.tap(find.text('User-Agent'));
     await tester.pumpAndSettle();
     expect(find.byType(UserAgentsView), findsOneWidget);
-    expect(find.text('clash-verge/v2.4.2'), findsOneWidget);
+    expect(find.text('sing-box/1.14.9'), findsOneWidget);
 
-    await tester.tap(find.text('clash-verge/v2.4.2'));
+    await tester.tap(find.text('sing-box/1.14.9'));
     await tester.pumpAndSettle();
 
     expect(
       container.read(patchClashConfigProvider).globalUa,
-      'clash-verge/v2.4.2',
+      'sing-box/1.14.9',
     );
     expect(tester.takeException(), null);
   });

@@ -159,10 +159,10 @@ void main() {
 
     await tester.tap(find.byTooltip(currentAppLocalizations.edit).first);
     await tester.pumpAndSettle();
-    await submitInput(tester, 'clash-verge/v3.0.0');
+    await submitInput(tester, 'sing-box/1.15.0');
 
-    expect(saved(), ['clash-verge/v3.0.0', defaultUserAgents.last]);
-    expect(selected(), 'clash-verge/v3.0.0');
+    expect(saved(), ['sing-box/1.15.0', defaultUserAgents.last]);
+    expect(selected(), 'sing-box/1.15.0');
   });
 
   testWidgets('deleting the selected value falls back to the default', (
