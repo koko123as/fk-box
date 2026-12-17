@@ -5624,6 +5624,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tailscale ping failed'**
   String get tailscalePingFailedTip;
+
+  /// No description provided for @vpnService.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN service'**
+  String get vpnService;
+
+  /// No description provided for @allowBypass.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow VPN bypass'**
+  String get allowBypass;
+
+  /// No description provided for @allowBypassDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps may choose to connect outside the VPN, through Android’s allowBypass'**
+  String get allowBypassDesc;
+
+  /// No description provided for @vpnHttpProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'System HTTP proxy'**
+  String get vpnHttpProxy;
+
+  /// No description provided for @vpnHttpProxyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand Android the HTTP proxy the running profile’s tun sets with platform.http_proxy'**
+  String get vpnHttpProxyDesc;
+
+  /// No description provided for @dynamicNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic notification'**
+  String get dynamicNotification;
+
+  /// No description provided for @dynamicNotificationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the upload and download rates sing-box measures in the service notification'**
+  String get dynamicNotificationDesc;
+
+  /// No description provided for @managedPerAppProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Chinese apps out of the VPN'**
+  String get managedPerAppProxy;
+
+  /// No description provided for @managedPerAppProxyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed mode: with access control on, installed apps are scanned and the Chinese ones bypass the VPN in place of the app list'**
+  String get managedPerAppProxyDesc;
+
+  /// No description provided for @managedPerAppProxyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} apps bypass the VPN'**
+  String managedPerAppProxyCount(Object count);
+
+  /// No description provided for @addToggleShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Add home screen shortcut'**
+  String get addToggleShortcut;
+
+  /// No description provided for @addToggleShortcutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin a shortcut that turns the VPN on or off'**
+  String get addToggleShortcutDesc;
+
+  /// No description provided for @shortcutUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This launcher can’t pin shortcuts'**
+  String get shortcutUnsupported;
+
+  /// No description provided for @memoryProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory protection'**
+  String get memoryProtection;
+
+  /// No description provided for @oomKillerEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable memory protection'**
+  String get oomKillerEnabled;
+
+  /// No description provided for @oomKillerDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable core memory killer'**
+  String get oomKillerDisabled;
+
+  /// No description provided for @memoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit'**
+  String get memoryLimit;
+
+  /// No description provided for @memoryLimitRangeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The memory limit must be between 10 and 4096 MiB'**
+  String get memoryLimitRangeTip;
+
+  /// No description provided for @restartVpnToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the VPN to apply this change'**
+  String get restartVpnToApply;
+
+  /// No description provided for @importProfileFileTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile from {name}?'**
+  String importProfileFileTip(Object name);
+
+  /// No description provided for @unsupportedProfileFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file holds no sing-box profile MewBox can import'**
+  String get unsupportedProfileFile;
 }
 
 class _AppLocalizationsDelegate

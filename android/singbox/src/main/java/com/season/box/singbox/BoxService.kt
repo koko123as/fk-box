@@ -43,7 +43,7 @@ class BoxService(
 
     /** The rates sing-box measures while it runs, for a notification that shows them; null once it stops. */
     @Volatile
-    var onTraffic: ((Long, Long) -> Unit)? = null
+    var onTraffic: ((Pair<Long, Long>?) -> Unit)? = null
 
     /** Each batch of sing-box's own log lines while it runs. */
     @Volatile
@@ -54,7 +54,16 @@ class BoxService(
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED) return
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF -> {
+                    val on = intent.action == Intent.ACTION_SCREEN_ON
+                    Thread({ synchronized(this@BoxService) { if (server != null) screenChanged(on) } }, "sing-box-screen")
+                        .start()
+                    return
+                }
+                PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED -> {}
+                else -> return
+            }
             val idle = context.getSystemService(PowerManager::class.java)?.isDeviceIdleMode ?: return
             Thread({
                 synchronized(this@BoxService) {
@@ -105,6 +114,7 @@ class BoxService(
             Log.e(TAG, "reload service: ${e.message}", e)
             throw e
         }
+        subscribeTraffic()
     }
 
     @Synchronized
@@ -153,18 +163,34 @@ class BoxService(
         }
     }
 
+    /** SFA's `ServiceNotification`: the status subscription follows the screen, so a dark one costs nothing. */
+    private fun screenChanged(on: Boolean) {
+        if (on) {
+            subscribeTraffic()
+        } else {
+            traffic?.disconnect()
+            traffic = null
+        }
+    }
+
     private fun subscribeTraffic() {
         traffic?.disconnect()
         traffic = null
-        if (!SfaSettings.dynamicNotification) return
-        traffic = SingBoxTraffic { up, down -> onTraffic?.invoke(up, down) }.also {
+        if (!SfaSettings.dynamicNotification) {
+            onTraffic?.invoke(null)
+            return
+        }
+        traffic = SingBoxTraffic { up, down -> onTraffic?.invoke(up to down) }.also {
             runCatching { it.connect() }.onFailure { error -> Log.w(TAG, "subscribe status: ${error.message}") }
         }
     }
 
     private fun registerReceiver() {
         if (receiverRegistered) return
-        val filter = IntentFilter(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
+        val filter = IntentFilter(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED).apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
@@ -227,6 +253,18 @@ class BoxService(
             if (setupDone) return
             runCatching { Libbox.setLocale(Locale.getDefault().toLanguageTag()) }
                 .onFailure { Log.d(TAG, "set locale: ${it.message}") }
+            Libbox.setup(setupOptions(context))
+            setupDone = true
+        }
+
+        /** SFA's `reloadSetupOptions`: the memory limit takes effect without a restart. */
+        @Synchronized
+        fun reloadSetup(context: Context) {
+            if (!setupDone) return
+            Libbox.reloadSetupOptions(setupOptions(context))
+        }
+
+        private fun setupOptions(context: Context): SetupOptions {
             val base = context.filesDir.apply { mkdirs() }
             val working = context.getExternalFilesDir(null) ?: File(base, "sing-box")
             val temp = context.cacheDir.apply { mkdirs() }
@@ -240,30 +278,27 @@ class BoxService(
             } else {
                 app.versionCode.toLong()
             }
-            Libbox.setup(
-                SetupOptions().also {
-                    it.basePath = base.path
-                    it.workingPath = working.path
-                    it.tempPath = temp.path
-                    it.fixAndroidStack = fixAndroidStack(debug)
-                    it.logMaxLines = 3000
-                    it.debug = debug
-                    it.crashReportSource = "Application"
-                    it.appVersion = versionCode.toString()
-                    it.appMarketingVersion = app.versionName.orEmpty()
-                    it.oomKillerEnabled = SfaSettings.oomKillerEnabled
-                    it.oomKillerDisabled = !SfaSettings.oomKillerEnabled
-                    it.oomMemoryLimit = SfaSettings.oomMemoryLimitMb * 1024L * 1024L
-                    it.powerReportEnabled = false
-                    it.platformMetadata = JSONObject().apply {
-                        put("os", "Android " + Build.VERSION.RELEASE)
-                        put("sdk", Build.VERSION.SDK_INT)
-                        put("manufacturer", Build.MANUFACTURER)
-                        put("model", Build.MODEL)
-                    }.toString()
-                },
-            )
-            setupDone = true
+            return SetupOptions().also {
+                it.basePath = base.path
+                it.workingPath = working.path
+                it.tempPath = temp.path
+                it.fixAndroidStack = fixAndroidStack(debug)
+                it.logMaxLines = 3000
+                it.debug = debug
+                it.crashReportSource = "Application"
+                it.appVersion = versionCode.toString()
+                it.appMarketingVersion = app.versionName.orEmpty()
+                it.oomKillerEnabled = SfaSettings.oomKillerEnabled
+                it.oomKillerDisabled = SfaSettings.oomKillerDisabled
+                it.oomMemoryLimit = SfaSettings.oomMemoryLimitMb * 1024L * 1024L
+                it.powerReportEnabled = false
+                it.platformMetadata = JSONObject().apply {
+                    put("os", "Android " + Build.VERSION.RELEASE)
+                    put("sdk", Build.VERSION.SDK_INT)
+                    put("manufacturer", Build.MANUFACTURER)
+                    put("model", Build.MODEL)
+                }.toString()
+            }
         }
     }
 }

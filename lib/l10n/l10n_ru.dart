@@ -3138,4 +3138,79 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping не удался';
+
+  @override
+  String get vpnService => 'Служба VPN';
+
+  @override
+  String get allowBypass => 'Разрешить обход VPN';
+
+  @override
+  String get allowBypassDesc =>
+      'Приложения могут подключаться в обход VPN (allowBypass в Android)';
+
+  @override
+  String get vpnHttpProxy => 'Системный HTTP-прокси';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      'Передавать Android HTTP-прокси из platform.http_proxy в tun работающего профиля';
+
+  @override
+  String get dynamicNotification => 'Динамическое уведомление';
+
+  @override
+  String get dynamicNotificationDesc =>
+      'Показывать в уведомлении службы скорость отдачи и загрузки, измеренную sing-box';
+
+  @override
+  String get managedPerAppProxy => 'Исключить китайские приложения';
+
+  @override
+  String get managedPerAppProxyDesc =>
+      'Управляемый режим: при включённом контроле доступа установленные приложения сканируются, и китайские идут в обход VPN вместо списка приложений';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return 'В обход VPN: приложений — $count';
+  }
+
+  @override
+  String get addToggleShortcut => 'Добавить ярлык на главный экран';
+
+  @override
+  String get addToggleShortcutDesc =>
+      'Закрепить ярлык, который включает и выключает VPN';
+
+  @override
+  String get shortcutUnsupported => 'Этот лаунчер не может закреплять ярлыки';
+
+  @override
+  String get memoryProtection => 'Защита памяти';
+
+  @override
+  String get oomKillerEnabled => 'Включить защиту памяти';
+
+  @override
+  String get oomKillerDisabled => 'Отключить OOM killer ядра';
+
+  @override
+  String get memoryLimit => 'Предел памяти';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'Предел памяти должен быть от 10 до 4096 МиБ';
+
+  @override
+  String get restartVpnToApply =>
+      'Перезапустите VPN, чтобы применить изменение';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return 'Добавить профиль из $name?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'В этом файле нет профиля sing-box, который MewBox может импортировать';
 }

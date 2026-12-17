@@ -50,6 +50,23 @@ class LinkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware
                 pending.clear()
             }
 
+            "decodeProfile" -> {
+                val path = call.arguments as? String
+                if (path == null) {
+                    result.error("invalid_path", "no path to decode", null)
+                    return
+                }
+                Thread({
+                    val decoded = runCatching { decodeImportedProfile(File(path)) }
+                    main.post {
+                        decoded.fold(
+                            onSuccess = { result.success(it) },
+                            onFailure = { result.error("decode_failed", it.message, null) },
+                        )
+                    }
+                }, "link-decode").start()
+            }
+
             else -> result.notImplemented()
         }
     }
@@ -137,6 +154,13 @@ class LinkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
         }.getOrNull() ?: uri.lastPathSegment
+    }
+
+    /** Only a file [copyToCache] wrote is read, so Dart cannot have libbox open anything else. */
+    private fun decodeImportedProfile(file: File): Map<String, Any?> {
+        val dir = File(context.cacheDir, IMPORT_DIR).canonicalFile
+        require(file.canonicalFile.parentFile == dir) { "not an imported file" }
+        return decodeSingBoxProfile(file.readBytes())
     }
 
     private companion object {

@@ -111,7 +111,7 @@
             </intent-filter>
         </activity>
 
-        <!-- sing-box:// import links; SfaSettingsPlugin turns it off when the user declines them. -->
+        <!-- SFA's sing-box://import-remote-profile links; LinkPlugin hands them to Dart like any other link. -->
         <activity-alias
             android:name=".SingBoxLinkAlias"
             android:enabled="true"

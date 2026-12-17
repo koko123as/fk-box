@@ -3159,4 +3159,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping failed';
+
+  @override
+  String get vpnService => 'VPN service';
+
+  @override
+  String get allowBypass => 'Allow VPN bypass';
+
+  @override
+  String get allowBypassDesc =>
+      'Apps may choose to connect outside the VPN, through Android’s allowBypass';
+
+  @override
+  String get vpnHttpProxy => 'System HTTP proxy';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      'Hand Android the HTTP proxy the running profile’s tun sets with platform.http_proxy';
+
+  @override
+  String get dynamicNotification => 'Dynamic notification';
+
+  @override
+  String get dynamicNotificationDesc =>
+      'Show the upload and download rates sing-box measures in the service notification';
+
+  @override
+  String get managedPerAppProxy => 'Keep Chinese apps out of the VPN';
+
+  @override
+  String get managedPerAppProxyDesc =>
+      'Managed mode: with access control on, installed apps are scanned and the Chinese ones bypass the VPN in place of the app list';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '$count apps bypass the VPN';
+  }
+
+  @override
+  String get addToggleShortcut => 'Add home screen shortcut';
+
+  @override
+  String get addToggleShortcutDesc =>
+      'Pin a shortcut that turns the VPN on or off';
+
+  @override
+  String get shortcutUnsupported => 'This launcher can’t pin shortcuts';
+
+  @override
+  String get memoryProtection => 'Memory protection';
+
+  @override
+  String get oomKillerEnabled => 'Enable memory protection';
+
+  @override
+  String get oomKillerDisabled => 'Disable core memory killer';
+
+  @override
+  String get memoryLimit => 'Memory limit';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'The memory limit must be between 10 and 4096 MiB';
+
+  @override
+  String get restartVpnToApply => 'Restart the VPN to apply this change';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return 'Add a profile from $name?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'This file holds no sing-box profile MewBox can import';
 }

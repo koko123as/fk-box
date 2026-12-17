@@ -95,8 +95,14 @@ object SingBoxEngine : TunEngine {
 
     /** Runs the current config again, so options sing-box reads at start take effect now. */
     fun reloadIfRunning() {
-        val current = synchronized(this) { config.takeIf { attached != null } } ?: return
-        runCatching { reload(current) }.onFailure { Log.w(TAG, "reload: ${it.message}") }
+        runCatching { reloadRunning() }.onFailure { Log.w(TAG, "reload: ${it.message}") }
+    }
+
+    /** As [reloadIfRunning], but a reload that fails throws; false when nothing runs. */
+    fun reloadRunning(): Boolean {
+        val current = synchronized(this) { config.takeIf { attached != null } } ?: return false
+        reload(current)
+        return true
     }
 
     fun status(): Map<String, Boolean> = singBoxStatus(available = true, selected = selected, running = running)
@@ -111,7 +117,8 @@ object SingBoxEngine : TunEngine {
     private fun forRun(config: String): String = attached?.let { SingBoxRunConfig.of(config, it.options) } ?: config
 
     private fun overrides(options: VpnOptions, ownPackage: String): OverrideOptions {
-        val packages = if (options.enable && SfaSettings.perAppManagedMode) {
+        // SFA's `getEffectivePerAppProxyList`: managed mode replaces the app list of a per-app proxy that is on.
+        val packages = if (options.enable && options.accessControlProps.enable && SfaSettings.perAppManagedMode) {
             SingBoxRunConfig.Packages(emptyList(), (SfaSettings.perAppManagedList - ownPackage).sorted())
         } else {
             SingBoxRunConfig.packages(options, ownPackage)
@@ -165,7 +172,7 @@ object SingBoxEngine : TunEngine {
     /** What sing-box asks of its own service over the command socket, as SFA's `serviceStop` and `serviceReload`. */
     private fun wire(box: BoxService) {
         box.onLog = { lines -> onLog?.invoke(lines) }
-        box.onTraffic = { up, down -> ServiceConfig.updateTraffic(Traffic(up = up, down = down)) }
+        box.onTraffic = { rates -> ServiceConfig.updateTraffic(rates?.let { (up, down) -> Traffic(up = up, down = down) }) }
         box.onStopRequested = {
             Thread {
                 synchronized(this) { attached?.takeIf { it.box === box }?.let { fail(it, null) } }

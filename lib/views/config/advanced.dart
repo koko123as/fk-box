@@ -5,6 +5,7 @@ import 'package:mew_box/ui/ui.dart';
 import 'package:mew_box/views/config/icon_sets.dart';
 import 'package:mew_box/views/config/network.dart';
 import 'package:mew_box/views/config/scripts.dart';
+import 'package:mew_box/views/config/sfa_service.dart';
 import 'package:mew_box/views/config/tailscale.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,7 @@ class AdvancedConfigView extends StatelessWidget {
                   )
                 : const SizedBox.shrink(),
           ),
+          if (system.isAndroid) const SfaServiceSection(),
           generateSection(
             title: appLocalizations.customResources,
             last: true,

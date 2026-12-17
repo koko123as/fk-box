@@ -2983,4 +2983,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping 失败';
+
+  @override
+  String get vpnService => 'VPN 服务';
+
+  @override
+  String get allowBypass => '允许绕过 VPN';
+
+  @override
+  String get allowBypassDesc => '应用可自行选择不经 VPN 连接（Android allowBypass）';
+
+  @override
+  String get vpnHttpProxy => '系统 HTTP 代理';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      '把运行中配置 tun 的 platform.http_proxy 设为 Android 的 HTTP 代理';
+
+  @override
+  String get dynamicNotification => '动态通知';
+
+  @override
+  String get dynamicNotificationDesc => '在服务通知中显示 sing-box 测得的上传和下载速率';
+
+  @override
+  String get managedPerAppProxy => '排除国内应用';
+
+  @override
+  String get managedPerAppProxyDesc => '受管模式：开启访问控制时扫描已安装应用，国内应用不走 VPN，代替应用列表';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '已排除 $count 个应用';
+  }
+
+  @override
+  String get addToggleShortcut => '添加桌面快捷方式';
+
+  @override
+  String get addToggleShortcutDesc => '在桌面固定一个开关 VPN 的快捷方式';
+
+  @override
+  String get shortcutUnsupported => '当前桌面不支持固定快捷方式';
+
+  @override
+  String get memoryProtection => '内存保护';
+
+  @override
+  String get oomKillerEnabled => '启用内存保护';
+
+  @override
+  String get oomKillerDisabled => '禁用内核内存清理';
+
+  @override
+  String get memoryLimit => '内存上限';
+
+  @override
+  String get memoryLimitRangeTip => '内存上限须在 10 到 4096 MiB 之间';
+
+  @override
+  String get restartVpnToApply => '重启 VPN 后生效';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '从 $name 添加配置？';
+  }
+
+  @override
+  String get unsupportedProfileFile => '该文件不包含 MewBox 可导入的 sing-box 配置';
 }

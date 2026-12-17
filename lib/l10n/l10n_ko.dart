@@ -3079,4 +3079,76 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping에 실패했습니다';
+
+  @override
+  String get vpnService => 'VPN 서비스';
+
+  @override
+  String get allowBypass => 'VPN 우회 허용';
+
+  @override
+  String get allowBypassDesc =>
+      '앱이 VPN을 거치지 않고 연결하도록 선택할 수 있습니다(Android allowBypass)';
+
+  @override
+  String get vpnHttpProxy => '시스템 HTTP 프록시';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      '실행 중인 프로필 tun의 platform.http_proxy를 Android HTTP 프록시로 설정합니다';
+
+  @override
+  String get dynamicNotification => '동적 알림';
+
+  @override
+  String get dynamicNotificationDesc =>
+      'sing-box가 측정한 업로드 및 다운로드 속도를 서비스 알림에 표시합니다';
+
+  @override
+  String get managedPerAppProxy => '중국 앱을 VPN에서 제외';
+
+  @override
+  String get managedPerAppProxyDesc =>
+      '관리 모드: 접근 제어가 켜져 있으면 설치된 앱을 검사해 중국 앱은 앱 목록 대신 VPN을 우회합니다';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '앱 $count개가 VPN을 우회합니다';
+  }
+
+  @override
+  String get addToggleShortcut => '홈 화면 바로가기 추가';
+
+  @override
+  String get addToggleShortcutDesc => 'VPN을 켜고 끄는 바로가기를 고정합니다';
+
+  @override
+  String get shortcutUnsupported => '이 런처는 바로가기를 고정할 수 없습니다';
+
+  @override
+  String get memoryProtection => '메모리 보호';
+
+  @override
+  String get oomKillerEnabled => '메모리 보호 사용';
+
+  @override
+  String get oomKillerDisabled => '코어 메모리 킬러 사용 안 함';
+
+  @override
+  String get memoryLimit => '메모리 상한';
+
+  @override
+  String get memoryLimitRangeTip => '메모리 상한은 10~4096 MiB 사이여야 합니다';
+
+  @override
+  String get restartVpnToApply => 'VPN을 다시 시작하면 적용됩니다';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '$name에서 프로필을 추가할까요?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      '이 파일에는 MewBox가 가져올 수 있는 sing-box 프로필이 없습니다';
 }

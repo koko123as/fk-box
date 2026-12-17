@@ -22,18 +22,12 @@ internal object ManagedPackages {
     @Volatile
     private var watching = false
 
-    /** Scans every installed app again; [done] gets how many it keeps out. */
-    fun rescan(context: Context, done: (Result<Int>) -> Unit = {}) {
+    /** Scans every installed app again on the calling thread and returns how many it keeps out. */
+    fun scan(context: Context): Int {
         val app = context.applicationContext
-        worker.execute {
-            done(
-                runCatching {
-                    val names = PackageResolver(app.packageManager, app.packageName).getChinaPackageNames().toSet()
-                    SfaSettings.perAppManagedList = names
-                    names.size
-                },
-            )
-        }
+        val names = PackageResolver(app.packageManager, app.packageName).getChinaPackageNames().toSet()
+        SfaSettings.perAppManagedList = names
+        return names.size
     }
 
     fun watch(context: Context, onChange: () -> Unit) {

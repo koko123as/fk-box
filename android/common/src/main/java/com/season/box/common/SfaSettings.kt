@@ -15,10 +15,10 @@ object SfaSettings {
     const val AUTO_REDIRECT = "auto_redirect"
     const val SYSTEM_PROXY_ENABLED = "system_proxy_enabled"
     const val OOM_KILLER_ENABLED = "oom_killer_enabled"
+    const val OOM_KILLER_DISABLED = "oom_killer_disabled"
     const val OOM_MEMORY_LIMIT_MB = "oom_memory_limit_mb"
     const val DISABLE_DEPRECATED_WARNINGS = "disable_deprecated_warnings"
     const val DYNAMIC_NOTIFICATION = "dynamic_notification"
-    const val RESUME_AFTER_UPDATE = "resume_after_update"
     const val PER_APP_MANAGED_MODE = "per_app_managed_mode"
     const val BACKGROUND_PROFILE_UPDATE = "background_profile_update"
 
@@ -27,14 +27,17 @@ object SfaSettings {
 
     const val DEFAULT_OOM_MEMORY_LIMIT_MB = 50L
 
+    /** SFA's `BoxSettings` bounds for the memory limit. */
+    val OOM_MEMORY_LIMIT_RANGE = 10L..4096L
+
     private val booleans = mapOf(
         ALLOW_BYPASS to false,
         AUTO_REDIRECT to false,
         SYSTEM_PROXY_ENABLED to true,
         OOM_KILLER_ENABLED to false,
+        OOM_KILLER_DISABLED to true,
         DISABLE_DEPRECATED_WARNINGS to false,
         DYNAMIC_NOTIFICATION to true,
-        RESUME_AFTER_UPDATE to false,
         PER_APP_MANAGED_MODE to false,
         BACKGROUND_PROFILE_UPDATE to false,
     )
@@ -48,6 +51,13 @@ object SfaSettings {
     }
 
     fun isKnown(key: String): Boolean = key in booleans || key == OOM_MEMORY_LIMIT_MB
+
+    /** Whether Flutter may store [value] under [key]: a boolean for a switch, a whole number in range for the limit. */
+    fun accepts(key: String, value: Any?): Boolean = when (key) {
+        in booleans -> value is Boolean
+        OOM_MEMORY_LIMIT_MB -> (value is Int || value is Long) && (value as Number).toLong() in OOM_MEMORY_LIMIT_RANGE
+        else -> false
+    }
 
     fun boolean(key: String): Boolean = preferences.getBoolean(key, booleans[key] ?: false)
 
@@ -74,15 +84,15 @@ object SfaSettings {
     val oomKillerEnabled: Boolean
         get() = boolean(OOM_KILLER_ENABLED)
 
+    val oomKillerDisabled: Boolean
+        get() = boolean(OOM_KILLER_DISABLED)
+
     val oomMemoryLimitMb: Long
         get() = preferences.getLong(OOM_MEMORY_LIMIT_MB, DEFAULT_OOM_MEMORY_LIMIT_MB)
             .takeIf { it > 0 } ?: DEFAULT_OOM_MEMORY_LIMIT_MB
 
     val dynamicNotification: Boolean
         get() = boolean(DYNAMIC_NOTIFICATION)
-
-    val resumeAfterUpdate: Boolean
-        get() = boolean(RESUME_AFTER_UPDATE)
 
     val perAppManagedMode: Boolean
         get() = boolean(PER_APP_MANAGED_MODE)
@@ -95,7 +105,7 @@ object SfaSettings {
         get() = preferences.getStringSet(MANAGED_LIST, emptySet()).orEmpty()
         set(value) = preferences.edit().putStringSet(MANAGED_LIST, value).apply()
 
-    /** Whether sing-box ran when the process last told; an update that replaced the app resumes from it. */
+    /** Whether sing-box ran when the process last told; an update that replaced the app resumes from it, as SFA's `startedByUser`. */
     var lastRunning: Boolean
         get() = preferences.getBoolean(LAST_RUNNING, false)
         set(value) {

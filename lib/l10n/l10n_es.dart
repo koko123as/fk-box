@@ -3180,4 +3180,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Falló el ping de Tailscale';
+
+  @override
+  String get vpnService => 'Servicio VPN';
+
+  @override
+  String get allowBypass => 'Permitir evitar la VPN';
+
+  @override
+  String get allowBypassDesc =>
+      'Las apps pueden elegir conectarse fuera de la VPN (allowBypass de Android)';
+
+  @override
+  String get vpnHttpProxy => 'Proxy HTTP del sistema';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      'Pasar a Android el proxy HTTP que fija platform.http_proxy en el tun del perfil en uso';
+
+  @override
+  String get dynamicNotification => 'Notificación dinámica';
+
+  @override
+  String get dynamicNotificationDesc =>
+      'Mostrar en la notificación del servicio las velocidades de subida y bajada que mide sing-box';
+
+  @override
+  String get managedPerAppProxy => 'Excluir apps chinas';
+
+  @override
+  String get managedPerAppProxyDesc =>
+      'Modo gestionado: con el control de acceso activado, se analizan las apps instaladas y las chinas evitan la VPN en lugar de la lista de apps';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '$count apps evitan la VPN';
+  }
+
+  @override
+  String get addToggleShortcut =>
+      'Añadir acceso directo a la pantalla de inicio';
+
+  @override
+  String get addToggleShortcutDesc =>
+      'Fijar un acceso directo que activa o desactiva la VPN';
+
+  @override
+  String get shortcutUnsupported =>
+      'Este launcher no puede fijar accesos directos';
+
+  @override
+  String get memoryProtection => 'Protección de memoria';
+
+  @override
+  String get oomKillerEnabled => 'Activar protección de memoria';
+
+  @override
+  String get oomKillerDisabled => 'Desactivar el OOM killer del núcleo';
+
+  @override
+  String get memoryLimit => 'Límite de memoria';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'El límite de memoria debe estar entre 10 y 4096 MiB';
+
+  @override
+  String get restartVpnToApply => 'Reinicia la VPN para aplicar este cambio';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '¿Añadir un perfil desde $name?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'Este archivo no contiene ningún perfil de sing-box que MewBox pueda importar';
 }

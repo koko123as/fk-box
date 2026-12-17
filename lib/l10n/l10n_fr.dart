@@ -3186,4 +3186,80 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Le ping Tailscale a échoué';
+
+  @override
+  String get vpnService => 'Service VPN';
+
+  @override
+  String get allowBypass => 'Autoriser le contournement du VPN';
+
+  @override
+  String get allowBypassDesc =>
+      'Les applis peuvent choisir de se connecter hors du VPN (allowBypass d’Android)';
+
+  @override
+  String get vpnHttpProxy => 'Proxy HTTP système';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      'Transmettre à Android le proxy HTTP défini par platform.http_proxy dans le tun du profil en cours';
+
+  @override
+  String get dynamicNotification => 'Notification dynamique';
+
+  @override
+  String get dynamicNotificationDesc =>
+      'Afficher dans la notification du service les débits d’envoi et de réception mesurés par sing-box';
+
+  @override
+  String get managedPerAppProxy => 'Exclure les applis chinoises';
+
+  @override
+  String get managedPerAppProxyDesc =>
+      'Mode géré : avec le contrôle d’accès activé, les applis installées sont analysées et les applis chinoises contournent le VPN à la place de la liste d’applis';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '$count applis contournent le VPN';
+  }
+
+  @override
+  String get addToggleShortcut => 'Ajouter un raccourci à l’écran d’accueil';
+
+  @override
+  String get addToggleShortcutDesc =>
+      'Épingler un raccourci qui active ou désactive le VPN';
+
+  @override
+  String get shortcutUnsupported =>
+      'Ce lanceur ne peut pas épingler de raccourcis';
+
+  @override
+  String get memoryProtection => 'Protection de la mémoire';
+
+  @override
+  String get oomKillerEnabled => 'Activer la protection de la mémoire';
+
+  @override
+  String get oomKillerDisabled => 'Désactiver l’OOM killer du cœur';
+
+  @override
+  String get memoryLimit => 'Limite de mémoire';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'La limite de mémoire doit être comprise entre 10 et 4096 Mio';
+
+  @override
+  String get restartVpnToApply =>
+      'Redémarrez le VPN pour appliquer ce changement';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return 'Ajouter un profil depuis $name ?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'Ce fichier ne contient aucun profil sing-box que MewBox peut importer';
 }

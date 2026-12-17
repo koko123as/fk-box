@@ -72,8 +72,22 @@ Android:
   `NET_CAPABILITY_NOT_VPN` (SFA's `DefaultNetworkListener` request): the app's own traffic is routed into its own TUN,
   so a request that admits a VPN reports MewBox's TUN as the interface sing-box dials out of, which loops every
   outbound, the remote rule-set downloads during the start among them. `DefaultNetworkMonitorTest` pins it. What SFA has and MewBox does not: root (shell,
-  bridge, neighbor table), the OOM and power report screens, and SFA's own settings, for which MewBox passes SFA's
-  defaults.
+  bridge, neighbor table, and with it `auto_redirect`), and the OOM and power report screens.
+- SFA's own service options live natively in `SfaSettings` (`android/common`), since the VPN builder, libbox's setup,
+  the notification and the receivers read them without Flutter. Flutter reads and writes them over
+  `${packageName}/sfa_settings` (`SfaSettingsPlugin`, `lib/plugins/sfa_settings.dart`), shown by `SfaServiceSection`
+  in Tools → Advanced configuration. A change follows B-box's `settings.set`: `allow_bypass` and
+  `dynamic_notification` rerun a running sing-box at once and are put back if the rerun fails
+  (`ServiceSettingsChange`); every change reloads libbox's setup options (`Libbox.reloadSetupOptions`); the managed
+  per-app mode and the memory options otherwise wait for the next start, which the page says. Managed mode replaces
+  the app list only while access control is on (SFA's `getEffectivePerAppProxyList`). The system HTTP proxy is a
+  run state, not a setting: it shows only while sing-box reports it available and toggles through the command
+  client, as SFA's dashboard does. The notification's rate subscription follows the screen. An app update starts the
+  VPN again when it was running before (`UpdateRestoreReceiver`, SFA's `BootReceiver` on `MY_PACKAGE_REPLACED`).
+- `sing-box://import-remote-profile` links and files opened with MewBox reach Dart through `LinkPlugin` like any
+  link; a file arrives as a `file://` copy in the cache's `import` directory. `readImportedProfile` reads it as SFA's
+  `BoxProfiles.decode` does: a JSON document is a local config, anything else goes to libbox's
+  `decodeProfileContent` (`.bpf`), which `LinkPlugin.decodeProfile` runs only on a file in that directory.
 - sing-box's own log reaches logcat under the `sing-box` tag through a log subscription on the command socket while a
   service runs (a debug build's libbox writes it there itself); its warnings and errors also reach the app log as
   `[APP] sing-box: …`. A start libbox refuses logs `Log.e` and carries libbox's message to Dart.

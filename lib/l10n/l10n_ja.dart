@@ -3003,4 +3003,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping に失敗しました';
+
+  @override
+  String get vpnService => 'VPN サービス';
+
+  @override
+  String get allowBypass => 'VPN の回避を許可';
+
+  @override
+  String get allowBypassDesc =>
+      'アプリが VPN を経由せずに接続することを選べます（Android の allowBypass）';
+
+  @override
+  String get vpnHttpProxy => 'システム HTTP プロキシ';
+
+  @override
+  String get vpnHttpProxyDesc =>
+      '実行中のプロファイルの tun の platform.http_proxy を Android の HTTP プロキシに設定します';
+
+  @override
+  String get dynamicNotification => '動的通知';
+
+  @override
+  String get dynamicNotificationDesc =>
+      'sing-box が測定したアップロードとダウンロードの速度をサービス通知に表示します';
+
+  @override
+  String get managedPerAppProxy => '中国のアプリを VPN から除外';
+
+  @override
+  String get managedPerAppProxyDesc =>
+      '管理モード：アクセス制御がオンのとき、インストール済みアプリをスキャンし、中国のアプリはアプリリストの代わりに VPN を経由しません';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '$count 個のアプリが VPN を回避します';
+  }
+
+  @override
+  String get addToggleShortcut => 'ホーム画面にショートカットを追加';
+
+  @override
+  String get addToggleShortcutDesc => 'VPN をオン・オフするショートカットを固定します';
+
+  @override
+  String get shortcutUnsupported => 'このランチャーはショートカットを固定できません';
+
+  @override
+  String get memoryProtection => 'メモリ保護';
+
+  @override
+  String get oomKillerEnabled => 'メモリ保護を有効にする';
+
+  @override
+  String get oomKillerDisabled => 'コアのメモリキラーを無効にする';
+
+  @override
+  String get memoryLimit => 'メモリ上限';
+
+  @override
+  String get memoryLimitRangeTip => 'メモリ上限は 10〜4096 MiB の範囲で指定してください';
+
+  @override
+  String get restartVpnToApply => 'VPN を再起動すると反映されます';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '$name からプロファイルを追加しますか？';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'このファイルには MewBox がインポートできる sing-box プロファイルがありません';
 }
