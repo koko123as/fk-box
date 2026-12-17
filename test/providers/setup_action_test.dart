@@ -4637,7 +4637,7 @@ void main() {
         final mocks = coreMocks();
         when(() => mocks.api.resetTraffic()).thenAnswer((_) async {});
         when(
-          () => mocks.api.watchTraffic(intervalMs: any(named: 'intervalMs')),
+          () => mocks.api.watchTraffic(changesOnly: any(named: 'changesOnly')),
         ).thenAnswer((_) => const Stream.empty());
         when(() => mocks.api.lastWarnings()).thenAnswer((_) async => const []);
         when(() => _applied(mocks.api)).thenAnswer(

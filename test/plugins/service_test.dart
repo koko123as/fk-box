@@ -171,7 +171,6 @@ void main() {
             startTip: 'startTip',
             currentProfileName: 'profile',
             stopText: 'stop',
-            onlyStatisticsProxy: false,
           ),
         ),
         isEmpty,
@@ -189,14 +188,14 @@ void main() {
         startTip: 'startTip',
         currentProfileName: 'profile',
         stopText: 'stop',
-        onlyStatisticsProxy: true,
+        showStopAction: false,
       );
 
       expect(await Service().syncState(state), 'ok');
 
       final sent = json.decode(calls.single.arguments as String);
       expect(sent['currentProfileName'], 'profile');
-      expect(sent['onlyStatisticsProxy'], isTrue);
+      expect(sent['showStopAction'], isFalse);
     });
   });
 

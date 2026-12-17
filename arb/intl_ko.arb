@@ -283,7 +283,6 @@
   "go": "이동",
   "externalLink": "외부 링크",
   "autoCloseConnections": "연결 자동 종료",
-  "onlyStatisticsProxy": "프록시 트래픽만 집계",
   "showNotificationStopAction": "알림에 중지 버튼 표시",
   "pureBlackMode": "퓨어 블랙 모드",
   "sidebar": "사이드바",

@@ -14,7 +14,6 @@ class ServiceConfigTest {
 
         assertEquals("MewBox", defaults.title)
         assertEquals("STOP", defaults.stopText)
-        assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)
     }
 
@@ -23,7 +22,6 @@ class ServiceConfigTest {
         val params = NotificationParams(
             title = "Profile",
             stopText = "Halt",
-            onlyStatisticsProxy = true,
         )
 
         ServiceConfig.updateNotificationParams(params)

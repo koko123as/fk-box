@@ -81,10 +81,6 @@ void stubSilentFeeds(MockCoreApi api) {
     () => api.watchLogs(level: any(named: 'level')),
   ).thenAnswer((_) => const Stream.empty());
   when(
-    () => api.watchTraffic(
-      intervalMs: any(named: 'intervalMs'),
-      onlyProxy: any(named: 'onlyProxy'),
-      changesOnly: any(named: 'changesOnly'),
-    ),
+    () => api.watchTraffic(changesOnly: any(named: 'changesOnly')),
   ).thenAnswer((_) => const Stream.empty());
 }

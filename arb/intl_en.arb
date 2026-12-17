@@ -311,7 +311,6 @@
   "go": "Go",
   "externalLink": "External link",
   "autoCloseConnections": "Auto close connections",
-  "onlyStatisticsProxy": "Only count proxy traffic",
   "showNotificationStopAction": "Stop button in notification",
   "pureBlackMode": "Pure black mode",
   "sidebar": "Sidebar",

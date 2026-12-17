@@ -18,7 +18,7 @@ const _sharedState = SharedState(
   startTip: 'start',
   currentProfileName: 'profile',
   stopText: 'stopped',
-  onlyStatisticsProxy: true,
+  showStopAction: false,
 );
 
 void main() {

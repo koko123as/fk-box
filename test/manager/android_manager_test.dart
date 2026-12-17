@@ -165,7 +165,7 @@ void main() {
     final restored = SharedState.fromJson(
       json.decode(raw!) as Map<String, Object?>,
     );
-    expect(restored.onlyStatisticsProxy, isFalse);
+    expect(restored.showStopAction, isTrue);
     expect(tester.takeException(), null);
 
     await tester.pumpWidget(const SizedBox.shrink());

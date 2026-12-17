@@ -8,7 +8,6 @@ data class SharedState(
     val stopTip: String = "Stopping VPN...",
     val currentProfileName: String = "MewBox",
     val stopText: String = "Stop",
-    val onlyStatisticsProxy: Boolean = false,
     val showStopAction: Boolean = true,
     val vpnOptions: VpnOptions? = null,
     // The Core's own setup params, handed on as Flutter wrote them.

@@ -504,14 +504,10 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   /// One sample a second, as sing-box sends them, while it runs; totals count
-  /// from the last [resetTraffic]. [intervalMs] and [onlyProxy] are not
-  /// sing-box's to honor.
+  /// from the last [resetTraffic].
   @override
-  Stream<TrafficSample> watchTraffic({
-    int? intervalMs,
-    bool onlyProxy = false,
-    bool changesOnly = false,
-  }) => _whileRunning((clash) => _traffic(clash, changesOnly: changesOnly));
+  Stream<TrafficSample> watchTraffic({bool changesOnly = false}) =>
+      _whileRunning((clash) => _traffic(clash, changesOnly: changesOnly));
 
   Stream<TrafficSample> _traffic(
     SingBoxClashApi clash, {

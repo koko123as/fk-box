@@ -283,7 +283,6 @@
   "go": "Перейти",
   "externalLink": "Внешняя ссылка",
   "autoCloseConnections": "Автозакрытие соединений",
-  "onlyStatisticsProxy": "Учитывать только трафик прокси",
   "showNotificationStopAction": "Кнопка остановки в уведомлении",
   "pureBlackMode": "Чисто чёрный режим",
   "sidebar": "Боковая панель",

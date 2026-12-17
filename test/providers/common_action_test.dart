@@ -151,11 +151,7 @@ void main() {
 
     void stubFeed() {
       when(
-        () => mocks.api.watchTraffic(
-          intervalMs: any(named: 'intervalMs'),
-          onlyProxy: any(named: 'onlyProxy'),
-          changesOnly: any(named: 'changesOnly'),
-        ),
+        () => mocks.api.watchTraffic(changesOnly: any(named: 'changesOnly')),
       ).thenAnswer((_) => feed.stream);
     }
 
@@ -168,9 +164,6 @@ void main() {
 
     test('records the sampled traffic and the running total', () async {
       final container = buildFeedContainer();
-      container
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(onlyStatisticsProxy: true));
 
       container
           .read(commonActionProvider.notifier)
@@ -186,13 +179,7 @@ void main() {
         container.read(totalTrafficProvider),
         const Traffic(up: 100, down: 200),
       );
-      verify(
-        () => mocks.api.watchTraffic(
-          intervalMs: 1000,
-          onlyProxy: true,
-          changesOnly: false,
-        ),
-      ).called(1);
+      verify(() => mocks.api.watchTraffic(changesOnly: false)).called(1);
     });
 
     test('does not subscribe while the core is not connected', () async {
@@ -233,11 +220,7 @@ void main() {
         ..setTrafficFeed(TrafficFeed.everySecond);
 
       verify(
-        () => mocks.api.watchTraffic(
-          intervalMs: any(named: 'intervalMs'),
-          onlyProxy: any(named: 'onlyProxy'),
-          changesOnly: any(named: 'changesOnly'),
-        ),
+        () => mocks.api.watchTraffic(changesOnly: any(named: 'changesOnly')),
       ).called(1);
     });
 
@@ -247,43 +230,12 @@ void main() {
       final action = container.read(commonActionProvider.notifier);
 
       action.setTrafficFeed(TrafficFeed.changesOnly);
-      verify(
-        () => mocks.api.watchTraffic(
-          intervalMs: 1000,
-          onlyProxy: any(named: 'onlyProxy'),
-          changesOnly: true,
-        ),
-      ).called(1);
+      verify(() => mocks.api.watchTraffic(changesOnly: true)).called(1);
 
       action.setTrafficFeed(TrafficFeed.everySecond);
-      verify(
-        () => mocks.api.watchTraffic(
-          intervalMs: 1000,
-          onlyProxy: any(named: 'onlyProxy'),
-          changesOnly: false,
-        ),
-      ).called(1);
+      verify(() => mocks.api.watchTraffic(changesOnly: false)).called(1);
       await pumpEventQueue();
       expect(feed.hasListener, isTrue);
-    });
-
-    test('resubscribes with the new filter when it changes', () async {
-      final container = buildFeedContainer();
-      container
-          .read(commonActionProvider.notifier)
-          .setTrafficFeed(TrafficFeed.everySecond);
-
-      container
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(onlyStatisticsProxy: true));
-
-      verify(
-        () => mocks.api.watchTraffic(
-          intervalMs: 1000,
-          onlyProxy: true,
-          changesOnly: false,
-        ),
-      ).called(1);
     });
 
     test('keeps the total untouched when the feed fails', () async {

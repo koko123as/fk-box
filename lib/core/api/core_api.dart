@@ -195,11 +195,7 @@ abstract interface class CoreApi {
     Future<void>? abort,
   });
 
-  Stream<TrafficSample> watchTraffic({
-    int? intervalMs,
-    bool onlyProxy = false,
-    bool changesOnly = false,
-  });
+  Stream<TrafficSample> watchTraffic({bool changesOnly = false});
 
   Future<void> resetTraffic();
 

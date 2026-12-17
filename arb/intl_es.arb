@@ -283,7 +283,6 @@
   "go": "Ir",
   "externalLink": "Enlace externo",
   "autoCloseConnections": "Cerrar conexiones automáticamente",
-  "onlyStatisticsProxy": "Contar solo el tráfico del proxy",
   "showNotificationStopAction": "Botón de detener en la notificación",
   "pureBlackMode": "Modo negro puro",
   "sidebar": "Barra lateral",
