@@ -152,13 +152,6 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
   final profileType = profile?.type ?? ProfileType.file;
   final overrides = ref.watch(profileOverridesProvider(profileId));
   final allProfileProviders = ref.watch(profileProvidersProvider);
-  final mitmOn = ref.watch(
-    patchClashConfigProvider.select((state) => state.mitm.enable),
-  );
-  final installedMitmModules = mitmOn
-      ? ref.watch(mitmModulesProvider.future)
-      : null;
-  final mitmModules = ref.watch(enabledMitmModulesProvider.future);
   List<ProxyGroup> proxyGroups = [];
   List<Rule> rules = [];
   List<Rule> addedRules = [];
@@ -185,10 +178,6 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     }
   }
   return SetupState(
-    mitmModules: mitmModuleSourcesOf(
-      await installedMitmModules ?? const [],
-      await mitmModules,
-    ),
     clashProviders: clashProviders,
     profileProviders: profileProviders,
     appProxies: appProxies,
@@ -205,29 +194,6 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     exitTargets: profile?.exitTargets ?? const {},
   );
 }
-
-/// Every installed module, so that the Core keeps the files of those off.
-List<MitmModuleSource> mitmModuleSourcesOf(
-  List<MitmModule> installed,
-  List<({MitmModule module, MitmModuleDetails details})> read,
-) {
-  final reads = {for (final (:module, :details) in read) module.id: details};
-  return [
-    for (final module in installed)
-      mitmModuleSourceOf(module, reads[module.id]?.read),
-  ];
-}
-
-MitmModuleSource mitmModuleSourceOf(MitmModule module, MitmModuleRead? read) =>
-    MitmModuleSource(
-      name: '${module.id}',
-      path: '$mitmModulesDirectoryName/${module.fileName}',
-      arguments: module.arguments,
-      attachments: mitmAttachments(module),
-      enabled: read != null,
-      policies: read?.namedPolicies ?? const {},
-      network: read?.network ?? const {},
-    );
 
 typedef _CustomSetupRead = ({
   List<Rule> rules,

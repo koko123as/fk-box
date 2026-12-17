@@ -219,18 +219,6 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
             "openAppSettings" -> result.success(systemActions.openAppSettings())
             "getLastExitInfo" -> reply(result) { GlobalState.lastExitInfo() }
-            "installCaCertificate" -> reply(result) {
-                systemActions.installCaCertificate(
-                    requireNotNull(call.argument<ByteArray>("der")),
-                    requireNotNull(call.argument<String>("name")),
-                    requireNotNull(call.argument<String>("fileName")),
-                )
-            }
-            "openCertificateSettings" -> {
-                val userCredentials = call.argument<Boolean>("userCredentials") == true
-                onMainThread { result.success(systemActions.openCertificateSettings(userCredentials)) }
-            }
-
             "extractAsset" -> reply(result) {
                 systemActions.extractAsset(
                     flutterAssets,

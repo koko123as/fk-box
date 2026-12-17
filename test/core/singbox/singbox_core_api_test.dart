@@ -459,7 +459,6 @@ void main() {
       api.applyConfig(options: const CoreOptionsArg(testUrl: '')),
       _failsWith('unsupported'),
     );
-    await expectLater(api.mitmCertificate(), _failsWith('unsupported'));
     await expectLater(api.takeUsage(), _failsWith('unsupported'));
     expect(await api.providers(), isEmpty);
     expect(api.readySession, isNull);

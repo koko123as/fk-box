@@ -4,7 +4,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/common/system_dns.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/ui.dart';
@@ -109,10 +108,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     _updateVisible(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
-      // A certificate removed meanwhile stops decryption before the next start.
-      if (ref.read(patchClashConfigProvider).mitm.enable) {
-        unawaited(ref.read(mitmTrustStateProvider.notifier).refresh());
-      }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
           return;

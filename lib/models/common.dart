@@ -108,8 +108,6 @@ abstract class Metadata with _$Metadata {
     @Default('') String sourceIPASN,
     @Default('') String specialRules,
     @Default('') String specialProxy,
-    @Default(false) bool mitm,
-    @Default(false) bool mitmRefused,
   }) = _Metadata;
 
   factory Metadata.fromJson(Map<String, Object?> json) =>
@@ -321,7 +319,6 @@ final trackerInfoFacets = <RecordFacet<TrackerInfo>>[
           : trackerRuleText(currentAppLocalizations, info),
     ],
   ),
-  RecordFacet(RecordFacetKind.mitm, (info) => [if (info.metadata.mitm) 'MITM']),
   RecordFacet(RecordFacetKind.app, (info) => [info.metadata.process]),
   RecordFacet(RecordFacetKind.proxy, (info) => info.chains),
 ];

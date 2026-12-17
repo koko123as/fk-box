@@ -150,8 +150,6 @@ TrackerInfo trackerOf(ConnectionInfo info) => TrackerInfo(
     sourceIPASN: info.sourceAsn ?? '',
     specialRules: info.specialRules ?? '',
     specialProxy: info.specialProxy ?? '',
-    mitm: info.mitm,
-    mitmRefused: info.mitmRefused,
   ),
   chains: info.chains,
   rule: info.rule,
@@ -190,56 +188,6 @@ ConnectionEnd connectionEndOf(ConnectionEndDto end) => ConnectionEnd(
   endedAt: DateTime.fromMillisecondsSinceEpoch(end.endedAt),
   message: end.message,
 );
-
-models.MitmQueryPage mitmQueryPageOf(MitmQueryAnswer answer) =>
-    models.MitmQueryPage(
-      capturing: answer.capturing,
-      since: switch (answer.since) {
-        final since? => DateTime.parse(since),
-        null => null,
-      },
-      version: answer.version,
-      oldest: answer.oldest,
-      held: answer.held,
-      matched: answer.matched,
-      exchanges: [
-        for (final exchange in answer.exchanges)
-          _mitmExchangeSummaryOf(exchange),
-      ],
-      next: answer.next,
-      unmatched: answer.unmatched,
-    );
-
-models.MitmExchangeSummary _mitmExchangeSummaryOf(MitmExchangeSummaryDto dto) =>
-    models.MitmExchangeSummary(
-      id: dto.id,
-      start: DateTime.parse(dto.start),
-      pending: dto.pending,
-      duration: dto.duration,
-      method: dto.method,
-      url: dto.url,
-      status: dto.status,
-      requestSize: dto.requestSize,
-      responseSize: dto.responseSize,
-      error: dto.error,
-      host: dto.host,
-      path: dto.path,
-      contentType: dto.contentType,
-      statusClass: dto.statusClass.wire,
-      kind: dto.kind.name,
-      rewritten: dto.rewritten,
-      actionKinds: dto.actionKinds,
-      answer: dto.answer,
-      connectionId: dto.connectionId,
-      app: switch (dto.app) {
-        final app? => models.MitmApp(
-          process: app.process,
-          processPath: app.processPath,
-          uid: app.uid,
-        ),
-        null => null,
-      },
-    );
 
 ExternalProvider providerOf(ProviderInfo info) => ExternalProvider(
   name: info.name,
@@ -303,7 +251,6 @@ CoreOptionsArg coreOptionsArgOf(models.CoreOptions options) => CoreOptionsArg(
   testUrl: options.testUrl,
   skipCertVerify: options.skipCertVerify,
   delayTestTimeout: options.delayTestTimeout,
-  mitmCapture: options.mitmCapture,
 );
 
 models.PatchClashConfig effectiveConfigOf(

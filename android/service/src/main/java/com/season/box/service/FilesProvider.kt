@@ -143,11 +143,6 @@ internal fun isProtectedFilesProviderPath(root: File, file: File): Boolean {
     }
     val segments = file.path.removePrefix(prefix).split(File.separator)
     val firstSegment = segments.first()
-    if (firstSegment == "mitm") {
-        val name = segments.getOrNull(1) ?: return false
-        return segments.size == 2 &&
-            (name == "ca.key" || name == "ca.crt" || name.startsWith(".ca.key.") || name.startsWith(".ca.crt."))
-    }
     return firstSegment.startsWith("database.sqlite") ||
         firstSegment == "shared_preferences.json" ||
         firstSegment == "MewBox.lock"

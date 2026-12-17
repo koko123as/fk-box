@@ -382,10 +382,6 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
     return (model: model, keys: state.keys.difference(keys));
   }
 
-  /// What of [keys] an enabled MITM module goes over.
-  List<String> notesOf(WidgetRef ref, Iterable<K> keys, AppLocalizations l) =>
-      const [];
-
   String? footerOf(Iterable<K> keys, AppLocalizations l) {
     final lines = [for (final key in keys) ?description(key)?.call(l)];
     return lines.isEmpty ? null : lines.join('\n');
@@ -406,7 +402,6 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
             final text = [
               ...footer,
               ?footerOf(keys, l),
-              ...notesOf(ref, keys, l),
             ].join('\n').value;
             return text == null ? const SizedBox() : ListFooter(text: text);
           },

@@ -9,8 +9,6 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
-import 'package:mew_box/providers/mitm.dart';
-import 'package:mew_box/providers/state.dart' show mitmModuleSourcesOf;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
@@ -18,7 +16,6 @@ import 'package:riverpod/riverpod.dart';
 
 import '../helpers/app_paths.dart';
 import '../helpers/core_mocks.dart';
-import '../helpers/module_reads.dart';
 import '../helpers/preferences.dart';
 
 enum _Source { local, webDAV }
@@ -30,18 +27,8 @@ void main() {
   late File target;
   late ProviderContainer container;
 
-  const bodyU = '#!name=U\n[MITM]\nskip-server-cert-verify = true';
-  const bodyV = '#!name=V\n[MITM]\nskip-server-cert-verify = true';
-
-  ProviderContainer moduleContainer() {
+  ProviderContainer restoreContainer() {
     final mocks = coreMocks();
-    stubModuleReads(mocks.api, (text, _) {
-      expect(text, anyOf(bodyU, bodyV));
-      return moduleRead(
-        asksConsent: true,
-        meta: {'name': text == bodyU ? 'U' : 'V'},
-      );
-    });
     return ProviderContainer(
       overrides: [coreHandlerProvider.overrideWithValue(mocks.controller)],
     )..listen(configProvider, (_, _) {});
@@ -64,7 +51,7 @@ void main() {
       await database.close();
       database = previous;
     });
-    container = moduleContainer();
+    container = restoreContainer();
     addTearDown(container.dispose);
   });
 
@@ -147,140 +134,5 @@ void main() {
         },
       );
     }
-  }
-
-  final trusted = MitmModule(
-    id: 7,
-    name: 'U',
-    url: 'https://example.invalid/u',
-    asksConsent: true,
-    accepted: true,
-    lastUpdateTime: DateTime(2026),
-  );
-  final untrusted = trusted.copyWith(
-    name: 'V',
-    url: 'https://example.invalid/v',
-    enabled: false,
-    accepted: null,
-  );
-
-  Future<File> backUpThenReplace(
-    MitmModule? installed, {
-    MitmModule? incoming,
-  }) async {
-    final module = incoming ?? trusted;
-    final body = File(join(await appPath.mitmModulesDirPath, trusted.fileName));
-    if (module.isRemote) await body.safeWriteAsString(bodyU);
-    await database.mitmModulesDao.putAll([module.toCompanion()]);
-    await container.read(backupActionProvider.notifier).backup((source) async {
-      await File(source).copy(archive.path);
-      return true;
-    });
-    if (installed == null) {
-      await database.delete(database.mitmModules).go();
-    } else {
-      await database.mitmModulesDao.putAll([installed.toCompanion()]);
-    }
-    await body.safeWriteAsString(installed?.url == trusted.url ? bodyU : bodyV);
-    return body;
-  }
-
-  Future<void> checkModule(File body, MitmModule expected, String? text) async {
-    final installed = await database.mitmModulesDao.query().get();
-    expect(installed.single, expected);
-    final reader = moduleContainer();
-    try {
-      reader
-          .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(
-              geoAutoUpdate: false,
-              mitm: state.mitm.copyWith(enable: true),
-            ),
-          );
-      final enabled = await reader
-          .listen(enabledMitmModulesProvider.future, (_, _) {})
-          .read();
-      final source = mitmModuleSourcesOf(installed, enabled).single;
-      expect(source.enabled, text == bodyU);
-      expect(await body.exists() ? await body.readAsString() : null, text);
-      if (source.enabled) expect(enabled.single.details.read.meta.name, 'U');
-    } finally {
-      reader.dispose();
-    }
-  }
-
-  for (final source in _Source.values) {
-    for (final option in RestoreOption.values) {
-      for (final strategy in RestoreStrategy.values) {
-        final mode = '${source.name} ${option.name} ${strategy.name}';
-        test(
-          'different remote source cannot inherit consent via $mode',
-          () async {
-            final body = await backUpThenReplace(untrusted);
-            await checkModule(body, untrusted, bodyV);
-            await restore(source, option, strategy);
-            await checkModule(body, trusted, null);
-            await reopen();
-            await checkModule(body, trusted, null);
-          },
-        );
-      }
-    }
-  }
-
-  for (final strategy in RestoreStrategy.values) {
-    test('same remote source keeps its body with ${strategy.name}', () async {
-      final body = await backUpThenReplace(
-        trusted.copyWith(enabled: false, accepted: false),
-      );
-      await restore(_Source.local, RestoreOption.all, strategy);
-      await checkModule(body, trusted, bodyU);
-      await reopen();
-      await checkModule(body, trusted, bodyU);
-    });
-
-    test(
-      'module rollback restores the prior body with ${strategy.name}',
-      () async {
-        final body = await backUpThenReplace(untrusted);
-        await database.customStatement(
-          "CREATE TRIGGER abort_restore BEFORE INSERT ON mitm_modules BEGIN SELECT RAISE(ABORT, 'stop restore'); END",
-        );
-        await expectLater(
-          restore(_Source.webDAV, RestoreOption.onlyProfiles, strategy),
-          throwsA(
-            predicate((error) => error.toString().contains('stop restore')),
-          ),
-        );
-        await checkModule(body, untrusted, bodyV);
-        await reopen();
-        await checkModule(body, untrusted, bodyV);
-      },
-    );
-  }
-
-  test('a missing local module cannot adopt a remote body', () async {
-    final local = trusted.copyWith(url: null);
-    final body = await backUpThenReplace(untrusted, incoming: local);
-    await restore(_Source.local, RestoreOption.all, RestoreStrategy.override);
-    await reopen();
-    await checkModule(body, local, null);
-  });
-
-  for (final installed in [null, untrusted.copyWith(url: null)]) {
-    test(
-      'remote restore rejects a ${installed == null ? 'stray' : 'local'} body',
-      () async {
-        final body = await backUpThenReplace(installed);
-        await restore(
-          _Source.local,
-          RestoreOption.onlyProfiles,
-          RestoreStrategy.compatible,
-        );
-        await reopen();
-        await checkModule(body, trusted, null);
-      },
-    );
   }
 }

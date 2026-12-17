@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 
 part 'event_dto.dart';
 part 'mesh_dto.dart';
-part 'mitm_query_dto.dart';
-part 'module_dto.dart';
 
 typedef JsonMap = Map<String, Object?>;
 
@@ -137,15 +135,12 @@ class EngineStatus {
 
 @immutable
 class Features {
-  final bool mitm;
   final bool ech;
 
-  const Features({this.mitm = false, this.ech = false});
+  const Features({this.ech = false});
 
-  factory Features.fromJson(JsonMap json) => Features(
-    mitm: json['mitm'] as bool? ?? false,
-    ech: json['ech'] as bool? ?? false,
-  );
+  factory Features.fromJson(JsonMap json) =>
+      Features(ech: json['ech'] as bool? ?? false);
 }
 
 @immutable
@@ -902,8 +897,6 @@ class ConnectionInfo {
   final String? destinationAsn;
   final String? specialRules;
   final String? specialProxy;
-  final bool mitm;
-  final bool mitmRefused;
   final List<String> chains;
   final List<String> providerChains;
   final String rule;
@@ -941,8 +934,6 @@ class ConnectionInfo {
     this.destinationAsn,
     this.specialRules,
     this.specialProxy,
-    this.mitm = false,
-    this.mitmRefused = false,
     required this.chains,
     this.providerChains = const [],
     required this.rule,
@@ -985,8 +976,6 @@ class ConnectionInfo {
     destinationAsn: json['destinationAsn'] as String?,
     specialRules: json['specialRules'] as String?,
     specialProxy: json['specialProxy'] as String?,
-    mitm: json['mitm'] as bool? ?? false,
-    mitmRefused: json['mitmRefused'] as bool? ?? false,
     chains: _strings(json['chains']),
     providerChains: _strings(json['providerChains']),
     rule: json['rule'] as String,

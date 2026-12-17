@@ -9,7 +9,6 @@ import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
 import 'package:mew_box/providers/database.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,25 +65,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     ref.listenManual(globalRulesProvider, (prev, next) {
       if (prev?.value != null && next.hasValue) {
         ref.read(setupActionProvider.notifier).applyIfGlobalRulesUsed();
-      }
-    });
-    ref.listenManual(
-      patchClashConfigProvider.select((state) => state.mitm.enable),
-      (prev, next) {
-        if (prev == false && next) {
-          unawaited(
-            ref.read(resourcesActionProvider.notifier).autoUpdateModules(),
-          );
-        }
-      },
-    );
-    ref.listenManual(mitmModulesProvider, (prev, next) {
-      if (prev?.value != null &&
-          next.hasValue &&
-          ref.read(patchClashConfigProvider).mitm.enable) {
-        ref
-            .read(setupActionProvider.notifier)
-            .applyProfileDebounce(silence: true);
       }
     });
     ref.listenManual(appSettingProvider.select((state) => state.openLogs), (
@@ -288,17 +268,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
               .read(geoResourceActionProvider.notifier)
               .handleCoreUpdate(name, phase, error);
         case ResourceUpdateEvent(
-          kind: ResourceKind.mitmModule,
-          :final name,
-          phase: ResourcePhase.updated,
-        ):
-          ref.invalidate(mitmModuleStatusProvider);
-          if (int.tryParse(name) case final id?) {
-            ref.invalidate(mitmModuleContentProvider(id));
-          }
-        case ResourceUpdateEvent(kind: ResourceKind.mitmModule):
-          ref.invalidate(mitmModuleStatusProvider);
-        case ResourceUpdateEvent(
           kind: ResourceKind.proxyProvider,
           :final name,
           phase: ResourcePhase.updated,
@@ -316,8 +285,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
           _writeState(_sync.take(event));
         case DialerLoopEvent(:final name):
           _onDialerLoop(name);
-        case final ScriptNotificationEvent notice:
-          _onScriptNotification(notice);
         case EventsResynced():
           unawaited(_onResynced());
           unawaited(_resyncState());
@@ -486,25 +453,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     );
   }
 
-  void _onScriptNotification(ScriptNotificationEvent notice) {
-    if (notice.text.isEmpty ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-      return;
-    }
-    final link = scriptNotificationLink(notice.url);
-    throttler.call(
-      FunctionTag.scriptNotification,
-      () => dialogs.showBanner(
-        currentAppLocalizations.scriptNotification(notice.script, notice.text),
-        onTap: link == null
-            ? null
-            : () => unawaited(dialogs.openUrl(link.toString())),
-      ),
-      duration: const Duration(seconds: 1),
-      fire: true,
-    );
-  }
-
   void _onCrash(String message) {
     if (ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;
@@ -521,13 +469,4 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
   Widget build(BuildContext context) {
     return widget.child;
   }
-}
-
-Uri? scriptNotificationLink(String url) {
-  final link = Uri.tryParse(url);
-  return link != null &&
-          (link.isScheme('http') || link.isScheme('https')) &&
-          link.host.isNotEmpty
-      ? link
-      : null;
 }

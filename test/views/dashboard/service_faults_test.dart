@@ -2,7 +2,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/dashboard/dashboard.dart';
@@ -27,7 +26,6 @@ void main() {
     container = ProviderContainer(
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
-        mitmModulesToAgreeProvider.overrideWith((ref) => const []),
         separateCoreProvider.overrideWithValue(false),
       ],
     );

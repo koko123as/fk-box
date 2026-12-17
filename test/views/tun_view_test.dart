@@ -1,24 +1,18 @@
-import 'dart:async';
-
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/common/mitm_network.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/database.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/network.dart';
-import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/views/config/tun.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/host_scaffold.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -32,7 +26,6 @@ void main() {
   Future<void> pumpWidget(
     WidgetTester tester,
     Widget child, {
-    Future<MitmTakeover> Function()? takeover,
   }) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
@@ -41,8 +34,6 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
-        if (takeover != null)
-          mitmTakeoverProvider.overrideWith((_) => takeover()),
         profilesProvider.overrideWith(
           () => TestProfiles([
             const Profile(
@@ -88,76 +79,6 @@ void main() {
           _profileId,
           (profile) => profile.copyWith.overrides(tunOverrideKeys: keys),
         );
-  }
-
-  for (final desktop in [false, true]) {
-    testWidgets('TUN takeover changes only the footer (desktop: $desktop)', (
-      tester,
-    ) async {
-      final pending = Completer<MitmTakeover>();
-      var response = pending.future;
-      await pumpWidget(
-        tester,
-        desktop
-            ? HostScaffold(
-                body: ListView(
-                  children: const [
-                    TunSection(
-                      isDesktop: true,
-                      isLinux: true,
-                      isWindows: false,
-                    ),
-                  ],
-                ),
-              )
-            : TunView(_profileId, isLinux: true, isWindows: false),
-        takeover: () => response,
-      );
-      const keys = {
-        TunOverrideKey.routeExcludeAddress,
-        TunOverrideKey.disableIcmpForwarding,
-      };
-      if (desktop) {
-        container
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith(tunOverrideKeys: keys));
-      } else {
-        setKeys(keys);
-      }
-      await tester.pumpAndSettle();
-      final l = currentAppLocalizations;
-      final footer = [
-        if (desktop) l.tunOverrideDesc,
-        l.disableIcmpForwardingDesc,
-      ].join('\n');
-      expect(find.text(footer), findsOneWidget);
-
-      var builds = 0;
-      final previous = debugOnRebuildDirtyWidget;
-      debugOnRebuildDirtyWidget = (element, _) {
-        if (element.widget is OverrideEntry) builds++;
-      };
-      addTearDown(() => debugOnRebuildDirtyWidget = previous);
-      for (final module in ['One', 'Two', null]) {
-        final MitmTakeover takeover = (
-          keys: {MitmNetworkKey.routeExcludeAddress: ?module},
-          hosts: {},
-          nameserverPolicy: {},
-        );
-        if (pending.isCompleted) {
-          response = Future.value(takeover);
-          container.invalidate(mitmTakeoverProvider);
-        } else {
-          pending.complete(takeover);
-        }
-        await tester.pumpAndSettle();
-        final text = module == null
-            ? footer
-            : '$footer\n${l.routeExcludeAddress}: ${l.mitmChangeReplacedBy(module)}';
-        expect(find.text(text), findsOneWidget);
-        expect(builds, 0);
-      }
-    });
   }
 
   testWidgets('offers the TUN keys and lists a picked one at its default', (

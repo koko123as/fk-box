@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/features/features.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
-import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/connection/capture_hosts.dart';
 import 'package:mew_box/views/connection/capture_overview.dart';
 import 'package:mew_box/views/connection/capture_stats.dart';
@@ -18,7 +15,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/core_mocks.dart';
-import '../helpers/glyph_finders.dart';
 import '../helpers/page_activity.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
@@ -44,22 +40,6 @@ TrackerInfo _entry(
   timing: dial == null
       ? null
       : ConnectionTiming(accepted: _start, dialStart: 10, dialEnd: 10 + dial),
-);
-
-MitmExchangeSummary _request(
-  int id,
-  String host, {
-  bool pending = false,
-  int status = 200,
-}) => MitmExchangeSummary(
-  id: id,
-  start: _start,
-  host: host,
-  path: '/$id',
-  method: 'GET',
-  duration: id,
-  status: status,
-  pending: pending,
 );
 
 void main() {
@@ -90,7 +70,7 @@ void main() {
   );
 
   test(
-    'quality distinguishes zero delay, pending requests, failures and absent data',
+    'DNS quality distinguishes zero delay from absent data',
     () {
       final dns = FixedList<DnsQuery>(2);
       expect(dnsQuality(dns).meanMs, isNull);
@@ -98,30 +78,14 @@ void main() {
         DnsQuery(domain: 'a.test', time: _start, type: 'A', cached: true),
       );
       expect(dnsQuality(dns), (count: 1, meanMs: 0, fraction: 1.0));
-      expect(
-        httpQuality([_request(9, 'a.test', pending: true)]).fraction,
-        isNull,
-      );
-      expect(
-        httpQuality([
-          _request(200, 'old.test'),
-          for (var i = 0; i < 98; i++) _request(i, 'a.test', pending: true),
-          _request(0, 'b.test'),
-          _request(10, 'b.test', status: 503),
-        ]),
-        (count: 101, meanMs: 5, fraction: .5),
-      );
     },
   );
 
   late ProviderContainer container;
   late ValueNotifier<bool> visible;
-  late List<MitmExchangeSummary> http;
-  late int reads;
   setUp(() {
     container = ProviderContainer(
       overrides: [
-        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(coreMocks().controller),
       ],
@@ -129,32 +93,18 @@ void main() {
     globalState.container = container;
     visible = ValueNotifier(true);
     container.listen(patchClashConfigProvider, (_, _) {});
-    http = [];
-    reads = 0;
   });
   tearDown(() {
     visible.dispose();
     container.dispose();
   });
 
-  void capture(bool value, {int limit = 500}) => container
-      .read(patchClashConfigProvider.notifier)
-      .update(
-        (s) => s.copyWith(
-          mitm: s.mitm.copyWith(
-            enable: true,
-            capture: value,
-            captureEntries: limit,
-          ),
-        ),
-      );
   void seed(List<TrackerInfo> entries) =>
       container.read(requestsProvider.notifier).addRequests(entries);
 
   Future<void> open(
     WidgetTester t, {
     Size size = const Size(1060, 800),
-    MitmQuery? query,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -167,18 +117,7 @@ void main() {
         child: TestApp(
           child: keptPage(
             visible,
-            RequestsView(
-              httpQuery:
-                  query ??
-                  ({before, since, required limit}) async {
-                    reads++;
-                    return MitmQueryPage(
-                      capturing: true,
-                      version: 1,
-                      exchanges: http,
-                    );
-                  },
-            ),
+            const RequestsView(),
           ),
         ),
       ),
@@ -199,24 +138,14 @@ void main() {
   Finder overview(Finder f) =>
       find.descendant(of: find.byType(CaptureOverview), matching: f);
   Finder inPane(String label) => overview(find.text(label));
-  Finder httpCount(String value) => find.descendant(
-    of: find.ancestor(
-      of: inPane('HTTP requests'),
-      matching: find.byType(DashboardBlock),
-    ),
-    matching: find.text(value),
-  );
-
   testWidgets(
     'the same overview ranks and toggles an exact filter in each segment',
     (t) async {
-      capture(true);
       seed([
         _entry(1, 'a.test'),
         _entry(2, 'a.test'),
         _entry(3, 'b.test', bytes: 300),
       ]);
-      http = [_request(1, 'a.test'), _request(2, 'b.test')];
       container.read(dnsQueriesProvider.notifier).addQueries([
         for (final host in ['a.test', 'b.test'])
           DnsQuery(time: _start, domain: host, type: 'A'),
@@ -224,12 +153,10 @@ void main() {
       await open(t);
       final a = inPane('a.test'), b = inPane('b.test');
       expect(t.getTopLeft(a).dy, lessThan(t.getTopLeft(b).dy));
-      expect(reads, 0);
       await tap(t, inPane('By traffic'));
       expect(t.getTopLeft(b).dy, lessThan(t.getTopLeft(a).dy));
       for (final (segment, rows, count) in [
         ('Connections', TrackerInfoItem, 3),
-        ('HTTP', HttpRequestRow, 2),
         ('DNS', DnsQueryRow, 2),
       ]) {
         if (segment != 'Connections') await tap(t, find.text(segment).first);
@@ -247,32 +174,6 @@ void main() {
         await tap(t, b);
         expect(find.byType(rows), findsNWidgets(count));
       }
-      expect(inPane('HTTP snapshot'), findsOneWidget);
-      await close(t);
-    },
-  );
-
-  testWidgets(
-    'an unread feed is not an empty response and capture off drops the snapshot',
-    (t) async {
-      capture(true);
-      await open(t);
-      expect(inPane('HTTP not read yet'), findsOneWidget);
-      expect(overview(find.byType(LineChart)), findsNothing);
-      expect(reads, 0);
-      await tap(t, find.text('HTTP'));
-      expect(httpCount('0'), findsOneWidget);
-      expect(inPane('Capturing'), findsOneWidget);
-      container.read(trafficsProvider.notifier).addTraffic(const Traffic());
-      await t.pump();
-      expect(inPane('Peak 0 B/s'), findsOneWidget);
-      capture(false);
-      await t.pumpAndSettle();
-      expect(inPane('HTTP capture off'), findsOneWidget);
-      expect(httpCount('0'), findsNothing);
-      capture(true);
-      await t.pumpAndSettle();
-      expect(inPane('HTTP not read yet'), findsOneWidget);
       await close(t);
     },
   );
@@ -348,75 +249,6 @@ void main() {
       traffic.clear();
       await t.pump();
       expect(charts, findsNothing);
-      await close(t);
-    },
-  );
-
-  testWidgets(
-    'a delivered HTTP snapshot stays independent of a lower menu limit',
-    (t) async {
-      capture(true, limit: 2000);
-      await open(
-        t,
-        query: ({before, since, required limit}) async {
-          reads++;
-          final end = before ?? 701;
-          final start = (end - limit).clamp(1, end);
-          return MitmQueryPage(
-            capturing: true,
-            version: 700,
-            held: 700,
-            exchanges: [
-              if (since == null)
-                for (var id = end - 1; id >= start; id--)
-                  _request(id, 'a.test'),
-            ],
-            next: since == null && start > 1 ? start : null,
-          );
-        },
-      );
-      await tap(t, find.text('HTTP'));
-      expect(httpCount('700'), findsOneWidget);
-      await tap(t, find.text('Connections').first);
-      final delivered = reads;
-      await tap(
-        t,
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.byGlyph(AppGlyphs.more),
-        ),
-      );
-      await tap(t, find.text(currentAppLocalizations.httpCaptureLimit));
-      await tap(t, find.text('500'));
-      expect(container.read(patchClashConfigProvider).mitm.captureLimit, 500);
-      expect(reads, delivered);
-      expect(inPane('HTTP snapshot'), findsOneWidget);
-      expect(httpCount('700'), findsOneWidget);
-      expect(inPane('700 / 500'), findsNothing);
-      await close(t);
-    },
-  );
-
-  testWidgets(
-    'a late capture pass cannot publish across a disable and re-enable',
-    (t) async {
-      capture(true);
-      final pending = Completer<MitmQueryPage>();
-      await open(t, query: ({before, since, required limit}) => pending.future);
-      await tap(t, find.text('HTTP'));
-      capture(false);
-      await t.pumpAndSettle();
-      capture(true);
-      pending.complete(
-        MitmQueryPage(
-          capturing: true,
-          version: 1,
-          exchanges: [_request(1, 'a.test')],
-        ),
-      );
-      await t.pumpAndSettle();
-      expect(inPane('HTTP not read yet'), findsOneWidget);
-      expect(httpCount('1'), findsNothing);
       await close(t);
     },
   );

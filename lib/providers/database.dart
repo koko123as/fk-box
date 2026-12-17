@@ -376,47 +376,6 @@ class Scripts extends _$Scripts with AsyncNotifierMixin, OptimisticMixin {
 }
 
 @riverpod
-class MitmModules extends _$MitmModules
-    with AsyncNotifierMixin, OptimisticMixin {
-  @override
-  Stream<List<MitmModule>> build() {
-    final query = database.mitmModulesDao.query();
-    return settled(query.watch(), query.get);
-  }
-
-  @override
-  List<MitmModule> get value => state.value ?? [];
-
-  Future<void> add(MitmModule module, {bool first = false}) {
-    final index = first ? 0 : value.length;
-    final added = module.copyWith(order: index);
-    final next = List.of(value)..insert(index, added);
-    return optimisticAsync(
-      next,
-      () => database.mitmModulesDao.add(added, first ? next : null),
-    );
-  }
-
-  Future<void> change(MitmModule module, {String? moveTo}) => optimisticAsync([
-    for (final m in value)
-      m.id == module.id ? module.copyWith(order: m.order) : m,
-  ], () => database.mitmModulesDao.change(module, moveTo));
-
-  void order(int oldIndex, int newIndex) {
-    final next = value.copyAndReorder(oldIndex, newIndex);
-    optimistic(next, () => database.mitmModulesDao.reorder(next));
-  }
-
-  @override
-  bool updateShouldNotify(
-    AsyncValue<List<MitmModule>> previous,
-    AsyncValue<List<MitmModule>> next,
-  ) {
-    return !mitmModuleListEquality.equals(previous.value, next.value);
-  }
-}
-
-@riverpod
 class ClashProviders extends _$ClashProviders
     with AsyncNotifierMixin, OptimisticMixin {
   @override

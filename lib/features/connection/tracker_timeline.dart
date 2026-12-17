@@ -2,7 +2,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
@@ -11,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'tracker_detail_parts.dart';
 import 'tracker_texts.dart';
-import 'mitm_texts.dart';
 import 'tracker_clock.dart';
 
 class TimelineEvent {
@@ -100,8 +98,6 @@ List<TimelineEvent> trackerTimelineEvents(
   required Group? pickedBy,
   required int? delay,
   required int? ruleIndex,
-  required List<MitmExchangeSummary> exchanges,
-  VoidCallback? onOpenRequests,
 }) {
   final metadata = trackerInfo.metadata;
   final timing = trackerInfo.timing;
@@ -140,16 +136,6 @@ List<TimelineEvent> trackerTimelineEvents(
       failure != null ||
       end?.reason == ConnectionEndReason.error ||
       end?.reason == ConnectionEndReason.failed;
-  MitmExchangeSummary? first;
-  MitmExchangeSummary? latest;
-  for (final exchange in exchanges) {
-    if (first == null || exchange.start.isBefore(first.start)) {
-      first = exchange;
-    }
-    if (latest == null || !exchange.start.isBefore(latest.start)) {
-      latest = exchange;
-    }
-  }
   return [
     for (final query in dnsQueries)
       TimelineEvent(
@@ -204,34 +190,6 @@ List<TimelineEvent> trackerTimelineEvents(
       at: at(timing?.dialEnd ?? timing?.connected),
       mark: failure != null ? RailMark.error : RailMark.step,
     ),
-    if (metadata.mitm)
-      TimelineEvent(
-        kind: appLocalizations.decryption,
-        title: appLocalizations.connectionsDecrypted,
-        at: at(timing?.decrypted),
-      ),
-    if (metadata.mitmRefused)
-      TimelineEvent(
-        kind: appLocalizations.decryption,
-        title: appLocalizations.mitmCertificateRefused,
-        mark: RailMark.error,
-      ),
-    if (first != null && latest != null)
-      TimelineEvent(
-        kind: 'HTTP',
-        title: appLocalizations.httpRequestCount(exchanges.length),
-        notes: notes([
-          appLocalizations.latestHttpRequest(
-            [
-              latest.method,
-              exchangePathOf(latest.url),
-              if (latest.status > 0) '${latest.status}',
-            ].join(' '),
-          ),
-        ]),
-        at: timing == null ? null : first.start,
-        onPressed: onOpenRequests,
-      ),
     if (trackerInfo.isActive)
       TimelineEvent(
         kind: appLocalizations.status,
@@ -257,15 +215,7 @@ List<TimelineEvent> trackerTimelineEvents(
 class TrackerTimeline extends ConsumerWidget {
   final TrackerInfo trackerInfo;
 
-  /// Shows the connection's HTTP requests, which the timeline sums up in one
-  /// step when it is set.
-  final VoidCallback? onOpenRequests;
-
-  const TrackerTimeline({
-    super.key,
-    required this.trackerInfo,
-    this.onOpenRequests,
-  });
+  const TrackerTimeline({super.key, required this.trackerInfo});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -286,17 +236,9 @@ class TrackerTimeline extends ConsumerWidget {
             delayProvider(proxyName: chains.first, testUrl: pickedBy?.testUrl),
           )
         : null;
-    var exchanges = const <MitmExchangeSummary>[];
-    if (onOpenRequests != null) {
-      exchanges =
-          ref.watch(mitmExchangesProvider(trackerInfo.id)).value?.exchanges ??
-          const [];
-    }
     final events = trackerTimelineEvents(
       context.appLocalizations,
       trackerInfo,
-      onOpenRequests: onOpenRequests,
-      exchanges: exchanges,
       dnsQueries: dnsQueries,
       pickedBy: pickedBy,
       delay: delay != null && delay > 0 ? delay : null,

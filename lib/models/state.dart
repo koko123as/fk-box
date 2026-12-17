@@ -175,7 +175,6 @@ abstract class SharedState with _$SharedState {
     required String stopText,
     required bool onlyStatisticsProxy,
     @Default(true) bool showStopAction,
-    @Default(false) bool mitm,
   }) = _SharedState;
 
   factory SharedState.fromJson(Map<String, Object?> json) =>
@@ -224,25 +223,8 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     Set<String>? outboundNames,
     String? defaultExitTarget,
     @Default(false) bool safeMode,
-    @Default([]) List<MitmModuleSource> mitmModules,
     @Default(defaultTailscale) Tailscale tailscale,
   }) = _MakeRealProfileState;
-}
-
-/// An enabled module as the Core is handed it in `mitm.modules`, with what
-/// the profile build still does from its reading: map its [policies] to
-/// outbounds and route the TUN by its [network].
-@freezed
-abstract class MitmModuleSource with _$MitmModuleSource {
-  const factory MitmModuleSource({
-    required String name,
-    required String path,
-    @Default({}) Map<String, String> arguments,
-    @Default({}) Map<String, String> attachments,
-    @Default(true) bool enabled,
-    @Default({}) Set<String> policies,
-    @Default({}) Map<String, Object?> network,
-  }) = _MitmModuleSource;
 }
 
 @freezed
@@ -265,7 +247,6 @@ abstract class DatabaseSnapshot with _$DatabaseSnapshot {
     @Default([]) List<ClashProvider> clashProviders,
     @Default([]) List<CustomProxy> customProxies,
     @Default([]) List<ProxyDialer> proxyDialers,
-    @Default([]) List<MitmModule> mitmModules,
     List<IconSet>? iconSets,
   }) = _DatabaseSnapshot;
 }
@@ -287,6 +268,5 @@ abstract class SetupState with _$SetupState {
     @Default([]) List<CustomProxy> appProxies,
     @Default({}) Map<int, String> proxyDialers,
     @Default({}) Map<String, String> exitTargets,
-    @Default([]) List<MitmModuleSource> mitmModules,
   }) = _SetupState;
 }

@@ -1,5 +1,3 @@
-import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/connection/mitm_texts.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -224,12 +222,5 @@ void main() {
       rectOf(tester, 'Hong Kong 02').right,
       moreOrLessEquals(text.left - 4),
     );
-  });
-
-  test('a status code takes success under 300, error from 400', () {
-    expect(httpStatusTone(204), RecordTone.success);
-    expect(httpStatusTone(304), RecordTone.neutral);
-    expect(httpStatusTone(404), RecordTone.error);
-    expect(httpStatusTone(502), RecordTone.error);
   });
 }

@@ -10,7 +10,6 @@ import 'package:prism_ui/prism_ui.dart';
 import 'config_warnings_status.dart';
 import 'live_status_builtin.dart';
 import 'live_status_deck.dart';
-import 'mitm_consent_status.dart';
 import 'service_faults_status.dart';
 import 'status_badge.dart';
 import 'tailnet_status.dart';
@@ -115,7 +114,6 @@ typedef LiveStatusSource = ({WatchStatuses watch, List<LiveStatus> previews});
 const liveStatusSources = <LiveStatusSource>[
   (watch: watchServiceFaultStatuses, previews: serviceFaultStatusPreviews),
   (watch: watchUpdateStatuses, previews: updateStatusPreviews),
-  (watch: watchMitmConsentStatuses, previews: mitmConsentStatusPreviews),
   (watch: watchConfigWarningStatuses, previews: configWarningStatusPreviews),
   (watch: watchTailnetStatuses, previews: tailnetStatusPreviews),
 ];

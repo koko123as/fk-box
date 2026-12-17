@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/tailscale.dart';
@@ -79,7 +78,6 @@ void main() {
         coreHandlerProvider.overrideWithValue(core.controller),
         separateCoreProvider.overrideWithValue(false),
         profilesProvider.overrideWith(() => TestProfiles([])),
-        mitmModulesToAgreeProvider.overrideWith((ref) => []),
         tailnetDefaultHostnameProvider.overrideWith((_) async => 'mi-11'),
         isStartProvider.overrideWithValue(true),
         tailnetAppliedProvider.overrideWithValue(true),

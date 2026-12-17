@@ -14,7 +14,6 @@ import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
 import 'package:mew_box/providers/database.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/ui.dart';
@@ -2173,44 +2172,6 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  test('a script notification links only to a web address', () {
-    expect(
-      scriptNotificationLink('https://a.test/x'),
-      Uri.parse('https://a.test/x'),
-    );
-    expect(scriptNotificationLink(''), isNull);
-    expect(scriptNotificationLink('file:///etc/hosts'), isNull);
-    expect(scriptNotificationLink('clash://install-config?url=x'), isNull);
-    expect(scriptNotificationLink('http://[::1'), isNull);
-    expect(scriptNotificationLink('https:///no-host'), isNull);
-  });
-
-  testWidgets('a burst of script notifications shows its first alone', (
-    tester,
-  ) async {
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    final harness = _harness();
-    await _pumpConnected(tester, harness);
-    String shown(String title) =>
-        currentAppLocalizations.scriptNotification('sign', title);
-
-    harness.feeds.events.add(const [
-      ScriptNotificationEvent(script: 'sign', title: 'one'),
-      ScriptNotificationEvent(script: 'sign', title: 'two'),
-    ]);
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text(shown('one')), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text(shown('two')), findsNothing);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 10));
-  });
-
   testWidgets('geo events are forwarded to the geo resource action', (
     tester,
   ) async {
@@ -2246,56 +2207,6 @@ void main() {
 
     expect(container.read(isUpdatingProvider(key)), isFalse);
     expect(find.text('background failure'), findsNothing);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('a module is read again once the Core stores its files', (
-    tester,
-  ) async {
-    final harness = _harness();
-    var reads = 0;
-    final container = await _pumpConnected(
-      tester,
-      harness,
-      overrides: [
-        mitmModuleContentProvider(7).overrideWith((ref) async {
-          reads++;
-          return null;
-        }),
-      ],
-    );
-    final subscription = container.listen(
-      mitmModuleContentProvider(7),
-      (_, _) {},
-    );
-    addTearDown(subscription.close);
-    await tester.pump();
-    expect(reads, 1);
-
-    for (final phase in [ResourcePhase.updating, ResourcePhase.unchanged]) {
-      harness.feeds.events.add([
-        ResourceUpdateEvent(
-          kind: ResourceKind.mitmModule,
-          name: '7',
-          phase: phase,
-        ),
-      ]);
-      await tester.pump();
-      await tester.pump();
-    }
-    expect(reads, 1);
-
-    harness.feeds.events.add(const [
-      ResourceUpdateEvent(
-        kind: ResourceKind.mitmModule,
-        name: '7',
-        phase: ResourcePhase.updated,
-      ),
-    ]);
-    await tester.pump();
-    await tester.pump();
-    expect(reads, 2);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

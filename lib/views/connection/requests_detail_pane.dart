@@ -67,7 +67,6 @@ class RequestsDetailSheet extends StatelessWidget {
   final ValueListenable<int?> selected;
   final ConnectionRows rows;
   final DnsQuery? dnsQuery;
-  final int? httpId;
   final String detailTitle;
 
   const RequestsDetailSheet({
@@ -77,7 +76,6 @@ class RequestsDetailSheet extends StatelessWidget {
     required this.selected,
     required this.rows,
     required this.dnsQuery,
-    required this.httpId,
     required this.detailTitle,
   });
 
@@ -94,10 +92,6 @@ class RequestsDetailSheet extends StatelessWidget {
       ),
     ),
     RequestsSegment.dns => DnsQueryDetailSheet(dnsQuery: dnsQuery!),
-    RequestsSegment.http => MitmExchangeView(
-      id: httpId!,
-      showsConnection: true,
-    ),
   };
 }
 
@@ -109,7 +103,6 @@ class RequestsDetailPane extends StatelessWidget {
   final ValueListenable<int?> selected;
   final ConnectionRows rows;
   final ValueListenable<DnsQuery?> dnsSelected;
-  final ValueListenable<int?> httpSelected;
   final String detailTitle;
   final double top;
   final Widget overview;
@@ -121,7 +114,6 @@ class RequestsDetailPane extends StatelessWidget {
     required this.selected,
     required this.rows,
     required this.dnsSelected,
-    required this.httpSelected,
     required this.detailTitle,
     required this.top,
     required this.overview,
@@ -131,10 +123,9 @@ class RequestsDetailPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([selected, dnsSelected, httpSelected]),
+      listenable: Listenable.merge([selected, dnsSelected]),
       builder: (context, _) {
         final dnsQuery = dnsSelected.value;
-        final httpId = httpSelected.value;
         final detail = switch (segment) {
           RequestsSegment.connections when selected.value != null =>
             TrackerSelectedDetail(
@@ -142,13 +133,6 @@ class RequestsDetailPane extends StatelessWidget {
               rows: rows,
               title: detailTitle,
             ),
-          RequestsSegment.http when httpId != null => MitmExchangeView(
-            key: ValueKey(httpId),
-            id: httpId,
-            inPane: true,
-            showsConnection: true,
-            onOpenConnection: onOpenConnection,
-          ),
           RequestsSegment.dns when dnsQuery != null => DnsQueryDetailView(
             key: ObjectKey(dnsQuery),
             dnsQuery: dnsQuery,

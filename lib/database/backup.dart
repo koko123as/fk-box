@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:drift/native.dart';
 import 'package:mew_box/common/constant.dart';
-import 'package:mew_box/common/mitm_module_file.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -36,29 +35,16 @@ abstract final class BackupEntries {
   static String provider(ClashProvider provider) =>
       '$providersDirectoryName/$rulesProviderDirectoryName/${provider.fileName}';
 
-  static String mitmModule(MitmModule module) =>
-      '$mitmDirectoryName/$mitmModulesDirectoryName/${module.fileName}';
-
-  static String mitmResource(String name) =>
-      '$mitmDirectoryName/$mitmResourcesDirectoryName/$name';
-
-  /// A remote provider's cache belongs to the Core and downloads again, as
-  /// does what a module downloads; only a local module's attachments do not.
+  /// A remote provider's cache belongs to the Core and downloads again.
   static List<String> of({
     required Iterable<int> profileIds,
     required Iterable<int> scriptIds,
     required Iterable<ClashProvider> providers,
-    Iterable<MitmModule> mitmModules = const [],
   }) {
-    final localModules = mitmModules.where((item) => !item.isRemote);
     return [
       ...profileIds.map(profile),
       ...scriptIds.map(script),
       ...providers.where((item) => !item.isRemote).map(provider),
-      ...localModules.map(mitmModule),
-      ...{
-        for (final module in localModules) ...mitmAttachments(module).values,
-      }.where(_isResourceName).map(mitmResource),
     ];
   }
 
@@ -67,17 +53,8 @@ abstract final class BackupEntries {
       profileIds: data.profiles.map((item) => item.id),
       scriptIds: data.scripts.map((item) => item.id),
       providers: data.clashProviders,
-      mitmModules: data.mitmModules,
     );
   }
-
-  /// One that climbed out of the resources directory could carry the CA key.
-  static bool _isResourceName(String name) =>
-      name.isNotEmpty &&
-      name != '.' &&
-      name != '..' &&
-      !name.contains('/') &&
-      !name.contains(r'\');
 
   static String resolve(String root, String entry) {
     return joinAll([root, ...posix.split(entry)]);

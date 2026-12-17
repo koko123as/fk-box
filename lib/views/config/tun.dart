@@ -1,13 +1,10 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/common/mitm_network.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/widgets/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension on TunOverrideKey {
   String label(AppLocalizations l) => switch (this) {
@@ -177,28 +174,6 @@ class _TunOverrideSpec extends OverrideSpec<TunOverrideKey, ProfileTun> {
 
   @override
   String label(TunOverrideKey key, AppLocalizations l) => key.label(l);
-
-  @override
-  List<String> notesOf(
-    WidgetRef ref,
-    Iterable<TunOverrideKey> keys,
-    AppLocalizations l,
-  ) {
-    if (!keys.contains(TunOverrideKey.routeExcludeAddress)) {
-      return const [];
-    }
-    final module = ref
-        .watch(mitmTakeoverProvider)
-        .value
-        ?.keys[MitmNetworkKey.routeExcludeAddress];
-    return [
-      if (module != null)
-        [
-          TunOverrideKey.routeExcludeAddress.label(l),
-          l.mitmChangeReplacedBy(module),
-        ].join(': '),
-    ];
-  }
 
   @override
   ConfigLabel? description(TunOverrideKey key) => key.description;

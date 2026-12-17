@@ -13,16 +13,13 @@ class Navigation implements NavigationPort {
   List<NavigationItem> getItems({
     bool openLogs = false,
     bool hasProxies = false,
-    bool capturing = false,
     bool trafficStatistics = false,
   }) {
     final requests = NavigationItem(
       glyph: AppGlyphs.requests,
       label: PageLabel.requests,
       builder: (_) => const RequestsView(),
-      modes: capturing
-          ? [NavigationItemMode.desktop, NavigationItemMode.mobile]
-          : [NavigationItemMode.desktop, NavigationItemMode.moreFull],
+      modes: [NavigationItemMode.desktop, NavigationItemMode.moreFull],
     );
     return [
       NavigationItem(
@@ -30,7 +27,6 @@ class Navigation implements NavigationPort {
         label: PageLabel.dashboard,
         builder: (_) => const DashboardView(),
       ),
-      if (capturing) requests,
       NavigationItem(
         glyph: AppGlyphs.proxies,
         label: PageLabel.proxies,
@@ -44,7 +40,7 @@ class Navigation implements NavigationPort {
         label: PageLabel.profiles,
         builder: (_) => const ProfilesView(),
       ),
-      if (!capturing) requests,
+      requests,
       NavigationItem(
         glyph: AppGlyphs.resources,
         label: PageLabel.resources,

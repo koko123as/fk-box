@@ -1,14 +1,10 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/ui/ui.dart';
 import 'package:mew_box/views/config/dns.dart';
 import 'package:mew_box/views/config/filters.dart';
 import 'package:mew_box/views/config/icon_sets.dart';
-import 'package:mew_box/views/config/mitm.dart';
-import 'package:mew_box/views/config/mitm_modules.dart';
 import 'package:mew_box/views/config/network.dart';
 import 'package:mew_box/views/config/providers.dart';
 import 'package:mew_box/views/config/scripts.dart';
@@ -20,14 +16,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'rules.dart';
 
 class AdvancedConfigView extends ConsumerWidget {
-  const AdvancedConfigView({super.key, this.isAndroid});
-
-  final bool? isAndroid;
+  const AdvancedConfigView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final isAndroid = this.isAndroid ?? system.isAndroid;
     final features = ref.watch(coreFeaturesProvider);
     final editors = features.clashEditors;
     final items = [
@@ -83,7 +76,6 @@ class AdvancedConfigView extends ConsumerWidget {
     ];
     return Scaffold(
       title: appLocalizations.advancedConfig,
-      isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       body: ListView(
         padding: context.listInsets.page().copyWith(
           top: context.sectionsTopPadding,
@@ -97,25 +89,9 @@ class AdvancedConfigView extends ConsumerWidget {
           ),
           generateSection(
             title: appLocalizations.customResources,
-            last: !features.mitm,
+            last: true,
             items: customItems,
           ),
-          if (features.mitm)
-            generateSection(
-              title: appLocalizations.mitm,
-              footer: isAndroid ? appLocalizations.mitmAndroidRootDesc : null,
-              last: true,
-              items: [
-                const MitmEnableItem(),
-                const MitmModulesItem(),
-                const MitmHostnameItem(),
-                ListItem.open(
-                  title: Text(appLocalizations.options),
-                  leading: const GlyphIcon(AppGlyphs.sliders),
-                  widget: MitmOptionsView(isAndroid: isAndroid),
-                ),
-              ],
-            ),
         ],
       ),
     );

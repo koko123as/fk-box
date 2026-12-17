@@ -15,12 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'capture_hosts.dart';
 import 'capture_stats.dart';
-import 'http_capture.dart';
 
 class CaptureOverview extends ConsumerWidget {
-  const CaptureOverview({super.key, required this.http, required this.filter});
+  const CaptureOverview({super.key, required this.filter});
 
-  final HttpSegmentController http;
   final HostFilter filter;
 
   @override
@@ -31,14 +29,13 @@ class CaptureOverview extends ConsumerWidget {
     return DashboardDensityScope(
       density: DashboardDensity.compact,
       scale: MediaQuery.textScalerOf(context).scale(14) / 14,
-      child: _Overview(http: http, filter: filter),
+      child: _Overview(filter: filter),
     );
   }
 }
 
 class _Overview extends ConsumerStatefulWidget {
-  const _Overview({required this.http, required this.filter});
-  final HttpSegmentController http;
+  const _Overview({required this.filter});
   final HostFilter filter;
 
   @override
@@ -78,21 +75,13 @@ class _OverviewState extends ConsumerState<_Overview>
     final dns = _dns ??= dnsQuality(ref.read(dnsQueriesProvider));
     final count = ref.read(requestCountProvider);
     final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
-    final enabled = ref.watch(patchClashConfigProvider.select(httpCapturing));
-    final controller = widget.http;
-    final feed = controller.feed;
     final l = context.appLocalizations;
     final scale = DashboardDensityScope.scaleOf(context);
     final available = connected || count > 0 || log.length > 0;
     final active = log.activeCount;
     final failures = log.failedCount;
-    return ListenableBuilder(
-      listenable: feed,
-      builder: (context, _) => MemoBuilder(
+    return MemoBuilder(
         inputs: [
-          feed.items,
-          feed.capturing,
-          enabled,
           recent,
           dns,
           count,
@@ -102,15 +91,6 @@ class _OverviewState extends ConsumerState<_Overview>
           scale,
         ],
         builder: (context) {
-          final captured = enabled && feed.capturing == true;
-          final http = captured ? httpQuality(feed.items) : null;
-          final status = !enabled || feed.capturing == false
-              ? l.captureInactive
-              : !captured
-              ? l.captureUnread
-              : l.captureSnapshot;
-
-          final recording = captured && widget.filter.field == HttpField.host;
           final summaryHeight = 32 + 126 * scale;
           final qualityHeight = 32 + 166 * scale;
           const gap = 12.0;
@@ -130,13 +110,7 @@ class _OverviewState extends ConsumerState<_Overview>
                       count: count,
                       active: active,
                       failures: failures,
-                      http: http,
                       dns: dns,
-                      status: recording ? l.captureRecording : status,
-                      recording: recording,
-                      rewritten: controller.filters.countOf(
-                        HttpRequestStatus.rewritten,
-                      ),
                     ),
                   ),
                   SizedBox(
@@ -146,7 +120,7 @@ class _OverviewState extends ConsumerState<_Overview>
                       spacing: gap,
                       children: [
                         const Expanded(child: _Throughput()),
-                        Expanded(child: _Routing(recent, http, dns, available)),
+                        Expanded(child: _Routing(recent, dns, available)),
                       ],
                     ),
                   ),
@@ -155,7 +129,6 @@ class _OverviewState extends ConsumerState<_Overview>
             ),
           );
         },
-      ),
     );
   }
 }
@@ -167,22 +140,14 @@ class _Summary extends StatelessWidget {
     required this.available,
     required this.connected,
     required this.count,
-    required this.http,
     required this.dns,
-    required this.recording,
-    required this.status,
-    required this.rewritten,
   });
-  final int active, failures, count, rewritten;
-  final bool available, connected, recording;
-  final String status;
-  final CaptureQuality? http;
+  final int active, failures, count;
+  final bool available, connected;
   final CaptureQuality dns;
   @override
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
-    final http = this.http;
-    final captured = http != null;
     return DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,13 +156,6 @@ class _Summary extends StatelessWidget {
           DashboardCardHeader(
             glyph: AppGlyphs.target,
             title: l.captureOverview,
-            trailing: [
-              DashboardChip(
-                label: status,
-                dot: true,
-                tone: recording ? DashboardChipTone.ok : DashboardChipTone.idle,
-              ),
-            ],
           ),
           Expanded(
             child: Row(
@@ -208,11 +166,6 @@ class _Summary extends StatelessWidget {
                   l.captureLive,
                   available ? dashboardCount(active) : '—',
                   l.trafficTotal(available ? dashboardCount(count) : '—'),
-                ),
-                _Metric(
-                  l.httpRequests,
-                  http == null ? '—' : dashboardCount(http.count),
-                  '${l.httpRewritten} ${captured ? dashboardCount(rewritten) : '—'}',
                 ),
                 _Metric(
                   l.dnsQueries,
@@ -244,7 +197,6 @@ class _Metric extends StatelessWidget {
     this.detail, {
     this.error = false,
     this.small = false,
-    this.tooltip,
   });
 
   final String label;
@@ -252,7 +204,6 @@ class _Metric extends StatelessWidget {
   final String detail;
   final bool error;
   final bool small;
-  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -266,10 +217,7 @@ class _Metric extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 4,
           children: [
-            Tooltip(
-              message: tooltip ?? '',
-              child: DashboardFitText(label, style: style),
-            ),
+            DashboardFitText(label, style: style),
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -415,11 +363,10 @@ class _Throughput extends ConsumerWidget {
 }
 
 class _Routing extends StatelessWidget {
-  const _Routing(this.recent, this.http, this.dns, this.available);
+  const _Routing(this.recent, this.dns, this.available);
   final bool available;
 
   final RecentConnections recent;
-  final CaptureQuality? http;
   final CaptureQuality dns;
 
   @override
@@ -432,7 +379,7 @@ class _Routing extends StatelessWidget {
       (l.direct, recent.direct, colors.series2),
       (l.captureBlocked, recent.blocked, colors.thumb),
     ];
-    String mean(int? ms) => ms == null ? '—' : httpMillisText(ms);
+    String mean(int? ms) => ms == null ? '—' : captureMillisText(ms);
     return DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -500,15 +447,6 @@ class _Routing extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
-                _Metric(
-                  l.captureHttpMean,
-                  mean(http?.meanMs),
-                  '${l.captureSuccessRate} ${_percent(http?.fraction)}',
-                  small: true,
-                  tooltip: http == null
-                      ? null
-                      : l.captureSamples(math.min(captureWindow, http!.count)),
-                ),
                 _Metric(
                   l.captureDnsMean,
                   mean(dns.meanMs),

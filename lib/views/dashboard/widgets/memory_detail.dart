@@ -287,15 +287,12 @@ class _MemoryRows {
       AppliedRunning(:final built?) => built.inputs.$2,
       _ => null,
     };
-    final mitm =
-        applied?.patchConfig.mitm.enable ??
-        ref.read(patchClashConfigProvider).mitm.enable;
     final go =
         applied?.tailscale.enable ?? ref.read(tailscaleSettingProvider).enable;
     return (
       engine: _pendingValue,
       config: _pendingValue,
-      mitm: mitm ? _pendingValue : null,
+      mitm: null,
       go: go ? _pendingValue : null,
     );
   }

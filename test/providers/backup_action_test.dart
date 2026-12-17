@@ -387,31 +387,6 @@ void main() {
       expect(await testDatabase.iconSetsDao.query().get(), [oldSet]);
     });
 
-    test('a settings archive skips module checks and file cleanup', () async {
-      final archive = await archiveWith(
-        config: const {
-          'version': 1,
-          'excludeSSIDs': ['from backup'],
-        },
-      );
-      final module = MitmModule(
-        id: 19,
-        name: 'Missing file',
-        lastUpdateTime: DateTime(2026),
-      );
-      await testDatabase.mitmModulesDao.putAll([module.toCompanion()]);
-      final file =
-          File(join(await appPath.mitmModulesDirPath, 'unlisted.sgmodule'))
-            ..createSync(recursive: true)
-            ..writeAsStringSync('kept');
-      addTearDown(() => file.safeDelete());
-      final target = targetWith(RestoreStrategy.override);
-      await actionOf(target).restore(RestoreOption.all, (_) async => archive);
-      expect(file.existsSync(), isTrue);
-      expect(await testDatabase.mitmModulesDao.query().get(), [module]);
-      expect(target.read(excludeSSIDsProvider), ['from backup']);
-    });
-
     test('restores the rows, files and settings a backup carries', () async {
       await testDatabase.profilesDao.putAll([
         _profile(1, 'Backed up').toCompanion(0),
@@ -436,36 +411,6 @@ void main() {
       expect(profileFile.readAsStringSync(), 'proxies: []');
       expect(target.read(excludeSSIDsProvider), ['home-wifi']);
       expect(workDirs(), isEmpty);
-    });
-
-    test('brings back the attachments of local modules and leaves other '
-        'files to the Core', () async {
-      final module = MitmModule(
-        id: 9,
-        name: 'Mine',
-        resources: const {'own.json': 'own.json'},
-        lastUpdateTime: DateTime(2026),
-      );
-      await testDatabase.mitmModulesDao.putAll([module.toCompanion()]);
-      File(join(home.path, 'mitm', 'modules', module.fileName))
-        ..createSync(recursive: true)
-        ..writeAsStringSync('[Map Local]\n^https://a data="own.json"\n');
-      final resources = join(home.path, 'mitm', 'resources');
-      final own = File(join(resources, 'own.json'))
-        ..createSync(recursive: true)
-        ..writeAsStringSync('{}');
-      final archivePath = await backupToKept(actionOf(buildContainer()));
-
-      own.deleteSync();
-      final stale = File(join(resources, 'stale.json'))..writeAsStringSync('');
-      final target = buildContainer();
-      final restored = await actionOf(
-        target,
-      ).restore(RestoreOption.all, (_) async => archivePath);
-
-      expect(restored, isTrue);
-      expect(own.readAsStringSync(), '{}');
-      expect(stale.existsSync(), isTrue);
     });
 
     test('removes the work directory when delivery fails', () async {

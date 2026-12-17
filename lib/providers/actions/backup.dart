@@ -74,11 +74,10 @@ class BackupAction extends _$BackupAction {
   Future<String> _createArchive(String workDir) async {
     final databaseSnapshotPath = join(workDir, backupDatabaseName);
     await database.customStatement('VACUUM INTO ?', [databaseSnapshotPath]);
-    final (profileIds, scriptIds, providers, mitmModules) = await (
+    final (profileIds, scriptIds, providers) = await (
       database.profilesDao.query().map((item) => item.id).get(),
       database.scriptsDao.query().map((item) => item.id).get(),
       database.clashProvidersDao.query().get(),
-      database.mitmModulesDao.query().get(),
     ).wait;
     final configMap = ref
         .read(configProvider)
@@ -97,7 +96,6 @@ class BackupAction extends _$BackupAction {
           profileIds: profileIds,
           scriptIds: scriptIds,
           providers: providers,
-          mitmModules: mitmModules,
         ),
       ));
     } on BackupException catch (e) {
@@ -136,13 +134,6 @@ class BackupAction extends _$BackupAction {
     if (config != null) {
       _restoreSettings(config, configMap?['patchClashConfig']);
     }
-    if (data.snapshot == null) return;
-    final action = ref.read(mitmModulesActionProvider.notifier);
-    await action.recheckConsent();
-    await action.clean();
-    if (ref.mounted) {
-      unawaited(ref.read(resourcesActionProvider.notifier).autoUpdateModules());
-    }
   }
 
   void _restoreSettings(Config config, Object? patchJson) {
@@ -180,16 +171,6 @@ class BackupAction extends _$BackupAction {
     for (final entry in BackupEntries.ofData(snapshot)) {
       final staged = File(BackupEntries.resolve(stagingDirPath, entry));
       if (await staged.exists()) changes[entry] = staged;
-    }
-    final sources = {
-      if (snapshot.mitmModules.any((module) => module.isRemote))
-        for (final row in await database.mitmModulesDao.query().get())
-          row.id: row.url,
-    };
-    for (final module in snapshot.mitmModules) {
-      if (module.isRemote && sources[module.id] == module.url) continue;
-      // A module's filename identifies its id, not the source granted consent.
-      changes.putIfAbsent(BackupEntries.mitmModule(module), () => null);
     }
 
     Future<void> replace(File target, File? source) async {

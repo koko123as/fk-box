@@ -16,9 +16,6 @@ final class CoreFeatures {
   /// rule providers.
   final bool clashEditors;
 
-  /// MITM and the HTTP capture it feeds.
-  final bool mitm;
-
   /// Unified delay, TCP concurrency and the find-process mode.
   final bool concordTuning;
 
@@ -29,7 +26,6 @@ final class CoreFeatures {
   const CoreFeatures._({
     required this.clashProfiles,
     required this.clashEditors,
-    required this.mitm,
     required this.concordTuning,
     required this.modesFromProfile,
   });
@@ -37,7 +33,6 @@ final class CoreFeatures {
   static const concord = CoreFeatures._(
     clashProfiles: true,
     clashEditors: true,
-    mitm: true,
     concordTuning: true,
     modesFromProfile: false,
   );
@@ -45,7 +40,6 @@ final class CoreFeatures {
   static const singBox = CoreFeatures._(
     clashProfiles: false,
     clashEditors: false,
-    mitm: false,
     concordTuning: false,
     modesFromProfile: true,
   );

@@ -10,7 +10,6 @@ import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/config/dns.dart';
-import 'package:mew_box/views/profiles/extend/added_rules.dart';
 import 'package:mew_box/views/config/ntp.dart';
 import 'package:mew_box/views/config/sniffer.dart';
 import 'package:mew_box/views/config/tun.dart';
@@ -575,7 +574,6 @@ class _MoreSectionsView extends ConsumerWidget {
                 ),
             ],
           ),
-          ExitsSection(profileId, modulesOnly: true),
         ],
       ),
     );

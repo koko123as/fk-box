@@ -618,7 +618,6 @@ class Database extends _$Database {
       proxyDialers: await read(
         proxyDialers.readable((row) => row.toProxyDialer()),
       ),
-      mitmModules: await read(mitmModulesDao.query()),
       iconSets: includeIconSets ? await read(iconSetsDao.query()) : null,
       complete: complete,
     );
@@ -649,7 +648,6 @@ class Database extends _$Database {
           clashProvidersDao.setAllWithBatch(b, snapshot.clashProviders);
           // Rewriting profiles or custom proxies cascades into these.
           proxyDialersDao.setAllWithBatch(b, snapshot.proxyDialers);
-          mitmModulesDao.setAllWithBatch(b, snapshot.mitmModules);
           return;
         }
         profilesDao.putAllWithBatch(
@@ -662,7 +660,6 @@ class Database extends _$Database {
         customProxiesDao.putAllWithBatch(b, snapshot.customProxies);
         clashProvidersDao.putAllWithBatch(b, snapshot.clashProviders);
         proxyDialersDao.putAllWithBatch(b, snapshot.proxyDialers);
-        mitmModulesDao.putAllWithBatch(b, snapshot.mitmModules);
       });
       await _purgeOrphans();
     });
