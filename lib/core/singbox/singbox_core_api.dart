@@ -732,7 +732,9 @@ final class SingBoxCoreApi implements CoreApi {
       fetch: _fetch,
       proxyPort: direct ? null : running.mixedPort,
       stamp: _stamp,
-      chainsOf: direct ? null : (host) => connectionChainsTo(running.clash.connections, host),
+      chainsOf: direct
+          ? null
+          : (host) => connectionChainsTo(running.clash.connections, host),
     );
   }
 }

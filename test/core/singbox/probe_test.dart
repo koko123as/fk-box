@@ -119,31 +119,34 @@ void main() {
   group('probeOutboundIp', () {
     final urls = ipInfoSources.keys.take(3).toList();
 
-    test('falls back past a timeout and a body that is not an address', () async {
-      final asked = <String>[];
-      final result = await probeOutboundIp(
-        _route((url) {
-          asked.add('$url');
-          if ('$url' == urls[0]) throw TimeoutException('late');
-          if ('$url' == urls[1]) return const ProbeResponse(200, '<html>');
-          return ProbeResponse(
-            200,
-            jsonEncode({'ip': '1.2.3.4', 'country': 'SG'}),
-            delay: 42,
-          );
-        }, chainsOf: (host) async => ['sg-01', 'Proxy']),
-        urls,
-        timeout: const Duration(seconds: 6),
-        accept: acceptIpInfoBody,
-      );
+    test(
+      'falls back past a timeout and a body that is not an address',
+      () async {
+        final asked = <String>[];
+        final result = await probeOutboundIp(
+          _route((url) {
+            asked.add('$url');
+            if ('$url' == urls[0]) throw TimeoutException('late');
+            if ('$url' == urls[1]) return const ProbeResponse(200, '<html>');
+            return ProbeResponse(
+              200,
+              jsonEncode({'ip': '1.2.3.4', 'country': 'SG'}),
+              delay: 42,
+            );
+          }, chainsOf: (host) async => ['sg-01', 'Proxy']),
+          urls,
+          timeout: const Duration(seconds: 6),
+          accept: acceptIpInfoBody,
+        );
 
-      expect(asked, urls);
-      expect(result.error, isNull);
-      expect(result.url, urls[2]);
-      expect(result.delay, 42);
-      expect(result.chains, ['sg-01', 'Proxy']);
-      expect(result.stamp.version, 5);
-    });
+        expect(asked, urls);
+        expect(result.error, isNull);
+        expect(result.url, urls[2]);
+        expect(result.delay, 42);
+        expect(result.chains, ['sg-01', 'Proxy']);
+        expect(result.stamp.version, 5);
+      },
+    );
 
     test('a non-200 answer moves on as well', () async {
       final result = await probeOutboundIp(

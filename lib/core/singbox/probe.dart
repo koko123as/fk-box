@@ -216,15 +216,15 @@ Future<ServiceItem> _probeService(
 ) async {
   final url = serviceProbeUrls[name];
   ServiceItem failed(String status) => ServiceItem(
-        name: name,
-        status: status,
-        region: '',
-        ip: '',
-        delay: 0,
-        chains: const [],
-        checkedAt: DateTime.now().millisecondsSinceEpoch,
-        stamp: route.stamp,
-      );
+    name: name,
+    status: status,
+    region: '',
+    ip: '',
+    delay: 0,
+    chains: const [],
+    checkedAt: DateTime.now().millisecondsSinceEpoch,
+    stamp: route.stamp,
+  );
   if (url == null) return failed('failed');
   try {
     final (response, chains) = await route.get(url, timeout);
@@ -255,9 +255,7 @@ Future<List<String>> connectionChainsTo(
   String host,
 ) async {
   try {
-    final listing = await connections().timeout(
-      const Duration(seconds: 2),
-    );
+    final listing = await connections().timeout(const Duration(seconds: 2));
     final items = listing['connections'];
     if (items is! List) return const [];
     for (final item in items.reversed) {
