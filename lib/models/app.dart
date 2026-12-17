@@ -22,11 +22,9 @@ final class TunAsking extends TunAuthorization {
   const TunAsking();
 }
 
-/// With [freshAfter], it holds only for Cores launched after that revision.
+/// Not const: a grant is told apart from a later one by identity.
 final class TunGrant extends TunAuthorization {
-  final int? freshAfter;
-
-  TunGrant(this.freshAfter);
+  TunGrant();
 }
 
 final class TunDisabled extends TunAuthorization {

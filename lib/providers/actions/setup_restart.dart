@@ -89,18 +89,6 @@ mixin _SetupRestart on _$SetupAction, _SetupTunAuthorization {
     }
   }
 
-  @override
-  Future<bool> _restartFor(TunGrant grant) {
-    final running = _restart;
-    if (running == null) {
-      return _runRestart(CoreRestart._().._hold(grant));
-    }
-    running
-      .._ask(_RestartStep.fresh)
-      .._hold(grant);
-    return running._done.future;
-  }
-
   Future<bool> _runRestart(CoreRestart request) {
     _restart = request;
     _prepareRestart(request);

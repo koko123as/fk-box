@@ -277,7 +277,6 @@ Future<void> _waitForSetupToSettle(
 }
 
 Future<List<WarningInfo>> _applied(MockCoreApi api) => api.applyConfig(
-  profilePath: any(named: 'profilePath'),
   selection: any(named: 'selection'),
   options: any(named: 'options'),
   host: any(named: 'host'),

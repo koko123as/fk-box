@@ -163,20 +163,17 @@ abstract interface class CoreApi {
 
   Future<void> stopEngine();
 
-  /// A null [profilePath] applies the config.json already in the home directory.
-  /// A null [host] keeps the host settings in force.
-  /// With [generation], the apply is for that connection only.
+  /// Applies the config.json already in the home directory. A null [host]
+  /// keeps the host settings in force.
   Future<List<WarningInfo>> applyConfig({
-    String? profilePath,
     Map<String, String> selection = const {},
     required CoreOptionsArg options,
     JsonMap? host,
-    int? generation,
   });
 
   /// Answers the `seq` of the change it made, or of the last change when it
-  /// made none. With [generation], the patch is for that connection only.
-  Future<int> patchConfig(ConfigPatch patch, {int? generation});
+  /// made none.
+  Future<int> patchConfig(ConfigPatch patch);
 
   Future<GeneralStateDto> general();
 

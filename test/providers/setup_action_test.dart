@@ -29,7 +29,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod/misc.dart' show Override, ProviderException;
 import 'package:riverpod/riverpod.dart';
 
-import '../core/desktop/fakes.dart' show FakeProcessLease;
 import '../helpers/app_paths.dart';
 import '../helpers/core_mocks.dart';
 import '../helpers/preferences.dart';
@@ -189,23 +188,15 @@ class _AdoptingListener with ServiceListener {
 class _ScriptedGrantSetupAction extends SetupAction {
   final List<Future<AuthorizeCode> Function()> answers;
   int authorizeCalls = 0;
-  bool helperGrants = false;
 
   _ScriptedGrantSetupAction(this.answers);
 
   @override
   bool get tunNeedsAuthorization => true;
 
-  @override
-  bool get helperGrantsTun => helperGrants;
-
-  bool installed = false;
   DateTime? serviceStart;
   final coreRunningCalls = <bool>[];
   Exception? refusal;
-
-  @override
-  bool get helperInstalled => installed;
 
   @override
   Future<AuthorizeCode> authorizeCore() => answers[authorizeCalls++]();
@@ -260,7 +251,7 @@ class _StubLifecycleCoreAction extends CoreAction {
   Completer<void>? initGate;
   CoreLifecycleOutcome outcome = CoreLifecycleOutcome.applied;
   Error? restartError;
-  DesktopCoreSession? Function()? onRestart;
+  void Function()? onRestart;
   int Function() submit = () => 1;
 
   @override
@@ -269,10 +260,10 @@ class _StubLifecycleCoreAction extends CoreAction {
   @override
   Future<CoreLifecycleResult> startLifecycle() async {
     await startGate?.future;
-    return CoreLifecycleResult(
+    onRestart?.call();
+    return const CoreLifecycleResult(
       revision: 1,
       outcome: CoreLifecycleOutcome.applied,
-      session: onRestart?.call(),
     );
   }
 
@@ -286,25 +277,10 @@ class _StubLifecycleCoreAction extends CoreAction {
     if (restartError case final error?) {
       throw error;
     }
-    return CoreLifecycleResult(
-      revision: issued,
-      outcome: outcome,
-      session: onRestart?.call(),
-    );
+    onRestart?.call();
+    return CoreLifecycleResult(revision: issued, outcome: outcome);
   }
 }
-
-DesktopCoreSession _session(
-  int launchEpoch, {
-  CoreProcessOwner owner = CoreProcessOwner.direct,
-  Object? helperDemand,
-}) => DesktopCoreSession(
-  sessionId: 'session-$launchEpoch',
-  lease: FakeProcessLease(owner: owner, pid: launchEpoch),
-  connectionGeneration: launchEpoch,
-  launchEpoch: launchEpoch,
-  helperDemand: helperDemand,
-);
 
 class _PortRepairSetupAction extends SetupAction {
   int repairs = 0;
@@ -321,11 +297,9 @@ Future<void> _writeProfileFile(int id) async {
 }
 
 Future<List<WarningInfo>> _applied(MockCoreApi api) => api.applyConfig(
-  profilePath: any(named: 'profilePath'),
   selection: any(named: 'selection'),
   options: any(named: 'options'),
   host: any(named: 'host'),
-  generation: any(named: 'generation'),
 );
 
 ProxyGroupsDto _listing(String group) => ProxyGroupsDto(
@@ -2294,9 +2268,7 @@ void main() {
     );
 
     test('does not ask again once the state left unasked', () async {
-      container.read(tunAuthorizationStateProvider.notifier).value = TunGrant(
-        null,
-      );
+      container.read(tunAuthorizationStateProvider.notifier).value = TunGrant();
 
       expect(await action.requestAdmin(true), isNull);
       expect(action.authorizeCalls, 0);
@@ -2506,9 +2478,7 @@ void main() {
           .update(
             (state) => state.copyWith(tun: state.tun.copyWith(enable: true)),
           );
-      scoped.read(tunAuthorizationStateProvider.notifier).value = TunGrant(
-        null,
-      );
+      scoped.read(tunAuthorizationStateProvider.notifier).value = TunGrant();
 
       await scopedAction.updateConfig();
 
@@ -4696,7 +4666,6 @@ void main() {
       final profile = Profile.normal(label: 'p', url: 'http://127.0.0.1:9/');
       late MockCoreApi api;
       late MockCoreBackend backend;
-      DesktopCoreSession? session;
       var revision = 0;
 
       ProviderContainer scopedWith(
@@ -4707,13 +4676,11 @@ void main() {
         final mocks = coreMocks();
         api = mocks.api;
         backend = mocks.backend;
-        session = null;
         revision = 0;
         coreAction?.submit = () => ++revision;
-        when(() => backend.session).thenAnswer((_) => session);
         when(() => backend.lifecycleRevision).thenAnswer((_) => revision);
         when(
-          () => api.patchConfig(any(), generation: any(named: 'generation')),
+          () => api.patchConfig(any()),
         ).thenAnswer((_) async => 1);
         when(() => api.lastWarnings()).thenAnswer((_) async => const []);
         final scoped = ProviderContainer(
@@ -4746,12 +4713,11 @@ void main() {
           scoped.read(tunAuthorizationStateProvider);
 
       List<ConfigPatch> patches() => verify(
-        () =>
-            api.patchConfig(captureAny(), generation: any(named: 'generation')),
+        () => api.patchConfig(captureAny()),
       ).captured.cast<ConfigPatch>();
 
-      test('a grant inside a restart restarts the Core again instead of '
-          'waiting on the restart it runs in', () async {
+      test('a grant inside a restart is held by that restart and needs no '
+          'second Core', () async {
         final setupAction = _ScriptedGrantSetupAction([
           () async => AuthorizeCode.success,
         ]);
@@ -4767,8 +4733,9 @@ void main() {
 
         expect(await restart.timeout(const Duration(seconds: 5)), isTrue);
         expect(setupAction.authorizeCalls, 1);
-        expect(coreAction.lifecycleRestarts, 2);
+        expect(coreAction.lifecycleRestarts, 1);
         verify(() => _applied(api)).called(1);
+        expect(authorization(scoped), isA<TunGrant>());
       });
 
       test('a restart collects usage before it replaces the Core', () async {
@@ -4788,38 +4755,6 @@ void main() {
         await scoped.read(coreActionProvider.notifier).restartCore();
 
         expect(restartsAtTake, [0, 0]);
-      });
-
-      test('a grant that arrives while a restart applies gets a Core started '
-          'after it', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-        ]);
-        final coreAction = _StubLifecycleCoreAction();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        final firstApply = Completer<List<WarningInfo>>();
-        final firstApplyStarted = Completer<void>();
-        var applies = 0;
-        when(() => _applied(api)).thenAnswer((_) {
-          if (++applies > 1) {
-            return Future.value(const []);
-          }
-          firstApplyStarted.complete();
-          return firstApply.future;
-        });
-
-        final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await firstApplyStarted.future;
-        setTun(scoped, enable: true);
-        final patch = setupAction.updateConfig();
-        await pumpEventQueue();
-        firstApply.complete(const []);
-        await Future.wait([restart, patch]).timeout(const Duration(seconds: 5));
-        await pumpEventQueue();
-
-        expect(setupAction.authorizeCalls, 1);
-        expect(coreAction.lifecycleRestarts, 2);
-        expect(authorization(scoped), isA<TunGrant>());
       });
 
       for (final during in ['running', 'stopped', 'replaced', 'reapply']) {
@@ -4860,10 +4795,7 @@ void main() {
           final joined = setupAction.restartCore();
           await pumpEventQueue();
           final before = setupAction.coreRunningCalls.length;
-          coreAction.onRestart = () {
-            setupAction.serviceStart = null;
-            return session = _session(revision);
-          };
+          coreAction.onRestart = () => setupAction.serviceStart = null;
           firstApply.complete(const []);
           expect(
             await Future.wait([
@@ -4875,89 +4807,13 @@ void main() {
           await pumpEventQueue();
 
           expect(setupAction.authorizeCalls, again ? 1 : 0);
-          expect(coreAction.lifecycleRestarts, again ? 2 : 1);
+          expect(coreAction.lifecycleRestarts, 1);
           expect(applies, 2);
-          expect(setupAction.coreRunningCalls.skip(before), [
-            if (again && during != 'stopped') true,
-          ]);
+          expect(setupAction.coreRunningCalls.skip(before), isEmpty);
           expect(setupAction.serviceStart != null, during != 'stopped');
           if (again) expect(authorization(scoped), isA<TunGrant>());
         });
       }
-
-      for (final (name, arrange)
-          in <(String, void Function(_StubLifecycleCoreAction))>[
-            (
-              'is superseded',
-              (core) => core.outcome = CoreLifecycleOutcome.superseded,
-            ),
-            ('throws', (core) => core.restartError = StateError('no Core')),
-          ]) {
-        test('a grant whose restart $name gives the caller its failure and '
-            'is taken back', () async {
-          final setupAction = _ScriptedGrantSetupAction([
-            () async => AuthorizeCode.success,
-          ]);
-          final coreAction = _StubLifecycleCoreAction();
-          arrange(coreAction);
-          final scoped = scopedWith(setupAction, coreAction: coreAction);
-          setTun(scoped, enable: true);
-
-          final applied = setupAction.applyProfile(force: true);
-
-          if (coreAction.restartError == null) {
-            expect(await applied, isFalse);
-          } else {
-            await expectLater(applied, throwsStateError);
-          }
-          expect(authorization(scoped), isA<TunUnasked>());
-        });
-      }
-
-      test('a grant whose restart fails to apply is taken back', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-        ]);
-        final coreAction = _StubLifecycleCoreAction();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        var applies = 0;
-        when(() => _applied(api)).thenAnswer((_) async {
-          applies++;
-          throw StateError('rejected');
-        });
-        setTun(scoped, enable: true);
-
-        expect(await setupAction.applyProfile(force: true), isFalse);
-        expect(applies, 1);
-        expect(authorization(scoped), isA<TunUnasked>());
-      });
-
-      test('a grant that joins a running restart waits for its end and is '
-          'taken back when it is superseded', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-        ]);
-        final coreAction = _StubLifecycleCoreAction()
-          ..outcome = CoreLifecycleOutcome.superseded;
-        final restartGate = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: true);
-
-        var settled = false;
-        final applied = setupAction
-            .applyProfile(force: true)
-            .whenComplete(() => settled = true);
-        await pumpEventQueue();
-        expect(settled, isFalse);
-        restartGate.complete();
-
-        expect(await applied, isFalse);
-        expect(await restart, isFalse);
-        expect(coreAction.lifecycleRestarts, 1);
-        expect(authorization(scoped), isA<TunUnasked>());
-      });
 
       test('an authorization that throws leaves none behind', () async {
         final setupAction = _ScriptedGrantSetupAction([
@@ -4969,184 +4825,14 @@ void main() {
         expect(authorization(scoped), isA<TunUnasked>());
       });
 
-      test('a grant reaches only a Core launched after it', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-        ]);
-        final coreAction = _StubLifecycleCoreAction()
-          ..onRestart = () => session = _session(revision);
-        final restartGate = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        when(() => _applied(api)).thenAnswer((_) async => const []);
-        session = _session(1);
-        revision = 1;
-        setTun(scoped, enable: true);
-
-        final granted = setupAction.updateConfig();
-        await pumpEventQueue();
-        await setupAction.updateConfig();
-        restartGate.complete();
-        await granted;
-        await setupAction.updateConfig();
-
-        final sent = verify(
-          () => api.patchConfig(
-            captureAny(),
-            generation: captureAny(named: 'generation'),
-          ),
-        ).captured;
-        expect(sent, hasLength(4));
-        expect((sent[0] as ConfigPatch).tun?.enable, isFalse);
-        expect(sent[1], 1);
-        expect((sent[2] as ConfigPatch).tun?.enable, isTrue);
-        expect(sent[3], 2);
-      });
-
-      test('a Core that had to run under the Helper and did not fails the '
-          'TUN authorization', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.none,
-        ])..helperGrants = true;
-        final coreAction = _StubLifecycleCoreAction()
-          ..onRestart = () =>
-              session = _session(1, helperDemand: setupAction.helperDemand());
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        setTun(scoped, enable: true);
-        expect(await setupAction.requestAdmin(true), isNotNull);
-
-        await scoped.read(coreActionProvider.notifier).startCore();
-
-        expect(authorization(scoped), isA<TunDisabled>());
-      });
-
-      test('a Core the Helper runs keeps the TUN authorization', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.none,
-        ])..helperGrants = true;
-        final coreAction = _StubLifecycleCoreAction()
-          ..onRestart = () => session = _session(
-            1,
-            owner: CoreProcessOwner.helper,
-            helperDemand: setupAction.helperDemand(),
-          );
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        setTun(scoped, enable: true);
-        expect(await setupAction.requestAdmin(true), isNotNull);
-
-        await scoped.read(coreActionProvider.notifier).startCore();
-
-        expect(authorization(scoped), isA<TunGrant>());
-      });
-
-      test('a direct Core chosen before a grant does not fail the grant it '
-          'never needed the Helper for', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-        ])..helperGrants = true;
-        final coreAction = _StubLifecycleCoreAction();
-        final launched = coreAction.startGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        coreAction.onRestart = () => session = _session(1);
-
-        final started = scoped.read(coreActionProvider.notifier).startCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: true);
-        expect(await setupAction.requestAdmin(true), isNotNull);
-        launched.complete();
-        await started;
-
-        expect(authorization(scoped), isA<TunGrant>());
-      });
-
-      test('a direct Core whose need for the Helper went away before it '
-          'committed leaves the TUN authorization alone', () async {
-        final setupAction = _ScriptedGrantSetupAction([])
-          ..helperGrants = true
-          ..installed = true;
-        final coreAction = _StubLifecycleCoreAction();
-        final launched = coreAction.startGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        setTun(scoped, enable: true);
-        final demand = setupAction.helperDemand();
-        expect(demand, isNotNull);
-        coreAction.onRestart = () =>
-            session = _session(1, helperDemand: demand);
-
-        final started = scoped.read(coreActionProvider.notifier).startCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: false);
-        launched.complete();
-        await started;
-
-        expect(authorization(scoped), isNot(isA<TunDisabled>()));
-      });
-
-      test('a launch needs the Helper only for a TUN it grants or an install '
-          'it knows of, and for the same grant at commit', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.none,
-        ])..helperGrants = true;
-        final scoped = scopedWith(setupAction);
-
-        expect(setupAction.helperDemand(), isNull);
-        setTun(scoped, enable: true);
-        expect(setupAction.helperDemand(), isNull);
-        setupAction.installed = true;
-        final installed = setupAction.helperDemand();
-        expect(installed, isNotNull);
-        expect(setupAction.helperDemand(), same(installed));
-        final grant = await setupAction.requestAdmin(true);
-        expect(setupAction.helperDemand(), same(grant));
-        setupAction.helperGrants = false;
-        expect(setupAction.helperDemand(), isNull);
-      });
-
-      test('a grant a restart makes in its own apply for a direct Core starts '
-          'one the Helper runs before the restart reports success', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.none,
-        ])..helperGrants = true;
-        final coreAction = _StubLifecycleCoreAction();
-        final restartGate = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        coreAction.onRestart = () => session = _session(
-          revision,
-          owner: revision > 1
-              ? CoreProcessOwner.helper
-              : CoreProcessOwner.direct,
-          helperDemand: revision > 1 ? setupAction.helperDemand() : null,
-        );
-        when(() => _applied(api)).thenAnswer((_) async => const []);
-
-        final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: true);
-        restartGate.complete();
-
-        expect(await restart.timeout(const Duration(seconds: 5)), isTrue);
-        expect(coreAction.lifecycleRestarts, 2);
-        final applied = verify(
-          () => api.applyConfig(
-            profilePath: any(named: 'profilePath'),
-            selection: any(named: 'selection'),
-            options: any(named: 'options'),
-            host: any(named: 'host'),
-            generation: captureAny(named: 'generation'),
-          ),
-        ).captured;
-        expect(applied, [2]);
-        expect(authorization(scoped), isA<TunGrant>());
-      });
-
       test('a grant made just before a restart that then fails is taken '
           'back', () async {
         final setupAction = _ScriptedGrantSetupAction([
           () async => AuthorizeCode.none,
-        ])..helperGrants = true;
+        ]);
         final coreAction = _StubLifecycleCoreAction()
           ..outcome = CoreLifecycleOutcome.superseded;
         final scoped = scopedWith(setupAction, coreAction: coreAction);
-        session = _session(1, owner: CoreProcessOwner.helper);
         setTun(scoped, enable: true);
 
         expect(
@@ -5161,12 +4847,11 @@ void main() {
         final setupAction = _ScriptedGrantSetupAction([
           () async => AuthorizeCode.none,
           () async => AuthorizeCode.none,
-        ])..helperGrants = true;
+        ]);
         final coreAction = _StubLifecycleCoreAction()
           ..outcome = CoreLifecycleOutcome.superseded;
         final restartGate = coreAction.restartGate = Completer<void>();
         final scoped = scopedWith(setupAction, coreAction: coreAction);
-        session = _session(1, owner: CoreProcessOwner.helper);
         setTun(scoped, enable: true);
 
         final restart = scoped.read(coreActionProvider.notifier).restartCore();
@@ -5181,16 +4866,14 @@ void main() {
         expect(authorization(scoped), isA<TunGrant>());
       });
 
-      test('a grant made in a restart for the Helper Core it runs is taken '
-          'back when that apply fails', () async {
+      test('a grant a restart makes in its own apply is taken back when that '
+          'apply fails', () async {
         final setupAction = _ScriptedGrantSetupAction([
           () async => AuthorizeCode.none,
-        ])..helperGrants = true;
+        ]);
         final coreAction = _StubLifecycleCoreAction();
         final restartGate = coreAction.restartGate = Completer<void>();
         final scoped = scopedWith(setupAction, coreAction: coreAction);
-        coreAction.onRestart = () =>
-            session = _session(1, owner: CoreProcessOwner.helper);
         when(() => _applied(api)).thenThrow(StateError('rejected'));
 
         final restart = scoped.read(coreActionProvider.notifier).restartCore();
@@ -5204,88 +4887,13 @@ void main() {
         expect(authorization(scoped), isA<TunUnasked>());
       });
 
-      test('a grant a patch makes while a restart runs joins that restart '
-          'the moment it is made, so a restart failing before the patch '
-          'settles takes it back and starts no other', () async {
-        final granted = Completer<AuthorizeCode>();
-        final setupAction = _ScriptedGrantSetupAction([() => granted.future]);
-        final coreAction = _StubLifecycleCoreAction()
-          ..restartError = StateError('launch failed');
-        final restartGate = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        session = _session(1);
-        revision = 1;
-        scoped.listen(tunAuthorizationStateProvider, (_, next) {
-          if (next is TunGrant) {
-            restartGate.complete();
-          }
-        });
-
-        final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: true);
-        final patch = setupAction.updateConfig();
-        await pumpEventQueue();
-        granted.complete(AuthorizeCode.success);
-
-        await expectLater(restart, throwsA(isA<StateError>()));
-        await patch;
-        expect(coreAction.lifecycleRestarts, 1);
-        expect(authorization(scoped), isA<TunUnasked>());
-        verifyNever(
-          () => api.patchConfig(any(), generation: any(named: 'generation')),
-        );
-      });
-
-      test('a run a restart resumes, whose own apply needs a fresh Core, '
-          'keeps bootstrap waiting through a launch that fails, until it is '
-          'rolled back', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-        ]);
-        final coreAction = _StubLifecycleCoreAction();
-        final firstLaunch = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        coreAction.onRestart = () => revision > 1
-            ? throw StateError('launch failed')
-            : session = _session(revision);
-        when(() => _applied(api)).thenAnswer((_) async => const []);
-        setupAction.resumeOnRestart();
-
-        final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: true);
-        final secondLaunch = coreAction.restartGate = Completer<void>();
-        firstLaunch.complete();
-        while (coreAction.lifecycleRestarts < 2) {
-          await Future<void>.delayed(const Duration(milliseconds: 5));
-        }
-        var initialized = false;
-        final initializing = setupAction.initStatus().then(
-          (_) => initialized = true,
-        );
-        await pumpEventQueue();
-        expect(coreAction.lifecycleRestarts, 2);
-        expect(scoped.read(isStartProvider), isTrue);
-        expect(initialized, isFalse);
-
-        secondLaunch.complete();
-        await expectLater(restart, throwsA(isA<StateError>()));
-        await initializing;
-
-        expect(scoped.read(isStartProvider), isFalse);
-        expect(authorization(scoped), isA<TunUnasked>());
-      });
-
       test('a run a restart begins for a running app is rolled back when '
           'the restart fails', () async {
         final setupAction = _ScriptedGrantSetupAction([]);
         final coreAction = _StubLifecycleCoreAction();
         final scoped = scopedWith(setupAction, coreAction: coreAction);
-        session = _session(1);
         when(() => _applied(api)).thenAnswer((_) async => const []);
         expect(await setupAction.setRunning(true, initialize: true), isTrue);
-        coreAction.onRestart = () => session = _session(2);
         when(() => _applied(api)).thenThrow(StateError('rejected'));
 
         expect(
@@ -5300,11 +4908,9 @@ void main() {
         final setupAction = _ScriptedGrantSetupAction([]);
         final coreAction = _StubLifecycleCoreAction();
         final scoped = scopedWith(setupAction, coreAction: coreAction);
-        session = _session(1);
         when(() => _applied(api)).thenAnswer((_) async => const []);
         when(() => api.resetTraffic()).thenAnswer((_) async {});
         expect(await setupAction.setRunning(true, initialize: true), isTrue);
-        coreAction.onRestart = () => session = _session(2);
         final launch = coreAction.restartGate = Completer<void>();
 
         final restart = scoped.read(coreActionProvider.notifier).restartCore();
@@ -5334,7 +4940,6 @@ void main() {
           },
         );
         scoped.read(initProvider.notifier).value = true;
-        core.onRestart = () => session = _session(1);
         when(() => _applied(api)).thenAnswer((_) async {
           if (!applying.isCompleted) applying.complete();
           await applied.future;
@@ -5381,11 +4986,9 @@ void main() {
             return gate.future;
           },
         );
-        session = _session(1);
         when(() => _applied(api)).thenAnswer((_) async => const []);
         when(() => api.resetTraffic()).thenAnswer((_) async {});
         expect(await setupAction.setRunning(true, initialize: true), isTrue);
-        coreAction.onRestart = () => session = _session(2);
         building = Completer<SetupState>();
         scoped.invalidate(setupStateProvider);
 
@@ -5413,7 +5016,6 @@ void main() {
           final setupAction = _ScriptedGrantSetupAction([]);
           final coreAction = _StubLifecycleCoreAction();
           final scoped = scopedWith(setupAction, coreAction: coreAction);
-          session = _session(1);
           when(() => _applied(api)).thenAnswer((_) async => const []);
           when(() => api.resetTraffic()).thenAnswer((_) async {});
           scoped.read(initProvider.notifier).value = true;
@@ -5425,7 +5027,6 @@ void main() {
             expect(await setupAction.setRunning(true), isTrue);
           }
           expect(setupAction.serviceStart != null, !running);
-          coreAction.onRestart = () => session = _session(2);
           final gate = Completer<void>();
           whileInitializing
               ? coreAction.initGate = gate
@@ -5481,83 +5082,11 @@ void main() {
         expect(ended, isTrue);
       });
 
-      test('two fresh requests share a replacement even when a reapply joins '
-          'after them', () async {
-        final setupAction = _ScriptedGrantSetupAction([
-          () async => AuthorizeCode.success,
-          () async => AuthorizeCode.success,
-        ]);
-        final coreAction = _StubLifecycleCoreAction();
-        final restartGate = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        coreAction.onRestart = () => session = _session(revision);
-        when(() => _applied(api)).thenAnswer((_) async => const []);
-
-        final action = scoped.read(coreActionProvider.notifier);
-        final restart = action.restartCore();
-        await pumpEventQueue();
-        setTun(scoped, enable: true);
-        final first = setupAction.updateConfig();
-        await pumpEventQueue();
-        scoped.read(tunAuthorizationStateProvider.notifier).value =
-            const TunUnasked();
-        final second = setupAction.updateConfig();
-        await pumpEventQueue();
-        final joined = action.restartCore();
-        restartGate.complete();
-
-        await Future.wait([first, second]);
-        expect(await Future.wait([restart, joined]), [true, true]);
-        expect(coreAction.lifecycleRestarts, 2);
-        expect(authorization(scoped), isA<TunGrant>());
-      });
-
-      test('a desktop config with no Core committed is not sent; one that '
-          'arrives during a restart waits for it', () async {
-        final setupAction = _ScriptedGrantSetupAction([]);
-        final coreAction = _StubLifecycleCoreAction();
-        final restartGate = coreAction.restartGate = Completer<void>();
-        final scoped = scopedWith(setupAction, coreAction: coreAction);
-        when(() => backend.bindsSessions).thenReturn(true);
-        when(() => _applied(api)).thenAnswer((_) async => const []);
-
-        await setupAction.updateConfig();
-        verifyNever(
-          () => api.patchConfig(any(), generation: any(named: 'generation')),
-        );
-
-        final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await pumpEventQueue();
-        var settled = false;
-        final applied = setupAction
-            .applyProfile(force: true)
-            .whenComplete(() => settled = true);
-        await pumpEventQueue();
-        expect(settled, isFalse);
-        coreAction.onRestart = () => session = _session(1);
-        restartGate.complete();
-
-        expect(await applied, isTrue);
-        expect(await restart, isTrue);
-        final generations = verify(
-          () => api.applyConfig(
-            profilePath: any(named: 'profilePath'),
-            selection: any(named: 'selection'),
-            options: any(named: 'options'),
-            host: any(named: 'host'),
-            generation: captureAny(named: 'generation'),
-          ),
-        ).captured;
-        expect(generations, isNotEmpty);
-        expect(generations, everyElement(1));
-      });
-
       test('a patch held up by authorization sends the settings current '
           'when it is granted', () async {
         final grant = Completer<AuthorizeCode>();
         final setupAction = _ScriptedGrantSetupAction([() => grant.future]);
         final scoped = scopedWith(setupAction);
-        session = _session(1);
         scoped
             .read(patchClashConfigProvider.notifier)
             .update(
@@ -5602,7 +5131,7 @@ void main() {
           return const [];
         });
         when(
-          () => api.patchConfig(any(), generation: any(named: 'generation')),
+          () => api.patchConfig(any()),
         ).thenAnswer((invocation) async {
           final patch = invocation.positionalArguments.single as ConfigPatch;
           sent.add('patch mode=${patch.mode}');
@@ -5641,7 +5170,7 @@ void main() {
         when(() => _applied(api)).thenAnswer((_) async => const []);
         registerFallbackValue(const ConfigPatch());
         when(
-          () => api.patchConfig(any(), generation: any(named: 'generation')),
+          () => api.patchConfig(any()),
         ).thenAnswer((_) async => 1);
         when(() => api.watchProxies()).thenAnswer((_) {
           final watch = StreamController<ProxyUpdate>.broadcast();
@@ -5745,7 +5274,7 @@ void main() {
         expect(listenersOpened, isTrue);
         expect(ended, isFalse);
         verify(
-          () => api.patchConfig(any(), generation: any(named: 'generation')),
+          () => api.patchConfig(any()),
         ).called(1);
 
         watches.single.add(DecodedProxiesReset(_listing('Running')));

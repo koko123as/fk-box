@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:mew_box/core/desktop/helper_client.dart';
-import 'package:mew_box/core/desktop/model.dart';
 import 'package:rust_api/rust_api.dart' as rust_api;
 
 /// CreateProcess reports these when a policy, not the file, refused the image:
@@ -36,7 +35,6 @@ SmartAppControlState readSmartAppControlState() {
 /// message) or the app did (dart:io keeps it on the exception).
 int? launchOsError(Object? error) {
   return switch (error) {
-    DesktopCoreFailure(:final cause) => launchOsError(cause),
     ProcessException(:final errorCode) => errorCode == 0 ? null : errorCode,
     HelperException(code: 'processLaunchFailed') => _helperOsError(error),
     _ => null,

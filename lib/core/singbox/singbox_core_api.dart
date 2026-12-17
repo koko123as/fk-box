@@ -326,15 +326,13 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<List<WarningInfo>> applyConfig({
-    String? profilePath,
     Map<String, String> selection = const {},
     required CoreOptionsArg options,
     JsonMap? host,
-    int? generation,
   }) async {
     final apply = _host('apply a profile');
     _selection = Map.of(selection);
-    await apply.applyProfile(profilePath);
+    await apply.applyProfile(null);
     _moveRoute();
     await _settled;
     return const [];
@@ -343,7 +341,7 @@ final class SingBoxCoreApi implements CoreApi {
   /// Only the mode changes live, and only to a `clash_mode` the config's
   /// rules match; the rest takes a new config and a reload.
   @override
-  Future<int> patchConfig(ConfigPatch patch, {int? generation}) async {
+  Future<int> patchConfig(ConfigPatch patch) async {
     final local = localInbounds;
     _mixedPort = patch.mixedPort ?? _mixedPort;
     _localTun = patch.tun?.enable ?? _localTun;

@@ -15,33 +15,6 @@ final class _Failed extends SetupResult {
   const _Failed();
 }
 
-/// [restarted] was joined as the grant was made.
-final class _FreshSessionNeeded extends SetupResult {
-  final Future<bool> restarted;
-
-  const _FreshSessionNeeded(this.restarted);
-}
-
-final class _NoSession extends SetupResult {
-  const _NoSession();
-}
-
-sealed class _Admission {
-  const _Admission();
-}
-
-final class _Admitted extends _Admission {
-  final DesktopCoreSession? session;
-
-  const _Admitted(this.session);
-}
-
-final class _Refused extends _Admission {
-  final SetupResult result;
-
-  const _Refused(this.result);
-}
-
 typedef _BuildProfileFn =
     Future<BuiltProfile> Function({required SetupState setupState});
 
@@ -49,8 +22,8 @@ class _SetupConfigApplier {
   _SetupConfigApplier({
     required Ref Function() ref,
     required CoreController Function() core,
-    required Future<_Admission> Function(CoreRestart? restart) admit,
-    required bool Function(DesktopCoreSession? session) admitsTun,
+    required Future<void> Function(CoreRestart? restart) admit,
+    required bool Function() admitsTun,
     required _BuildProfileFn buildProfile,
     required Profile? Function() recoverMissing,
   }) : _readRef = ref,
@@ -62,8 +35,8 @@ class _SetupConfigApplier {
 
   final Ref Function() _readRef;
   final CoreController Function() _core;
-  final Future<_Admission> Function(CoreRestart? restart) _admit;
-  final bool Function(DesktopCoreSession? session) _admitsTun;
+  final Future<void> Function(CoreRestart? restart) _admit;
+  final bool Function() _admitsTun;
   final _BuildProfileFn _buildProfile;
   final Profile? Function() _recoverMissing;
 
@@ -77,20 +50,18 @@ class _SetupConfigApplier {
       .read(setupParamsProvider)
       .copyWith(selectedMap: const {}, host: null);
 
-  /// What [session] is to run; a write of it goes to that session only.
-  PatchClashConfig effectivePatchConfig(
-    PatchClashConfig config,
-    DesktopCoreSession? session,
-  ) => effectiveConfigOf(
-    config,
-    tunAllowed: _admitsTun(session),
-    safeMode: _ref.read(safeModeProvider),
-  );
+  /// What the Core is to run.
+  PatchClashConfig effectivePatchConfig(PatchClashConfig config) =>
+      effectiveConfigOf(
+        config,
+        tunAllowed: _admitsTun(),
+        safeMode: _ref.read(safeModeProvider),
+      );
 
-  ConfigInputs _effectiveInputs(DesktopCoreSession? session) {
+  ConfigInputs _effectiveInputs() {
     final inputs = _ref.read(configInputsProvider);
     return inputs.copyWith(
-      patchConfig: effectivePatchConfig(inputs.patchConfig, session),
+      patchConfig: effectivePatchConfig(inputs.patchConfig),
     );
   }
 
@@ -110,7 +81,7 @@ class _SetupConfigApplier {
       return false;
     }
     return applied ==
-        (setupState, _effectiveInputs(_core().session), _appliedParams);
+        (setupState, _effectiveInputs(), _appliedParams);
   }
 
   Future<void> loadConfigWarnings() async {
@@ -129,17 +100,13 @@ class _SetupConfigApplier {
   /// them too, for a Core that started from params saved before they did, and
   /// the options, which hand the CA trust a native start checked back to the
   /// app's own check.
-  Future<void> _patchHostSettings(
-    PatchClashConfig config,
-    DesktopCoreSession? session,
-  ) async {
+  Future<void> _patchHostSettings() async {
     try {
       await _core().updateConfig(
         ConfigPatch(
           host: HostSettings(hostCredential: _ref.read(hostCredentialProvider)),
           options: coreOptionsArgOf(_ref.read(coreOptionsProvider)),
         ),
-        generation: session?.connectionGeneration,
       );
     } catch (error) {
       commonPrint.log(
@@ -166,7 +133,6 @@ class _SetupConfigApplier {
     required Profile? profile,
     required BuiltProfile? realProfile,
     required SetupParams setupParams,
-    required DesktopCoreSession? session,
     required Future<void> Function()? preloadInvoke,
     required FutureOr Function()? onUpdated,
   }) async {
@@ -179,7 +145,6 @@ class _SetupConfigApplier {
     try {
       await _core().setupConfig(
         params: setupParams,
-        generation: session?.connectionGeneration,
         preloadInvoke: preloadInvoke,
         onApplied: () {
           outcome = realProfile == null
@@ -249,15 +214,9 @@ class _SetupConfigApplier {
   }) async {
     final profile = await _refreshCurrentProfile();
     commonPrint.log('setup ===> ${profile?.realLabel}');
-    final DesktopCoreSession? session;
-    switch (await _admit(restart)) {
-      case _Refused(:final result):
-        return result;
-      case _Admitted(session: final admitted):
-        session = admitted;
-    }
+    await _admit(restart);
     final pushWatch = Stopwatch()..start();
-    final inputs = _effectiveInputs(session);
+    final inputs = _effectiveInputs();
     // Recaptured so _start's catch can roll back after safeRun swallows it.
     (Object, StackTrace)? handoffFailure;
     // Rethrown once the progress ends, so it reaches the caller and not safeRun's banner.
@@ -301,7 +260,6 @@ class _SetupConfigApplier {
             profile: profile,
             realProfile: realProfile,
             setupParams: setupParams,
-            session: session,
             preloadInvoke: preloadInvoke,
             onUpdated: onUpdated,
           );
@@ -324,7 +282,7 @@ class _SetupConfigApplier {
       recordConfig(unchanged!);
       await preloadInvoke?.call();
       await loadConfigWarnings();
-      await _patchHostSettings(inputs.patchConfig, session);
+      await _patchHostSettings();
       await onUnchanged?.call();
       return SetupResult.applied;
     }

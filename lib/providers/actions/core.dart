@@ -69,9 +69,6 @@ class CoreAction extends _$CoreAction {
     if (result.outcome == CoreLifecycleOutcome.superseded) {
       return false;
     }
-    ref
-        .read(setupActionProvider.notifier)
-        ._refuseUnprivilegedTun(result.session);
     if (statusFirst) {
       ref.read(coreStatusProvider.notifier).value = CoreStatus.connected;
       await initCore();

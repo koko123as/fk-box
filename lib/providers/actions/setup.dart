@@ -481,23 +481,16 @@ class SetupAction extends _$SetupAction
   void modeHeld(Mode mode) => _patchedMode = mode;
 
   Future<SetupResult> _patchConfig() async {
-    final DesktopCoreSession? session;
-    switch (await _admit(null)) {
-      case _Refused(:final result):
-        return result;
-      case _Admitted(session: final admitted):
-        session = admitted;
-    }
+    await _admit(null);
     final sync = ref.read(coreStateSyncProvider);
     final token = sync.patchStarted();
     final config = ref.read(patchClashConfigProvider);
     final seq = await _core.updateConfig(
       configPatchOf(
-        _applier.effectivePatchConfig(config, session),
+        _applier.effectivePatchConfig(config),
         hostCredential: ref.read(hostCredentialProvider),
         options: ref.read(coreOptionsProvider),
       ),
-      generation: session?.connectionGeneration,
     );
     sync.patched(token, seq);
     _patchedMode = config.mode;
@@ -604,8 +597,6 @@ class SetupAction extends _$SetupAction
     return switch (result) {
       _Applied() => Future.value(true),
       _Failed() => Future.value(false),
-      _FreshSessionNeeded(:final restarted) => restarted,
-      _NoSession() => _joinRunning() ?? Future.value(false),
     };
   }
 

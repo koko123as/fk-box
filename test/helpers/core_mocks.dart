@@ -47,8 +47,6 @@ CoreMocks coreMocks() {
   final api = MockCoreApi();
   when(() => backend.api).thenReturn(api);
   when(() => backend.lifecycleRevision).thenReturn(0);
-  when(() => backend.bindsSessions).thenReturn(false);
-  when(() => backend.takesTunWithConfig).thenReturn(false);
   when(() => backend.crashes).thenAnswer((_) => const Stream<String>.empty());
   return (
     backend: backend,
