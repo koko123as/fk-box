@@ -6,6 +6,7 @@ import android.os.Looper
 import com.season.box.common.Components
 import com.season.box.singbox.BoxService
 import com.season.box.singbox.SingBoxCallException
+import com.season.box.singbox.SingBoxLogLine
 import com.season.box.singbox.TailscaleCommands
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
@@ -42,18 +43,25 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         tailscale = EventChannel(binding.binaryMessenger, "${Components.PACKAGE_NAME}/singbox/tailscale")
         tailscale.setStreamHandler(TailscaleStream())
         // Dart attaches the Clash API once the VPN service has started sing-box, and detaches it as it stops.
-        SingBoxEngine.onStatus = { status -> main.post { channel.invokeMethod("status", status) } }
-        // Logcat has every line; the app log takes warnings and errors, as the Clash API feeds the logs page the rest.
-        SingBoxEngine.onLog = { lines ->
-            val notable = lines.filter { it.isWarning }
-                .map { mapOf("level" to it.level, "message" to it.message) }
-            if (notable.isNotEmpty()) main.post { channel.invokeMethod("log", notable) }
-        }
+        SingBoxEngine.onStatus = onStatus
+        SingBoxEngine.onLog = onLog
     }
 
+    private val onStatus: (Map<String, Boolean>) -> Unit = { status ->
+        main.post { channel.invokeMethod("status", status) }
+    }
+
+    // Logcat has every line; the app log takes warnings and errors, as the Clash API feeds the logs page the rest.
+    private val onLog: (List<SingBoxLogLine>) -> Unit = { lines ->
+        val notable = lines.filter { it.isWarning }
+            .map { mapOf("level" to it.level, "message" to it.message) }
+        if (notable.isNotEmpty()) main.post { channel.invokeMethod("log", notable) }
+    }
+
+    // An engine torn down after a newer one attached, as a task swiped away and reopened can, keeps the newer one's.
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        SingBoxEngine.onStatus = null
-        SingBoxEngine.onLog = null
+        if (SingBoxEngine.onStatus === onStatus) SingBoxEngine.onStatus = null
+        if (SingBoxEngine.onLog === onLog) SingBoxEngine.onLog = null
         channel.setMethodCallHandler(null)
         tailscale.setStreamHandler(null)
         tailscaleCalls.execute { closeTailscaleWatch() }
@@ -134,6 +142,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "start" -> SingBoxEngine.select(context, config.required())
             "reload" -> SingBoxEngine.reload(config.required())
             "stop" -> SingBoxEngine.stop()
+            "runningConfig" -> return SingBoxEngine.runningConfig()
         }
         return SingBoxEngine.status()
     }
@@ -142,7 +151,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         this?.takeIf { it.isNotBlank() } ?: throw SingBoxCallException("config_empty")
 
     private companion object {
-        val METHODS = setOf("checkConfig", "start", "reload", "stop", "status")
+        val METHODS = setOf("checkConfig", "start", "reload", "stop", "status", "runningConfig")
         val TAILSCALE_METHODS = setOf("tailscaleExitNode", "tailscaleLogout", "tailscalePing")
         const val PING_TIMEOUT_MS = 5000L
     }

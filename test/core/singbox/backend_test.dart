@@ -28,6 +28,7 @@ final class _FakeEngine implements SingBoxEngine {
 
   /// What [run] answers: whether sing-box runs at once.
   bool runs;
+  String? running;
   String? checkIssue;
   final runConfigs = <String>[];
   final checked = <String>[];
@@ -53,6 +54,9 @@ final class _FakeEngine implements SingBoxEngine {
   Future<void> stop() async {
     stops++;
   }
+
+  @override
+  Future<String?> runningConfig() async => running;
 
   @override
   set onRunning(SingBoxRunningListener? listener) => this.listener = listener;
@@ -429,6 +433,45 @@ void main() {
       await subject.applyProfile(null);
 
       expect(api.isAttached, isTrue);
+    });
+
+    test('a start reaches the run the VPN service kept', () async {
+      const held = SingBoxInjection(clashApiPort: 41000, clashApiSecret: 'k');
+      final kept = buildSingBoxConfig(
+        profile: jsonEncode(_profile),
+        injection: held,
+      );
+      final engine = _FakeEngine(followsVpnService: true, runs: true)
+        ..running = kept.json;
+      final subject = backend(engine);
+
+      await subject.start();
+      await pumpEventQueue();
+
+      expect(engine.runConfigs, isEmpty);
+      expect(api.isAttached, isTrue);
+      expect(readied.single.clashApiController, '127.0.0.1:41000');
+      expect(readied.single.clashApiSecret, 'k');
+
+      write('config.json', _profile);
+      await subject.applyProfile(null);
+      final reapplied =
+          (jsonDecode(engine.runConfigs.single) as Map)['experimental'] as Map;
+      expect(reapplied['clash_api'], {
+        'external_controller': '127.0.0.1:41000',
+        'secret': 'k',
+      });
+    });
+
+    test('a start with no run kept attaches nothing', () async {
+      final engine = _FakeEngine(followsVpnService: true);
+      final subject = backend(engine);
+
+      await subject.start();
+      await pumpEventQueue();
+
+      expect(api.isAttached, isFalse);
+      expect(subject.config, isNull);
     });
 
     test('restart keeps sing-box running with the VPN service', () async {

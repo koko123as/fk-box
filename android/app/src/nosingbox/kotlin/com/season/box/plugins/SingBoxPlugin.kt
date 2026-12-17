@@ -26,6 +26,8 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         when (call.method) {
             "status", "stop" -> result.success(singBoxStatus(available = false, selected = false, running = false))
 
+            "runningConfig" -> result.success(null)
+
             else -> result.error("unavailable", "this build has no sing-box core", null)
         }
     }

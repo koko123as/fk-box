@@ -90,6 +90,13 @@ object SingBoxEngine : TunEngine {
 
     fun status(): Map<String, Boolean> = singBoxStatus(available = true, selected = selected, running = running)
 
+    /**
+     * The config the running sing-box took, Clash API controller and secret included, so a Flutter engine attached
+     * after the one that started the run reaches it; null while none runs.
+     */
+    @Synchronized
+    fun runningConfig(): String? = config.takeIf { attached?.box?.isRunning == true }
+
     private fun forRun(config: String): String = attached?.let { SingBoxRunConfig.of(config, it.options) } ?: config
 
     private fun overrides(options: VpnOptions, ownPackage: String): OverrideOptions {

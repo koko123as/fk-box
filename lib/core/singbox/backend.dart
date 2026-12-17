@@ -135,7 +135,24 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
     await _prepare?.call();
     _engine.onRunning = _onRunning;
     _started = true;
+    if (_config == null && _engine.followsVpnService) await _adoptRunning();
     return _result(revision, CoreLifecycleOutcome.applied);
+  }
+
+  /// The VPN service keeps sing-box running past the app's session, on the
+  /// Clash API the session that started it injected; a session that skips
+  /// pushing an unchanged profile reaches that run only through the config
+  /// the service hands back.
+  Future<void> _adoptRunning() async {
+    final text = await _engine.runningConfig();
+    if (text == null || text.trim().isEmpty) return;
+    final config = await runningSingBoxConfigOffUi(text);
+    if (config == null || _config != null) return;
+    _injected = (await _injection()).withClashApiOf(config);
+    _setConfig(config);
+    // A run that never answers stays detached, as a stopped one would.
+    final attach = _serial(() => _attachWhenReady(config));
+    unawaited(attach.catchError((Object _) {}));
   }
 
   /// On Android sing-box keeps running with the VPN service, and the apply

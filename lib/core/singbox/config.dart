@@ -59,6 +59,22 @@ final class SingBoxInjection {
     this.findProcess,
   });
 
+  SingBoxInjection withClashApiOf(SingBoxConfig config) {
+    final port = config.clashApiController.split(':').last;
+    return SingBoxInjection(
+      clashApiPort: int.tryParse(port) ?? clashApiPort,
+      clashApiSecret: config.clashApiSecret,
+      logLevel: logLevel,
+      cacheFilePath: cacheFilePath,
+      elevatedCacheFilePath: elevatedCacheFilePath,
+      localInbounds: localInbounds,
+      platformTun: platformTun,
+      includePackages: includePackages,
+      excludePackages: excludePackages,
+      findProcess: findProcess,
+    );
+  }
+
   /// What [localInbounds] and [findProcess] read now, sendable to an isolate.
   SingBoxInjection settled() {
     final local = localInbounds?.call();
@@ -251,6 +267,39 @@ Future<SingBoxConfig> _buildOff(String profile, SingBoxInjection injection) =>
     Isolate.run(
       () => buildSingBoxConfig(profile: profile, injection: injection),
     );
+
+/// The config a run kept from an earlier session runs; null without the
+/// loopback Clash API [buildSingBoxConfig] injects.
+SingBoxConfig? runningSingBoxConfig(String json) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(json);
+  } on FormatException {
+    return null;
+  }
+  if (decoded is! Map<String, Object?>) return null;
+  final experimental = decoded['experimental'];
+  final api = experimental is Map ? experimental['clash_api'] : null;
+  if (api is! Map) return null;
+  final controller = api['external_controller'];
+  final secret = api['secret'];
+  if (controller is! String || secret is! String) return null;
+  if (!controller.startsWith('127.0.0.1:')) return null;
+  return SingBoxConfig(
+    json: json,
+    clashApiController: controller,
+    clashApiSecret: secret,
+    clashModes: findClashModes(decoded),
+    tailscaleEndpoints: findTailscaleEndpoints(decoded),
+  );
+}
+
+Future<SingBoxConfig?> runningSingBoxConfigOffUi(String json) {
+  if (json.length < singBoxOffloadChars) {
+    return Future.value(runningSingBoxConfig(json));
+  }
+  return Isolate.run(() => runningSingBoxConfig(json));
+}
 
 /// A profile as a run takes it.
 typedef SingBoxProfile = ({String json, ConfigCounts counts});

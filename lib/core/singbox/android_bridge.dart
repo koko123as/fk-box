@@ -117,6 +117,10 @@ final class SingBoxAndroidBridge implements SingBoxTailnetHost {
 
   Future<SingBoxStatus> status() => _call('status');
 
+  /// What the VPN service's sing-box runs, null while none runs.
+  Future<String?> runningConfig() =>
+      _channel.invokeMethod<String>('runningConfig');
+
   /// Hands [onStatus] the status each time the VPN service starts or stops
   /// sing-box. A later listener replaces this one; null removes it.
   void listen(void Function(SingBoxStatus status)? onStatus) {

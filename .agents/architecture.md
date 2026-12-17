@@ -32,6 +32,8 @@ Gradle module. `lib/core/singbox/` is the whole integration:
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
+  on Android a session that finds the VPN service already running sing-box attaches to that run's controller and
+  secret (see Android Service Lifecycle);
   while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
   rule set dumps or Tailscale without a `SingBoxTailnetHost`, throws a `CoreMethodException` with code `unsupported`; streams sing-box never reports
   (DNS queries, core events) stay open and quiet.
@@ -344,6 +346,13 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   `SetupAction.initStatus` pushes the profile only when it now builds differently from the config the running
   sing-box took, because pushing the same config again reloads sing-box and every url-test group starts over on an
   unmeasured pick.
+  The Clash API port and secret are made per Flutter session, so the new session learns the run's from the service:
+  `SingBoxBackend.start` asks `runningConfig` (`SingBoxEngine.runningConfig`, the config the running sing-box took)
+  before anything is applied, attaches the API to its controller and secret once it answers, and keeps them for the
+  session's later builds. As in SFA and B-box, where a UI that comes back reads the run from the service
+  (`IService.getStatus`, the command socket), the run's state lives with the service and the UI only reattaches; a
+  reattach never stops the run or resets its counters, and `resetTraffic` with nothing attached does nothing. A
+  Flutter engine torn down after a newer one attached leaves the newer one's `SingBoxEngine` listeners in place.
 - A stop never needs Flutter. `handleStopAction()` stops the service natively whether or not an engine is attached, so
   the tile, the notification action and a revoke work even when Flutter's own idea of the state is wrong.
 - The machine associates the current request with its service channel and Flutter revision. A native stop,

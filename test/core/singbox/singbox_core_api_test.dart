@@ -401,6 +401,12 @@ void main() {
     expect(sample.totalDown, 2);
   });
 
+  test('a traffic reset with sing-box stopped is no failure', () async {
+    await api.resetTraffic();
+
+    expect(api.isAttached, isFalse);
+  });
+
   test('logs stream at the level asked for', () async {
     api.attach(config());
     server.socket('/logs', (socket, request) {

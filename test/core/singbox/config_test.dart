@@ -802,4 +802,37 @@ void main() {
 
     expect(port, inInclusiveRange(1, 65535));
   });
+
+  group('a run the VPN service kept', () {
+    test('reads back the Clash API and modes it was built with', () {
+      const text = '{"route":{"rules":[{"clash_mode":"Direct"}]}}';
+      final built = buildSingBoxConfig(profile: text, injection: _injection);
+
+      final kept = runningSingBoxConfig(built.json)!;
+
+      expect(kept.json, built.json);
+      expect(kept.clashApiController, '127.0.0.1:9090');
+      expect(kept.clashApiSecret, 's');
+      expect(kept.clashModes, built.clashModes);
+    });
+
+    test('hands its Clash API to the injection of a new session', () {
+      final built = buildSingBoxConfig(profile: '{}', injection: _injection);
+      const other = SingBoxInjection(clashApiPort: 1, clashApiSecret: 'x');
+
+      final taken = other.withClashApiOf(runningSingBoxConfig(built.json)!);
+
+      expect(taken.clashApiPort, 9090);
+      expect(taken.clashApiSecret, 's');
+    });
+
+    test('is nothing without a loopback Clash API', () {
+      final built = buildSingBoxConfig(profile: '{}', injection: _injection);
+      final remote = built.json.replaceFirst('127.0.0.1', '0.0.0.0');
+
+      expect(runningSingBoxConfig(remote), isNull);
+      expect(runningSingBoxConfig('{}'), isNull);
+      expect(runningSingBoxConfig('not json'), isNull);
+    });
+  });
 }
