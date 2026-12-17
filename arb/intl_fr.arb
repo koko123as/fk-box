@@ -836,6 +836,7 @@
   "tunStartFailed": "Le TUN n'a pas pu démarrer et ne sera plus essayé pendant cette exécution.",
   "vpnPermissionNotGranted": "L'autorisation VPN n'a pas été accordée, le VPN n'a donc pas démarré. Un VPN permanent défini pour une autre application l'empêche aussi.",
   "vpnServiceStartFailed": "Le service VPN n'a pas pu démarrer.",
+  "vpnServiceStartFailedReason": "Impossible de démarrer le service VPN : {reason}",
   "statusCode": "Code d’état",
   "meshNetworks": "Réseau maillé",
   "tailnetSettings": "Réglages Tailscale",

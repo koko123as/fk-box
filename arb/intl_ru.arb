@@ -836,6 +836,7 @@
   "tunStartFailed": "Не удалось запустить TUN, в этом запуске попыток больше не будет.",
   "vpnPermissionNotGranted": "Разрешение на VPN не выдано, поэтому VPN не запущен. Постоянная VPN, заданная для другого приложения, тоже мешает запуску.",
   "vpnServiceStartFailed": "Не удалось запустить службу VPN.",
+  "vpnServiceStartFailedReason": "Не удалось запустить службу VPN: {reason}",
   "statusCode": "Код ответа",
   "meshNetworks": "Mesh-сеть",
   "tailnetSettings": "Настройки Tailscale",

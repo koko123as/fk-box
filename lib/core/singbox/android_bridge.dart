@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/print.dart';
 import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/enum/enum.dart';
 
 import 'tailscale.dart';
 
@@ -29,6 +31,15 @@ final class SingBoxStatus {
     );
   }
 }
+
+/// sing-box's warnings and errors the service sends with `log`, as the app log
+/// takes them: sing-box counts its levels from panic (0) to trace (6).
+List<(LogLevel, String)> singBoxLogLines(Object? arguments) => [
+  if (arguments is List)
+    for (final line in arguments)
+      if (line case {'level': final int level, 'message': final String text})
+        (level <= 2 ? LogLevel.error : LogLevel.warning, 'sing-box: $text'),
+];
 
 /// The host names its own failures by code; sing-box's come as its message.
 String _messageOf(PlatformException error) {
@@ -117,6 +128,10 @@ final class SingBoxAndroidBridge implements SingBoxTailnetHost {
       final arguments = call.arguments;
       if (call.method == 'status' && arguments is Map<Object?, Object?>) {
         onStatus(SingBoxStatus.fromMap(arguments));
+      } else if (call.method == 'log') {
+        for (final (level, text) in singBoxLogLines(arguments)) {
+          commonPrint.log(text, logLevel: level);
+        }
       }
     });
   }

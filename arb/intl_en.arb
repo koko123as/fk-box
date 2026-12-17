@@ -912,6 +912,7 @@
   "tunStartFailed": "TUN could not start and will not be tried again in this run.",
   "vpnPermissionNotGranted": "VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.",
   "vpnServiceStartFailed": "The VPN service could not start.",
+  "vpnServiceStartFailedReason": "The VPN service could not start: {reason}",
   "statusCode": "Status code",
   "meshNetworks": "Mesh network",
   "tailnetSettings": "Tailscale settings",

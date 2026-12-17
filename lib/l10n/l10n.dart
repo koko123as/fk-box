@@ -5127,6 +5127,12 @@ abstract class AppLocalizations {
   /// **'The VPN service could not start.'**
   String get vpnServiceStartFailed;
 
+  /// No description provided for @vpnServiceStartFailedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN service could not start: {reason}'**
+  String vpnServiceStartFailedReason(Object reason);
+
   /// No description provided for @statusCode.
   ///
   /// In en, this message translates to:

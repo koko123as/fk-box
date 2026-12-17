@@ -82,6 +82,7 @@ final class _AndroidRun extends _RunDispatch {
   final Service _service;
   StreamSubscription<ServiceObservation>? _subscription;
   int? _lastFailure;
+  int? _loggedFailure;
 
   void observe() {
     if (_subscription != null) return;
@@ -129,6 +130,15 @@ final class _AndroidRun extends _RunDispatch {
       _setup._pendingForceApply = false;
     }
     final failed = next.failedOperation;
+    if (next.failure case final failure? when _loggedFailure != next.intent) {
+      _loggedFailure = next.intent;
+      final reason = next.failureReason;
+      final detail = reason == null ? '' : ': $reason';
+      commonPrint.log(
+        'VPN service stopped: ${failure.code}$detail',
+        logLevel: LogLevel.error,
+      );
+    }
     if (next.failure != null && failed != null) {
       unawaited(
         _setup._listenerScheduler.run(() async {
@@ -141,7 +151,10 @@ final class _AndroidRun extends _RunDispatch {
             return;
           }
           _lastFailure = next.intent;
-          dialogs.showBanner(next.failure!.label, level: BannerLevel.error);
+          dialogs.showBanner(
+            next.failure!.labelWith(next.failureReason),
+            level: BannerLevel.error,
+          );
         }),
       );
     }
