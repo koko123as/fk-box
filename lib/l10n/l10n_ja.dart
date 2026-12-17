@@ -146,6 +146,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get usageTodayNarrow => '今';
 
   @override
+  String get usageAppTraffic => 'アプリ別通信量';
+
+  @override
+  String usageLastDays(Object count) {
+    return '過去 $count 日';
+  }
+
+  @override
+  String usageKeptDays(Object count) {
+    return '$count 日間保存されます';
+  }
+
+  @override
+  String get usageClear => '統計を消去';
+
+  @override
+  String get usageClearTip => 'この端末に記録されたすべての通信量統計を削除します。元に戻せません。';
+
+  @override
   String get trafficUsage => 'トラフィック統計';
 
   @override

@@ -147,6 +147,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get usageTodayNarrow => 'Hoy';
 
   @override
+  String get usageAppTraffic => 'Tráfico por app';
+
+  @override
+  String usageLastDays(Object count) {
+    return 'Últimos $count días';
+  }
+
+  @override
+  String usageKeptDays(Object count) {
+    return 'Se guarda $count días';
+  }
+
+  @override
+  String get usageClear => 'Borrar estadísticas';
+
+  @override
+  String get usageClearTip =>
+      'Borra todas las estadísticas de tráfico guardadas en este dispositivo. No se puede deshacer.';
+
+  @override
   String get trafficUsage => 'Uso de tráfico';
 
   @override

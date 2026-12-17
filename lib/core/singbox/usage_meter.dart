@@ -27,7 +27,8 @@ String usageSiteOf(String host) {
   final labels = host.toLowerCase().split('.');
   if (labels.length <= 2) return labels.join('.');
   final keep =
-      labels.last.length == 2 && _secondLevels.contains(labels[labels.length - 2])
+      labels.last.length == 2 &&
+          _secondLevels.contains(labels[labels.length - 2])
       ? 3
       : 2;
   return labels.sublist(labels.length - keep).join('.');
@@ -37,7 +38,9 @@ UsageKey usageKeyOf(JsonMap json) {
   final metadata = clashObject(json['metadata'] ?? const <String, Object?>{});
   final name = metadata['host'] as String? ?? '';
   final address = metadata['destinationIP'] as String? ?? '';
-  final chains = [for (final tag in json['chains'] as List? ?? const []) '$tag'];
+  final chains = [
+    for (final tag in json['chains'] as List? ?? const []) '$tag',
+  ];
   final node = chains.isEmpty ? '' : chains.first;
   return (
     app: usageAppOf(metadata['processPath'] as String? ?? ''),

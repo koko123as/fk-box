@@ -28,7 +28,8 @@ JsonMap _connection(
 
 JsonMap _snapshot(List<JsonMap> connections, {int? up, int? down}) => {
   'connections': connections,
-  'uploadTotal': up ?? connections.fold<int>(0, (s, c) => s + (c['upload'] as int)),
+  'uploadTotal':
+      up ?? connections.fold<int>(0, (s, c) => s + (c['upload'] as int)),
   'downloadTotal':
       down ?? connections.fold<int>(0, (s, c) => s + (c['download'] as int)),
 };
@@ -48,7 +49,10 @@ void main() {
   setUp(() => meter = ConnectionUsageMeter(since: _since));
 
   test('a new connection counts whole, then only what it moved since', () {
-    final first = meter.take(_snapshot([_connection('a', up: 10, down: 20)]), _now);
+    final first = meter.take(
+      _snapshot([_connection('a', up: 10, down: 20)]),
+      _now,
+    );
     expect(_byApp(first), {'com.example.browser': (10, 20)});
     final entry = first.single;
     expect(entry.domain, 'example.com');

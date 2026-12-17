@@ -363,6 +363,36 @@ abstract class AppLocalizations {
   /// **'Now'**
   String get usageTodayNarrow;
 
+  /// No description provided for @usageAppTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'App traffic'**
+  String get usageAppTraffic;
+
+  /// No description provided for @usageLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {count} days'**
+  String usageLastDays(Object count);
+
+  /// No description provided for @usageKeptDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for {count} days'**
+  String usageKeptDays(Object count);
+
+  /// No description provided for @usageClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear statistics'**
+  String get usageClear;
+
+  /// No description provided for @usageClearTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes all traffic statistics recorded on this device. This can\'t be undone.'**
+  String get usageClearTip;
+
   /// No description provided for @trafficUsage.
   ///
   /// In en, this message translates to:

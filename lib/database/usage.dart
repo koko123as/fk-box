@@ -395,7 +395,9 @@ class UsageDatabase extends _$UsageDatabase {
   }
 
   Future<void> pruneBefore(int day) async {
-    await (delete(usageHours)..where((t) => t.day.isSmallerThanValue(day))).go();
+    await (delete(
+      usageHours,
+    )..where((t) => t.day.isSmallerThanValue(day))).go();
     await (delete(
       usageRecords,
     )..where((t) => t.day.isSmallerThanValue(day))).go();

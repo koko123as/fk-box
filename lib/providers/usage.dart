@@ -296,11 +296,7 @@ Stream<List<UsageAppTotal>> usageAppTotals(Ref ref, DateTime today) {
   int back(int days) =>
       usageDay(DateTime(today.year, today.month, today.day - days + 1));
   Future<Map<String, int>> totals(int from, int to) async => {
-    for (final row in await usageDatabase.ranking(
-      UsageDimension.app,
-      from,
-      to,
-    ))
+    for (final row in await usageDatabase.ranking(UsageDimension.app, from, to))
       row.name: row.up + row.down,
   };
   return _watched(() async {

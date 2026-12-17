@@ -142,14 +142,13 @@ void main() {
           );
 
       expect(_decode(build('{}'))['route'], {'find_process': true});
-      expect(
-        _decode(build('{"route": {"final": "proxy"}}'))['route'],
-        {'final': 'proxy', 'find_process': true},
-      );
-      expect(
-        _decode(build('{"route": {"find_process": false}}'))['route'],
-        {'find_process': false},
-      );
+      expect(_decode(build('{"route": {"final": "proxy"}}'))['route'], {
+        'final': 'proxy',
+        'find_process': true,
+      });
+      expect(_decode(build('{"route": {"find_process": false}}'))['route'], {
+        'find_process': false,
+      });
       expect(_decode(build('{}', findProcess: false))['route'], isNull);
     });
 

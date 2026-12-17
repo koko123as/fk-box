@@ -45,7 +45,9 @@ Future<SingBoxInjection> _injection() async {
     clashApiSecret: newClashApiSecret(),
     cacheFilePath: p.join(directory, 'cache.db'),
     platformTun: system.isAndroid,
-    findProcess: globalState.container.read(appSettingProvider).trafficStatistics,
+    findProcess: globalState.container
+        .read(appSettingProvider)
+        .trafficStatistics,
   );
 }
 
