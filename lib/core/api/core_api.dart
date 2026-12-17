@@ -165,7 +165,7 @@ abstract interface class CoreApi {
 
   Future<void> stopEngine();
 
-  /// A null [profilePath] applies the config.yaml already in the home directory.
+  /// A null [profilePath] applies the config.json already in the home directory.
   /// A null [host] keeps the host settings in force.
   /// With [generation], the apply is for that connection only.
   Future<List<WarningInfo>> applyConfig({

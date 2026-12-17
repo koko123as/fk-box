@@ -28,7 +28,7 @@ final class BackupException implements Exception {
 /// Archive entries mirror the data directory, so an entry name is also the
 /// file's path relative to the home directory.
 abstract final class BackupEntries {
-  static String profile(Object id) => '$profilesDirectoryName/$id.yaml';
+  static String profile(Object id) => '$profilesDirectoryName/$id.json';
 
   static String profileOverride(Object id) =>
       '$profilesDirectoryName/$id.override.json';

@@ -254,7 +254,7 @@ void main() {
     late Directory home;
     // Asking the profile for its file would wait on the disk mid-test.
     File configOf(Profile profile) =>
-        File(join(home.path, profilesDirectoryName, '${profile.id}.yaml'));
+        File(join(home.path, profilesDirectoryName, '${profile.id}.json'));
 
     setUp(() async {
       home = Directory.systemTemp.createTempSync('profile-remote-');

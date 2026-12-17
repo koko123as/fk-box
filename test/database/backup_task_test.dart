@@ -46,8 +46,8 @@ void main() {
     test('reports only the files whose name is not a live id', () {
       final profiles = makeDir('profiles');
       final scripts = makeDir('scripts');
-      writeFile(join(profiles.path, '1.yaml'), 'keep');
-      writeFile(join(profiles.path, '2.yaml'), 'drop');
+      writeFile(join(profiles.path, '1.json'), 'keep');
+      writeFile(join(profiles.path, '2.json'), 'drop');
       writeFile(join(scripts.path, '10.js'), 'keep');
       writeFile(join(scripts.path, '20.js'), 'drop');
 
@@ -58,12 +58,12 @@ void main() {
         scriptsDirPath: scripts.path,
       );
 
-      expect(orphans.map(basename), unorderedEquals(['2.yaml', '20.js']));
+      expect(orphans.map(basename), unorderedEquals(['2.json', '20.js']));
     });
 
     test('keeps the override beside a live profile', () {
       final profiles = makeDir('profiles');
-      writeFile(join(profiles.path, '1.yaml'), 'keep');
+      writeFile(join(profiles.path, '1.json'), 'keep');
       writeFile(join(profiles.path, '1.override.json'), 'keep');
       writeFile(join(profiles.path, '2.override.json'), 'drop');
 
@@ -79,7 +79,7 @@ void main() {
 
     test('treats an unparsable file name as an orphan', () {
       final profiles = makeDir('profiles');
-      writeFile(join(profiles.path, 'stray.yaml'), 'drop');
+      writeFile(join(profiles.path, 'stray.json'), 'drop');
 
       final orphans = shakeOrphanFiles(
         profileIds: [1],
@@ -88,7 +88,7 @@ void main() {
         scriptsDirPath: join(root.path, 'missing'),
       );
 
-      expect(orphans.map(basename), ['stray.yaml']);
+      expect(orphans.map(basename), ['stray.json']);
     });
 
     test('ignores directories that do not exist', () {
@@ -174,9 +174,9 @@ void main() {
     test('the archive carries the database, the config and only the listed '
         'files', () async {
       await seedDatabase();
-      writeFile(join(home.path, 'profiles', '1.yaml'), 'proxies: []');
+      writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{}');
-      writeFile(join(home.path, 'profiles', '9.yaml'), 'not listed');
+      writeFile(join(home.path, 'profiles', '9.json'), 'not listed');
       writeFile(join(home.path, 'profiles', '9.override.json'), '{}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
 
@@ -190,7 +190,7 @@ void main() {
       expect(names, {
         backupDatabaseName,
         configJsonName,
-        'profiles/1.yaml',
+        'profiles/1.json',
         'profiles/1.override.json',
         'scripts/2.js',
       });
@@ -198,7 +198,7 @@ void main() {
 
     test('restoring returns the rows and stages the files', () async {
       await seedDatabase();
-      writeFile(join(home.path, 'profiles', '1.yaml'), 'proxies: []');
+      writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{"log":{}}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
       final archivePath = await backup();
@@ -300,7 +300,7 @@ void main() {
     test('export refuses more entries than an import accepts', () async {
       await seedDatabase();
       final entries = [
-        for (var i = 0; i < maxBackupEntries; i++) 'profiles/$i.yaml',
+        for (var i = 0; i < maxBackupEntries; i++) 'profiles/$i.json',
       ];
       for (final entry in entries) {
         writeFile(join(home.path, entry), '');

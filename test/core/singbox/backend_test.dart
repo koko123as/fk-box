@@ -85,7 +85,7 @@ void main() {
   SingBoxBackend backend(
     _FakeEngine engine, {
     SingBoxReadyCheck? ready,
-    String runConfig = 'config.yaml',
+    String runConfig = 'config.json',
   }) {
     return SingBoxBackend(
       engine: engine,
@@ -110,7 +110,7 @@ void main() {
         final subject = SingBoxBackend(
           engine: engine,
           api: api,
-          runConfigPath: () async => '${directory.path}/config.yaml',
+          runConfigPath: () async => '${directory.path}/config.json',
           injection: () async => SingBoxInjection(
             clashApiPort: 9090,
             clashApiSecret: 'secret',
@@ -119,7 +119,7 @@ void main() {
           ready: (config) async => readied.add(config),
         );
         await subject.start();
-        write('config.yaml', _profile);
+        write('config.json', _profile);
         await subject.applyProfile(null);
         await subject.startEngine();
 
@@ -166,7 +166,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
 
       await subject.applyProfile(null);
       expect(engine.runConfigs, isEmpty);
@@ -184,7 +184,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.applyProfile(null);
       await subject.startEngine();
 
@@ -198,7 +198,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.startEngine();
       await subject.applyProfile(null);
 
@@ -214,11 +214,11 @@ void main() {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.startEngine();
       await subject.applyProfile(null);
 
-      await subject.applyProfile(write('empty.yaml', ''));
+      await subject.applyProfile(write('empty.json', ''));
 
       expect(subject.config, isNull);
       expect(engine.stops, 1);
@@ -248,7 +248,7 @@ void main() {
         ready: (_) async => throw const MessageException('timeout'),
       );
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.applyProfile(null);
 
       await expectLater(
@@ -263,7 +263,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.applyProfile(null);
       await subject.startEngine();
       final crashes = <String>[];
@@ -307,7 +307,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: true);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
 
       await subject.applyProfile(null);
 
@@ -320,7 +320,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: true);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.applyProfile(null);
 
       engine.listener!(true, null);
@@ -336,7 +336,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: true, runs: true);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
 
       await subject.applyProfile(null);
 
@@ -347,7 +347,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: true, runs: true);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
       await subject.applyProfile(null);
 
       await subject.restart();
@@ -425,7 +425,7 @@ void main() {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
       await subject.start();
-      write('config.yaml', _profile);
+      write('config.json', _profile);
 
       await api.applyConfig(options: const CoreOptionsArg(testUrl: ''));
       await api.startEngine();

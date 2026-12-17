@@ -428,7 +428,7 @@ void main() {
         );
         for (var i = 0; i < maxBackupEntries; i++) {
           encoder.addArchiveFile(
-            ArchiveFile.bytes('profiles/$i.yaml', const []),
+            ArchiveFile.bytes('profiles/$i.json', const []),
           );
         }
         await encoder.close();
@@ -456,7 +456,7 @@ void main() {
         ArchiveFile.string(configJsonName, json.encode({'version': 1})),
       );
       encoder.addArchiveFile(
-        ArchiveFile.bytes('profiles/1.yaml', Uint8List(1 << 20)),
+        ArchiveFile.bytes('profiles/1.json', Uint8List(1 << 20)),
       );
       await encoder.close();
       final bytes = File(lying).readAsBytesSync();

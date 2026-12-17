@@ -124,11 +124,7 @@ extension ProfileExtension on Profile {
 
   String get exportFileName {
     final label = realLabel;
-    final lower = label.toLowerCase();
-    if (lower.endsWith('.yaml') || lower.endsWith('.yml')) {
-      return label;
-    }
-    return '$label.yaml';
+    return label.toLowerCase().endsWith('.json') ? label : '$label.json';
   }
 
   String get updatingKey => 'profile_$id';
