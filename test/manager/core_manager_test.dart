@@ -306,8 +306,8 @@ void main() {
     } catch (_) {}
   });
 
-  testWidgets('usage is collected on connect and every minute until the '
-      'switch ends the recording', (tester) async {
+  testWidgets('usage is collected on connect and every sample interval until '
+      'the switch ends the recording', (tester) async {
     final harness = _harness();
     final api = harness.mocks.api;
     when(() => api.takeUsage()).thenAnswer((_) async => const UsageBatch());
@@ -316,8 +316,10 @@ void main() {
     final container = await _pumpConnected(tester, harness);
     verify(() => api.takeUsage()).called(1);
 
-    await tester.pump(const Duration(minutes: 1));
+    await tester.pump(usageSampleInterval);
     verify(() => api.takeUsage()).called(1);
+    await tester.pump(usageSampleInterval * 4);
+    verify(() => api.takeUsage()).called(4);
 
     container.read(appVisibleProvider.notifier).shown = false;
     await tester.pump();
@@ -339,39 +341,58 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('on Android the app asks for usage only as it comes to the '
-      'screen, and leaves the minutes to the service', (tester) async {
+  testWidgets('on Android sing-box is sampled every interval while it runs, '
+      'and the service is asked only as the app comes to the screen', (
+    tester,
+  ) async {
     var collects = 0;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       Service().methodChannel,
       (call) async {
         if (call.method == 'collectUsage') collects++;
-        return null;
+        return call.method == 'listUsage' ? const <String>[] : null;
       },
     );
+    final harness = _harness();
+    final api = harness.mocks.api;
+    when(() => api.takeUsage()).thenAnswer((_) async => const UsageBatch());
     final container = await _pumpConnected(
       tester,
-      _harness(),
+      harness,
       overrides: [separateCoreProvider.overrideWithValue(false)],
     );
     expect(collects, 1);
-    await tester.pump(const Duration(minutes: 5));
-    expect(collects, 1);
+    verify(() => api.takeUsage()).called(1);
+
+    await tester.pump(usageSampleInterval);
+    verify(() => api.takeUsage()).called(1);
+    await tester.pump(usageSampleInterval * 4);
+    verify(() => api.takeUsage()).called(4);
 
     container.read(appVisibleProvider.notifier).shown = false;
-    await tester.pump(const Duration(minutes: 20));
+    await tester.pump(usageSampleInterval * 2);
+    verify(() => api.takeUsage()).called(2);
     expect(collects, 1);
+
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
-    await tester.pump();
+    await tester.pump(usageSampleInterval * 2);
+    verifyNever(() => api.takeUsage());
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
-    await tester.pump(const Duration(minutes: 2));
+    await tester.pump();
+    verify(() => api.takeUsage()).called(1);
     expect(collects, 1);
 
     container.read(appVisibleProvider.notifier).shown = true;
     await tester.pump();
     expect(collects, 2);
-    await tester.pump(const Duration(minutes: 5));
-    expect(collects, 2);
+
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(trafficStatistics: false));
+    await tester.pump();
+    clearInteractions(api);
+    await tester.pump(usageSampleInterval * 2);
+    verifyNever(() => api.takeUsage());
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

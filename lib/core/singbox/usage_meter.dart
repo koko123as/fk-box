@@ -5,7 +5,6 @@ import 'clash_mapping.dart';
 
 typedef _Seen = ({UsageKey key, int up, int down});
 
-/// The names one connection's bytes are counted under.
 typedef UsageKey = ({
   String app,
   String domain,
@@ -20,8 +19,7 @@ final _address = RegExp(r'^[0-9.]+$|:');
 
 const _secondLevels = {'ac', 'co', 'com', 'edu', 'gov', 'net', 'org'};
 
-/// The registrable part of [host], as a short list of second levels guesses
-/// it, or empty for an address.
+/// The registrable part of [host], or empty for an address.
 String usageSiteOf(String host) {
   if (host.isEmpty || _address.hasMatch(host)) return '';
   final labels = host.toLowerCase().split('.');
@@ -53,14 +51,10 @@ UsageKey usageKeyOf(JsonMap json) {
 
 int _moved(int now, int before) => now >= before ? now - before : now;
 
-/// Turns the sets of open connections sing-box answers into what each app
-/// moved between two of them.
-///
-/// sing-box lists open connections only, so the bytes a connection moved after
-/// the last set and before it closed, and those of one that opened and closed
-/// between two sets, are found only in the totals; they are counted under no
-/// name. Connections already open in the first set that started before [since]
-/// were counted by an earlier run of the app, or by none, and count from there.
+/// What each app moved between two sets of open connections. Bytes moved
+/// after the last set by a connection that then closed are counted under no
+/// name; one open in the first set that started before [since] counts from
+/// there.
 final class ConnectionUsageMeter {
   ConnectionUsageMeter({DateTime? since}) : _since = since ?? DateTime.now();
 

@@ -102,9 +102,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     }, fireImmediately: true);
   }
 
-  /// sing-box's counters are read every [usageSampleInterval] while it runs
-  /// and the switch is on, on Android as well; there a collection on coming to
-  /// the screen also stores what the service kept.
+  /// Samples sing-box every [usageSampleInterval] on every platform.
   void _syncUsage() {
     final android = !ref.read(separateCoreProvider);
     final metering =

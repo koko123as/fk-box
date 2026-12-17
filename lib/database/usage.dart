@@ -11,7 +11,6 @@ part 'generated/usage.g.dart';
 
 const usageHostsPerDay = 1000;
 
-/// Days kept, the latest recorded among them; older ones go as a day closes.
 const usageKeepDays = 90;
 
 /// A slice is about 4 ms of statements built on the UI isolate; a batch of
@@ -403,8 +402,7 @@ class UsageDatabase extends _$UsageDatabase {
     )..where((t) => t.day.isSmallerThanValue(day))).go();
   }
 
-  /// Every day recorded; the batch mark stays, so a batch stored before is
-  /// still skipped when it comes again.
+  /// Keeps the batch mark, so a batch stored before is still skipped.
   Future<void> clear() {
     return transaction(() async {
       await delete(usageHours).go();
@@ -443,7 +441,6 @@ class UsageDatabase extends _$UsageDatabase {
   }
 }
 
-/// The first of the [usageKeepDays] days that end on [latest].
 int usageKeptFrom(int latest) => usageDay(
   DateTime(
     latest ~/ 10000,

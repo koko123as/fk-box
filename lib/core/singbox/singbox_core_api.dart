@@ -481,7 +481,6 @@ final class SingBoxCoreApi implements CoreApi {
     );
   }
 
-  /// What moved since the last take, with what a take not yet acked held.
   @override
   Future<UsageBatch> takeUsage() async {
     final now = DateTime.now();
