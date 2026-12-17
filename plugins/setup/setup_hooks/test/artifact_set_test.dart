@@ -95,8 +95,7 @@ void main() {
     final published = await publishSet(dir, set('a'));
     final old = DateTime(2000);
     final current = File(p.join(dir, currentName))..setLastModifiedSync(old);
-    final core = File(p.join(published, 'sing-box'))
-      ..setLastModifiedSync(old);
+    final core = File(p.join(published, 'sing-box'))..setLastModifiedSync(old);
 
     expect(await publishSet(dir, set('a')), published);
     expect(current.lastModifiedSync(), old);

@@ -1235,7 +1235,6 @@ void main() {
 
     Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-
     setUp(() async {
       await container.read(setupActionProvider.notifier).setRunning(false);
       container.dispose();

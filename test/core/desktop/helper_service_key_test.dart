@@ -5,7 +5,6 @@ import 'package:mew_box/common/release_asset.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-
 YamlMap _yaml(String path) =>
     loadYaml(File(path).readAsStringSync()) as YamlMap;
 
