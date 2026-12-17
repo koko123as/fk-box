@@ -470,14 +470,6 @@ String _timeOf(Log log) {
   return space < 0 ? dateTime : dateTime.substring(space + 1);
 }
 
-String _sourceOf(LogPayload payload) {
-  final route = payload.route;
-  if (route != null && route.sourceDetail.isNotEmpty) {
-    return route.sourceDetail;
-  }
-  return payload.tag;
-}
-
 class LogItem extends StatelessWidget {
   final Log log;
   final LogTable? table;
@@ -535,12 +527,8 @@ class LogItem extends StatelessWidget {
               Text(log.logLevel.name, style: secondary)
             else
               _LevelChip(log.logLevel),
-            Text(_sourceOf(payload), style: secondary),
-            _LogContent(
-              payload: payload,
-              tone: _toneOf(log.logLevel),
-              singleLine: true,
-            ),
+            Text(payload.tag, style: secondary),
+            _LogContent(payload: payload, singleLine: true),
           ],
         ),
       ),
@@ -564,7 +552,7 @@ class LogItem extends StatelessWidget {
           RecordLabel(label: log.logLevel.name, tone: tone),
           Expanded(
             child: Text(
-              _sourceOf(payload),
+              payload.tag,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
@@ -575,7 +563,7 @@ class LogItem extends StatelessWidget {
       ),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: _LogContent(payload: payload, tone: tone, singleLine: false),
+        child: _LogContent(payload: payload, singleLine: false),
       ),
     );
   }
@@ -612,73 +600,19 @@ class _LevelChip extends StatelessWidget {
 
 class _LogContent extends StatelessWidget {
   final LogPayload payload;
-  final RecordTone tone;
   final bool singleLine;
 
-  const _LogContent({
-    required this.payload,
-    required this.tone,
-    required this.singleLine,
-  });
+  const _LogContent({required this.payload, required this.singleLine});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final primary = AppTextStyle.subheadline.of(context);
-    final secondary = (singleLine ? primary : AppTextStyle.footnote.of(context))
-        .copyWith(color: colorScheme.onSurfaceVariant);
-    final route = payload.route;
-    if (route == null) {
-      return Text(
-        payload.message,
-        maxLines: singleLine ? 1 : 3,
-        overflow: TextOverflow.ellipsis,
-        style: primary.copyWith(color: colorScheme.onSurface),
-      );
-    }
-    final routing = <InlineSpan>[
-      if (route.error.isNotEmpty)
-        TextSpan(
-          text: '${route.error}  ',
-          style: secondary.copyWith(color: tone.accentColor(context)),
-        ),
-      if (route.rule.isNotEmpty)
-        TextSpan(text: '${route.rule} → ', style: secondary),
-      TextSpan(
-        text: route.proxy,
-        style: (singleLine ? AppTextStyle.subheadline : AppTextStyle.footnote)
-            .of(context, emphasized: true)
-            .copyWith(color: colorScheme.primary),
-      ),
-    ];
-    final destination = TextSpan(
-      text: route.destination,
+    return Text(
+      payload.message,
+      maxLines: singleLine ? 1 : 3,
+      overflow: TextOverflow.ellipsis,
       style: primary.copyWith(color: colorScheme.onSurface),
-    );
-    if (singleLine) {
-      return Text.rich(
-        TextSpan(
-          children: [
-            destination,
-            const TextSpan(text: '   '),
-            ...routing,
-          ],
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text.rich(destination, maxLines: 1, overflow: TextOverflow.ellipsis),
-        Text.rich(
-          TextSpan(children: routing),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
     );
   }
 }
@@ -722,7 +656,6 @@ class _LogDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final payload = log.parsed;
-    final route = payload.route;
     return ListView(
       padding: context.listInsets.page().copyWith(
         bottom: 20 + context.bottomInset,
@@ -744,32 +677,6 @@ class _LogDetailView extends StatelessWidget {
               ),
           ],
         ),
-        if (route != null)
-          generateSection(
-            title: appLocalizations.connections,
-            items: [
-              DetailRow.text(
-                title: appLocalizations.target,
-                value: route.destination,
-              ),
-              if (route.sourceDetail.isNotEmpty)
-                DetailRow.text(
-                  title: appLocalizations.app,
-                  value: route.sourceDetail,
-                ),
-              if (route.rule.isNotEmpty)
-                DetailRow.text(title: appLocalizations.rule, value: route.rule),
-              DetailRow.text(
-                title: appLocalizations.outboundExit,
-                value: route.proxy,
-              ),
-              if (route.error.isNotEmpty)
-                DetailRow.text(
-                  title: appLocalizations.error,
-                  value: route.error,
-                ),
-            ],
-          ),
         generateSection(
           title: appLocalizations.content,
           items: [
