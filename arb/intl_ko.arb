@@ -111,7 +111,6 @@
   "file": "파일",
   "name": "이름",
   "profileNameNullValidationDesc": "프로필 이름을 입력하세요",
-  "rename": "이름 변경",
   "profileUrlNullValidationDesc": "프로필 URL을 입력하세요",
   "profileUrlInvalidValidationDesc": "올바른 프로필 URL을 입력하세요",
   "autoUpdate": "자동 업데이트",

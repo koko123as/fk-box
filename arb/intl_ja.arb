@@ -111,7 +111,6 @@
   "file": "ファイル",
   "name": "名前",
   "profileNameNullValidationDesc": "プロファイル名を入力してください",
-  "rename": "名前を変更",
   "profileUrlNullValidationDesc": "プロファイルのURLを入力してください",
   "profileUrlInvalidValidationDesc": "有効なプロファイルURLを入力してください",
   "autoUpdate": "自動更新",

@@ -111,7 +111,6 @@
   "file": "文件",
   "name": "名称",
   "profileNameNullValidationDesc": "请输入配置名称",
-  "rename": "重命名",
   "profileUrlNullValidationDesc": "请输入配置URL",
   "profileUrlInvalidValidationDesc": "请输入有效配置URL",
   "autoUpdate": "自动更新",

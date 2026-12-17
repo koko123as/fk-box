@@ -111,7 +111,6 @@
   "file": "File",
   "name": "Name",
   "profileNameNullValidationDesc": "Please enter the profile name",
-  "rename": "Rename",
   "profileUrlNullValidationDesc": "Please enter the profile URL",
   "profileUrlInvalidValidationDesc": "Please enter a valid profile URL",
   "autoUpdate": "Auto update",

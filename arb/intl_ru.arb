@@ -111,7 +111,6 @@
   "file": "Файл",
   "name": "Название",
   "profileNameNullValidationDesc": "Введите название профиля",
-  "rename": "Переименовать",
   "profileUrlNullValidationDesc": "Введите URL профиля",
   "profileUrlInvalidValidationDesc": "Введите корректный URL профиля",
   "autoUpdate": "Автообновление",

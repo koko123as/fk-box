@@ -111,7 +111,6 @@
   "file": "Fichier",
   "name": "Nom",
   "profileNameNullValidationDesc": "Veuillez saisir le nom du profil",
-  "rename": "Renommer",
   "profileUrlNullValidationDesc": "Veuillez saisir l’URL du profil",
   "profileUrlInvalidValidationDesc": "Veuillez saisir une URL de profil valide",
   "autoUpdate": "Mise à jour automatique",

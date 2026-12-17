@@ -111,7 +111,6 @@
   "file": "Archivo",
   "name": "Nombre",
   "profileNameNullValidationDesc": "Introduce el nombre del perfil",
-  "rename": "Renombrar",
   "profileUrlNullValidationDesc": "Introduce la URL del perfil",
   "profileUrlInvalidValidationDesc": "Introduce una URL de perfil válida",
   "autoUpdate": "Actualización automática",

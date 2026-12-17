@@ -204,7 +204,6 @@ void main() {
 
     await openProfileMenu(tester, 'url');
     expect(find.text(l.runtimeConfig), findsNothing);
-    expect(find.text(l.rename), findsNothing);
 
     await tester.tap(find.text(l.more).last);
     await tester.pumpAndSettle();
