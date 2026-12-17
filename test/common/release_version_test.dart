@@ -103,7 +103,7 @@ void main() {
       ]);
     });
 
-    test('skips the -rs.N tags of the Concord preview', () {
+    test('skips the -rs.N tags of other builds', () {
       expect(releaseTagsNewestFirst(['v0.9.5-rs.3', 'v0.9.6-pre.1']), [
         'v0.9.6-pre.1',
       ]);

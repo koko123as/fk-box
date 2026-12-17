@@ -32,7 +32,6 @@ final _workLineCode = RegExp(
 final _resultDir = RegExp(r'(?<![A-Za-z0-9_/.\-])(?:evidence|cb)/');
 final _word = RegExp(r'[A-Za-z0-9_.\-]+');
 
-/// Mirrors `internal_marks` in Concord's `xtask/src/public_tree.rs`.
 List<String> internalMarks(String line) {
   final marks = <String>[];
   for (final match in _word.allMatches(line)) {

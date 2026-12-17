@@ -293,7 +293,7 @@ void main() {
       expect(release['body'], 'pre 10');
     });
 
-    test('pre passes over the -rs.N tags of the Concord preview', () async {
+    test('pre passes over the -rs.N tags of other builds', () async {
       final request = requestAnswering({
         api: () => json([
           listed('v0.9.5-rs.3'),
