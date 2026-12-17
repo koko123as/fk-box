@@ -6,11 +6,10 @@ file-exempt lib/enum/enum.dart
 file-exempt lib/features/editor/clash_schema.dart
 file-exempt lib/models/clash_config.dart
 file-exempt lib/ui/icons/app_glyphs.dart
-file-lines lib/models/common.dart 1070
-file-lines lib/providers/database.dart 1109
+file-lines lib/models/common.dart 1067
+file-lines lib/providers/database.dart 1068
 file-lines lib/views/dashboard/widgets/connections_table.dart 902
 fn-lines lib/database/database.dart::Database._migrateToCustomProfiles 133
-fn-lines lib/features/connection/tracker_timeline.dart::trackerTimelineEvents 158
 fn-lines lib/pages/error.dart::_InitErrorScreenState.build 128
 fn-lines lib/ui/list_item.dart::ListItem.build 127
 fn-lines lib/views/config/dns.dart::_DnsOverrideSpec.fieldOf 158

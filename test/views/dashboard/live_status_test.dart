@@ -177,7 +177,6 @@ void main() {
         'faults',
         'ready',
         'downloading',
-        'consent',
         'warnings',
         'tailnet',
         'tailnetConnecting',
