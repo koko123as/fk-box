@@ -6,7 +6,7 @@ class SetupAction extends _$SetupAction
   @override
   CoreController get _core => ref.read(coreHandlerProvider);
 
-  late final _profileBuilder = _SetupProfileBuilder(() => ref, () => _core);
+  final _profileBuilder = const _SetupProfileBuilder();
   @override
   late final _applier = _SetupConfigApplier(
     ref: () => ref,
@@ -590,14 +590,6 @@ class SetupAction extends _$SetupAction
     });
   }
 
-  void applyIfGlobalRulesUsed() {
-    final profile = ref.read(currentProfileProvider);
-    if (profile == null || profile.type == ProfileType.custom) {
-      return;
-    }
-    applyProfileDebounce(silence: true);
-  }
-
   /// Whether the Core runs what the current profile and settings make now.
   Future<bool> inputsApplied() => _applier.inputsApplied();
 
@@ -698,7 +690,7 @@ class SetupAction extends _$SetupAction
     required SetupState setupState,
     required ConfigInputs inputs,
   }) {
-    return _profileBuilder.build(setupState: setupState, inputs: inputs);
+    return _profileBuilder.build(setupState: setupState);
   }
 
   Future<String> getProfileWithId(int profileId) async {

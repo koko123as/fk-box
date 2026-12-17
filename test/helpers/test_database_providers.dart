@@ -10,15 +10,6 @@ class TestScripts extends Scripts {
   Stream<List<Script>> build() => Stream.value(initial);
 }
 
-class TestGlobalRules extends GlobalRules {
-  final List<Rule> initial;
-
-  TestGlobalRules([this.initial = const []]);
-
-  @override
-  Stream<List<Rule>> build() => Stream.value(initial);
-}
-
 class TestIconSets extends IconSets {
   final List<IconSet> initial;
 
@@ -26,13 +17,4 @@ class TestIconSets extends IconSets {
 
   @override
   Stream<List<IconSet>> build() => Stream.value(initial);
-}
-
-class TestClashProviders extends ClashProviders {
-  final List<ClashProvider> initial;
-
-  TestClashProviders([this.initial = const []]);
-
-  @override
-  Stream<List<ClashProvider>> build() => Stream.value(initial);
 }

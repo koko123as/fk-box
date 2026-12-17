@@ -1,13 +1,8 @@
 import 'dart:async';
-import 'dart:collection';
 
-import 'package:collection/collection.dart';
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
-import 'package:mew_box/database/database.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/models/custom_profile_issues.dart';
-import 'package:mew_box/models/custom_proxy_names.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart';
@@ -20,7 +15,6 @@ import 'app.dart';
 import 'config.dart';
 import 'core.dart';
 import 'database.dart';
-import 'tailnet.dart';
 
 part 'generated/state.g.dart';
 part 'state/proxies.dart';
@@ -28,4 +22,3 @@ part 'state/navigation.dart';
 part 'state/system.dart';
 part 'state/theme.dart';
 part 'state/profile.dart';
-part 'state/custom.dart';

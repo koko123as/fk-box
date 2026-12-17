@@ -59,13 +59,6 @@ void main() {
         ProfileType.url,
       );
     });
-
-    test('custom has no url', () {
-      final profile = Profile.custom(label: 'Mine');
-
-      expect(profile.type, ProfileType.custom);
-      expect(profile.url, isEmpty);
-    });
   });
 
   group('ProfileExtension', () {

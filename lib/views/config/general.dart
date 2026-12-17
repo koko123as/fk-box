@@ -49,33 +49,6 @@ class DelayTestTimeoutItem extends ConsumerWidget {
   }
 }
 
-class FindProcessItem extends ConsumerWidget {
-  const FindProcessItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    final forced = ref.watch(
-      appSettingProvider.select((state) => state.trafficStatistics),
-    );
-    return ConfigToggleItem(
-      title: (l) => l.alwaysFindProcess,
-      enabled: !forced,
-      selector: patchClashConfigProvider.select(
-        (state) => forced || state.findProcessMode == FindProcessMode.always,
-      ),
-      onChanged: (ref, value) => ref
-          .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(
-              findProcessMode: value
-                  ? FindProcessMode.always
-                  : FindProcessMode.strict,
-            ),
-          ),
-    );
-  }
-}
-
 class PortItem extends ConsumerWidget {
   const PortItem({super.key});
 
@@ -338,7 +311,7 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _connectionItems({required bool tuning}) {
+  List<Widget> _connectionItems() {
     return [
       const DelayTestTimeoutItem(),
       _appSettingToggle(
@@ -346,7 +319,6 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.trafficStatistics,
         update: (state, value) => state.copyWith(trafficStatistics: value),
       ),
-      if (tuning) const FindProcessItem(),
       _appSettingToggle(
         title: (l) => l.autoCloseConnections,
         select: (state) => state.closeConnections,
@@ -400,7 +372,6 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
-    final tuning = ref.watch(coreFeaturesProvider).concordTuning;
     final authentication = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
@@ -441,11 +412,11 @@ class GeneralView extends ConsumerWidget {
           ),
           generateSection(
             title: appLocalizations.connection,
-            items: _connectionItems(tuning: tuning),
+            items: _connectionItems(),
           ),
           OverrideSection(
             title: appLocalizations.core,
-            spec: tuning ? _generalOverrideSpec : _coreOverrideSpec,
+            spec: _coreOverrideSpec,
             items: _coreItems(),
           ),
           generateSection(

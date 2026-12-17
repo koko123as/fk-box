@@ -10,7 +10,6 @@ final _passwordInputType = RegExp(
 
 const _secretFields = {
   'lib/features/form/form_row.dart',
-  'lib/views/profiles/custom/custom_proxy_pem_field.dart',
 };
 
 void main() {

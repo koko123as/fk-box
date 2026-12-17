@@ -11,8 +11,6 @@ import 'package:mew_box/views/dashboard/style.dart';
 import 'package:mew_box/views/dashboard/widgets/card.dart';
 import 'package:mew_box/views/dashboard/widgets/profile_detail.dart';
 import 'package:mew_box/views/dashboard/widgets/profiles.dart';
-import 'package:mew_box/views/profiles/custom/custom.dart';
-import 'package:mew_box/views/profiles/custom/rules.dart';
 import 'package:mew_box/views/profiles/profiles.dart';
 import 'package:mew_box/views/proxies/providers.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -29,21 +27,6 @@ import '../../helpers/test_profiles.dart';
 import '../../helpers/host_scaffold.dart';
 
 const _gib = 1024 * 1024 * 1024;
-
-class _TestProfileRules extends ProfileRules {
-  @override
-  Stream<List<Rule>> build(int profileId) => Stream.value(const []);
-}
-
-class _TestProxyGroups extends ProxyGroups {
-  @override
-  Stream<List<ProxyGroup>> build(int profileId) => Stream.value(const []);
-}
-
-class _IdleSetupAction extends SetupAction {
-  @override
-  void autoApplyProfile() {}
-}
 
 ExternalProvider _provider(String name, String type, int count) =>
     ExternalProvider(
@@ -306,10 +289,6 @@ void main() {
           profileId: null,
           profileLastUpdateDate: null,
           profileType: ProfileType.file,
-          rules: [],
-          proxyGroups: [],
-          addedRules: [],
-          script: null,
           overrides: ProfileOverrides(),
         ),
         ConfigInputs(
@@ -695,55 +674,6 @@ void main() {
     expect(
       tester.getRect(find.text(name)).left,
       greaterThan(tester.getRect(find.text('Extend script')).right),
-    );
-  });
-
-  testWidgets('tapping a custom profile edits it in a sheet, built as it '
-      'opens', (tester) async {
-    final profile = Profile.custom(label: 'mine');
-    setUpProfiles(
-      [profile],
-      overrides: [
-        profileRulesProvider.overrideWith2((_) => _TestProfileRules()),
-        proxyGroupsProvider.overrideWith2((_) => _TestProxyGroups()),
-        customProfileDataProvider(
-          profile.id,
-        ).overrideWithValue(const CustomProfileData(ruleTargets: {'DIRECT'})),
-        setupActionProvider.overrideWith(_IdleSetupAction.new),
-      ],
-    );
-    await pumpCard(tester);
-
-    await tester.tap(label('mine'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(CustomProfileView), findsOneWidget);
-    expect(find.byType(ActivityIndicator), findsOneWidget);
-
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(CustomProfileView),
-        matching: find.byType(Card),
-      ),
-      findsWidgets,
-    );
-    expect(find.byType(NullStatus), findsOneWidget);
-    expect(find.byType(ProfileDetailSheet), findsNothing);
-    final sheet = find.byType(NestedPagedSheet);
-    expect(
-      find.descendant(of: sheet, matching: find.byType(CustomProfileView)),
-      findsOneWidget,
-    );
-
-    await tester.tap(
-      find.ancestor(of: find.text('Rule'), matching: find.byType(Card)),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      ModalRoute.of(tester.element(find.byType(CustomRulesView))),
-      isA<PagedSheetRoute<void>>(),
     );
   });
 

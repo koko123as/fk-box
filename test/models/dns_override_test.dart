@@ -240,33 +240,6 @@ proxy-server-nameserver-policy:
     });
   });
 
-  test('ProfileOverrides names the rule sets its picked policies match', () {
-    const overrides = ProfileOverrides(
-      dns: Dns(
-        nameserverPolicy: {
-          'rule-set:cn,private': '223.5.5.5',
-          'geosite:gfw': '8.8.8.8',
-        },
-        proxyServerNameserverPolicy: {'RULE-SET:proxy': '1.1.1.1'},
-      ),
-      dnsOverrideKeys: {DnsOverrideKey.nameserverPolicy},
-    );
-
-    expect(overrides.ruleSets, {'cn', 'private'});
-    expect(
-      overrides
-          .copyWith(
-            dnsOverrideKeys: {
-              DnsOverrideKey.nameserverPolicy,
-              DnsOverrideKey.proxyServerNameserverPolicy,
-            },
-          )
-          .ruleSets,
-      {'cn', 'private', 'proxy'},
-    );
-    expect(overrides.copyWith(dnsOverrideKeys: {}).ruleSets, isEmpty);
-  });
-
   test('a custom profile resolves unless it turns DNS off, and runs NTP and '
       'sniffing only once it turns them on', () {
     const fresh = ProfileOverrides();
@@ -291,86 +264,5 @@ proxy-server-nameserver-policy:
     expect(on.customDnsEnabled, isFalse);
     expect(on.customNtpEnabled, isTrue);
     expect(on.customSnifferEnabled, isTrue);
-  });
-
-  group('ProxyProviderOptions', () {
-    test('writes nothing until an option is set', () {
-      expect(const ProxyProviderOptions().definition, isEmpty);
-      expect(const ProxyProviderOptions(filter: 'HK').definition, {
-        'filter': 'HK',
-      });
-    });
-
-    test('a health check always names a url, so the core runs it', () {
-      const options = ProxyProviderOptions(
-        healthCheck: ProviderHealthCheck(timeout: 3000, lazy: false),
-      );
-
-      expect(options.definition, {
-        'health-check': {
-          'enable': true,
-          'url': 'https://www.gstatic.com/generate_204',
-          'timeout': 3000,
-          'lazy': false,
-        },
-      });
-    });
-
-    test('text options left empty write nothing', () {
-      const options = ProxyProviderOptions(
-        healthCheck: ProviderHealthCheck(url: '', expectedStatus: ''),
-        proxyOverride: ProviderOverride(
-          additionalPrefix: '',
-          additionalSuffix: '',
-        ),
-      );
-
-      expect(options.definition, isEmpty);
-      expect(options.copyWith.healthCheck(timeout: 3000).definition, {
-        'health-check': {
-          'enable': true,
-          'url': 'https://www.gstatic.com/generate_204',
-          'timeout': 3000,
-        },
-      });
-    });
-
-    test('writes only the overrides that are set, as the core names them', () {
-      const options = ProxyProviderOptions(
-        proxyOverride: ProviderOverride(
-          additionalPrefix: 'HK-',
-          udp: false,
-          ipVersion: IpVersion.ipv4Prefer,
-        ),
-      );
-
-      expect(options.definition, {
-        'override': {
-          'additional-prefix': 'HK-',
-          'udp': false,
-          'ip-version': 'ipv4-prefer',
-        },
-      });
-    });
-
-    test('survives a round trip through the profile overrides', () {
-      const overrides = ProfileOverrides(
-        proxyProviders: {
-          'sub': ProxyProviderOptions(
-            healthCheck: ProviderHealthCheck(url: 'https://example.com'),
-            proxyOverride: ProviderOverride(
-              skipCertVerify: true,
-              ipVersion: IpVersion.ipv6Prefer,
-            ),
-          ),
-        },
-      );
-
-      final decoded = ProfileOverrides.fromJson(
-        jsonDecode(jsonEncode(overrides.toJson())) as Map<String, Object?>,
-      );
-
-      expect(decoded, overrides);
-    });
   });
 }

@@ -3,10 +3,8 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
-import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
-import 'package:mew_box/ui/list_item.dart';
 import 'package:mew_box/views/config/general.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,18 +20,13 @@ void main() {
 
   late ProviderContainer container;
 
-  void useContainer(CoreFeatures features) {
+  setUp(() {
     container = ProviderContainer(
-      overrides: [
-        coreFeaturesProvider.overrideWithValue(features),
-        profilesProvider.overrideWith(TestProfiles.new),
-      ],
+      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
     );
     globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(1000, 3000);
-  }
-
-  setUp(() => useContainer(CoreFeatures.concord));
+  });
 
   tearDown(() => container.dispose());
 
@@ -72,27 +65,23 @@ void main() {
     await pumpGeneralView(tester);
     final l = currentAppLocalizations;
 
-    expect(find.text(l.tcpConcurrent), findsNothing);
+    expect(find.text('IPv6'), findsNothing);
     expect(find.text(l.testUrl), findsNothing);
     expect(find.textContaining(l.generalOverrideDesc), findsOneWidget);
 
     await tester.tap(find.text(l.addOverrideEntry));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l.tcpConcurrent));
+    await tester.tap(find.text('IPv6'));
     await tester.pumpAndSettle();
     await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();
 
-    expect(config().generalOverrideKeys, {GeneralOverrideKey.tcpConcurrent});
-    expect(config().tcpConcurrent, defaultClashConfig.tcpConcurrent);
-    expect(find.text(l.tcpConcurrent), findsOneWidget);
+    expect(config().generalOverrideKeys, {GeneralOverrideKey.ipv6});
+    expect(config().ipv6, defaultClashConfig.ipv6);
+    expect(find.text('IPv6'), findsOneWidget);
   });
 
-  testWidgets('sing-box drops the process lookup and tuning overrides', (
-    tester,
-  ) async {
-    container.dispose();
-    useContainer(CoreFeatures.singBox);
+  testWidgets('offers no process lookup or tuning overrides', (tester) async {
     await pumpGeneralView(tester);
     final l = currentAppLocalizations;
 
@@ -105,31 +94,6 @@ void main() {
     expect(find.text(l.testUrl), findsOneWidget);
     expect(find.text(l.tcpConcurrent), findsNothing);
     expect(find.text(l.unifiedDelay), findsNothing);
-  });
-
-  testWidgets('statistics hold the process lookup on until turned off', (
-    tester,
-  ) async {
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-    Finder toggle(String title) => find.descendant(
-      of: find.widgetWithText(ListItem, title),
-      matching: find.byType(Switch),
-    );
-
-    expect(tester.widget<Switch>(toggle(l.alwaysFindProcess)).value, isTrue);
-    expect(
-      tester.widget<Switch>(toggle(l.alwaysFindProcess)).onChanged,
-      isNull,
-    );
-
-    await tester.tap(find.text(l.trafficUsage));
-    await tester.pumpAndSettle();
-
-    expect(tester.widget<Switch>(toggle(l.alwaysFindProcess)).value, isFalse);
-    await tester.tap(find.text(l.alwaysFindProcess));
-    await tester.pumpAndSettle();
-    expect(config().findProcessMode, FindProcessMode.always);
   });
 
   testWidgets('removing an override resets its value', (tester) async {

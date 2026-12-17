@@ -24,7 +24,6 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
 
   Future<int?>? _release;
   bool _stale = false;
-  bool _expanded = false;
 
   @override
   void invalidateSample() {
@@ -144,11 +143,7 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
                 : _memoryParts(context, snapshot, status),
           ),
           ...switch (status) {
-            CoreStatus.connected =>
-              _MemoryRows(context, ref, diagnostics).build(
-                expanded: _expanded,
-                toggle: () => setState(() => _expanded = !_expanded),
-              ),
+            CoreStatus.connected => _memoryRows(context, diagnostics),
             CoreStatus.connecting => [
               generateGroup([
                 ListItem(title: Text(appLocalizations.coreStarting)),
@@ -240,8 +235,6 @@ class _MemoryOverview extends StatelessWidget {
   }
 }
 
-typedef _Budget = ({int used, int limit});
-
 const _pendingValue = '—';
 
 String? _size(int? bytes) {
@@ -252,197 +245,25 @@ String? _size(int? bytes) {
   return '${value.value} ${value.unit}';
 }
 
-String _byteBudget(_Budget pair) {
-  final used = pair.used.traffic;
-  final limit = pair.limit.traffic;
-  final amount = used.unit == limit.unit || pair.used == 0
-      ? used.value
-      : '${used.value} ${used.unit}';
-  return '$amount / ${limit.value} ${limit.unit}';
-}
-
-class _MemoryRows {
-  _MemoryRows(BuildContext context, WidgetRef ref, _Diagnostics? diagnostics)
-    : _l = context.appLocalizations,
-      _format = NumberFormat.decimalPattern(
-        Localizations.localeOf(context).toString(),
+List<Widget> _memoryRows(BuildContext context, _Diagnostics? diagnostics) {
+  final connections = diagnostics?.stats.connections;
+  final format = NumberFormat.decimalPattern(
+    Localizations.localeOf(context).toString(),
+  );
+  return [
+    const SizedBox(height: listSectionGap),
+    generateGroup([
+      ListItem(
+        leading: const GlyphIcon(AppGlyphs.exchanges),
+        title: Text(context.appLocalizations.connections),
+        trailing: DefaultTextStyle(
+          style: DashboardText.figure(context, AppTextStyle.subheadline),
+          textAlign: TextAlign.end,
+          child: Text(
+            connections == null ? _pendingValue : format.format(connections),
+          ),
+        ),
       ),
-      _style = DashboardText.figure(context, AppTextStyle.subheadline),
-      _stats = diagnostics?.stats ?? const CoreMemoryStats(),
-      _pending = _placeholders(ref, diagnostics);
-
-  static ({String? engine, String? mitm, String? config, String? go})
-  _placeholders(WidgetRef ref, _Diagnostics? diagnostics) {
-    if (diagnostics != null) {
-      final summary = diagnostics.view == StatsView.summary;
-      final stats = diagnostics.stats;
-      return (
-        engine: summary && stats.sharedIdleBytes != null ? _pendingValue : null,
-        config: summary && stats.mainTableBytes != null ? _pendingValue : null,
-        mitm: summary && stats.captureBytes != null ? _pendingValue : null,
-        go: null,
-      );
-    }
-    final applied = switch (globalState.appliedConfig) {
-      AppliedRunning(:final built?) => built.inputs.$2,
-      _ => null,
-    };
-    final go =
-        applied?.tailscale.enable ?? ref.read(tailscaleSettingProvider).enable;
-    return (
-      engine: _pendingValue,
-      config: _pendingValue,
-      mitm: null,
-      go: go ? _pendingValue : null,
-    );
-  }
-
-  late final _go = _size(_stats.goBytes) ?? _pending.go;
-
-  final AppLocalizations _l;
-  final NumberFormat _format;
-  final TextStyle _style;
-  final CoreMemoryStats _stats;
-  final ({String? engine, String? mitm, String? config, String? go}) _pending;
-
-  String? _count(int? n) => n == null ? null : _format.format(n);
-
-  String? _budget(_Budget? p) =>
-      p == null ? null : '${_count(p.used)} / ${_count(p.limit)}';
-
-  String? _bytes(_Budget? p) => p == null ? null : _byteBudget(p);
-
-  Widget? _row(String name, String? value, [Glyph? icon]) => value == null
-      ? null
-      : ListItem(
-          leading: icon == null ? null : GlyphIcon(icon),
-          title: Text(name),
-          trailing: DefaultTextStyle(
-            style: _style,
-            textAlign: TextAlign.end,
-            child: Text(value),
-          ),
-        );
-
-  List<Widget> _section(String title, List<Widget> rows) =>
-      rows.isEmpty ? [] : [ListHeader(title: title), generateGroup(rows)];
-
-  List<List<Widget>> _groups() {
-    final l = _l;
-    final stats = _stats;
-    return [
-      [
-        ?_row(
-          l.memoryBody,
-          _bytes(stats.bodyBytes) ?? _pending.mitm,
-          AppGlyphs.lock,
-        ),
-        ?_row(
-          l.memoryCapture,
-          _bytes(stats.captureBytes) ?? _pending.mitm,
-          AppGlyphs.exchanges,
-        ),
-        ?_row(
-          l.memoryQuickJs,
-          _bytes(stats.quickJsBytes) ?? _pending.mitm,
-          AppGlyphs.code,
-        ),
-        ?_row(
-          l.memoryJq,
-          _bytes(stats.jqTreeBytes) ?? _pending.mitm,
-          AppGlyphs.layers,
-        ),
-      ],
-      [
-        ?_row(
-          stats.programEstimatedBytes == null
-              ? l.memoryRules
-              : l.memoryProgramEstimated,
-          _size(stats.programEstimatedBytes ?? stats.mainTableBytes) ??
-              _pending.config,
-          AppGlyphs.rules,
-        ),
-        ?_row(l.memoryTailscale, _go, AppGlyphs.link),
-        ?_row(
-          l.memoryBuffers,
-          _size(stats.sharedIdleBytes) ?? _pending.engine,
-          AppGlyphs.memory,
-        ),
-      ],
-    ].where((g) => g.isNotEmpty).toList();
-  }
-
-  List<Widget> _diagnostics() {
-    final l = _l;
-    final stats = _stats;
-    final network = stats.connections;
-    return [
-      if (_go != null) ListFooter(text: l.memoryGoNote),
-      ..._section(l.memoryScriptNetwork, [
-        ?_row(l.memoryJsSlots, _budget(stats.quickJsSlots) ?? _pending.mitm),
-        ?_row(l.memoryJqSlots, _budget(stats.jqSlots) ?? _pending.mitm),
-        ?_row(l.connections, _count(network?.open) ?? _pending.engine),
-        ?_row(l.memoryUdpFlows, _count(network?.udpFlows) ?? _pending.engine),
-        ?_row(l.memoryNat, _count(network?.natSlots) ?? _pending.engine),
-        ?_row(l.memoryDns, _budget(stats.mainCache) ?? _pending.config),
-        ?_row(l.memoryRuleCount, _count(stats.mainCount) ?? _pending.config),
-        ?_row(l.memoryProviderCount, _count(stats.providerCount)),
-        ?_row(l.memoryProviderEstimated, _size(stats.providerEstimatedBytes)),
-        ?_row(l.memoryCachedLeafCount, _count(stats.cachedLeafCount)),
-        ?_row(l.memoryCachedLeafDer, _size(stats.cachedLeafDerBytes)),
-        ?_row(l.memoryRecordEstimated, _size(stats.recordEstimatedBytes)),
-        ?_row(l.memoryUdpStateEstimated, _size(stats.udpStateEstimatedBytes)),
-        ?_row(l.memoryCacheEntries, _count(stats.cacheEntries)),
-        ?_row(
-          l.memoryCacheStorageEstimated,
-          _size(stats.cacheStorageEstimatedBytes),
-        ),
-        ?_row(l.memoryFakeIpV4, _budget(stats.fakeIpV4)),
-        ?_row(l.memoryFakeIpV6, _budget(stats.fakeIpV6)),
-        ?_row(
-          l.memoryFakeIpStorageEstimated,
-          _size(stats.fakeIpStorageEstimatedBytes),
-        ),
-        ?_row(l.memoryIpSource, _size(stats.ipSourceBytes)),
-        ?_row(l.memoryAsnSource, _size(stats.asnSourceBytes)),
-        ?_row(l.memorySiteEstimated, _size(stats.siteEstimatedBytes)),
-        ?_row(l.memorySiteCount, _count(stats.siteCount)),
-      ]),
-      ..._section(l.memoryProcess, [
-        ?_row(l.memoryRssAnon, _size(stats.rssAnonBytes)),
-        ?_row(l.memoryRssFile, _size(stats.rssFileBytes)),
-        ?_row(l.memoryRssShmem, _size(stats.rssShmemBytes)),
-        ?_row(l.memoryPhysicalFootprint, _size(stats.physicalFootprintBytes)),
-        ?_row(l.memoryPrivateCommit, _size(stats.privateCommitBytes)),
-        ?_row(l.memoryNativeHeapInUse, _size(stats.nativeHeapInUseBytes)),
-        ?_row(l.memoryNativeHeapReserved, _size(stats.nativeHeapReservedBytes)),
-      ]),
-    ];
-  }
-
-  List<Widget> build({required bool expanded, required VoidCallback toggle}) {
-    final groups = _groups();
-    final diagnostics = _diagnostics();
-    return [
-      if (groups.isNotEmpty) const SizedBox(height: listSectionGap),
-      for (final (i, g) in groups.indexed) ...[
-        if (i > 0) const SizedBox(height: infoSectionSpacing),
-        generateGroup(g),
-      ],
-      if (diagnostics.isNotEmpty) ...[
-        const SizedBox(height: listSectionGap),
-        generateGroup([
-          ListItem(
-            leading: const GlyphIcon(AppGlyphs.cpu),
-            title: Text(_l.memoryDiagnostics),
-            trailing: GlyphIcon(
-              expanded ? AppGlyphs.chevronUp : AppGlyphs.chevronDown,
-            ),
-            onTap: toggle,
-          ),
-        ]),
-        if (expanded) ...diagnostics,
-      ],
-    ];
-  }
+    ]),
+  ];
 }

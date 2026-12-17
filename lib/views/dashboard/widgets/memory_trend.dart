@@ -202,47 +202,9 @@ class _MemoryHistory extends Notifier<_Trend> with WidgetsBindingObserver {
   }
 
   _Diagnostics? _diagnostics(_Reading reading) {
-    final previous = state.diagnostics;
     final core = reading.sample.core;
-    if (core == null || core == CoreMemoryStats(rss: core.rss)) return previous;
-    final view =
-        reading.view == StatsView.detail &&
-            (core.connections != null || core.runtime != null)
-        ? StatsView.detail
-        : StatsView.summary;
-    final last = previous?.stats;
-    if (last == null) return (stats: core, view: view);
-
-    final network = core.connections;
-    final rules = core.mainTableBytes != null || core.mainCount != null;
-    final mitm = core.captureBytes != null || core.bodyBytes != null;
-    return (
-      stats: core.copyWith(
-        sharedIdleBytes:
-            core.sharedIdleBytes ??
-            (network == null ? null : last.sharedIdleBytes),
-        connections: network == null
-            ? core.sharedIdleBytes == null
-                  ? null
-                  : last.connections
-            : (
-                open: network.open ?? last.connections?.open,
-                udpFlows: network.udpFlows ?? last.connections?.udpFlows,
-                natSlots: network.natSlots ?? last.connections?.natSlots,
-              ),
-        mainTableBytes:
-            core.mainTableBytes ?? (rules ? last.mainTableBytes : null),
-        mainCount: core.mainCount ?? (rules ? last.mainCount : null),
-        mainCache: core.mainCache ?? (rules ? last.mainCache : null),
-        captureBytes: core.captureBytes ?? (mitm ? last.captureBytes : null),
-        bodyBytes: core.bodyBytes ?? (mitm ? last.bodyBytes : null),
-        quickJsBytes: core.quickJsBytes ?? (mitm ? last.quickJsBytes : null),
-        quickJsSlots: core.quickJsSlots ?? (mitm ? last.quickJsSlots : null),
-        jqTreeBytes: core.jqTreeBytes ?? (mitm ? last.jqTreeBytes : null),
-        jqSlots: core.jqSlots ?? (mitm ? last.jqSlots : null),
-      ),
-      view: view,
-    );
+    if (core == null || core.connections == null) return state.diagnostics;
+    return (stats: core, view: reading.view);
   }
 
   void publish(_Reading reading) {

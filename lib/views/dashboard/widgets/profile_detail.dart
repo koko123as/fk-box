@@ -219,11 +219,10 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                             lastUpdateDate: profile.lastUpdateDate,
                           ),
                         ),
-                        if (profile.type != ProfileType.custom)
-                          _InfoRow(
-                            label: appLocalizations.extendScript,
-                            value: Text(scriptLabel ?? appLocalizations.none),
-                          ),
+                        _InfoRow(
+                          label: appLocalizations.extendScript,
+                          value: Text(scriptLabel ?? appLocalizations.none),
+                        ),
                       ],
                     ),
                   ],

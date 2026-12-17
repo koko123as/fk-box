@@ -41,7 +41,6 @@ Future<void> showQuickEdit(
   required String title,
   required String content,
   Language language = Language.yaml,
-  EditorSchema schema = EditorSchema.config,
   String? invalidMessage,
   required FutureOr<void> Function(String content) apply,
 }) {
@@ -50,7 +49,6 @@ Future<void> showQuickEdit(
     content: content,
     readOnly: false,
     language: language,
-    schema: schema,
     onPop: (_, _, edited) async {
       final next = await edited.readText();
       if (next == content) {

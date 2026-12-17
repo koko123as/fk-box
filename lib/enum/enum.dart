@@ -195,7 +195,7 @@ enum AccessControlMode { acceptSelected, rejectSelected }
 
 enum AccessSortType { none, name, time }
 
-enum ProfileType { file, url, custom }
+enum ProfileType { file, url }
 
 enum ResultType {
   @JsonValue(0)
@@ -1101,10 +1101,6 @@ enum RuleTarget {
 }
 
 enum ProviderKind { proxy, rule }
-
-enum RuleProviderBehavior { domain, ipcidr, classical }
-
-enum RuleProviderFormat { yaml, text, mrs }
 
 enum RestoreStrategy { compatible, override }
 

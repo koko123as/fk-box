@@ -11,7 +11,6 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
-import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
 import 'package:mew_box/views/dashboard/style.dart';

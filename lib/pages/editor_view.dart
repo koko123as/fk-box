@@ -45,7 +45,6 @@ bool get isEditorNativeReady => editorNativeReady();
 class EditorView extends ConsumerStatefulWidget {
   final CodeForgeDocument? document;
   final Language language;
-  final EditorSchema schema;
   final bool readOnly;
   final UndoRedoController? undoController;
   final VoidCallback? onReady;
@@ -54,7 +53,6 @@ class EditorView extends ConsumerStatefulWidget {
     super.key,
     required this.document,
     this.language = Language.yaml,
-    this.schema = EditorSchema.config,
     this.readOnly = false,
     this.undoController,
     this.onReady,
@@ -149,7 +147,6 @@ class EditorViewState extends ConsumerState<EditorView> {
       undoController: _undoController,
       readOnly: widget.readOnly,
       language: widget.language,
-      schema: widget.schema,
       error: _initError,
       isLoading: _initError == null && controller == null,
     );
@@ -163,7 +160,6 @@ class _EditorBody extends StatelessWidget {
     required this.undoController,
     required this.readOnly,
     required this.language,
-    required this.schema,
     required this.error,
     required this.isLoading,
   });
@@ -173,7 +169,6 @@ class _EditorBody extends StatelessWidget {
   final UndoRedoController undoController;
   final bool readOnly;
   final Language language;
-  final EditorSchema schema;
   final Object? error;
   final bool isLoading;
 
@@ -197,7 +192,6 @@ class _EditorBody extends StatelessWidget {
               undoController: undoController,
               readOnly: readOnly,
               language: language,
-              schema: schema,
             )
           : const SizedBox.shrink(),
     );
@@ -211,7 +205,6 @@ class _CodeEditor extends ConsumerStatefulWidget {
     required this.undoController,
     required this.readOnly,
     required this.language,
-    required this.schema,
   });
 
   final CodeForgeController controller;
@@ -219,7 +212,6 @@ class _CodeEditor extends ConsumerStatefulWidget {
   final UndoRedoController undoController;
   final bool readOnly;
   final Language language;
-  final EditorSchema schema;
 
   @override
   ConsumerState<_CodeEditor> createState() => _CodeEditorState();
@@ -237,7 +229,6 @@ class _CodeEditorState extends ConsumerState<_CodeEditor> {
   late bool _findActive = widget.findController.isActive;
   late CodeForgeCompletionSource? _completionSource = editorCompletionSource(
     widget.language,
-    widget.schema,
   );
   late final ScrollController _verticalController;
 
@@ -256,12 +247,8 @@ class _CodeEditorState extends ConsumerState<_CodeEditor> {
       widget.findController.addListener(_handleFindChanged);
       _handleFindChanged();
     }
-    if (oldWidget.language != widget.language ||
-        oldWidget.schema != widget.schema) {
-      _completionSource = editorCompletionSource(
-        widget.language,
-        widget.schema,
-      );
+    if (oldWidget.language != widget.language) {
+      _completionSource = editorCompletionSource(widget.language);
     }
   }
 

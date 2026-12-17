@@ -580,43 +580,6 @@ void main() {
       });
     });
 
-    test('a restore drops the cache of a provider it replaced', () async {
-      const dropped = ClashProvider(
-        id: 5,
-        label: 'Dropped',
-        url: 'https://example.com/dropped.yaml',
-      );
-      const kept = ClashProvider(id: 6, label: 'Kept');
-      await testDatabase.clashProvidersDao.putAll(
-        [dropped, kept].map((item) => item.toCompanion()),
-      );
-      for (final path in [
-        await dropped.path,
-        await dropped.legacyCompiledPath,
-        await kept.path,
-      ]) {
-        File(path).createSync(recursive: true);
-      }
-      final container = buildContainer();
-      container
-          .read(appSettingProvider.notifier)
-          .update(
-            (state) =>
-                state.copyWith(restoreStrategy: RestoreStrategy.override),
-          );
-
-      await actionOf(container).applyRestore(
-        const MigrationData(
-          snapshot: DatabaseSnapshot(complete: true, clashProviders: [kept]),
-        ),
-        RestoreOption.onlyProfiles,
-      );
-
-      expect(File(await dropped.path).existsSync(), isFalse);
-      expect(File(await dropped.legacyCompiledPath).existsSync(), isFalse);
-      expect(File(await kept.path).existsSync(), isTrue);
-    });
-
     test('rows that fail to restore take their files back out', () async {
       final replaced = File(await appPath.getProfilePath('41'))
         ..createSync(recursive: true)
@@ -652,32 +615,6 @@ void main() {
       expect(added.existsSync(), isFalse);
     });
 
-    test('a backup carrying only proxy groups still writes them', () async {
-      await testDatabase.profiles.put(
-        const Profile(id: 7, autoUpdateDuration: Duration.zero).toCompanion(),
-      );
-      final container = buildContainer();
-
-      await actionOf(container).applyRestore(
-        const MigrationData(
-          snapshot: DatabaseSnapshot(
-            complete: true,
-            proxyGroups: [
-              ProxyGroup(
-                id: 1,
-                profileId: 7,
-                name: 'Selector',
-                type: GroupType.Selector,
-              ),
-            ],
-          ),
-        ),
-        RestoreOption.onlyProfiles,
-      );
-
-      final stored = await testDatabase.proxyGroupsDao.query(7).get();
-      expect(stored.map((item) => item.name), ['Selector']);
-    });
   });
 
   group('applyRestore writes the settings providers', () {

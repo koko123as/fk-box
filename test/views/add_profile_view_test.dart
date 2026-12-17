@@ -3,7 +3,6 @@ import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
-import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/profiles/add.dart';
@@ -45,7 +44,6 @@ ProviderContainer _containerFor(
   WidgetTester tester, {
   ProfilesAction? profilesAction,
   List<Profile> profiles = const [],
-  CoreFeatures features = CoreFeatures.concord,
 }) {
   const size = Size(1400, 1000);
   tester.view.physicalSize = size;
@@ -55,7 +53,6 @@ ProviderContainer _containerFor(
 
   final container = ProviderContainer(
     overrides: [
-      coreFeaturesProvider.overrideWithValue(features),
       profilesProvider.overrideWith(() => TestProfiles(profiles)),
       if (profilesAction != null)
         profilesActionProvider.overrideWith(() => profilesAction),
@@ -88,7 +85,7 @@ Future<void> _openMenu(WidgetTester tester, ProviderContainer container) async {
 }
 
 void main() {
-  testWidgets('offers the QR code, file, link, and custom entries', (
+  testWidgets('offers the QR code, file, and link entries', (
     tester,
   ) async {
     final container = _containerFor(tester);
@@ -99,7 +96,6 @@ void main() {
     expect(find.text(l10n.qrcode), findsOne);
     expect(find.text(l10n.file), findsOne);
     expect(find.text(l10n.link), findsOne);
-    expect(find.text(l10n.customProfile), findsOne);
     expect(tester.takeException(), null);
   });
 
@@ -134,73 +130,23 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  for (final link in [
-    'https://example.com/a',
-    'trojan://pass@example.com:443#HK',
-  ]) {
-    testWidgets(
-      'one remaining batch link stays a batch for ${link.split(':').first}',
-      (tester) async {
-        final action = _RecordingProfilesAction();
-        await _openMenu(tester, _containerFor(tester, profilesAction: action));
-        final l10n = currentAppLocalizations;
-        await tester.tap(find.text(l10n.link));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip(l10n.batchImport));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField), '$link\n$link');
-        await tester.pump();
-        await tester.tap(find.text(l10n.submit));
-        await tester.pumpAndSettle();
-        expect(action.singles, isEmpty);
-        expect(action.batches, [
-          [link],
-        ]);
-      },
-    );
-  }
-
-  testWidgets('the link import takes a proxy share link', (tester) async {
+  testWidgets('one remaining batch link stays a batch', (tester) async {
+    const link = 'https://example.com/a';
     final action = _RecordingProfilesAction();
-    final container = _containerFor(tester, profilesAction: action);
-
-    await _openMenu(tester, container);
-
+    await _openMenu(tester, _containerFor(tester, profilesAction: action));
     final l10n = currentAppLocalizations;
     await tester.tap(find.text(l10n.link));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      _field(l10n.link),
-      'trojan://pass@example.com:443#HK',
-    );
+    await tester.tap(find.byTooltip(l10n.batchImport));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '$link\n$link');
     await tester.pump();
     await tester.tap(find.text(l10n.submit));
     await tester.pumpAndSettle();
-
-    expect(action.singles, ['trojan://pass@example.com:443#HK']);
-    expect(tester.takeException(), null);
-  });
-
-  testWidgets('the link import passes the age secret key along', (
-    tester,
-  ) async {
-    final action = _RecordingProfilesAction();
-    final container = _containerFor(tester, profilesAction: action);
-
-    await _openMenu(tester, container);
-
-    final l10n = currentAppLocalizations;
-    await tester.tap(find.text(l10n.link));
-    await tester.pumpAndSettle();
-    await tester.enterText(_field(l10n.link), 'https://example.com/sub');
-    await tester.enterText(_field(l10n.ageSecretKey), ' AGE-SECRET-KEY-1A ');
-    await tester.pump();
-    await tester.tap(find.text(l10n.submit));
-    await tester.pumpAndSettle();
-
-    expect(action.singles, ['https://example.com/sub']);
-    expect(action.ageSecretKeys, ['AGE-SECRET-KEY-1A']);
-    expect(tester.takeException(), null);
+    expect(action.singles, isEmpty);
+    expect(action.batches, [
+      [link],
+    ]);
   });
 
   testWidgets('the link import rejects what is neither kind of link', (
@@ -227,28 +173,11 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('under sing-box the menu offers no custom profile', (
-    tester,
-  ) async {
-    final container = _containerFor(tester, features: CoreFeatures.singBox);
-
-    await _openMenu(tester, container);
-
-    final l10n = currentAppLocalizations;
-    expect(find.text(l10n.link), findsOne);
-    expect(find.text(l10n.customProfile), findsNothing);
-    expect(tester.takeException(), null);
-  });
-
-  testWidgets('under sing-box the link import takes no share link or age key', (
+  testWidgets('the link import takes no share link or age key', (
     tester,
   ) async {
     final action = _RecordingProfilesAction();
-    final container = _containerFor(
-      tester,
-      profilesAction: action,
-      features: CoreFeatures.singBox,
-    );
+    final container = _containerFor(tester, profilesAction: action);
 
     await _openMenu(tester, container);
 

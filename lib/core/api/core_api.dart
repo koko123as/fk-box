@@ -293,8 +293,6 @@ abstract interface class CoreApi {
 
   Future<Object?> ruleList();
 
-  Future<RuleSetInfoDto> inspectRuleSet(String name, {String? url});
-
   Future<void> updateGeo(String kind);
 
   Stream<TrafficSample> watchTraffic({

@@ -2,11 +2,8 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/pages/editor.dart';
-import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/widgets/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension on NtpOverrideKey {
   String label(AppLocalizations l) => switch (this) {
@@ -40,9 +37,6 @@ class NtpView extends OverrideView<NtpOverrideKey, Ntp> {
             profileId,
             get: _profileNtp,
             set: _setProfileNtp,
-            issues: customProfileIssuesProvider(
-              profileId,
-            ).select((state) => state.ntp),
           ),
         ),
       );
@@ -70,9 +64,6 @@ class _NtpOverrideSpec extends OverrideSpec<NtpOverrideKey, Ntp>
     final result = model.applyOverrideYaml(content);
     return (model: result.ntp, keys: result.keys);
   }
-
-  @override
-  EditorSchema get schema => EditorSchema.ntp;
 
   @override
   NullStatusIllustration get illustration => NullStatusIllustration.ntp;

@@ -31,8 +31,6 @@ abstract class OverrideTarget<K extends OverrideKey, M>
 
   ConfigLabel get addEntry;
 
-  ProviderListenable<List<CustomIssue>>? get issues => null;
-
   ProviderListenable<T> select<T>(T Function(OverrideState<K, M> state) select);
 
   OverrideState<K, M> read(WidgetRef ref);
@@ -106,14 +104,11 @@ class ProfileOverrideTarget<K extends OverrideKey, M>
     this.profileId, {
     required this.get,
     required this.set,
-    this.issues,
     ConfigLabel? description,
   }) : _description = description;
 
   final int profileId;
 
-  @override
-  final ProviderListenable<List<CustomIssue>>? issues;
   final OverrideState<K, M> Function(ProfileOverrides overrides) get;
   final ProfileOverrides Function(
     ProfileOverrides overrides,
@@ -423,8 +418,6 @@ mixin OverrideQuickEdit<K extends OverrideKey, M> on OverrideSpec<K, M> {
   /// Throws when [content] names a key outside [values] or a value the model
   /// cannot hold.
   OverrideState<K, M> applyOverrideYaml(M model, String content);
-
-  EditorSchema get schema;
 }
 
 void showOverrideAddSheet<K extends OverrideKey, M>(
@@ -488,7 +481,6 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
     final page = EditorPage(
       title: spec.title(context.appLocalizations),
       content: raw,
-      schema: quickEdit.schema,
       readOnly: false,
       onPop: (_, _, content) async =>
           _handleQuickEditPop(ref, quickEdit, await content.readText(), raw),
@@ -508,11 +500,7 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
     try {
       spec.target.update(ref, (state) {
         final listed = quickEdit.applyOverrideYaml(state.model, raw).keys;
-        final next = readRelaxed(
-          content,
-          quickEdit.schema,
-          (content) => quickEdit.applyOverrideYaml(state.model, content),
-        );
+        final next = quickEdit.applyOverrideYaml(state.model, content);
         return spec.withoutKeys((
           model: next.model,
           keys: {...next.keys, ...state.keys.difference(listed)},
@@ -597,8 +585,6 @@ class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
         bottom: 16 + context.bottomInset,
       ),
       children: [
-        if (spec.target.issues case final issues?)
-          CustomIssuesBanner(issues: ref.watch(issues)),
         AnimatedEntries(
           children: [
             for (final (title, keys) in spec.sectionsOf(

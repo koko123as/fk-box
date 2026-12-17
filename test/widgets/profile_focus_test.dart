@@ -27,13 +27,7 @@ Profile urlProfile(String label) =>
     );
 
 class _RecordingProfilesAction extends ProfilesAction {
-  final List<Profile> users;
   final deleted = <int>[];
-
-  _RecordingProfilesAction(this.users);
-
-  @override
-  Future<List<Profile>> providerUsers(Profile profile) async => users;
 
   @override
   Future<void> deleteProfile(int id) async => deleted.add(id);
@@ -176,14 +170,12 @@ void main() {
       profiles: [
         Profile.normal(label: 'url', url: 'https://example.com/sub'),
         Profile.normal(label: 'file'),
-        Profile.custom(label: 'mine'),
       ],
     );
 
     for (final (label, source) in [
       ('url', l.remote),
       ('file', l.local),
-      ('mine', l.custom),
     ]) {
       expect(
         find.descendant(
@@ -202,44 +194,18 @@ void main() {
     );
   });
 
-  testWidgets('a custom card counts its groups in place of an update time', (
-    tester,
-  ) async {
-    await pumpProfiles(
-      tester,
-      profiles: [Profile.custom(label: 'mine')],
-      overrides: [
-        profileGroupsCountProvider.overrideWith((_, _) => Stream.value(6)),
-      ],
-    );
-    await tester.pump();
-
-    Finder inCard(Finder matching) =>
-        find.descendant(of: find.byType(ProfileItem), matching: matching);
-    expect(inCard(find.widgetWithText(TonalChip, '6')), findsOneWidget);
-    expect(
-      inCard(find.byTooltip(currentAppLocalizations.proxyGroupsCount(6, '6'))),
-      findsOneWidget,
-    );
-    expect(inCard(find.byType(LastUpdateTimeText)), findsNothing);
-  });
-
   Future<void> openProfileMenu(WidgetTester tester, String label) async {
     await rightClick(tester, find.text(label));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('an external profile lists extend and keeps its final config '
-      'under more', (tester) async {
+  testWidgets('an external profile keeps its final config under more', (
+    tester,
+  ) async {
     final l = currentAppLocalizations;
-    await pumpProfiles(
-      tester,
-      profiles: [urlProfile('url')],
-      overrides: [coreFeaturesProvider.overrideWithValue(CoreFeatures.concord)],
-    );
+    await pumpProfiles(tester, profiles: [urlProfile('url')]);
 
     await openProfileMenu(tester, 'url');
-    expect(find.text(l.extend), findsOneWidget);
     expect(find.text(l.runtimeConfig), findsNothing);
     expect(find.text(l.rename), findsNothing);
 
@@ -249,51 +215,8 @@ void main() {
     expect(find.text(l.subscriptionInfo), findsNothing);
   });
 
-  testWidgets('under sing-box an external profile lists no extend', (
-    tester,
-  ) async {
-    final l = currentAppLocalizations;
-    await pumpProfiles(
-      tester,
-      profiles: [urlProfile('url')],
-      overrides: [coreFeaturesProvider.overrideWithValue(CoreFeatures.singBox)],
-    );
-
-    await openProfileMenu(tester, 'url');
-    expect(find.text(l.extend), findsNothing);
-    expect(find.text(l.more), findsWidgets);
-  });
-
-  testWidgets('a custom profile lists its final config and no extend', (
-    tester,
-  ) async {
-    final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [Profile.custom(label: 'mine')]);
-
-    await openProfileMenu(tester, 'mine');
-    expect(find.text(l.runtimeConfig), findsOneWidget);
-    expect(find.text(l.extend), findsNothing);
-    expect(find.text(l.more), findsNothing);
-  });
-
-  testWidgets('a custom profile renames from its menu', (tester) async {
-    final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [Profile.custom(label: 'mine')]);
-
-    await openProfileMenu(tester, 'mine');
-    await tester.tap(find.text(l.rename));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'ours');
-    await tester.tap(find.text(l.submit));
-    await tester.pumpAndSettle();
-
-    expect(find.text('ours'), findsOneWidget);
-    expect(find.text('mine'), findsNothing);
-  });
-
-  testWidgets('a profile another one uses as a provider is deleted once '
-      'confirmed', (tester) async {
-    final action = _RecordingProfilesAction([Profile.normal(label: 'Work')]);
+  testWidgets('a profile is deleted once confirmed', (tester) async {
+    final action = _RecordingProfilesAction();
     final home = urlProfile('Home');
     await pumpProfiles(
       tester,
@@ -305,8 +228,8 @@ void main() {
     await tester.tap(find.text(currentAppLocalizations.delete));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Home is still used'), findsOneWidget);
-    expect(find.textContaining('used by Work'), findsOneWidget);
+    final l = currentAppLocalizations;
+    expect(find.textContaining(l.deleteTip(l.profile)), findsOneWidget);
     await tester.tap(find.text(currentAppLocalizations.delete));
     await tester.pumpAndSettle();
 

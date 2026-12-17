@@ -8,7 +8,7 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
-import 'package:mew_box/views/profiles/custom/icon.dart';
+import 'package:mew_box/views/config/icon_picker.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

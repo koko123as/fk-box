@@ -8,7 +8,6 @@ import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
-import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,11 +59,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         ref
             .read(setupActionProvider.notifier)
             .applyProfileDebounce(silence: true);
-      }
-    });
-    ref.listenManual(globalRulesProvider, (prev, next) {
-      if (prev?.value != null && next.hasValue) {
-        ref.read(setupActionProvider.notifier).applyIfGlobalRulesUsed();
       }
     });
     ref.listenManual(appSettingProvider.select((state) => state.openLogs), (

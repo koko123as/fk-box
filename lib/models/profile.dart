@@ -98,24 +98,6 @@ abstract class Profile with _$Profile {
       autoUpdateDuration: defaultUpdateDuration,
     );
   }
-
-  factory Profile.custom({String? label}) {
-    return Profile(
-      id: snowflake.id,
-      type: ProfileType.custom,
-      label: label ?? '',
-      lastUpdateDate: DateTime.now(),
-      autoUpdate: false,
-      autoUpdateDuration: defaultUpdateDuration,
-    );
-  }
-}
-
-/// A profile leaving out one of the global rules its extension would add.
-@freezed
-abstract class DisabledRule with _$DisabledRule {
-  const factory DisabledRule({required int profileId, required int ruleId}) =
-      _DisabledRule;
 }
 
 extension ProfilesExt on List<Profile> {

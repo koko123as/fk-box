@@ -7,7 +7,6 @@ import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/pages/editor.dart';
 import 'package:mew_box/providers/action.dart';
-import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
@@ -45,7 +44,6 @@ class EditProfileView extends ConsumerStatefulWidget {
 class _EditProfileViewState extends ConsumerState<EditProfileView> {
   late final TextEditingController _labelController;
   late final TextEditingController _urlController;
-  late final TextEditingController _ageSecretKeyController;
   late final TextEditingController _autoUpdateDurationController;
   late bool _autoUpdate;
   late bool _trustInbounds;
@@ -60,9 +58,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     super.initState();
     _labelController = TextEditingController(text: widget.profile.label);
     _urlController = TextEditingController(text: widget.profile.url);
-    _ageSecretKeyController = TextEditingController(
-      text: widget.profile.ageSecretKey,
-    );
     _autoUpdate = widget.profile.autoUpdate;
     _trustInbounds = widget.profile.trustInbounds;
     _autoUpdateDurationController = TextEditingController(
@@ -172,7 +167,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     final interval = int.tryParse(_autoUpdateDurationController.text);
     var profile = current.copyWith(
       url: _urlController.text,
-      ageSecretKey: _ageSecretKeyController.text.trim(),
       label: _labelController.text,
       autoUpdate: _autoUpdate,
       trustInbounds: _trustInbounds,
@@ -182,9 +176,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     );
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final appLocalizations = context.appLocalizations;
-    final hasUpdate =
-        current.url != profile.url ||
-        current.ageSecretKey != profile.ageSecretKey;
+    final hasUpdate = current.url != profile.url;
     if (_fileData != null) {
       if (profile.type == ProfileType.url && _autoUpdate) {
         final res = await dialogs.showMessage(
@@ -305,7 +297,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   void dispose() {
     _labelController.dispose();
     _urlController.dispose();
-    _ageSecretKeyController.dispose();
     _fileInfoNotifier.dispose();
     _autoUpdateDurationController.dispose();
     super.dispose();
@@ -316,7 +307,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final isUrl = widget.profile.type == ProfileType.url;
-    final clashProfiles = ref.watch(coreFeaturesProvider).clashProfiles;
     final issue = _attempted ? _issue(appLocalizations) : null;
     final sections = [
       generateSection(
@@ -332,8 +322,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               invalid: issue?.field == _ProfileField.url,
               onChanged: _handleChanged,
             ),
-          if (clashProfiles)
-            _AgeSecretKeyField(controller: _ageSecretKeyController),
         ],
       ),
       if (isUrl)
@@ -501,25 +489,6 @@ class _ProfileUrlField extends StatelessWidget {
         enableIMEPersonalizedLearning: false,
         inputFormatters: TextInputLimits.limit(TextInputLimits.url),
         onChanged: onChanged,
-      ),
-    );
-  }
-}
-
-class _AgeSecretKeyField extends StatelessWidget {
-  const _AgeSecretKeyField({required this.controller});
-
-  final TextEditingController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    return FormRow(
-      title: appLocalizations.ageSecretKey,
-      trailing: FormRowSecretTextField(
-        controller: controller,
-        hintText: appLocalizations.optional,
-        textInputAction: TextInputAction.next,
       ),
     );
   }

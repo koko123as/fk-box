@@ -10,7 +10,6 @@ import 'package:code_forge/code_forge.dart'
         UndoRedoController;
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/editor/editor.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
@@ -23,8 +22,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'editor_view.dart';
 
 export 'package:code_forge/code_forge.dart' show CodeForgeDocument;
-export 'package:mew_box/features/editor/editor.dart'
-    show EditorSchema, readRelaxed;
 export 'editor_view.dart' show EditorView, EditorViewState, editorNativeReady;
 
 /// Opens [path] off the UI isolate, or [ifMissing] when nothing is there.
@@ -103,7 +100,6 @@ class EditorPage extends ConsumerStatefulWidget {
   )?
   onPop;
   final bool? readOnly;
-  final EditorSchema schema;
 
   const EditorPage({
     super.key,
@@ -117,7 +113,6 @@ class EditorPage extends ConsumerStatefulWidget {
     this.onPop,
     this.readOnly,
     this.language = Language.yaml,
-    this.schema = EditorSchema.config,
   }) : assert(content == null || load == null);
 
   @override
@@ -457,7 +452,6 @@ class _EditorPageState extends ConsumerState<EditorPage>
                 key: _editorKey,
                 document: _document,
                 language: widget.language,
-                schema: widget.schema,
                 readOnly: readOnly || _saving,
                 undoController: _undoController,
                 onReady: _handleReady,

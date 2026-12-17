@@ -14,15 +14,6 @@ class ResourcesAction extends _$ResourcesAction {
     );
   }
 
-  Future<void> updateRuleProvider(ClashProvider provider) {
-    return _track(
-      provider.updatingKey,
-      () => ref
-          .read(clashProvidersActionProvider.notifier)
-          .refreshProvider(provider),
-    );
-  }
-
   Future<void> _track(String key, Future<Object?> Function() task) async {
     final updatingKeys = ref.read(updatingKeysProvider.notifier);
     final operation = updatingKeys.start(key);
@@ -59,10 +50,9 @@ class ResourcesAction extends _$ResourcesAction {
       }
     }
 
-    final (iconSets, scripts, providers) = await (
+    final (iconSets, scripts) = await (
       database.iconSetsDao.query().get(),
       database.scriptsDao.query().get(),
-      database.clashProvidersDao.query().get(),
     ).wait;
     await Future.wait([
       for (final geoResource in GeoResource.values)
@@ -80,13 +70,6 @@ class ResourcesAction extends _$ResourcesAction {
             iconSet.updatingKey,
             iconSet.name,
             () => updateIconSet(iconSet),
-          ),
-      for (final provider in providers)
-        if (provider.isRemote)
-          update(
-            provider.updatingKey,
-            provider.label,
-            () => updateRuleProvider(provider),
           ),
       for (final script in scripts)
         if (script.url != null)
@@ -155,15 +138,6 @@ class ResourcesAction extends _$ResourcesAction {
         final script = await database.scriptsDao.get(id).getSingleOrNull();
         if (script?.url != null && _isDue(script!.lastUpdateTime)) {
           yield (script.label, () => scripts.updateScript(script));
-        }
-      }
-      for (final provider in await database.clashProvidersDao.query().get()) {
-        if (ref.read(coreStatusProvider) != CoreStatus.connected) {
-          break;
-        }
-        if (provider.isRemote &&
-            _isDue((await provider.fileInfo)?.lastModified)) {
-          yield (provider.label, () => updateRuleProvider(provider));
         }
       }
     }

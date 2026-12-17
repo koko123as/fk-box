@@ -32,27 +32,17 @@ abstract final class BackupEntries {
 
   static String script(Object id) => 'scripts/$id.js';
 
-  static String provider(ClashProvider provider) =>
-      '$providersDirectoryName/$rulesProviderDirectoryName/${provider.fileName}';
-
-  /// A remote provider's cache belongs to the Core and downloads again.
   static List<String> of({
     required Iterable<int> profileIds,
     required Iterable<int> scriptIds,
-    required Iterable<ClashProvider> providers,
   }) {
-    return [
-      ...profileIds.map(profile),
-      ...scriptIds.map(script),
-      ...providers.where((item) => !item.isRemote).map(provider),
-    ];
+    return [...profileIds.map(profile), ...scriptIds.map(script)];
   }
 
   static List<String> ofData(DatabaseSnapshot data) {
     return of(
       profileIds: data.profiles.map((item) => item.id),
       scriptIds: data.scripts.map((item) => item.id),
-      providers: data.clashProviders,
     );
   }
 

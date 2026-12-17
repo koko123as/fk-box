@@ -1,5 +1,4 @@
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/form/rule_preset.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
@@ -23,7 +22,6 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
-        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         navigationItemsStateProvider.overrideWithValue(
           NavigationItemsState(value: Navigation().getItems(openLogs: true)),
         ),
@@ -429,11 +427,9 @@ void main() {
 
   testWidgets('long settings sections vary their glyph tones', (tester) async {
     await show(tester, const AdvancedConfigView());
-    expectVariedGlyphSections([4, 4]);
+    expectVariedGlyphSections(const []);
     await show(tester, const HotKeyView());
     expectVariedGlyphSections([3, 4, 3]);
-    await show(tester, RulePresetSheet(onAdd: (_) {}));
-    expectVariedGlyphSections([7]);
   });
 }
 

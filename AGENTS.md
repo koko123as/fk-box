@@ -13,7 +13,7 @@ Read these files before making changes:
 
 Read these only when the task touches their area:
 
-- [.agents/architecture.md](.agents/architecture.md): core integration, providers, database, managers, build system, and
+- [.agents/architecture.md](.agents/architecture.md): sing-box core integration, providers, database, managers, build system, and
   local plugins.
 - [.agents/setting-changes.md](.agents/setting-changes.md): whether a changed setting is patched live, re-applies the
   profile, or asks for an Android VPN restart.
@@ -41,7 +41,7 @@ Read these only when the task touches their area:
   by name. See Running the App Locally in [rules.md](.agents/rules.md).
 - Use `flutter test`, not `dart test`. Run code generation after changing models, providers, or the database schema,
   and never edit generated files.
-- Desktop Core process convergence belongs to `lib/core/desktop/` and Android service intent arbitration to
+- The sing-box lifecycle belongs to `SingBoxBackend` in `lib/core/singbox/` and Android service intent arbitration to
   `ServiceState`; UI and providers request transitions, never own them. Keep start/stop/restart latest-intent-safe.
   See Lifecycle Rules in [rules.md](.agents/rules.md).
 - Commits follow Conventional Commits, carry no `Co-authored-by` trailer for a coding agent, and land follow-ups as
@@ -56,9 +56,9 @@ Read these only when the task touches their area:
   types.
 - Before reporting done, run `flutter pub get`, `flutter analyze --no-fatal-infos`, and the tests the change reaches;
   the full suite only after a shared-base change or in a branch's last review round. See the
-  [test-scope](.agents/skills/test-scope/SKILL.md) skill. Say which check was skipped when a toolchain the build hook
-  needs (`cargo`, or the Go release and C compiler the Tailscale
-  library needs; see Build Dependencies in [project.md](.agents/project.md)) is missing.
+  [test-scope](.agents/skills/test-scope/SKILL.md) skill. Say which check was skipped when what the build hooks
+  need (`cargo` for `rust_api`, or a sing-box release staged with `make singbox-fetch`; see Build Dependencies in
+  [project.md](.agents/project.md)) is missing.
 
 ## Repo Skills
 
