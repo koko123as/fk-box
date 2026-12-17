@@ -15,8 +15,6 @@ class Profiles extends Table {
 
   TextColumn get url => text()();
 
-  TextColumn get ageSecretKey => text().nullable()();
-
   DateTimeColumn get lastUpdateDate => dateTime().nullable()();
 
   /// Older builds pick a script or added rules by it; this build runs both.
@@ -169,7 +167,6 @@ extension RawProfilExt on RawProfile {
       label: label,
       currentGroupName: currentGroupName,
       url: url,
-      ageSecretKey: ageSecretKey ?? '',
       lastUpdateDate: lastUpdateDate,
       autoUpdateDuration: Duration(milliseconds: autoUpdateDurationMillis),
       subscriptionInfo: subscriptionInfo,
@@ -193,7 +190,6 @@ extension ProfilesCompanionExt on Profile {
       label: label,
       currentGroupName: Value(currentGroupName),
       url: url,
-      ageSecretKey: Value(ageSecretKey.isEmpty ? null : ageSecretKey),
       lastUpdateDate: Value(lastUpdateDate),
       autoUpdateDurationMillis: autoUpdateDuration.inMilliseconds,
       subscriptionInfo: Value(subscriptionInfo),

@@ -57,8 +57,8 @@ class AboutView extends ConsumerWidget {
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.cpu),
           title: appLocalizations.core,
-          url: 'https://github.com/concord-net/concord',
-          label: 'github.com/concord-net/concord',
+          url: 'https://github.com/SagerNet/sing-box',
+          label: 'github.com/SagerNet/sing-box',
         ),
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.layers),

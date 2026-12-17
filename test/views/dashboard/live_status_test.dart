@@ -932,7 +932,7 @@ void main() {
   testWidgets('leaves updating resources out', (tester) async {
     container.read(updatingKeysProvider.notifier)
       ..start(_profile.updatingKey)
-      ..start(GeoResource.GEOSITE.updatingKey);
+      ..start('icon_set_1');
     await pumpButton(tester);
 
     expect(find.byTooltip('Live status'), findsNothing);

@@ -6,7 +6,6 @@ import 'package:mew_box/enum/enum.dart';
 
 import 'dart:math';
 
-import 'constant.dart';
 import 'input_limits.dart';
 import 'print.dart';
 
@@ -22,14 +21,6 @@ extension StringExtension on String {
             uri.host.isNotEmpty
         ? uri
         : null;
-  }
-
-  bool get isShareLink {
-    final index = indexOf('://');
-    return index > 0 &&
-        length > index + 3 &&
-        !contains('\n') &&
-        shareLinkSchemes.contains(substring(0, index).toLowerCase());
   }
 
   dynamic get splitByMultipleSeparators {

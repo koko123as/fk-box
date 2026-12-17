@@ -44,29 +44,6 @@ void main() {
     });
   });
 
-  group('StringExtension.isShareLink', () {
-    test('a link whose scheme mihomo converts', () {
-      expect('vmess://eyJhZGQiOiIxLjIuMy40In0='.isShareLink, isTrue);
-      expect('Hy2://pass@example.com:443#HK'.isShareLink, isTrue);
-    });
-
-    test('a subscription url', () {
-      expect('https://example.com/sub'.isShareLink, isFalse);
-    });
-
-    test('a scheme with nothing after it', () {
-      expect('ss://'.isShareLink, isFalse);
-    });
-
-    test('several links', () {
-      expect('ss://a@b:1\nss://c@d:2'.isShareLink, isFalse);
-    });
-
-    test('an unknown scheme', () {
-      expect('wireguard://key@example.com:51820'.isShareLink, isFalse);
-    });
-  });
-
   group('StringExtension.splitByMultipleSeparators', () {
     test('splits on comma', () {
       final result = 'a,b,c'.splitByMultipleSeparators;

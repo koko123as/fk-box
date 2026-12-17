@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -14,7 +15,6 @@ import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart';
-import 'package:yaml/yaml.dart';
 
 const _statSpacing = 8.0;
 
@@ -29,26 +29,9 @@ void showProfilesSheet(BuildContext context) {
   );
 }
 
-typedef ProfileStats = ({int groups, int proxies, int rules, int providers});
-
-ProfileStats profileStatsOf(
-  ConfigCounts counts,
-  List<ExternalProvider> providers,
-) {
-  final providedProxies = providers
-      .where((provider) => provider.type == 'Proxy')
-      .fold(0, (sum, provider) => sum + provider.count);
-  return (
-    groups: counts.groups,
-    proxies: counts.proxies + providedProxies,
-    rules: counts.rules,
-    providers: providers.length,
-  );
-}
-
 ({String md5, ConfigCounts counts})? _countsCache;
 
-// package:yaml holds a document in many times its size.
+// A decoded document takes many times its size.
 const _maxCountedConfigBytes = 8 << 20;
 
 ConfigCounts? _cachedCounts() {
@@ -65,7 +48,7 @@ ConfigCounts? _countConfigFile(String path) {
   if (file.lengthSync() > _maxCountedConfigBytes) {
     return null;
   }
-  final config = loadYaml(file.readAsStringSync());
+  final config = jsonDecode(file.readAsStringSync());
   return configCountsOf(config is Map ? config : const {});
 }
 
@@ -153,7 +136,6 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
     if (profile == null) {
       return const SizedBox.shrink();
     }
-    final providers = ref.watch(providersProvider);
     final isUpdating = ref.watch(isUpdatingProvider(profile.updatingKey));
     final scriptLabel = ref.watch(
       scriptsProvider.select(
@@ -192,10 +174,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                 SliverList.list(
                   children: [
                     _StatsGrid(
-                      stats: switch (configCounts) {
-                        final counts? => profileStatsOf(counts, providers),
-                        null => null,
-                      },
+                      stats: configCounts,
                       failed: configCountsFailed,
                     ),
                     if (subscriptionInfo != null && subscriptionInfo.total > 0)
@@ -238,7 +217,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
 class _StatsGrid extends StatelessWidget {
   const _StatsGrid({required this.stats, required this.failed});
 
-  final ProfileStats? stats;
+  final ConfigCounts? stats;
   final bool failed;
 
   @override
@@ -249,7 +228,7 @@ class _StatsGrid extends StatelessWidget {
       (appLocalizations.proxyGroup, stats?.groups),
       (appLocalizations.proxies, stats?.proxies),
       (appLocalizations.rules, stats?.rules),
-      (appLocalizations.providers, stats?.providers),
+      (appLocalizations.ruleSets, stats?.ruleSets),
     ];
     Widget rowOf(Iterable<(String, int?)> pair) {
       return Row(

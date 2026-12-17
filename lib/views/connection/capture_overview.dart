@@ -43,7 +43,6 @@ class _Overview extends ConsumerStatefulWidget {
 class _OverviewState extends ConsumerState<_Overview>
     with RouteMotionHoldMixin {
   RecentConnections? _recent;
-  CaptureQuality? _dns;
 
   void _refresh() {
     throttler.call(this, () {
@@ -63,14 +62,9 @@ class _OverviewState extends ConsumerState<_Overview>
       _recent = null;
       _refresh();
     });
-    ref.listen(dnsQueriesProvider, (_, _) {
-      _dns = null;
-      _refresh();
-    });
     ref.listen(requestCountProvider, (_, _) => _refresh());
     final log = ref.read(requestsProvider);
     final recent = _recent ??= RecentConnections(log);
-    final dns = _dns ??= dnsQuality(ref.read(dnsQueriesProvider));
     final count = ref.read(requestCountProvider);
     final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
     final scale = DashboardDensityScope.scaleOf(context);
@@ -78,7 +72,7 @@ class _OverviewState extends ConsumerState<_Overview>
     final active = log.activeCount;
     final failures = log.failedCount;
     return MemoBuilder(
-      inputs: [recent, dns, count, available, connected, widget.filter, scale],
+      inputs: [recent, count, available, widget.filter, scale],
       builder: (context) {
         final summaryHeight = 32 + 126 * scale;
         final qualityHeight = 32 + 166 * scale;
@@ -95,11 +89,9 @@ class _OverviewState extends ConsumerState<_Overview>
                   height: summaryHeight,
                   child: _Summary(
                     available: available,
-                    connected: connected,
                     count: count,
                     active: active,
                     failures: failures,
-                    dns: dns,
                   ),
                 ),
                 SizedBox(
@@ -109,7 +101,7 @@ class _OverviewState extends ConsumerState<_Overview>
                     spacing: gap,
                     children: [
                       const Expanded(child: _Throughput()),
-                      Expanded(child: _Routing(recent, dns, available)),
+                      Expanded(child: _Routing(recent, available)),
                     ],
                   ),
                 ),
@@ -127,13 +119,10 @@ class _Summary extends StatelessWidget {
     required this.active,
     required this.failures,
     required this.available,
-    required this.connected,
     required this.count,
-    required this.dns,
   });
   final int active, failures, count;
-  final bool available, connected;
-  final CaptureQuality dns;
+  final bool available;
   @override
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
@@ -157,11 +146,6 @@ class _Summary extends StatelessWidget {
                   l.trafficTotal(available ? dashboardCount(count) : '—'),
                 ),
                 _Metric(
-                  l.dnsQueries,
-                  connected || dns.count > 0 ? dashboardCount(dns.count) : '—',
-                  '${l.cache} ${_percent(dns.fraction)}',
-                ),
-                _Metric(
                   l.captureFailures,
                   available ? dashboardCount(failures) : '—',
                   l.captureRetained,
@@ -176,31 +160,21 @@ class _Summary extends StatelessWidget {
   }
 }
 
-String _percent(double? fraction) =>
-    fraction == null ? '—' : '${(fraction * 100).toStringAsFixed(1)}%';
-
 class _Metric extends StatelessWidget {
-  const _Metric(
-    this.label,
-    this.value,
-    this.detail, {
-    this.error = false,
-    this.small = false,
-  });
+  const _Metric(this.label, this.value, this.detail, {this.error = false});
 
   final String label;
   final String value;
   final String detail;
   final bool error;
-  final bool small;
 
   @override
   Widget build(BuildContext context) {
     final style = DashboardText.label(context);
     return Expanded(
       child: DashboardBlock(
-        radius: small ? AppCorner.md : DashboardCorner.block,
-        padding: EdgeInsets.symmetric(horizontal: small ? 10 : 12),
+        radius: DashboardCorner.block,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +188,7 @@ class _Metric extends StatelessWidget {
                   value,
                   style: DashboardText.figure(
                     context,
-                    small ? AppTextStyle.title3 : AppTextStyle.title1,
+                    AppTextStyle.title1,
                     color: error ? context.colorScheme.error : null,
                   ),
                 ),
@@ -352,11 +326,10 @@ class _Throughput extends ConsumerWidget {
 }
 
 class _Routing extends StatelessWidget {
-  const _Routing(this.recent, this.dns, this.available);
+  const _Routing(this.recent, this.available);
   final bool available;
 
   final RecentConnections recent;
-  final CaptureQuality dns;
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +341,6 @@ class _Routing extends StatelessWidget {
       (l.direct, recent.direct, colors.series2),
       (l.captureBlocked, recent.blocked, colors.thumb),
     ];
-    String mean(int? ms) => ms == null ? '—' : captureMillisText(ms);
     return DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -428,20 +400,6 @@ class _Routing extends StatelessWidget {
                       ),
                     ],
                   ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                _Metric(
-                  l.captureDnsMean,
-                  mean(dns.meanMs),
-                  '${l.captureHitRate} ${_percent(dns.fraction)}',
-                  small: true,
-                ),
               ],
             ),
           ),

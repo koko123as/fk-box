@@ -29,7 +29,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' show basename, join;
+import 'package:path/path.dart' show join;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'actions/common.dart';
@@ -50,7 +50,6 @@ part 'actions/proxies.dart';
 part 'actions/profiles.dart';
 part 'actions/scripts.dart';
 part 'actions/icon_sets.dart';
-part 'actions/geo_resource.dart';
 part 'actions/resources.dart';
 part 'actions/update.dart';
 part 'actions/updating.dart';

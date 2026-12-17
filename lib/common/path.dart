@@ -164,42 +164,6 @@ class AppPath {
     return join(scriptsDir, '$fileName.js');
   }
 
-  Future<String> get providerCacheRootPath async {
-    final directory = await homeDirPath;
-    return join(directory, providersDirectoryName);
-  }
-
-  Future<String> get ruleProviderCacheDirPath async {
-    return join(await providerCacheRootPath, rulesProviderDirectoryName);
-  }
-
-  Future<String> getProviderCachePath(String fileName) async {
-    return join(await ruleProviderCacheDirPath, fileName);
-  }
-
-  Future<String> getProvidersRootPath() async {
-    final directory = await profilesPath;
-    return join(directory, providersDirectoryName);
-  }
-
-  Future<String> getProviderDirPath(int profileId, String type) async {
-    final directory = await getProvidersRootPath();
-    return join(directory, profileId.toString(), type);
-  }
-
-  Future<void> ensureProviderDirs(int profileId) async {
-    for (final type in const [
-      proxiesProviderDirectoryName,
-      rulesProviderDirectoryName,
-    ]) {
-      final directory = Directory(await getProviderDirPath(profileId, type));
-      if (await directory.exists()) {
-        continue;
-      }
-      await directory.create(recursive: true);
-    }
-  }
-
   Future<String> get tempPath async {
     final directory = await _tempDir.value;
     return directory.path;

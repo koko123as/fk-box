@@ -4,7 +4,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yaml/yaml.dart';
 
 void main() {
   test('encoding helpers round-trip structured data', () async {
@@ -16,27 +15,72 @@ void main() {
 
     expect(decoded['name'], 'MewBox');
     expect(decoded['values'], [1, true, null]);
-    expect(await encodeYamlTask({'enabled': true}), contains('enabled: true'));
   });
 
-  test('a proxy name holding control characters stays readable YAML', () {
-    const name = 'HK \x1b[31m\x00\x7f\r ';
-    final encoded = yaml.encode({
-      'proxies': [
-        {'name': name},
-      ],
-      'proxy-groups': [
-        {
-          'name': 'G',
-          'proxies': [name],
+  group('configCountsOf', () {
+    test('counts the groups, proxies, rules and rule sets of sing-box', () {
+      final counts = configCountsOf({
+        'outbounds': [
+          {'type': 'selector', 'tag': 'Proxy'},
+          {'type': 'urltest', 'tag': 'auto'},
+          {'type': 'vless', 'tag': 'hk'},
+          {'type': 'hysteria2', 'tag': 'jp'},
+          {'type': 'direct', 'tag': 'direct'},
+          {'type': 'block', 'tag': 'block'},
+          {'type': 'dns', 'tag': 'dns-out'},
+        ],
+        'endpoints': [
+          {'type': 'wireguard', 'tag': 'wg'},
+          {'type': 'tailscale', 'tag': 'ts'},
+        ],
+        'route': {
+          'rules': [
+            {'clash_mode': 'Direct', 'outbound': 'direct'},
+            {'rule_set': 'geosite-cn', 'outbound': 'direct'},
+            {'ip_is_private': true, 'outbound': 'direct'},
+          ],
+          'rule_set': [
+            {'type': 'remote', 'tag': 'geosite-cn'},
+          ],
         },
-      ],
+      });
+
+      expect(counts, (groups: 2, proxies: 4, rules: 3, ruleSets: 1));
     });
 
-    expect(encoded, isNot(contains('\x1b')));
-    final config = loadYaml(encoded) as YamlMap;
-    expect(config['proxies'].first['name'], name);
-    expect(config['proxy-groups'].first['proxies'], [name]);
+    test('an empty or malformed config counts nothing', () {
+      const none = (groups: 0, proxies: 0, rules: 0, ruleSets: 0);
+      expect(configCountsOf(const {}), none);
+      expect(
+        configCountsOf({
+          'outbounds': {'type': 'vless'},
+          'endpoints': 'wg',
+          'route': ['rules'],
+        }),
+        none,
+      );
+      expect(
+        configCountsOf({
+          'outbounds': [
+            'vless',
+            {'tag': 'untyped'},
+          ],
+          'route': {'rules': 'all', 'rule_set': null},
+        }),
+        none,
+      );
+    });
+
+    test('ignores the keys of a Clash config', () {
+      expect(
+        configCountsOf({
+          'proxies': [{}],
+          'proxy-groups': [{}, {}],
+          'rules': ['MATCH,DIRECT'],
+        }),
+        (groups: 0, proxies: 0, rules: 0, ruleSets: 0),
+      );
+    });
   });
 
   test('log and list tasks produce stable mapped output', () async {

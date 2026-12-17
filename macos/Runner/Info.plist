@@ -29,8 +29,6 @@
 			<string></string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>clash</string>
-				<string>clashmeta</string>
 				<string>mewbox</string>
 			</array>
 		</dict>

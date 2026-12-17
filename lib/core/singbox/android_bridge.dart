@@ -7,7 +7,6 @@ final class SingBoxStatus {
   /// False in a build without the libbox module.
   final bool available;
 
-  /// The next VPN run uses sing-box instead of Concord.
   final bool selected;
   final bool running;
 

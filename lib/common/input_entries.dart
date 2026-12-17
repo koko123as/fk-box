@@ -152,7 +152,7 @@ ParsedInput<String> parseUrlInput(
   final lines = text.split(_lineSeparator);
   for (var index = 0; index < lines.length; index++) {
     final line = _stripLineMarkup(lines[index]);
-    for (final raw in line.isShareLink ? [line] : line.split(_whitespaces)) {
+    for (final raw in line.split(_whitespaces)) {
       final url = _unquote(raw);
       if (url.isEmpty) {
         continue;

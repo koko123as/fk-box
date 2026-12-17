@@ -36,7 +36,7 @@ void main() {
       final bytes = Uint8List.fromList(utf8.encode('bad: ['));
 
       await expectLater(
-        profile.saveFile(bytes, validate: (_, _) async => 'invalid config'),
+        profile.saveFile(bytes, validate: (_) async => 'invalid config'),
         throwsA(
           isA<MessageException>().having(
             (e) => e.message,
@@ -71,7 +71,7 @@ void main() {
 
         await profile.saveFile(
           Uint8List.fromList(utf8.encode('proxies: []')),
-          validate: (path, _) async {
+          validate: (path) async {
             handed = path;
             expect(File(path).readAsStringSync(), 'proxies: []');
             return null;
@@ -89,7 +89,7 @@ void main() {
         await expectLater(
           profile.saveFile(
             Uint8List.fromList(utf8.encode('bad: [')),
-            validate: (path, _) async {
+            validate: (path) async {
               handed = path;
               return 'invalid config';
             },
@@ -107,30 +107,12 @@ void main() {
 
       final saved = await profile.saveFile(
         bytes,
-        validate: (_, _) async => null,
+        validate: (_) async => null,
       );
 
       expect(saved.lastUpdateDate, isNotNull);
       final savedFile = await profile.file;
       expect(await savedFile.readAsString(), 'proxies: []');
-    });
-
-    test('validates with the profile age key', () async {
-      final profile = Profile.normal(
-        label: 'p',
-      ).copyWith(ageSecretKey: 'AGE-SECRET-KEY-1A');
-      final bytes = Uint8List.fromList(utf8.encode('proxies: []'));
-      String? ageSecretKey;
-
-      await profile.saveFile(
-        bytes,
-        validate: (_, key) async {
-          ageSecretKey = key;
-          return null;
-        },
-      );
-
-      expect(ageSecretKey, 'AGE-SECRET-KEY-1A');
     });
   });
 
@@ -185,7 +167,7 @@ void main() {
         url: 'http://127.0.0.1:${server.port}/sub',
       );
 
-      final updated = await profile.update(validate: (_, _) async => null);
+      final updated = await profile.update(validate: (_) async => null);
 
       expect(updated.label, 'first.yaml');
       expect(
@@ -206,7 +188,7 @@ void main() {
           url: 'http://127.0.0.1:${server.port}/sub',
         );
 
-        final updated = await profile.update(validate: (_, _) async => null);
+        final updated = await profile.update(validate: (_) async => null);
 
         expect(updated.label, label.isEmpty ? '127.0.0.1' : label);
         expect(await (await updated.file).readAsString(), 'proxies: []');

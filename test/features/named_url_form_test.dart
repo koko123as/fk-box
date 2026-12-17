@@ -88,7 +88,6 @@ void main() {
     final single = result as NamedUrl;
     expect(single.label, 'Home');
     expect(single.url, 'https://example.com/sub');
-    expect(single.ageSecretKey, isEmpty);
   });
 
   testWidgets('a batch previews, refuses invalid lines and returns every url', (

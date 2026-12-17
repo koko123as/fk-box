@@ -93,19 +93,6 @@ void main() {
       expect(parsed.isValid, isTrue);
     });
 
-    test('keeps a share link line whole', () {
-      final parsed = parseUrlInput(
-        'trojan://pass@example.com:443#Hong Kong 01\nhttps://a.com https://b.com',
-        isValid: (_) => true,
-      );
-
-      expect(parsed.entries, [
-        'trojan://pass@example.com:443#Hong Kong 01',
-        'https://a.com',
-        'https://b.com',
-      ]);
-    });
-
     test('merges duplicates and skips existing urls', () {
       final parsed = parseUrlInput(
         'https://a.com\nhttps://b.com\nhttps://a.com\nhttps://c.com',

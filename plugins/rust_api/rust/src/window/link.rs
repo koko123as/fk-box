@@ -85,14 +85,14 @@ mod tests {
     fn only_url_arguments_are_links() {
         let arguments = [
             "--clear-stale-proxy",
-            "clash://install-config?url=x",
+            "mewbox://install-config?url=x",
             "a.yaml",
         ]
         .map(OsString::from)
         .into_iter();
         assert_eq!(
             launch_links(arguments),
-            vec!["clash://install-config?url=x".to_owned()]
+            vec!["mewbox://install-config?url=x".to_owned()]
         );
     }
 }

@@ -6,13 +6,11 @@ import 'package:flutter/widgets.dart';
 
 enum DashboardFeed {
   connections,
-  requests,
-  dns;
+  requests;
 
   String get label => switch (this) {
     connections => currentAppLocalizations.liveConnections,
     requests => currentAppLocalizations.recentRequests,
-    dns => PageLabel.dns.label,
   };
 }
 
@@ -25,7 +23,6 @@ void openDashboardFeed(BuildContext context, DashboardFeed feed) {
         entry: switch (feed) {
           DashboardFeed.connections => RequestsEntry.activeConnections,
           DashboardFeed.requests => RequestsEntry.recentConnections,
-          DashboardFeed.dns => RequestsEntry.dns,
         },
       ),
     ),

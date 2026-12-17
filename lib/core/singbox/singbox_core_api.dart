@@ -82,7 +82,7 @@ final class _ProxiesListing extends ProxiesReset {
 /// [CoreApi] over sing-box's Clash API. It reaches sing-box once [attach]
 /// hands it the controller and secret the config pipeline injected; until
 /// then, and after [detach], a call fails as a Core out of reach and a feed
-/// stays idle. What only a running Concord offers fails with `unsupported`.
+/// stays idle. What sing-box does not offer fails with `unsupported`.
 final class SingBoxCoreApi implements CoreApi {
   final SingBoxClashApiFactory _clashApiFactory;
 
@@ -302,24 +302,6 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<IssueInfo>> validateConfig(String profilePath) async =>
       _host('校验配置').validateProfile(profilePath);
 
-  @override
-  Future<TextOutput> decryptConfig(
-    String profilePath,
-    String key, {
-    String? outputFile,
-  }) async => throw _unsupported('加密配置');
-
-  @override
-  Future<ProfileOutbounds> profileOutbounds(String profilePath) async =>
-      throw _unsupported('读取 Clash 配置的节点');
-
-  @override
-  Future<TextOutput> buildProfile(
-    String profilePath,
-    JsonMap overlay, {
-    String? outputFile,
-  }) async => throw _unsupported('生成 Clash 配置');
-
   /// sing-box keeps nothing per profile beyond its cache file.
   @override
   Future<void> clearEffect(int profileId) async {}
@@ -447,53 +429,6 @@ final class SingBoxCoreApi implements CoreApi {
       _proxiesChanged.add(null);
     }
   }
-
-  @override
-  Future<Map<int, String>> validateProxies(List<JsonMap> proxies) async =>
-      throw _unsupported('校验 Clash 节点');
-
-  @override
-  Future<Map<int, String>> validateFilters(List<String> filters) async =>
-      throw _unsupported('校验节点过滤器');
-
-  @override
-  Future<List<JsonMap>> convertSubscription(String profilePath) async =>
-      throw _unsupported('转换订阅');
-
-  @override
-  Future<List<String>> encodeLinks(List<JsonMap> proxies) async =>
-      throw _unsupported('生成分享链接');
-
-  @override
-  Future<List<List<JsonMap>>> decodeLinks(List<String> lines) async =>
-      throw _unsupported('解析分享链接');
-
-  /// sing-box's Clash API lists no providers.
-  @override
-  Future<List<ProviderInfo>> providers() async => const [];
-
-  @override
-  Future<ProviderInfo?> provider(String name) async => null;
-
-  @override
-  Future<void> updateProvider(String name) async => throw _unsupported('更新订阅源');
-
-  @override
-  Future<void> sideLoadProvider(String name, String data) async =>
-      throw _unsupported('导入订阅源');
-
-  @override
-  Future<TextOutput> dumpRuleSet(
-    String profilePath, {
-    String? outputFile,
-  }) async => throw _unsupported('导出规则集');
-
-  @override
-  Future<Object?> ruleList() async => throw _unsupported('Clash 规则列表');
-
-  @override
-  Future<void> updateGeo(String kind) async =>
-      throw _unsupported('更新 GeoIP 数据');
 
   /// One sample a second, as sing-box sends them, while it runs; totals count
   /// from the last [resetTraffic]. [intervalMs] and [onlyProxy] are not
@@ -643,9 +578,6 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   Future<String> version() => _clash.version();
-
-  @override
-  Stream<({List<DnsEntry> entries, int dropped})> watchDns() => _silent();
 
   @override
   Stream<RouteStampDto> watchRoute() => _silent();

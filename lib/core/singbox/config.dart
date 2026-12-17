@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/task.dart';
 
 const singBoxTunTag = 'tun-in';
 
@@ -154,39 +155,8 @@ SingBoxConfig buildSingBoxConfig({
   );
 }
 
-typedef SingBoxCounts = ({int groups, int proxies, int rules});
-
 /// A profile as a run takes it.
-typedef SingBoxProfile = ({String json, SingBoxCounts counts});
-
-const _groupTypes = {'selector', 'urltest'};
-
-const _plainTypes = {'direct', 'block', 'dns'};
-
-/// What a profile holds as the profile list counts it: groups are selector
-/// and urltest outbounds, proxies the rest but direct, block and dns.
-SingBoxCounts singBoxCountsOf(Map<String, Object?> config) {
-  var groups = 0;
-  var proxies = 0;
-  final outbounds = config['outbounds'];
-  if (outbounds is List) {
-    for (final outbound in outbounds) {
-      final type = outbound is Map ? outbound['type'] : null;
-      if (_groupTypes.contains(type)) {
-        groups++;
-      } else if (type is String && !_plainTypes.contains(type)) {
-        proxies++;
-      }
-    }
-  }
-  final route = config['route'];
-  final rules = route is Map ? route['rules'] : null;
-  return (
-    groups: groups,
-    proxies: proxies,
-    rules: rules is List ? rules.length : 0,
-  );
-}
+typedef SingBoxProfile = ({String json, ConfigCounts counts});
 
 /// The profile with its override merged on, as a run takes it, and what it
 /// holds.
@@ -200,7 +170,7 @@ SingBoxProfile mergeSingBoxProfile({
   }
   return (
     json: const JsonEncoder.withIndent('  ').convert(config),
-    counts: singBoxCountsOf(config),
+    counts: configCountsOf(config),
   );
 }
 

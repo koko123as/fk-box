@@ -251,12 +251,8 @@ class _ConfigStatsState extends ConsumerState<_ConfigStats>
   @override
   Widget build(BuildContext context) {
     watchConfigCounts();
-    final providers = ref.watch(providersProvider);
     final appLocalizations = context.appLocalizations;
-    final stats = switch (configCounts) {
-      final counts? => profileStatsOf(counts, providers),
-      null => null,
-    };
+    final stats = configCounts;
     final figure = DashboardText.figure(
       context,
       widget.figure,

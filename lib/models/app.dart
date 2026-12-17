@@ -47,7 +47,6 @@ abstract class AppState with _$AppState {
     @Default([]) List<Group> groups,
     required Brightness brightness,
     int? runTime,
-    @Default([]) List<ExternalProvider> providers,
     String? localIp,
     required ConnectionLog requests,
     required int version,

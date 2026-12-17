@@ -115,10 +115,6 @@ enum RecordFacetKind {
   app,
   proxy,
   level,
-  type,
-  initiator,
-  cache,
-  rcode,
 }
 
 extension RecordToneExt on RecordTone {
@@ -240,13 +236,11 @@ enum FunctionTag {
   autoLaunch,
   logs,
   requests,
-  dnsQueries,
   saveSharedFile,
   suspend,
   coreErrorNotifier,
   reloadPackages,
   networkChange,
-  configWarnings,
 }
 
 enum DashboardWidget {
@@ -273,15 +267,13 @@ enum StatusCardStyle { classic, bloom }
 
 enum UsagePeriod { day, week, month }
 
-enum RequestsSegment { connections, dns }
+enum RequestsSegment { connections }
 
 /// A dashboard card's list, which the requests page can be opened on.
-enum RequestsEntry { activeConnections, recentConnections, dns }
+enum RequestsEntry { activeConnections, recentConnections }
 
 /// Each largest first: the newest, the most traffic, the fastest.
 enum ConnectionOrder { time, total, speed }
-
-enum DnsQueryInitiator { app, rule, direct, proxy, other }
 
 enum ConnectionEndReason {
   local,
@@ -315,36 +307,6 @@ enum IpQualitySource {
 
 enum IpQualitySourceStatus { noType, timeout, rateLimited, failed, ipMismatch }
 
-enum GeoResource {
-  @JsonValue('mmdb')
-  MMDB,
-  @JsonValue('asn')
-  ASN,
-  @JsonValue('geosite')
-  GEOSITE;
-
-  static GeoResource fromJson(String value) {
-    return switch (value) {
-      'mmdb' => GeoResource.MMDB,
-      'asn' => GeoResource.ASN,
-      'geo-site' || 'geosite' => GeoResource.GEOSITE,
-      _ => throw ArgumentError.value(value, 'value', 'Invalid geo resource'),
-    };
-  }
-}
-
-extension GeoResourceExt on GeoResource {
-  String get configKey {
-    return switch (this) {
-      GeoResource.MMDB => 'mmdb',
-      GeoResource.ASN => 'asn',
-      GeoResource.GEOSITE => 'geosite',
-    };
-  }
-
-  String get updatingKey => 'geo_resource_$name';
-}
-
 enum PageLabel {
   dashboard,
   proxies,
@@ -353,7 +315,6 @@ enum PageLabel {
   logs,
   requests,
   resources,
-  dns,
   usage,
 }
 

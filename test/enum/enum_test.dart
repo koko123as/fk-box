@@ -96,23 +96,6 @@ void main() {
     });
   });
 
-  group('GeoResource', () {
-    test('reads each config key, the legacy geo-site included', () {
-      expect(GeoResource.fromJson('mmdb'), GeoResource.MMDB);
-      expect(GeoResource.fromJson('asn'), GeoResource.ASN);
-      expect(GeoResource.fromJson('geosite'), GeoResource.GEOSITE);
-      expect(GeoResource.fromJson('geo-site'), GeoResource.GEOSITE);
-      expect(() => GeoResource.fromJson('geoip'), throwsArgumentError);
-    });
-
-    test('writes back the key it reads', () {
-      for (final resource in GeoResource.values) {
-        expect(GeoResource.fromJson(resource.configKey), resource);
-        expect(resource.updatingKey, 'geo_resource_${resource.name}');
-      }
-    });
-  });
-
   group('ServiceStartFailure', () {
     test('reads only the codes it sends', () {
       for (final failure in ServiceStartFailure.values) {

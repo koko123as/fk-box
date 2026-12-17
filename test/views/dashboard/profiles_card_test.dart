@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -26,15 +27,6 @@ import '../../helpers/test_profiles.dart';
 import '../../helpers/host_scaffold.dart';
 
 const _gib = 1024 * 1024 * 1024;
-
-ExternalProvider _provider(String name, String type, int count) =>
-    ExternalProvider(
-      name: name,
-      type: type,
-      count: count,
-      vehicleType: 'HTTP',
-      updateAt: DateTime(2026),
-    );
 
 Profile _profile(
   int id, {
@@ -228,15 +220,28 @@ void main() {
     final file = await tester.runAsync(() async {
       final file = File(await appPath.configFilePath);
       await file.writeAsString(
-        'proxies:\n'
-        '  - {name: a, type: ss}\n'
-        '  - {name: b, type: ss}\n'
-        'proxy-groups:\n'
-        '  - {name: g, type: select, proxies: [a]}\n'
-        'rules:\n'
-        '  - MATCH,DIRECT\n'
-        '  - DOMAIN,a.com,DIRECT\n'
-        '  - GEOIP,CN,DIRECT\n',
+        jsonEncode({
+          'outbounds': [
+            {'type': 'selector', 'tag': 'g', 'outbounds': ['a']},
+            for (final tag in ['a', 'b', 'c', 'd', 'e', 'f'])
+              {'type': 'shadowsocks', 'tag': tag},
+            {'type': 'direct', 'tag': 'direct'},
+          ],
+          'endpoints': [
+            {'type': 'wireguard', 'tag': 'wg'},
+          ],
+          'route': {
+            'rules': [
+              {'clash_mode': 'Direct', 'outbound': 'direct'},
+              {'domain': ['a.com'], 'outbound': 'direct'},
+              {'rule_set': 'geoip-cn', 'outbound': 'direct'},
+            ],
+            'rule_set': [
+              {'type': 'local', 'tag': 'geoip-cn', 'path': 'cn.srs'},
+              {'type': 'local', 'tag': 'ads', 'path': 'ads.srs'},
+            ],
+          },
+        }),
       );
       return file;
     });
@@ -391,7 +396,7 @@ void main() {
         'spreads profile counts in $language at $width and ${scale}x',
         (tester) async {
           setUpProfiles([_profile(1)]);
-          applyCounts((groups: 4, proxies: 98765, rules: 1234567));
+          applyCounts((groups: 4, proxies: 98765, rules: 1234567, ruleSets: 0));
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           await pumpCard(
@@ -454,7 +459,7 @@ void main() {
       for (var i = 0; i < 3; i++) find.text('—').at(i),
     ]);
 
-    applyCounts((groups: 4, proxies: 2048, rules: 9));
+    applyCounts((groups: 4, proxies: 2048, rules: 9, ruleSets: 0));
     container.read(groupsProvider.notifier).value = [
       const Group(type: GroupType.Selector, name: 'G1'),
     ];
@@ -485,11 +490,6 @@ void main() {
     await writeAppliedConfig(tester);
     setUpProfiles(
       [_profile(1)],
-      overrides: [
-        providersProvider.overrideWithBuild(
-          (_, _) => [_provider('nodes', 'Proxy', 5)],
-        ),
-      ],
     );
     await pumpDesktopCard(tester);
     await settleCounts(tester, until: find.text('3'));
@@ -597,11 +597,6 @@ void main() {
     await writeAppliedConfig(tester);
     setUpProfiles(
       [_profile(1), _profile(2)],
-      overrides: [
-        providersProvider.overrideWithBuild(
-          (_, _) => [_provider('nodes', 'Proxy', 5)],
-        ),
-      ],
     );
     container.read(currentProfileIdProvider.notifier).value = 1;
     await pumpCard(tester);
@@ -660,18 +655,5 @@ void main() {
       tester.getRect(find.text(name)).left,
       greaterThan(tester.getRect(find.text('Extend script')).right),
     );
-  });
-
-  test('counts provider proxies but not provider rules', () {
-    final stats = profileStatsOf(
-      configCountsOf({
-        'proxies': [{}],
-        'proxy-groups': [{}, {}],
-        'rules': ['MATCH,DIRECT'],
-      }),
-      [_provider('nodes', 'Proxy', 4), _provider('ads', 'Rule', 900)],
-    );
-
-    expect(stats, (groups: 2, proxies: 5, rules: 1, providers: 2));
   });
 }

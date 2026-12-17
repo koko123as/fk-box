@@ -174,33 +174,3 @@ abstract class CoreMemoryStats with _$CoreMemoryStats {
       _CoreMemoryStats;
 }
 
-SubscriptionInfo? subscriptionInfoFormCore(Map<String, Object?>? json) {
-  if (json == null) return null;
-  return SubscriptionInfo(
-    upload: (json['Upload'] as num?)?.toInt() ?? 0,
-    download: (json['Download'] as num?)?.toInt() ?? 0,
-    total: (json['Total'] as num?)?.toInt() ?? 0,
-    expire: (json['Expire'] as num?)?.toInt() ?? 0,
-  );
-}
-
-@freezed
-abstract class ExternalProvider with _$ExternalProvider {
-  const factory ExternalProvider({
-    required String name,
-    required String type,
-    String? path,
-    required int count,
-    @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)
-    SubscriptionInfo? subscriptionInfo,
-    @JsonKey(name: 'vehicle-type') required String vehicleType,
-    @JsonKey(name: 'update-at') required DateTime updateAt,
-  }) = _ExternalProvider;
-
-  factory ExternalProvider.fromJson(Map<String, Object?> json) =>
-      _$ExternalProviderFromJson(json);
-}
-
-extension ExternalProviderExt on ExternalProvider {
-  String get updatingKey => 'provider_$name';
-}

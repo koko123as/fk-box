@@ -49,10 +49,6 @@ class SetupAction extends _$SetupAction
     ref.read(requestsProvider.notifier).value = ConnectionLog(
       maxRequestsLength,
     );
-    ref.read(dnsQueriesProvider.notifier).value = FixedList(
-      maxDnsQueriesLength,
-    );
-    ref.read(dnsQueryCountProvider.notifier).value = 0;
     ref.read(requestCountProvider.notifier).value = 0;
     try {
       return await setupResult;
@@ -624,7 +620,6 @@ class SetupAction extends _$SetupAction
         restart: restart,
         onUpdated: () async {
           await ref.read(proxiesActionProvider.notifier).reloadGroups();
-          await ref.read(providersProvider.notifier).syncProviders();
         },
         onUnchanged: () =>
             ref.read(proxiesActionProvider.notifier).groupsListed(),
@@ -696,10 +691,7 @@ class SetupAction extends _$SetupAction
         setupState: setupState,
         inputs: ref.read(configInputsProvider),
       );
-      return switch (res.base) {
-        final base? => await _core.buildProfile(base),
-        null => res.yaml,
-      };
+      return res.yaml;
     } catch (e) {
       dialogs.showBanner(e.toString(), level: BannerLevel.error);
     }

@@ -141,40 +141,4 @@ void main() {
       expect(delay.value, null);
     });
   });
-
-  group('ExternalProvider', () {
-    test('fromJson with subscription info', () {
-      final json = {
-        'name': 'TestProvider',
-        'type': 'Proxy',
-        'count': 10,
-        'vehicle-type': 'HTTP',
-        'update-at': '2024-01-01T00:00:00.000Z',
-        'subscription-info': {
-          'Upload': 100,
-          'Download': 200,
-          'Total': 1000,
-          'Expire': 1700000000,
-        },
-      };
-      final provider = ExternalProvider.fromJson(json);
-      expect(provider.name, 'TestProvider');
-      expect(provider.count, 10);
-      expect(provider.subscriptionInfo!.upload, 100);
-      expect(provider.subscriptionInfo!.download, 200);
-      expect(provider.subscriptionInfo!.total, 1000);
-      expect(provider.subscriptionInfo!.expire, 1700000000);
-    });
-
-    test('updatingKey uses provider_ prefix', () {
-      final provider = ExternalProvider(
-        name: 'MyProvider',
-        type: 'Proxy',
-        count: 5,
-        vehicleType: 'HTTP',
-        updateAt: DateTime.now(),
-      );
-      expect(provider.updatingKey, 'provider_MyProvider');
-    });
-  });
 }

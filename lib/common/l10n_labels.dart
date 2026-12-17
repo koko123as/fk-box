@@ -15,7 +15,6 @@ extension PageLabelL10n on PageLabel {
       PageLabel.logs => appLocalizations.logs,
       PageLabel.requests => appLocalizations.requests,
       PageLabel.resources => appLocalizations.resources,
-      PageLabel.dns => appLocalizations.dnsQueries,
       PageLabel.usage => appLocalizations.trafficUsage,
     };
   }
@@ -27,19 +26,6 @@ extension UpdateChannelL10n on UpdateChannel {
     return switch (this) {
       UpdateChannel.stable => appLocalizations.updateChannelStable,
       UpdateChannel.pre => appLocalizations.updateChannelPre,
-    };
-  }
-}
-
-extension DnsQueryInitiatorL10n on DnsQueryInitiator {
-  String get label {
-    final appLocalizations = currentAppLocalizations;
-    return switch (this) {
-      DnsQueryInitiator.app => appLocalizations.app,
-      DnsQueryInitiator.rule => appLocalizations.rule,
-      DnsQueryInitiator.direct => appLocalizations.direct,
-      DnsQueryInitiator.proxy => appLocalizations.proxies,
-      DnsQueryInitiator.other => appLocalizations.other,
     };
   }
 }
@@ -172,12 +158,7 @@ extension RecordFacetKindL10n on RecordFacetKind {
       RecordFacetKind.network => appLocalizations.protocol,
       RecordFacetKind.rule => appLocalizations.rule,
       RecordFacetKind.level => appLocalizations.filter,
-      RecordFacetKind.app ||
-      RecordFacetKind.proxy ||
-      RecordFacetKind.type ||
-      RecordFacetKind.initiator ||
-      RecordFacetKind.cache ||
-      RecordFacetKind.rcode => null,
+      RecordFacetKind.app || RecordFacetKind.proxy => null,
     };
   }
 }

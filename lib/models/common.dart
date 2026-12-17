@@ -177,9 +177,6 @@ abstract class TrackerInfo with _$TrackerInfo {
     ConnectionTiming? timing,
 
     int? ruleIndex,
-
-    /// [DnsQuery.id]s of the queries that gave its address.
-    @Default([]) List<int> dnsQueries,
     ConnectionEnd? end,
   }) = _TrackerInfo;
 
@@ -343,80 +340,6 @@ bool Function(TrackerInfo trackerInfo)? trackerInfoQueryMatcher(String query) {
           )) &&
       (queryMatches?.call(trackerInfo) ?? true);
 }
-
-@freezed
-abstract class DnsQuery with _$DnsQuery {
-  const factory DnsQuery({
-    int? id,
-    required String domain,
-    required String type,
-    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
-    DnsQueryInitiator? initiator,
-    @Default('') String upstream,
-    @Default(false) bool cached,
-    @Default([]) List<String> answers,
-    @Default('') String rcode,
-    @Default('') String error,
-    @Default(0) int delay,
-    required DateTime time,
-  }) = _DnsQuery;
-
-  factory DnsQuery.fromJson(Map<String, Object?> json) =>
-      _$DnsQueryFromJson(json);
-}
-
-extension DnsQueryExt on DnsQuery {
-  bool get hasFailureRcode => rcode.isNotEmpty && rcode != 'NOERROR';
-
-  bool get isFailed => error.isNotEmpty || hasFailureRcode;
-
-  String get summary => error.isNotEmpty
-      ? error
-      : hasFailureRcode
-      ? rcode
-      : answers.join(', ');
-
-  List<String> get tags => [
-    type,
-    for (final filter in resultFilters) filter.value,
-  ];
-
-  List<RecordFilter> get resultFilters {
-    final initiator = this.initiator;
-    return [
-      if (initiator != null)
-        RecordFilter(RecordFacetKind.initiator, initiator.label),
-      if (cached)
-        RecordFilter(RecordFacetKind.cache, currentAppLocalizations.cache),
-      if (hasFailureRcode) RecordFilter(RecordFacetKind.rcode, rcode),
-    ];
-  }
-
-  List<String> get searchFields => [
-    domain,
-    ...tags,
-    rcode,
-    upstream,
-    error,
-    ...answers,
-  ];
-}
-
-final dnsQueryFacets = <RecordFacet<DnsQuery>>[
-  RecordFacet(RecordFacetKind.type, (query) => [query.type]),
-  for (final kind in const [
-    RecordFacetKind.initiator,
-    RecordFacetKind.cache,
-    RecordFacetKind.rcode,
-  ])
-    RecordFacet(
-      kind,
-      (query) => [
-        for (final filter in query.resultFilters)
-          if (filter.kind == kind) filter.value,
-      ],
-    ),
-];
 
 const defaultDavFileName = 'backup.zip';
 const _davPasswordFormatVersion = 'v1';

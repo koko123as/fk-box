@@ -175,13 +175,6 @@ class App extends AppIconSource {
       }) ??
       false;
 
-  Future<void> extractAsset(String asset, String path) async {
-    await methodChannel.invokeMethod<bool>('extractAsset', {
-      'asset': asset,
-      'path': path,
-    });
-  }
-
   Future<void> downloadFile(
     Uri uri,
     String path, {

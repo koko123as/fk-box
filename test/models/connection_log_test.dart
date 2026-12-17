@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -34,29 +33,6 @@ ConnectionLog _listed(ConnectionLog log, List<TrackerInfo> open, DateTime at) =>
 
 Int64List _details(List<TrackerInfo> open) =>
     Int64List.fromList([for (final info in open) trackerDetailHash(info)]);
-
-/// Counts how often a lookup reads it.
-class _ReadQueries extends ListBase<int> {
-  final List<int> _queries;
-  var reads = 0;
-
-  _ReadQueries(this._queries);
-
-  @override
-  int get length {
-    reads++;
-    return _queries.length;
-  }
-
-  @override
-  set length(int length) => throw UnsupportedError('fixed');
-
-  @override
-  int operator [](int index) => _queries[index];
-
-  @override
-  void operator []=(int index, int value) => throw UnsupportedError('fixed');
-}
 
 void main() {
   test('a connection keeps its place when it closes', () {
@@ -217,82 +193,6 @@ void main() {
       isTrue,
       reason: 'it may be announced before the Core stores it',
     );
-  });
-
-  test('a snapshot without DNS queries keeps those the connection opened '
-      'with', () {
-    var log = ConnectionLog(10).open([
-      _connection(1).copyWith(dnsQueries: const [7]),
-    ]);
-
-    log = _listed(log, [
-      _connection(1, download: 40),
-    ], _t0.add(const Duration(seconds: 2)));
-
-    expect(log[1]!.dnsQueries, [7]);
-    expect(log[1]!.download, 40);
-  });
-
-  test('an opening event that comes after a snapshot still brings its DNS '
-      'queries, and the log ends as it would the other way round', () {
-    final listedAt = _t0.add(const Duration(seconds: 2));
-    final opened = _connection(1).copyWith(dnsQueries: const [7]);
-    final snapshot = [_connection(1, download: 9)];
-    final eventFirst = _listed(
-      ConnectionLog(10).open([opened]),
-      snapshot,
-      listedAt,
-    );
-    final listed = _listed(ConnectionLog(10), snapshot, listedAt);
-
-    final snapshotFirst = listed.open([opened]);
-
-    expect(snapshotFirst[1], eventFirst[1]);
-    expect(snapshotFirst[1]!.dnsQueries, [7]);
-    expect(snapshotFirst.changesSince(listed.revision), [
-      (kind: ConnectionChangeKind.changed, id: 1),
-    ]);
-  });
-
-  test('the connections a DNS query resolved for come newest first, and '
-      'follow what opens and goes', () {
-    var log = ConnectionLog(1).open([
-      _connection(1, second: 1).copyWith(dnsQueries: const [7]),
-      _connection(2, second: 2).copyWith(dnsQueries: const [8]),
-      _connection(3, second: 3).copyWith(dnsQueries: const [7, 8]),
-    ]);
-    final resolved = log.resolvedBy(7);
-    expect(resolved, [3, 1]);
-
-    log = log.open([_connection(4, second: 4)]);
-    expect(log.resolvedBy(7), same(resolved));
-    log = log.close([1], _t0).close([2], _t0);
-    expect(log.resolvedBy(7), [3]);
-    expect(log.resolvedBy(8), [3, 2]);
-  });
-
-  test('traffic alone does not send a DNS query\'s lookup through the '
-      'connections again', () {
-    final queries = [
-      for (var index = 0; index < 50; index++) _ReadQueries([index]),
-    ];
-    var log = ConnectionLog(10).open([
-      for (final (index, dnsQueries) in queries.indexed)
-        _connection(index, second: index).copyWith(dnsQueries: dnsQueries),
-    ]);
-    final resolved = log.resolvedBy(49);
-    int reads() => queries.fold(0, (sum, dnsQueries) => sum + dnsQueries.reads);
-    final before = reads();
-
-    for (var tick = 0; tick < 20; tick++) {
-      log = log.updateTraffic({tick: (upload: tick, download: tick)});
-      expect(log.resolvedBy(49), same(resolved));
-    }
-
-    expect(reads(), before);
-    log = log.open([_connection(100, second: 60)]);
-    expect(log.resolvedBy(49), [49]);
-    expect(reads(), greaterThan(before));
   });
 
   test('a snapshot does not reopen a closed connection', () {

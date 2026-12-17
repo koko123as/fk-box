@@ -4,7 +4,6 @@ import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/widgets/widgets.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,35 +36,6 @@ class TimelineEvent {
   });
 }
 
-/// The queries [ids] name, newest first, as far as the log still holds them.
-@immutable
-class _LinkedQueries {
-  final List<DnsQuery> queries;
-
-  const _LinkedQueries(this.queries);
-
-  factory _LinkedQueries.of(FixedList<DnsQuery> log, List<int> ids) {
-    final queries = <DnsQuery>[];
-    for (var index = log.length - 1; index >= 0; index--) {
-      final query = log[index];
-      if (ids.contains(query.id)) {
-        queries.add(query);
-        if (queries.length == ids.length) {
-          break;
-        }
-      }
-    }
-    return _LinkedQueries(queries);
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is _LinkedQueries && listEquals(other.queries, queries);
-
-  @override
-  int get hashCode => Object.hashAll(queries);
-}
-
 String? _dnsModeLabel(AppLocalizations appLocalizations, DnsMode? mode) =>
     switch (mode) {
       DnsMode.fakeIp => appLocalizations.fakeIpMapping,
@@ -74,27 +44,12 @@ String? _dnsModeLabel(AppLocalizations appLocalizations, DnsMode? mode) =>
       DnsMode.normal || null => null,
     };
 
-/// A reload may since have put another rule where this one was routed by.
-int? _standingRuleIndex(TrackerInfo trackerInfo, RuleTable? rules) {
-  final index = trackerInfo.ruleIndex;
-  return index != null &&
-          rules != null &&
-          rules.holds(
-            index,
-            type: trackerInfo.rule,
-            payload: trackerInfo.rulePayload,
-          )
-      ? index
-      : null;
-}
-
 String _milliseconds(int from, int to) =>
     '${((to - from) / Duration.microsecondsPerMillisecond).round()} ms';
 
 List<TimelineEvent> trackerTimelineEvents(
   AppLocalizations appLocalizations,
   TrackerInfo trackerInfo, {
-  required List<DnsQuery> dnsQueries,
   required Group? pickedBy,
   required int? delay,
   required int? ruleIndex,
@@ -137,20 +92,7 @@ List<TimelineEvent> trackerTimelineEvents(
       end?.reason == ConnectionEndReason.error ||
       end?.reason == ConnectionEndReason.failed;
   return [
-    for (final query in dnsQueries)
-      TimelineEvent(
-        kind: 'DNS',
-        title: '${query.type} → ${query.summary}',
-        notes: notes([
-          dnsMode,
-          if (query.cached) appLocalizations.cache,
-          '${query.delay} ms',
-        ]),
-        at: at(timing?.dnsStart),
-        mark: query.isFailed ? RailMark.error : RailMark.step,
-      ),
-    if (dnsQueries.isEmpty &&
-        metadata.host.isNotEmpty &&
+    if (metadata.host.isNotEmpty &&
         (dnsMode != null || dnsTime != null))
       TimelineEvent(
         kind: 'DNS',
@@ -219,14 +161,6 @@ class TrackerTimeline extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ids = trackerInfo.dnsQueries;
-    final dnsQueries = ids.isEmpty
-        ? const <DnsQuery>[]
-        : ref
-              .watch(
-                dnsQueriesProvider.select((log) => _LinkedQueries.of(log, ids)),
-              )
-              .queries;
     final chains = trackerInfo.chains;
     final pickedBy = chains.length > 1
         ? ref.watch(groupsProvider).getGroup(chains[1])
@@ -239,15 +173,9 @@ class TrackerTimeline extends ConsumerWidget {
     final events = trackerTimelineEvents(
       context.appLocalizations,
       trackerInfo,
-      dnsQueries: dnsQueries,
       pickedBy: pickedBy,
       delay: delay != null && delay > 0 ? delay : null,
-      ruleIndex: trackerInfo.ruleIndex == null
-          ? null
-          : _standingRuleIndex(
-              trackerInfo,
-              ref.watch(activeRulesProvider).value,
-            ),
+      ruleIndex: trackerInfo.ruleIndex,
     );
     final timed = trackerInfo.timing != null;
     final times = timed ? _timeLabels(context, events) : null;

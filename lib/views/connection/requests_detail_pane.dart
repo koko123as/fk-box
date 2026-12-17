@@ -66,7 +66,6 @@ class RequestsDetailSheet extends StatelessWidget {
   final TrackerMenuActions menuActions;
   final ValueListenable<int?> selected;
   final ConnectionRows rows;
-  final DnsQuery? dnsQuery;
   final String detailTitle;
 
   const RequestsDetailSheet({
@@ -75,7 +74,6 @@ class RequestsDetailSheet extends StatelessWidget {
     required this.menuActions,
     required this.selected,
     required this.rows,
-    required this.dnsQuery,
     required this.detailTitle,
   });
 
@@ -91,7 +89,6 @@ class RequestsDetailSheet extends StatelessWidget {
         ),
       ),
     ),
-    RequestsSegment.dns => DnsQueryDetailSheet(dnsQuery: dnsQuery!),
   };
 }
 
@@ -102,30 +99,25 @@ class RequestsDetailPane extends StatelessWidget {
   final RequestsSegment segment;
   final ValueListenable<int?> selected;
   final ConnectionRows rows;
-  final ValueListenable<DnsQuery?> dnsSelected;
   final String detailTitle;
   final double top;
   final Widget overview;
-  final ValueChanged<TrackerInfo> onOpenConnection;
 
   const RequestsDetailPane({
     super.key,
     required this.segment,
     required this.selected,
     required this.rows,
-    required this.dnsSelected,
     required this.detailTitle,
     required this.top,
     required this.overview,
-    required this.onOpenConnection,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([selected, dnsSelected]),
+      listenable: selected,
       builder: (context, _) {
-        final dnsQuery = dnsSelected.value;
         final detail = switch (segment) {
           RequestsSegment.connections when selected.value != null =>
             TrackerSelectedDetail(
@@ -133,11 +125,6 @@ class RequestsDetailPane extends StatelessWidget {
               rows: rows,
               title: detailTitle,
             ),
-          RequestsSegment.dns when dnsQuery != null => DnsQueryDetailView(
-            key: ObjectKey(dnsQuery),
-            dnsQuery: dnsQuery,
-            onOpenConnection: onOpenConnection,
-          ),
           _ => null,
         };
         return Padding(

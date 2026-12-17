@@ -249,34 +249,6 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
-
-    testWidgets('names a lone failure and its reason in the message', (
-      tester,
-    ) async {
-      await pumpHost(tester);
-
-      await globalState.batchRun<int>(
-        [0, 1],
-        (index) async {
-          if (index == 1) {
-            throw const AgeSecretKeyRequiredException();
-          }
-        },
-        concurrency: 2,
-        tag: null,
-      );
-      await tester.pumpAndSettle();
-
-      final l10n = currentAppLocalizations;
-      expect(
-        find.text(l10n.failedItem('#2', l10n.ageSecretKeyRequiredTip)),
-        findsOneWidget,
-      );
-      expect(find.text('View'), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
   });
 
   group('canCrashCoreFor', () {

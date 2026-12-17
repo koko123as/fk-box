@@ -5,7 +5,6 @@ sealed class CoreEventDto {
   const CoreEventDto();
 
   factory CoreEventDto.fromJson(JsonMap json) => switch (json['type']) {
-    'resourceUpdate' => ResourceUpdateEvent.fromJson(json),
     'stateChanged' => StateChangedEvent.fromJson(json),
     'delay' => DelayEvent(
       DelayResult(
@@ -16,40 +15,6 @@ sealed class CoreEventDto {
     ),
     _ => const UnknownCoreEvent(),
   };
-}
-
-enum ResourceKind { proxyProvider, ruleProvider, geo }
-
-enum ResourcePhase { updating, updated, unchanged, failed }
-
-const resourceSuperseded = 'superseded';
-
-final class ResourceUpdateEvent extends CoreEventDto {
-  final ResourceKind kind;
-  final String name;
-  final ResourcePhase phase;
-  final String error;
-
-  const ResourceUpdateEvent({
-    required this.kind,
-    required this.name,
-    required this.phase,
-    this.error = '',
-  });
-
-  static CoreEventDto fromJson(JsonMap json) {
-    final kind = ResourceKind.values.asNameMap()[json['kind']];
-    final phase = ResourcePhase.values.asNameMap()[json['phase']];
-    if (kind == null || phase == null) {
-      return const UnknownCoreEvent();
-    }
-    return ResourceUpdateEvent(
-      kind: kind,
-      name: json['name'] as String,
-      phase: phase,
-      error: json['error'] as String? ?? '',
-    );
-  }
 }
 
 enum ChangeOrigin { host, controller, core }

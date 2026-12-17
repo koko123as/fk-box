@@ -9,7 +9,6 @@ import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:path/path.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../helpers/app_paths.dart';
@@ -89,11 +88,6 @@ void main() {
     return container;
   }
 
-  Future<Directory> providerDirFor(int profileId) async {
-    final path = join(await appPath.getProvidersRootPath(), '$profileId');
-    return Directory(path)..createSync(recursive: true);
-  }
-
   Profile profile(int id) =>
       Profile(id: id, label: 'p$id', autoUpdateDuration: Duration.zero);
 
@@ -107,38 +101,6 @@ void main() {
         () => mocks.api.clearEffect(captureAny()),
       ).captured;
       expect(cleared.toSet(), {1, 2});
-    });
-
-    test('also clears profiles that only survive on disk', () async {
-      await providerDirFor(41);
-      await providerDirFor(42);
-      final container = buildContainer(profiles: [profile(1)]);
-
-      await container.read(storeActionProvider.notifier).handleClear();
-
-      final cleared = verify(
-        () => mocks.api.clearEffect(captureAny()),
-      ).captured;
-      expect(
-        cleared.toSet(),
-        {1, 41, 42},
-        reason:
-            'a provider directory left behind by a profile the database no '
-            'longer knows about still holds downloaded rule data.',
-      );
-    });
-
-    test('ignores provider entries that are not a profile id', () async {
-      final root = Directory(await appPath.getProvidersRootPath())
-        ..createSync(recursive: true);
-      File(join(root.path, 'stray.txt')).writeAsStringSync('x');
-      Directory(join(root.path, 'not-a-number')).createSync();
-      Directory(join(root.path, '0')).createSync();
-      final container = buildContainer();
-
-      await container.read(storeActionProvider.notifier).handleClear();
-
-      verifyNever(() => mocks.api.clearEffect(any()));
     });
 
     test('empties the preferences it was asked to clear', () async {
@@ -159,7 +121,7 @@ void main() {
     });
 
     test('removes the profiles directory', () async {
-      await providerDirFor(3);
+      Directory(await appPath.profilesPath).createSync(recursive: true);
       final profilesDir = Directory(await appPath.profilesPath);
       expect(profilesDir.existsSync(), isTrue);
       final container = buildContainer();

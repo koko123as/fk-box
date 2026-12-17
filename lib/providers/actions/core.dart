@@ -12,11 +12,8 @@ class CoreAction extends _$CoreAction {
         (await _core.api.engineStatus()).state != EngineState.created;
     await _loadCapabilities();
 
-    final version = ref.read(versionProvider);
     if (!isInit) {
-      await _core.init(version);
-    } else {
-      await ref.read(providersProvider.notifier).syncProviders();
+      await _core.init(ref.read(versionProvider));
     }
   }
 

@@ -26,14 +26,8 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
   return networkErrorMessage(error, appLocalizations) ??
       coreLaunchBlockedMessage(error, appLocalizations) ??
       switch (error) {
-        AgeSecretKeyRequiredException() =>
-          appLocalizations.ageSecretKeyRequiredTip,
         ReleaseNotVerifiedException() => appLocalizations.updateNotVerified,
         SystemDownloadException() => appLocalizations.updateDownloadFailed,
-        CoreMethodException(code: 'rule_set_empty') =>
-          appLocalizations.ruleSetEmptyTip,
-        CoreMethodException(code: 'rule_set_invalid') =>
-          appLocalizations.ruleSetInvalidTip,
         CoreMethodException(isCoreUnavailable: true) =>
           appLocalizations.coreUnavailableTip,
         CoreMethodException(:final message) => message,

@@ -397,11 +397,10 @@ void main() {
     });
   });
 
-  test('the controller knows a sing-box backend', () {
+  test('the controller reaches the sing-box backend', () {
     final subject = backend(_FakeEngine(followsVpnService: false));
     final controller = CoreController.scoped(subject);
 
-    expect(controller.isSingBox, isTrue);
     expect(controller.androidService, isNull);
     expect(controller.api, same(api));
   });

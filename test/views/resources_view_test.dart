@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
@@ -14,7 +13,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' hide context;
 import 'package:prism_ui/prism_ui.dart';
 
 import '../helpers/app_paths.dart';
@@ -72,75 +70,6 @@ void main() {
     fail('timed out waiting for $finder');
   }
 
-  testWidgets('a geo row opens its link editor without a per-row action', (
-    tester,
-  ) async {
-    const size = Size(1000, 1000);
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final container = createContainer();
-    container.read(viewSizeProvider.notifier).update((_) => size);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: ResourcesView()),
-      ),
-    );
-    await pumpUntilFound(tester, find.text(GeoResource.MMDB.name));
-    await tester.pumpAndSettle();
-
-    expect(find.text(currentAppLocalizations.geoResources), findsOneWidget);
-    for (final type in GeoResource.values) {
-      final row = find.ancestor(
-        of: find.text(type.name),
-        matching: find.byType(DecorationListItem),
-      );
-      expect(row, findsOneWidget);
-      expect(
-        find.ancestor(of: row, matching: find.byType(ItemPositionProvider)),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: row, matching: find.byType(Switch)),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: row, matching: find.byGlyph(AppGlyphs.more)),
-        findsNothing,
-      );
-    }
-    expect(find.byType(FutureBuilder<FileInfo?>), findsNWidgets(3));
-    for (final url in defaultGeoXUrl.values) {
-      expect(find.text(url), findsNothing);
-    }
-
-    await tester.tap(find.text(GeoResource.MMDB.name));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.descendant(
-        of: find.byType(UpdateGeoUrlFormDialog),
-        matching: find.text(defaultGeoXUrl[GeoResource.MMDB]!),
-      ),
-      findsOneWidget,
-    );
-    final input = tester.widget<EditableText>(
-      find.descendant(
-        of: find.byType(UpdateGeoUrlFormDialog),
-        matching: find.byType(EditableText),
-      ),
-    );
-    expect(input.autocorrect, isFalse);
-    expect(input.enableIMEPersonalizedLearning, isFalse);
-    expect(tester.takeException(), null);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
   testWidgets('auto update starts on and the row toggles its interval', (
     tester,
   ) async {
@@ -163,7 +92,7 @@ void main() {
     await pumpUntilFound(tester, find.text(l10n.autoUpdate));
     await tester.pumpAndSettle();
 
-    bool autoUpdate() => container.read(patchClashConfigProvider).geoAutoUpdate;
+    bool autoUpdate() => container.read(patchClashConfigProvider).resourceAutoUpdate;
     final interval = find.text(l10n.resourceUpdateInterval);
 
     expect(find.byTooltip(l10n.update), findsOneWidget);
@@ -188,7 +117,7 @@ void main() {
     expect(autoUpdate(), isTrue);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(
-      find.text('${defaultClashConfig.geoUpdateInterval} ${l10n.hours}'),
+      find.text('${defaultClashConfig.resourceUpdateInterval} ${l10n.hours}'),
       findsOneWidget,
     );
 
@@ -196,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InputDialog), findsOneWidget);
     expect(
-      find.text(defaultClashConfig.geoUpdateInterval.toString()),
+      find.text(defaultClashConfig.resourceUpdateInterval.toString()),
       findsOneWidget,
     );
 
@@ -205,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(InputDialog), findsNothing);
-    expect(container.read(patchClashConfigProvider).geoUpdateInterval, 6);
+    expect(container.read(patchClashConfigProvider).resourceUpdateInterval, 6);
     expect(find.text('6 ${l10n.hours}'), findsOneWidget);
 
     await tester.tap(find.byType(Switch));
@@ -217,7 +146,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('refreshes the update time once the core finishes updating', (
+  testWidgets('reads a script file again once its update ends', (
     tester,
   ) async {
     const size = Size(1000, 1000);
@@ -226,12 +155,21 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final file = File(join(home.path, MMDB))
-      ..writeAsBytesSync([0])
-      ..setLastModifiedSync(DateTime.now().subtract(const Duration(days: 3)));
+    final script = Script(
+      id: 7,
+      label: 'Remote script',
+      url: 'https://example.com/script.js',
+      lastUpdateTime: DateTime.now(),
+    );
+    final file = (await tester.runAsync(
+      () async => File(await appPath.getScriptPath('${script.id}')),
+    ))!;
+    file
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0]);
     addTearDown(file.deleteSync);
 
-    final container = createContainer();
+    final container = createContainer(scripts: [script]);
     container.read(viewSizeProvider.notifier).update((_) => size);
 
     await tester.pumpWidget(
@@ -240,35 +178,27 @@ void main() {
         child: const TestApp(child: ResourcesView()),
       ),
     );
-    final l10n = currentAppLocalizations;
     await pumpUntilFound(tester, find.text(1.traffic.show));
-    expect(find.text(l10n.daysAgo(3)), findsOneWidget);
 
     final updatingKeys = container.read(updatingKeysProvider.notifier);
-    final key = GeoResource.MMDB.updatingKey;
-    final operation = updatingKeys.start(key, scope: UpdatingScope.core);
+    final operation = updatingKeys.start(script.updatingKey);
     await settle(tester);
     await tester.pump(const Duration(seconds: 1));
-    final geoItem = find.ancestor(
-      of: find.text(GeoResource.MMDB.name),
+    final scriptItem = find.ancestor(
+      of: find.text(script.label),
       matching: find.byType(DecorationListItem),
     );
     expect(
-      find.descendant(of: geoItem, matching: find.byType(ActivityIndicator)),
+      find.descendant(of: scriptItem, matching: find.byType(ActivityIndicator)),
       findsOneWidget,
     );
     expect(find.text(1.traffic.show), findsNothing);
 
     file.writeAsBytesSync(List.filled(2048, 0));
-    await settle(tester, rounds: 5);
-    expect(find.text(l10n.daysAgo(3)), findsOneWidget);
-
-    updatingKeys.stop(key, operation);
+    updatingKeys.stop(script.updatingKey, operation);
     await pumpUntilFound(tester, find.text(2048.traffic.show));
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(l10n.justNow), findsOneWidget);
-    expect(find.text(l10n.daysAgo(3)), findsNothing);
     expect(find.byType(ActivityIndicator), findsNothing);
     expect(tester.takeException(), null);
 
@@ -316,13 +246,6 @@ void main() {
       await rightClick(tester, find.text(title));
       await tester.pumpAndSettle();
     }
-
-    await openMenu(GeoResource.MMDB.name);
-    expect(find.text(l10n.sync), findsOneWidget);
-    expect(find.text(l10n.edit), findsOneWidget);
-    await tester.tap(find.text(l10n.copyLink));
-    await tester.pumpAndSettle();
-    expect(copied, defaultGeoXUrl[GeoResource.MMDB]);
 
     await openMenu('Remote icons');
     expect(find.text(l10n.sync), findsOneWidget);
@@ -477,12 +400,10 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pump();
-    expect(find.text(GeoResource.MMDB.name), findsNothing);
+    expect(find.text('Remote script'), findsNothing);
 
-    final l10n = currentAppLocalizations;
-    await pumpUntilFound(tester, find.text(GeoResource.MMDB.name));
-    expect(find.text('Remote script'), findsOneWidget);
-    expect(find.text(l10n.unknown), findsNWidgets(GeoResource.values.length));
+    await pumpUntilFound(tester, find.text('Remote script'));
+    expect(find.text(currentAppLocalizations.justNow), findsOneWidget);
     await tester.pumpAndSettle();
     expect(tester.takeException(), null);
 

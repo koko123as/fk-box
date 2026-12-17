@@ -213,21 +213,6 @@ class Dialogs {
     );
   }
 
-  Future<String?> showAgeSecretKeyInput() {
-    final appLocalizations = currentAppLocalizations;
-    return showCommonDialog<String>(
-      child: InputDialog(
-        title: appLocalizations.ageEncryptedProfile,
-        value: '',
-        labelText: appLocalizations.ageSecretKey,
-        obscureText: true,
-        validator: (value) => value == null || value.trim().isEmpty
-            ? appLocalizations.emptyTip(appLocalizations.ageSecretKey)
-            : null,
-      ),
-    );
-  }
-
   void showBanner(
     String text, {
     BannerLevel level = BannerLevel.info,

@@ -20,7 +20,7 @@ class _SetupProfileBuilder {
         yaml: '',
         via: null,
         md5: ''.toMd5(),
-        counts: (groups: 0, proxies: 0, rules: 0),
+        counts: configCountsOf(const {}),
         base: null,
         ignoredInbounds: 0,
       );

@@ -324,7 +324,7 @@ void main() {
       final merged = mergeSingBoxProfile(profile: jsonEncode(profile));
 
       expect(jsonDecode(merged.json), profile);
-      expect(merged.counts, (groups: 2, proxies: 1, rules: 2));
+      expect(merged.counts, (groups: 2, proxies: 1, rules: 2, ruleSets: 0));
     });
 
     test('merges objects and replaces arrays from the override', () {

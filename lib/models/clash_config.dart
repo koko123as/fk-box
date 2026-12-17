@@ -9,15 +9,6 @@ part 'generated/clash_config.g.dart';
 const defaultClashConfig = PatchClashConfig();
 
 const defaultTun = Tun();
-const defaultGeoXUrl = {
-  GeoResource.MMDB:
-      'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb',
-  GeoResource.ASN:
-      'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb',
-  GeoResource.GEOSITE:
-      'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat',
-};
-
 const defaultMixedPort = 7890;
 
 @freezed
@@ -84,25 +75,6 @@ abstract class ProfileOverrides with _$ProfileOverrides {
   }
 }
 
-extension GeoResourceUrlMapExt on Map<GeoResource, String> {
-  Map<String, String> get raw =>
-      map((key, value) => MapEntry(key.configKey, value));
-}
-
-Map<GeoResource, String> _geoXUrlFromJson(Map<String, Object?>? json) {
-  if (json == null) {
-    return defaultGeoXUrl;
-  }
-  return {
-    for (final MapEntry(:key, :value) in json.entries)
-      GeoResource.fromJson(key): value as String,
-  };
-}
-
-Map<String, String> _geoXUrlToJson(Map<GeoResource, String> value) {
-  return value.raw;
-}
-
 /// The settings the app keeps beside the user's sing-box JSON.
 @freezed
 abstract class PatchClashConfig with _$PatchClashConfig {
@@ -113,16 +85,9 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @Default(Mode.rule) Mode mode,
     @Default(LogLevel.error) @JsonKey(name: 'log-level') LogLevel logLevel,
     @Default(defaultTun) @JsonKey(fromJson: Tun.safeFormJson) Tun tun,
-    @Default(defaultGeoXUrl)
-    @JsonKey(
-      name: 'geox-url',
-      fromJson: _geoXUrlFromJson,
-      toJson: _geoXUrlToJson,
-    )
-    Map<GeoResource, String> geoXUrl,
     @JsonKey(name: 'global-ua') String? globalUa,
-    @Default(true) @JsonKey(name: 'geo-auto-update') bool geoAutoUpdate,
-    @Default(24) @JsonKey(name: 'geo-update-interval') int geoUpdateInterval,
+    @Default(true) @JsonKey(name: 'resource-auto-update') bool resourceAutoUpdate,
+    @Default(24) @JsonKey(name: 'resource-update-interval') int resourceUpdateInterval,
     @Default(defaultTestUrl) @JsonKey(name: 'test-url') String testUrl,
   }) = _PatchClashConfig;
 
@@ -145,9 +110,8 @@ extension PatchClashConfigExt on PatchClashConfig {
     mixedPort: defaultClashConfig.mixedPort,
     mode: defaultClashConfig.mode,
     logLevel: defaultClashConfig.logLevel,
-    geoAutoUpdate: defaultClashConfig.geoAutoUpdate,
-    geoUpdateInterval: defaultClashConfig.geoUpdateInterval,
-    geoXUrl: defaultClashConfig.geoXUrl,
+    resourceAutoUpdate: defaultClashConfig.resourceAutoUpdate,
+    resourceUpdateInterval: defaultClashConfig.resourceUpdateInterval,
     testUrl: defaultClashConfig.testUrl,
   );
 }

@@ -238,7 +238,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     unawaited(_crashes?.cancel());
     _closeFeeds();
     _usageTimer?.cancel();
-    debouncer.cancel(FunctionTag.configWarnings);
     super.dispose();
   }
 
@@ -252,53 +251,14 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
             ref.read(proxiesActionProvider.notifier).setDelays(delays);
             delays = null;
           }
-        case ResourceUpdateEvent(
-          kind: ResourceKind.geo,
-          :final name,
-          :final phase,
-          :final error,
-        ):
-          ref
-              .read(geoResourceActionProvider.notifier)
-              .handleCoreUpdate(name, phase, error);
-        case ResourceUpdateEvent(
-          kind: ResourceKind.proxyProvider,
-          :final name,
-          phase: ResourcePhase.updated,
-        ):
-          _reloadConfigWarnings();
-          unawaited(_onLoaded(name));
-        case ResourceUpdateEvent(
-          :final name,
-          phase: ResourcePhase.updated || ResourcePhase.unchanged,
-        ):
-          unawaited(_onLoaded(name));
-        case ResourceUpdateEvent():
-          break;
         case final StateChangedEvent event:
           _writeState(_sync.take(event));
         case EventsResynced():
-          unawaited(_onResynced());
           unawaited(_resyncState());
         case UnknownCoreEvent():
           break;
       }
     }
-  }
-
-  Future<void> _onResynced() async {
-    ref.read(geoResourceActionProvider.notifier).forgetUpdates();
-    _reloadConfigWarnings();
-    await ref.read(providersProvider.notifier).syncProviders();
-  }
-
-  // Providers load one by one after an apply, and the Core answers with the
-  // whole list.
-  void _reloadConfigWarnings() {
-    debouncer.call(
-      FunctionTag.configWarnings,
-      ref.read(setupActionProvider.notifier).loadConfigWarnings,
-    );
   }
 
   CoreStateSync get _sync => ref.read(coreStateSyncProvider);
@@ -388,14 +348,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     if (counters.isNotEmpty) {
       ref.read(requestsProvider.notifier).updateTraffic(counters);
     }
-  }
-
-  Future<void> _onLoaded(String providerName) async {
-    final provider = await _core.api.getExternalProvider(providerName);
-    if (!mounted) {
-      return;
-    }
-    ref.read(providersProvider.notifier).setProvider(provider);
   }
 
   void _onLogs(List<LogEntry> entries) {

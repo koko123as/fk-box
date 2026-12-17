@@ -2809,7 +2809,6 @@ void main() {
         });
         api = MockCoreApi();
         when(() => api.resetTraffic()).thenAnswer((_) async {});
-        when(() => api.providers()).thenAnswer((_) async => const []);
         when(() => api.lastWarnings()).thenAnswer((_) async => const []);
         when(() => _applied(api)).thenAnswer((_) {
           if (!applying.isCompleted) applying.complete();
@@ -3816,40 +3815,6 @@ void main() {
       });
     }
 
-    test(
-      'provider directories it cannot create leave the config applied',
-      () async {
-        final profile = Profile.normal(label: 'p', url: 'http://127.0.0.1:9/');
-        final providersRoot = File(await appPath.getProvidersRootPath());
-        final earlierRoot = Directory(providersRoot.path);
-        if (await earlierRoot.exists()) {
-          await earlierRoot.delete(recursive: true);
-        }
-        await providersRoot.parent.create(recursive: true);
-        await providersRoot.writeAsString('');
-        addTearDown(() => providersRoot.delete());
-        final mocks = coreMocks();
-        when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
-        final scoped = ProviderContainer(
-          overrides: [
-            profilesProvider.overrideWith(() => TestProfiles([profile])),
-            currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-            setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
-            coreHandlerProvider.overrideWithValue(mocks.controller),
-            setupActionProvider.overrideWith(SetupAction.new),
-          ],
-        );
-        addTearDown(scoped.dispose);
-
-        final succeeded = await scoped
-            .read(setupActionProvider.notifier)
-            .applyProfile(force: true);
-
-        expect(succeeded, isTrue);
-        verify(() => _applied(mocks.api)).called(1);
-      },
-    );
-
     test('a resume that finds the config already applied still hands the '
         'Core the host credential', () async {
       final profile = Profile.normal(label: 'p', url: 'http://127.0.0.1:9/');
@@ -4471,7 +4436,6 @@ void main() {
         when(() => api.profileOutbounds(any())).thenAnswer(
           (_) async => const ProfileOutbounds(proxies: [], proxyGroups: []),
         );
-        when(() => api.providers()).thenAnswer((_) async => const []);
         scoped = ProviderContainer(
           overrides: [
             profilesProvider.overrideWith(() => TestProfiles([profile])),
@@ -4847,7 +4811,6 @@ void main() {
           final scoped = scopedWith(setupAction, coreAction: coreAction);
           scoped.read(initProvider.notifier).value = true;
           when(() => api.resetTraffic()).thenAnswer((_) async {});
-          when(() => api.providers()).thenAnswer((_) async => const []);
           scoped.listen(vpnOptionsProvider, (_, _) {});
           await scoped.read(vpnOptionsProvider.future);
           setupAction.resumeOnRestart();
@@ -5362,7 +5325,6 @@ void main() {
         final restart = scoped.read(coreActionProvider.notifier).restartCore();
         await preparing.future;
         await scoped.read(vpnOptionsProvider.future);
-        when(() => api.providers()).thenAnswer((_) async => const []);
         expect(scoped.read(coreStatusProvider), CoreStatus.connected);
         expect(scoped.read(isStartProvider), isTrue);
         final early = setup.setRunning(true);
@@ -5658,7 +5620,6 @@ void main() {
         final mocks = coreMocks();
         api = mocks.api;
         watches = [];
-        when(() => api.providers()).thenAnswer((_) async => []);
         when(() => _applied(api)).thenAnswer((_) async => const []);
         registerFallbackValue(const ConfigPatch());
         when(
