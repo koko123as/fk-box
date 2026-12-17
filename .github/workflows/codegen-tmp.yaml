@@ -11,9 +11,10 @@ on:
     branches:
       - chore/remove-concord
     paths:
-      - 'lib/models/**'
-      - 'lib/providers/**'
-      - 'lib/database/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'tool/**'
+      - 'plugins/**'
       - 'arb/**'
       - '.github/workflows/codegen-tmp.yaml'
 
@@ -70,11 +71,14 @@ jobs:
       - name: Regenerate localizations
         run: flutter gen-l10n
 
+      - name: Format
+        run: dart format lib test tool plugins
+
       - name: Commit generated code
         run: |
           git checkout -- pubspec.yaml
           git status --porcelain
-          changed=$(git status --porcelain -- lib plugins/rust_api | awk '{print $2}')
+          changed=$(git status --porcelain -- lib test tool plugins | awk '{print $2}')
           if [ -z "$changed" ]; then
             echo 'Generated code is up to date.'
             exit 0
@@ -82,7 +86,7 @@ jobs:
           git config user.name koko123as
           git config user.email 338228400+koko123as@users.noreply.github.com
           git add -- $changed
-          git commit -m 'chore: regenerate code' -m 'Changelog: skip'
+          git commit -m 'chore: regenerate and format code' -m 'Changelog: skip'
           git push origin HEAD:${GITHUB_REF_NAME}
           gh workflow run build.yaml --ref "${GITHUB_REF_NAME}"
         env:
