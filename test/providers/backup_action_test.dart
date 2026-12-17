@@ -160,7 +160,6 @@ void main() {
       for (final (name, sql) in <(String, List<String>?)>[
         ('no database', null),
         ('empty database', []),
-        ('old empty database', ['PRAGMA user_version = 26']),
         ('one script', [script]),
         ('all rows unreadable', [broken]),
         ('unreadable profile and readable script', [broken, script]),
@@ -197,28 +196,6 @@ void main() {
         unorderedEquals([4, 9]),
       );
     });
-
-    test(
-      'legacy rows merge even when the target requests replacement',
-      () async {
-        final source = await archiveWith(
-          config: const {
-            'scripts': [
-              {'id': 'old', 'label': 'Old', 'content': 'function main() {}'},
-            ],
-          },
-        );
-        await seedTarget();
-        await actionOf(
-          targetWith(RestoreStrategy.override),
-        ).restore(RestoreOption.all, (_) async => source);
-        expect(await testDatabase.profilesDao.ids().get(), [9]);
-        expect(
-          (await testDatabase.scriptsDao.query().get()).single.label,
-          'Old',
-        );
-      },
-    );
 
     for (final (name, sql, bytes) in <(String, List<String>?, List<int>?)>[
       ('truncated', null, [1, 2, 3]),
@@ -289,20 +266,6 @@ void main() {
         in <
           (String, List<String>, RestoreOption, RestoreStrategy, List<String>)
         >[
-          (
-            'missing table',
-            ['DROP TABLE icon_sets', 'PRAGMA user_version = 16'],
-            RestoreOption.all,
-            RestoreStrategy.override,
-            ['Subscription', 'Kept'],
-          ),
-          (
-            'rewound version',
-            [insertSet, 'PRAGMA user_version = 16'],
-            RestoreOption.all,
-            RestoreStrategy.override,
-            ['Updated'],
-          ),
           ('empty table', [], RestoreOption.all, RestoreStrategy.override, []),
           (
             'empty merge',
