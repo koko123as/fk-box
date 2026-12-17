@@ -1,7 +1,6 @@
 # File and function line ceilings (ratchet: ceilings only move down).
 # Defaults: 800 lines per file (lib/**/*.dart, android/**/*.kt), 120 lines per Dart function/method.
 # Exempt: lists that grow by one declaration per feature.
-file-exempt lib/core/api/dto.dart
 file-exempt lib/ui/icons/app_glyphs.dart
 file-lines lib/models/common.dart 897
 fn-lines lib/pages/error.dart::_InitErrorScreenState.build 128
