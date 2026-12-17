@@ -901,5 +901,19 @@
   "exitNodeNamed": "Nodo de salida: {name}",
   "trustSubscription": "Confiar en esta suscripción",
   "trustSubscriptionDesc": "Una suscripción de confianza conserva sus entradas, que pueden quedar abiertas a la red local sin autenticación. Confía solo en tu propia configuración o en una fuente fiable.",
-  "ignoredInbounds": "{count, plural, =1{Se ignoró 1 entrada de esta suscripción. Puedes confiar en ella en sus ajustes.} other{Se ignoraron {count} entradas de esta suscripción. Puedes confiar en ella en sus ajustes.}}"
+  "ignoredInbounds": "{count, plural, =1{Se ignoró 1 entrada de esta suscripción. Puedes confiar en ella en sus ajustes.} other{Se ignoraron {count} entradas de esta suscripción. Puedes confiar en ella en sus ajustes.}}",
+  "shareLinkUnsupportedTip": "Los enlaces para compartir no son compatibles. Usa una configuración JSON nativa de sing-box.",
+  "profileNotJsonTip": "El perfil no es un JSON de sing-box válido: {detail}",
+  "profileNotObjectTip": "El nivel superior de una configuración de sing-box debe ser un objeto JSON.",
+  "clashProfileUnsupportedTip": "Las configuraciones de Clash no son compatibles. Usa una configuración JSON nativa de sing-box.",
+  "profileNotUtf8Tip": "El perfil no es texto UTF-8.",
+  "overrideNotJsonTip": "La sobrescritura no es un JSON válido: {detail}",
+  "overrideNotObjectTip": "El nivel superior de la sobrescritura debe ser un objeto JSON.",
+  "inboundsNotListTip": "inbounds debe ser un array.",
+  "configCheckFailed": "La comprobación de la configuración falló.",
+  "configCheckFailedTip": "La comprobación de la configuración falló: {detail}",
+  "scriptFailedTip": "El script falló: {detail}",
+  "scriptNotObjectTip": "La función main(config) del script debe devolver un objeto JSON.",
+  "scriptNotJsonTip": "El script no devolvió un JSON válido: {detail}",
+  "scriptMissingTip": "El script que usa este perfil ya no existe. Elige otro."
 }

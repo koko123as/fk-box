@@ -901,5 +901,19 @@
   "exitNodeNamed": "出口ノード：{name}",
   "trustSubscription": "このサブスクリプションを信頼",
   "trustSubscriptionDesc": "信頼するとサブスクリプションのインバウンドが保持されます。認証なしで LAN に公開される場合があります。自分の設定か信頼できる配布元のみ信頼してください。",
-  "ignoredInbounds": "{count, plural, other{このサブスクリプションのインバウンド {count} 件を無視しました。サブスクリプションの設定で信頼できます}}"
+  "ignoredInbounds": "{count, plural, other{このサブスクリプションのインバウンド {count} 件を無視しました。サブスクリプションの設定で信頼できます}}",
+  "shareLinkUnsupportedTip": "共有リンクには対応していません。sing-box ネイティブの JSON 設定を使用してください。",
+  "profileNotJsonTip": "プロファイルが有効な sing-box JSON ではありません：{detail}",
+  "profileNotObjectTip": "sing-box 設定の最上位は JSON オブジェクトである必要があります。",
+  "clashProfileUnsupportedTip": "Clash 設定には対応していません。sing-box ネイティブの JSON 設定を使用してください。",
+  "profileNotUtf8Tip": "プロファイルが UTF-8 テキストではありません。",
+  "overrideNotJsonTip": "上書きが有効な JSON ではありません：{detail}",
+  "overrideNotObjectTip": "上書きの最上位は JSON オブジェクトである必要があります。",
+  "inboundsNotListTip": "inbounds は配列である必要があります。",
+  "configCheckFailed": "設定の検証に失敗しました。",
+  "configCheckFailedTip": "設定の検証に失敗しました：{detail}",
+  "scriptFailedTip": "スクリプトの実行に失敗しました：{detail}",
+  "scriptNotObjectTip": "スクリプトの main(config) は JSON オブジェクトを返す必要があります。",
+  "scriptNotJsonTip": "スクリプトが有効な JSON を返しませんでした：{detail}",
+  "scriptMissingTip": "このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。"
 }

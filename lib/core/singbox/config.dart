@@ -82,22 +82,22 @@ final class SingBoxConfig {
 Map<String, Object?> parseSingBoxProfile(String source) {
   final text = source.trim();
   if (text.isEmpty) {
-    throw const MessageException('配置为空');
+    throw const ProfileConfigException(ProfileConfigError.empty);
   }
   if (_shareLink.hasMatch(text)) {
-    throw const MessageException('不支持分享链接，请使用 sing-box 原生 JSON 配置');
+    throw const ProfileConfigException(ProfileConfigError.shareLink);
   }
   final Object? value;
   try {
     value = jsonDecode(text);
   } on FormatException catch (error) {
-    throw MessageException('配置不是有效的 sing-box JSON：${error.message}');
+    throw ProfileConfigException(ProfileConfigError.notJson, error.message);
   }
   if (value is! Map<String, Object?>) {
-    throw const MessageException('sing-box 配置的顶层必须是 JSON 对象');
+    throw const ProfileConfigException(ProfileConfigError.notObject);
   }
   if (value.keys.any(_clashKeys.contains)) {
-    throw const MessageException('不支持 Clash 配置，请使用 sing-box 原生 JSON 配置');
+    throw const ProfileConfigException(ProfileConfigError.clash);
   }
   return value;
 }
@@ -252,10 +252,13 @@ Map<String, Object?> parseSingBoxOverride(String source) {
   try {
     value = jsonDecode(source);
   } on FormatException catch (error) {
-    throw MessageException('覆写不是有效的 JSON：${error.message}');
+    throw ProfileConfigException(
+      ProfileConfigError.overrideNotJson,
+      error.message,
+    );
   }
   if (value is! Map<String, Object?>) {
-    throw const MessageException('覆写的顶层必须是 JSON 对象');
+    throw const ProfileConfigException(ProfileConfigError.overrideNotObject);
   }
   return value;
 }
@@ -273,7 +276,7 @@ Map<String, Object?> _withRouteDefault(
 
 List<Object?> _inboundList(Object? inbounds) {
   if (inbounds != null && inbounds is! List) {
-    throw const MessageException('inbounds 必须是数组');
+    throw const ProfileConfigException(ProfileConfigError.inboundsNotList);
   }
   return <Object?>[...?inbounds as List?];
 }

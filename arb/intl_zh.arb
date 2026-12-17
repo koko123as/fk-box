@@ -901,5 +901,19 @@
   "exitNodeNamed": "出口节点：{name}",
   "trustSubscription": "信任此订阅",
   "trustSubscriptionDesc": "信任后保留订阅里的入站，它们可能对局域网开放且没有认证。仅建议信任自己的配置或可信的订阅。",
-  "ignoredInbounds": "{count, plural, other{已忽略此订阅的 {count} 个入站，可在订阅设置中信任}}"
+  "ignoredInbounds": "{count, plural, other{已忽略此订阅的 {count} 个入站，可在订阅设置中信任}}",
+  "shareLinkUnsupportedTip": "不支持分享链接，请使用 sing-box 原生 JSON 配置",
+  "profileNotJsonTip": "配置不是有效的 sing-box JSON：{detail}",
+  "profileNotObjectTip": "sing-box 配置的顶层必须是 JSON 对象",
+  "clashProfileUnsupportedTip": "不支持 Clash 配置，请使用 sing-box 原生 JSON 配置",
+  "profileNotUtf8Tip": "配置不是 UTF-8 文本",
+  "overrideNotJsonTip": "覆写不是有效的 JSON：{detail}",
+  "overrideNotObjectTip": "覆写的顶层必须是 JSON 对象",
+  "inboundsNotListTip": "inbounds 必须是数组",
+  "configCheckFailed": "配置检查失败",
+  "configCheckFailedTip": "配置检查失败：{detail}",
+  "scriptFailedTip": "脚本运行失败：{detail}",
+  "scriptNotObjectTip": "脚本的 main(config) 必须返回 JSON 对象",
+  "scriptNotJsonTip": "脚本返回的不是有效的 JSON：{detail}",
+  "scriptMissingTip": "配置选用的脚本不存在，请重新选择"
 }

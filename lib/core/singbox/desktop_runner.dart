@@ -39,15 +39,14 @@ bool singBoxNeedsElevation(String config) {
       inbounds.any((inbound) => inbound is Map && inbound['type'] == 'tun');
 }
 
-/// sing-box prints the error last.
+/// sing-box prints the error last; empty when it printed nothing.
 String singBoxCheckMessage(String output) {
   final lines = output
       .replaceAll(_ansi, '')
       .split('\n')
       .map((line) => line.trim())
       .where((line) => line.isNotEmpty);
-  if (lines.isEmpty) return '配置检查失败';
-  return '配置检查失败：${lines.last}';
+  return lines.isEmpty ? '' : lines.last;
 }
 
 /// Runs the bundled sing-box binary on desktop the way the Core process is

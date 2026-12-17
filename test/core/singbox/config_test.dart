@@ -22,12 +22,15 @@ Map<String, Object?> _decode(SingBoxConfig config) {
   return jsonDecode(config.json) as Map<String, Object?>;
 }
 
-Matcher _message(String text) {
-  return isA<MessageException>().having(
-    (error) => error.message,
-    'message',
-    contains(text),
+Matcher _kind(ProfileConfigError kind, [Object? detail]) {
+  final matcher = isA<ProfileConfigException>().having(
+    (error) => error.kind,
+    'kind',
+    kind,
   );
+  return detail == null
+      ? matcher
+      : matcher.having((error) => error.detail, 'detail', detail);
 }
 
 void main() {
@@ -39,32 +42,32 @@ void main() {
     });
 
     test('rejects an empty profile', () {
-      expect(() => parseSingBoxProfile('  '), throwsA(_message('配置为空')));
+      expect(() => parseSingBoxProfile('  '), throwsA(_kind(ProfileConfigError.empty)));
     });
 
     test('rejects a share link', () {
       expect(
         () => parseSingBoxProfile('vless://uuid@example.com:443'),
-        throwsA(_message('分享链接')),
+        throwsA(_kind(ProfileConfigError.shareLink)),
       );
     });
 
     test('rejects Clash YAML', () {
       expect(
         () => parseSingBoxProfile('proxies:\n  - name: a\n'),
-        throwsA(_message('有效的 sing-box JSON')),
+        throwsA(_kind(ProfileConfigError.notJson, isNotEmpty)),
       );
     });
 
     test('rejects a Clash config written as JSON', () {
       expect(
         () => parseSingBoxProfile('{"proxies": [], "rules": []}'),
-        throwsA(_message('Clash')),
+        throwsA(_kind(ProfileConfigError.clash)),
       );
     });
 
     test('rejects a JSON value that is not an object', () {
-      expect(() => parseSingBoxProfile('[]'), throwsA(_message('JSON 对象')));
+      expect(() => parseSingBoxProfile('[]'), throwsA(_kind(ProfileConfigError.notObject)));
     });
   });
 
@@ -406,7 +409,7 @@ void main() {
           override: '[1]',
           injection: _injection,
         ),
-        throwsA(_message('覆写的顶层')),
+        throwsA(_kind(ProfileConfigError.overrideNotObject)),
       );
       expect(
         () => buildSingBoxConfig(
@@ -414,7 +417,7 @@ void main() {
           override: '{',
           injection: _injection,
         ),
-        throwsA(_message('覆写不是有效的 JSON')),
+        throwsA(_kind(ProfileConfigError.overrideNotJson, isNotEmpty)),
       );
     });
 
@@ -484,7 +487,7 @@ void main() {
             platformTun: true,
           ),
         ),
-        throwsA(_message('inbounds')),
+        throwsA(_kind(ProfileConfigError.inboundsNotList)),
       );
     });
   });
@@ -559,18 +562,18 @@ void main() {
     test('rejects an override that is not a JSON object', () {
       expect(
         () => mergeSingBoxProfile(profile: '{}', override: '[1]'),
-        throwsA(_message('覆写的顶层必须是 JSON 对象')),
+        throwsA(_kind(ProfileConfigError.overrideNotObject)),
       );
       expect(
         () => parseSingBoxOverride('{'),
-        throwsA(_message('覆写不是有效的 JSON')),
+        throwsA(_kind(ProfileConfigError.overrideNotJson, isNotEmpty)),
       );
     });
 
     test('rejects a Clash profile', () {
       expect(
         () => mergeSingBoxProfile(profile: '{"proxy-groups": []}'),
-        throwsA(_message('不支持 Clash 配置')),
+        throwsA(_kind(ProfileConfigError.clash)),
       );
     });
   });
@@ -687,7 +690,7 @@ void main() {
             script: 'main',
             runScript: handleEvaluate,
           ),
-          throwsA(_message('必须返回 JSON 对象')),
+          throwsA(_kind(ProfileConfigError.scriptNotObject)),
         );
       },
     );
@@ -704,7 +707,12 @@ void main() {
           script: 'main',
           runScript: handleEvaluate,
         ),
-        throwsA(_message('脚本运行失败：Error: bad config')),
+        throwsA(
+          _kind(
+            ProfileConfigError.scriptFailed,
+            startsWith('Error: bad config'),
+          ),
+        ),
       );
     });
   });

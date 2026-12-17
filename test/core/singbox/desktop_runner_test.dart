@@ -170,11 +170,11 @@ void main() {
 
     final subject = runner(run: run);
 
-    expect(await subject.check('{}'), '配置检查失败：FATAL decode config');
+    expect(await subject.check('{}'), 'FATAL decode config');
   });
 
-  test('singBoxCheckMessage falls back when there is no output', () {
-    expect(singBoxCheckMessage('\n  \n'), '配置检查失败');
+  test('singBoxCheckMessage is empty when there is no output', () {
+    expect(singBoxCheckMessage('\n  \n'), isEmpty);
   });
 
   test('start writes the config and runs sing-box with it', () async {

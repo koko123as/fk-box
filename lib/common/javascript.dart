@@ -23,14 +23,12 @@ Future<Map<String, Object?>> handleEvaluate(
   } catch (e) {
     final message = e.toString();
     if (message.contains('must return a JSON object')) {
-      throw const MessageException(_notAnObject);
+      throw const ProfileConfigException(ProfileConfigError.scriptNotObject);
     }
-    throw MessageException('脚本运行失败：$message');
+    throw ProfileConfigException(ProfileConfigError.scriptFailed, message);
   }
   return compute(_decodeConfig, result);
 }
-
-const _notAnObject = '脚本的 main(config) 必须返回 JSON 对象';
 
 String _encodeConfig(Map<String, Object?> config) => jsonEncode(config);
 
@@ -39,10 +37,13 @@ Map<String, Object?> _decodeConfig(String result) {
   try {
     decoded = jsonDecode(result);
   } on FormatException catch (error) {
-    throw MessageException('脚本返回的不是有效的 JSON：${error.message}');
+    throw ProfileConfigException(
+      ProfileConfigError.scriptNotJson,
+      error.message,
+    );
   }
   if (decoded is! Map<String, Object?>) {
-    throw const MessageException(_notAnObject);
+    throw const ProfileConfigException(ProfileConfigError.scriptNotObject);
   }
   return decoded;
 }

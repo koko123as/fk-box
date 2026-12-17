@@ -983,5 +983,19 @@
   },
   "trustSubscription": "Trust this subscription",
   "trustSubscriptionDesc": "A trusted subscription keeps its inbounds, which may be open to your local network without authentication. Trust only your own config or a source you trust.",
-  "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}"
+  "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}",
+  "shareLinkUnsupportedTip": "Share links are not supported. Use a native sing-box JSON config.",
+  "profileNotJsonTip": "The profile is not valid sing-box JSON: {detail}",
+  "profileNotObjectTip": "The top level of a sing-box config must be a JSON object.",
+  "clashProfileUnsupportedTip": "Clash configs are not supported. Use a native sing-box JSON config.",
+  "profileNotUtf8Tip": "The profile is not UTF-8 text.",
+  "overrideNotJsonTip": "The override is not valid JSON: {detail}",
+  "overrideNotObjectTip": "The top level of the override must be a JSON object.",
+  "inboundsNotListTip": "inbounds must be an array.",
+  "configCheckFailed": "Config check failed.",
+  "configCheckFailedTip": "Config check failed: {detail}",
+  "scriptFailedTip": "The script failed: {detail}",
+  "scriptNotObjectTip": "The script’s main(config) must return a JSON object.",
+  "scriptNotJsonTip": "The script did not return valid JSON: {detail}",
+  "scriptMissingTip": "The script this profile uses no longer exists. Choose another one."
 }

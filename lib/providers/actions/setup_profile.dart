@@ -48,7 +48,7 @@ class _SetupProfileBuilder {
     if (scriptId == null) return null;
     final file = File(await appPath.getScriptPath('$scriptId'));
     if (!await file.exists()) {
-      throw const MessageException('配置选用的脚本不存在，请重新选择');
+      throw const ProfileConfigException(ProfileConfigError.scriptMissing);
     }
     return file.readAsString();
   }

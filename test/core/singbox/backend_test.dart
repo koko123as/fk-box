@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/api/core_api.dart';
 import 'package:mew_box/core/controller.dart';
@@ -9,7 +10,11 @@ import 'package:mew_box/core/singbox/backend.dart';
 import 'package:mew_box/core/singbox/config.dart';
 import 'package:mew_box/core/singbox/engine.dart';
 import 'package:mew_box/core/singbox/singbox_core_api.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final _cjk = RegExp(r'[\u4e00-\u9fff]');
 
 const _profile = {
   'outbounds': [
@@ -220,17 +225,17 @@ void main() {
       expect(api.isAttached, isFalse);
     });
 
-    test('a profile that is not sing-box JSON fails in Chinese', () async {
+    test('a profile that is not sing-box JSON fails with its kind', () async {
       final subject = backend(_FakeEngine(followsVpnService: false));
       await subject.start();
 
       await expectLater(
-        subject.applyProfile(write('clash.yaml', 'proxies: []')),
+        subject.applyProfile(write('clash.json', 'proxies: []')),
         throwsA(
-          isA<MessageException>().having(
-            (error) => error.message,
-            'message',
-            startsWith('配置不是有效的 sing-box JSON'),
+          isA<ProfileConfigException>().having(
+            (error) => error.kind,
+            'kind',
+            ProfileConfigError.notJson,
           ),
         ),
       );
@@ -353,6 +358,10 @@ void main() {
   });
 
   group('profile check', () {
+    late AppLocalizations en;
+
+    setUp(() => en = loadAppLocalizations(const Locale('en')));
+
     test('a sing-box profile the engine accepts has no issue', () async {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
@@ -364,14 +373,17 @@ void main() {
 
     test('what the engine rejects is the issue', () async {
       final engine = _FakeEngine(followsVpnService: false)
-        ..checkIssue = '配置检查失败：unknown outbound type';
+        ..checkIssue = 'unknown outbound type';
       final subject = backend(engine);
 
       final issues = await subject.validateProfile(
         write('profile.json', _profile),
       );
 
-      expect(issues.single.message, '配置检查失败：unknown outbound type');
+      expect(
+        issues.single.message,
+        en.configCheckFailedTip('unknown outbound type'),
+      );
     });
 
     test('a Clash config is refused before the engine sees it', () async {
@@ -382,7 +394,7 @@ void main() {
         write('clash.json', {'proxies': []}),
       );
 
-      expect(issues.single.message, '不支持 Clash 配置，请使用 sing-box 原生 JSON 配置');
+      expect(issues.single.message, en.clashProfileUnsupportedTip);
       expect(engine.checked, isEmpty);
     });
 
@@ -392,8 +404,9 @@ void main() {
       final empty = await subject.validateProfile(write('empty.json', ' '));
       final missing = await subject.validateProfile('${directory.path}/none');
 
-      expect(empty.single.message, '配置为空');
-      expect(missing.single.message, '配置为空');
+      expect(empty.single.message, en.emptyTip(en.profile));
+      expect(missing.single.message, en.emptyTip(en.profile));
+      expect(empty.single.message, isNot(contains(_cjk)));
     });
 
     test('text that is not UTF-8 is refused', () async {
@@ -403,7 +416,7 @@ void main() {
 
       final issues = await subject.validateProfile(file.path);
 
-      expect(issues.single.message, '配置不是 UTF-8 文本');
+      expect(issues.single.message, en.profileNotUtf8Tip);
     });
   });
 
@@ -426,11 +439,15 @@ void main() {
     });
 
     test('validateConfig checks the profile', () async {
+      final en = loadAppLocalizations(const Locale('en'));
       backend(_FakeEngine(followsVpnService: false));
 
       final issues = await api.validateConfig(write('bad.json', '{'));
 
-      expect(issues.single.message, startsWith('配置不是有效的 sing-box JSON'));
+      expect(
+        issues.single.message,
+        allOf(startsWith(en.profileNotJsonTip('')), isNot(contains(_cjk))),
+      );
     });
   });
 

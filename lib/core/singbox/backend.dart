@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/api/dto.dart';
 import 'package:mew_box/core/backend.dart';
 import 'package:mew_box/core/desktop/model.dart';
+import 'package:mew_box/core/error_message.dart';
 import 'package:mew_box/plugins/service.dart' show Service;
 
 import 'clash_api.dart';
@@ -221,10 +223,14 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
     try {
       final text = await _readText(profilePath);
       parseSingBoxProfile(text);
-      final issue = await _engine.check(text);
-      return issue == null ? const [] : [IssueInfo(message: issue)];
-    } on MessageException catch (error) {
-      return [IssueInfo(message: error.message)];
+      if (await _engine.check(text) case final issue?) {
+        throw ProfileConfigException(ProfileConfigError.checkFailed, issue);
+      }
+      return const [];
+    } on ProfileConfigException catch (error) {
+      return [
+        IssueInfo(message: userFacingErrorMessage(error, currentAppLocalizations)),
+      ];
     }
   }
 
@@ -278,6 +284,6 @@ Future<String> _readText(String path) async {
   try {
     return utf8.decode(await file.readAsBytes());
   } on FormatException {
-    throw const MessageException('配置不是 UTF-8 文本');
+    throw const ProfileConfigException(ProfileConfigError.notUtf8);
   }
 }

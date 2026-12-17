@@ -901,5 +901,19 @@
   "exitNodeNamed": "Nœud de sortie : {name}",
   "trustSubscription": "Faire confiance à cet abonnement",
   "trustSubscriptionDesc": "Un abonnement approuvé conserve ses entrées, qui peuvent être ouvertes sur le réseau local sans authentification. N’approuvez que votre propre configuration ou une source fiable.",
-  "ignoredInbounds": "{count, plural, =1{1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.} other{{count} entrées de cet abonnement ont été ignorées. Vous pouvez l’approuver dans ses réglages.}}"
+  "ignoredInbounds": "{count, plural, =1{1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.} other{{count} entrées de cet abonnement ont été ignorées. Vous pouvez l’approuver dans ses réglages.}}",
+  "shareLinkUnsupportedTip": "Les liens de partage ne sont pas pris en charge. Utilisez une configuration JSON native de sing-box.",
+  "profileNotJsonTip": "Le profil n’est pas un JSON sing-box valide : {detail}",
+  "profileNotObjectTip": "Le niveau supérieur d’une configuration sing-box doit être un objet JSON.",
+  "clashProfileUnsupportedTip": "Les configurations Clash ne sont pas prises en charge. Utilisez une configuration JSON native de sing-box.",
+  "profileNotUtf8Tip": "Le profil n’est pas du texte UTF-8.",
+  "overrideNotJsonTip": "La surcharge n’est pas un JSON valide : {detail}",
+  "overrideNotObjectTip": "Le niveau supérieur de la surcharge doit être un objet JSON.",
+  "inboundsNotListTip": "inbounds doit être un tableau.",
+  "configCheckFailed": "La vérification de la configuration a échoué.",
+  "configCheckFailedTip": "La vérification de la configuration a échoué : {detail}",
+  "scriptFailedTip": "Le script a échoué : {detail}",
+  "scriptNotObjectTip": "La fonction main(config) du script doit renvoyer un objet JSON.",
+  "scriptNotJsonTip": "Le script n’a pas renvoyé de JSON valide : {detail}",
+  "scriptMissingTip": "Le script utilisé par ce profil n’existe plus. Choisissez-en un autre."
 }
