@@ -80,9 +80,8 @@ Future<SingBoxInjection> _injection() async {
         : p.join(directory, 'cache-elevated.db'),
     localInbounds: system.isAndroid ? null : () => singBoxCoreApi.localInbounds,
     platformTun: system.isAndroid,
-    findProcess: globalState.container
-        .read(appSettingProvider)
-        .trafficStatistics,
+    findProcess: () =>
+        globalState.container.read(appSettingProvider).trafficStatistics,
   );
 }
 

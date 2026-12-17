@@ -911,5 +911,6 @@
   "scriptFailedTip": "スクリプトの実行に失敗しました：{detail}",
   "scriptNotObjectTip": "スクリプトの main(config) は JSON オブジェクトを返す必要があります。",
   "scriptNotJsonTip": "スクリプトが有効な JSON を返しませんでした：{detail}",
-  "scriptMissingTip": "このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。"
+  "scriptMissingTip": "このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。",
+  "coreStartTimeoutTip": "sing-box の起動がタイムアウトしました：Clash API が応答しません。"
 }

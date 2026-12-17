@@ -911,5 +911,6 @@
   "scriptFailedTip": "Ошибка выполнения скрипта: {detail}",
   "scriptNotObjectTip": "main(config) скрипта должна возвращать объект JSON.",
   "scriptNotJsonTip": "Скрипт вернул некорректный JSON: {detail}",
-  "scriptMissingTip": "Скрипт, выбранный для этого профиля, больше не существует. Выберите другой."
+  "scriptMissingTip": "Скрипт, выбранный для этого профиля, больше не существует. Выберите другой.",
+  "coreStartTimeoutTip": "sing-box не запустился вовремя: Clash API не отвечает."
 }

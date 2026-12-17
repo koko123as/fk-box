@@ -993,5 +993,6 @@
   "scriptFailedTip": "The script failed: {detail}",
   "scriptNotObjectTip": "The script’s main(config) must return a JSON object.",
   "scriptNotJsonTip": "The script did not return valid JSON: {detail}",
-  "scriptMissingTip": "The script this profile uses no longer exists. Choose another one."
+  "scriptMissingTip": "The script this profile uses no longer exists. Choose another one.",
+  "coreStartTimeoutTip": "sing-box did not start in time: its Clash API did not answer."
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:mew_box/common/exception.dart';
@@ -12,6 +13,8 @@ const singBoxMixedTag = 'mewbox-mixed-in';
 
 /// The TUN, mixed port and LAN access a desktop build adds inbounds for.
 typedef SingBoxLocalInbounds = ({bool tun, int mixedPort, bool allowLan});
+
+const singBoxOffloadChars = 65536;
 
 const _clashKeys = {
   'proxies',
@@ -41,7 +44,7 @@ final class SingBoxInjection {
 
   /// Has sing-box find each connection's app, which traffic statistics count
   /// by, unless the profile sets `route.find_process` itself.
-  final bool findProcess;
+  final bool Function()? findProcess;
 
   const SingBoxInjection({
     required this.clashApiPort,
@@ -53,8 +56,26 @@ final class SingBoxInjection {
     this.platformTun = false,
     this.includePackages = const [],
     this.excludePackages = const [],
-    this.findProcess = false,
+    this.findProcess,
   });
+
+  /// What [localInbounds] and [findProcess] read now, sendable to an isolate.
+  SingBoxInjection settled() {
+    final local = localInbounds?.call();
+    final find = findProcess?.call() ?? false;
+    return SingBoxInjection(
+      clashApiPort: clashApiPort,
+      clashApiSecret: clashApiSecret,
+      logLevel: logLevel,
+      cacheFilePath: cacheFilePath,
+      elevatedCacheFilePath: elevatedCacheFilePath,
+      localInbounds: local == null ? null : () => local,
+      platformTun: platformTun,
+      includePackages: includePackages,
+      excludePackages: excludePackages,
+      findProcess: () => find,
+    );
+  }
 }
 
 final class SingBoxConfig {
@@ -187,7 +208,7 @@ SingBoxConfig buildSingBoxConfig({
   if (injection.platformTun) {
     config['inbounds'] = _withPlatformTun(config['inbounds'], injection);
   }
-  if (injection.findProcess) {
+  if (injection.findProcess?.call() ?? false) {
     config = _withRouteDefault(config, 'find_process');
   }
   if (local != null && local.tun) {
@@ -201,6 +222,21 @@ SingBoxConfig buildSingBoxConfig({
     tailscaleEndpoints: findTailscaleEndpoints(config),
   );
 }
+
+/// [buildSingBoxConfig] off the UI isolate for a long [profile].
+Future<SingBoxConfig> buildSingBoxConfigOffUi({
+  required String profile,
+  required SingBoxInjection injection,
+}) async {
+  final settled = injection.settled();
+  if (profile.length < singBoxOffloadChars) {
+    return buildSingBoxConfig(profile: profile, injection: settled);
+  }
+  return _buildOff(profile, settled);
+}
+
+Future<SingBoxConfig> _buildOff(String profile, SingBoxInjection injection) =>
+    Isolate.run(() => buildSingBoxConfig(profile: profile, injection: injection));
 
 /// A profile as a run takes it.
 typedef SingBoxProfile = ({String json, ConfigCounts counts});
@@ -222,10 +258,19 @@ Future<SingBoxProfile> scriptSingBoxProfile({
   String? script,
   required SingBoxScriptRunner runScript,
 }) async {
-  final config = _mergedConfig(profile, override);
-  if (script == null) return _profileOf(config);
-  return _profileOf(await runScript(script, config));
+  final long = profile.length + (override?.length ?? 0) >= singBoxOffloadChars;
+  final config = long
+      ? await _mergedOff(profile, override)
+      : _mergedConfig(profile, override);
+  final result = script == null ? config : await runScript(script, config);
+  return long ? _profileOff(result) : _profileOf(result);
 }
+
+Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
+    Isolate.run(() => _mergedConfig(profile, override));
+
+Future<SingBoxProfile> _profileOff(Map<String, Object?> config) =>
+    Isolate.run(() => _profileOf(config));
 
 Map<String, Object?> _mergedConfig(String profile, String? override) {
   var config = parseSingBoxProfile(profile);

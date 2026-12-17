@@ -569,6 +569,11 @@ final class SingBoxCoreApi implements CoreApi {
     if (id == _usageBatch) _usageOwed = const [];
   }
 
+  @override
+  Future<void> reinject() async {
+    await host?.reinject();
+  }
+
   /// A recording opened again counts from the connections open then.
   @override
   Future<void> stopUsage() async {
@@ -631,8 +636,8 @@ final class SingBoxCoreApi implements CoreApi {
   /// Drops every fake-ip mapping; [clearDnsCache] keeps them.
   Future<void> flushFakeIp() => _clash.flushFakeIp();
 
-  /// sing-box sends only what its config's `log.level` lets through, and
-  /// nothing while it is stopped.
+  /// sing-box sends what is at [level] or more severe, whatever its config's
+  /// `log.level`, and nothing while it is stopped.
   @override
   Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug}) {
     if (level == LogLevel.silent) return const Stream.empty();
