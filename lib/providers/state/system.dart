@@ -86,7 +86,8 @@ TrayState trayState(Ref ref) {
 
   return TrayState(
     mode: clashConfig.mode,
-    port: clashConfig.mixedPort,
+    port: ref.watch(mixedPortProvider),
+    modes: ref.watch(outboundModesProvider),
     autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,
     tunEnable: clashConfig.tunEnable,

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/manager/hotkey_manager.dart';
 import 'package:mew_box/models/common.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,6 +168,40 @@ void main() {
 
       expect(registrations, hasLength(3));
       expect(registrations.last.single.id, HotAction.view.index);
+    });
+
+    testWidgets('a mode shortcut changes only to a mode the profile offers', (
+      tester,
+    ) async {
+      final events = StreamController<int>();
+      addTearDown(events.close);
+      final container = ProviderContainer(
+        overrides: [
+          hotKeyActionsProvider.overrideWithValue(const []),
+          clashModesProvider.overrideWithValue(const ['Rule', 'Direct']),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: HotKeyManager(
+            registerHotKeys: ({required specs}) => const [],
+            hotKeyEventSource: () => events.stream,
+            child: const SizedBox.shrink(),
+          ),
+        ),
+      );
+      Mode mode() => container.read(patchClashConfigProvider).mode;
+      expect(mode(), Mode.rule);
+
+      events.add(HotAction.globalMode.index);
+      await tester.pumpAndSettle();
+      expect(mode(), Mode.rule);
+
+      events.add(HotAction.directMode.index);
+      await tester.pumpAndSettle();
+      expect(mode(), Mode.direct);
     });
   });
 }

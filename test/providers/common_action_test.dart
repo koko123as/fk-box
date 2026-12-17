@@ -18,6 +18,16 @@ import '../helpers/core_mocks.dart';
 
 const runningVersion = '0.8.96';
 
+final class _ModeSetupAction extends SetupAction {
+  final changed = <Mode>[];
+
+  @override
+  void changeMode(Mode mode) {
+    changed.add(mode);
+    super.changeMode(mode);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -78,6 +88,26 @@ void main() {
       }
 
       expect(seen, [Mode.rule, Mode.direct, Mode.rule]);
+    });
+
+    test('steps through the mode switch, as the tray and the shortcuts do', () {
+      final setup = _ModeSetupAction();
+      final container = ProviderContainer(
+        overrides: [
+          coreHandlerProvider.overrideWithValue(mocks.controller),
+          clashModesProvider.overrideWithValue(const ['Rule', 'Direct']),
+          setupActionProvider.overrideWith(() => setup),
+        ],
+      );
+      addTearDown(container.dispose);
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith(mode: Mode.rule));
+
+      container.read(commonActionProvider.notifier).updateMode();
+
+      expect(setup.changed, [Mode.direct]);
+      expect(container.read(patchClashConfigProvider).mode, Mode.direct);
     });
 
     test('a profile that names no mode leaves the mode alone', () {

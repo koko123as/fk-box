@@ -28,6 +28,7 @@ abstract class TrayState with _$TrayState {
   const factory TrayState({
     required Mode mode,
     required int port,
+    @Default([]) List<Mode> modes,
     required bool autoLaunch,
     required bool systemProxy,
     required bool tunEnable,

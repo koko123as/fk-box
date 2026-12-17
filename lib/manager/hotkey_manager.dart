@@ -6,6 +6,7 @@ import 'package:mew_box/models/common.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/ui.dart';
@@ -121,7 +122,6 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
   Future<void> _handleHotKeyAction(HotAction action) async {
     final commonAction = ref.read(commonActionProvider.notifier);
     final systemAction = ref.read(systemActionProvider.notifier);
-    final setupAction = ref.read(setupActionProvider.notifier);
     switch (action) {
       case HotAction.mode:
         commonAction.updateMode();
@@ -134,11 +134,11 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
       case HotAction.tun:
         systemAction.updateTun();
       case HotAction.ruleMode:
-        setupAction.changeMode(Mode.rule);
+        _changeOfferedMode(Mode.rule);
       case HotAction.globalMode:
-        setupAction.changeMode(Mode.global);
+        _changeOfferedMode(Mode.global);
       case HotAction.directMode:
-        setupAction.changeMode(Mode.direct);
+        _changeOfferedMode(Mode.direct);
       case HotAction.delayTest:
         unawaited(
           ref
@@ -155,6 +155,13 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
         unawaited(systemAction.copyProxyEnv());
       case HotAction.exit:
         unawaited(systemAction.handleExit());
+    }
+  }
+
+  /// Only a mode the mode switch offers, as the tray menu lists them.
+  void _changeOfferedMode(Mode mode) {
+    if (ref.read(outboundModesProvider).contains(mode)) {
+      ref.read(setupActionProvider.notifier).changeMode(mode);
     }
   }
 
