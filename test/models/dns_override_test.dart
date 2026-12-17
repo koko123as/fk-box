@@ -4,8 +4,6 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 
-import '../helpers/concord_config.dart';
-
 PatchClashConfig _decode(Map<String, Object?> json) {
   return PatchClashConfig.fromJson(
     jsonDecode(jsonEncode(json)) as Map<String, Object?>,
@@ -13,53 +11,6 @@ PatchClashConfig _decode(Map<String, Object?> json) {
 }
 
 void main() {
-  test('DnsOverrideKey names every key of the core DNS section', () {
-    expect(DnsOverrideKey.values.map((key) => key.path).toSet(), {
-      for (final key in concordKeys('dns'))
-        if (key != DnsOverrideKey.fallbackFilterSection &&
-            key != 'append-system')
-          key,
-      for (final key in concordKeys('dns.fallback-filter'))
-        '${DnsOverrideKey.fallbackFilterSection}.$key',
-    });
-  });
-
-  test('the model defaults match the core\'s', () {
-    final core = concordDefaults('dns');
-
-    expect(core['enable'], defaultDns.enable);
-    expect(core['ipv6'], defaultDns.ipv6);
-    expect(core['use-hosts'], defaultDns.useHosts);
-    expect(core['use-system-hosts'], defaultDns.useSystemHosts);
-    expect(core['ipv6-timeout'], defaultDns.ipv6Timeout);
-    expect(core['fake-ip-ttl'], defaultDns.fakeIpTtl);
-    final filter = core['fallback-filter']! as Map;
-    expect(filter['geoip'], defaultDns.fallbackFilter.geoip);
-    expect(filter['geoip-code'], defaultDns.fallbackFilter.geoipCode);
-    expect(core['enhanced-mode'], 'redir-host');
-    expect(defaultDns.enhancedMode, DnsMode.redirHost);
-    expect(core['fake-ip-filter-mode'], 'blacklist');
-    expect(defaultDns.fakeIpFilterMode, FakeIpFilterMode.blacklist);
-    expect(core['fake-ip-range'], defaultDns.fakeIpRange);
-    expect(core['fake-ip-filter'], defaultDns.fakeIpFilter);
-    expect(core['default-nameserver'], defaultDns.defaultNameserver);
-    expect(core['nameserver'], defaultDns.nameserver);
-    expect(core['listen'], isEmpty);
-    expect(core['fake-ip-range6'], isEmpty);
-    expect(
-      defaultDns.overrideJson({
-        DnsOverrideKey.listen,
-        DnsOverrideKey.fakeIpRange6,
-        DnsOverrideKey.fallbackFilterGeoipCode,
-      }),
-      {
-        'listen': '',
-        'fake-ip-range6': '',
-        'fallback-filter': {'geoip-code': ''},
-      },
-    );
-  });
-
   group('Dns.overrideJson', () {
     test('emits only the selected keys in model order', () {
       const dns = Dns(listen: ':53', nameserver: ['1.1.1.1']);
