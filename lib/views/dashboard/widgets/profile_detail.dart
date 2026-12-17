@@ -323,6 +323,7 @@ class _ScriptRow extends ConsumerWidget {
     return ListItem<int?>.options(
       title: Text(appLocalizations.extendScript),
       options: [null, ...labels.keys],
+      sectionStarts: {...labels.keys.take(1)},
       value: current,
       textBuilder: (id) => labels[id] ?? appLocalizations.none,
       onChanged: (id) =>
