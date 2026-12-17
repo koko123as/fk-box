@@ -25,33 +25,19 @@ echo 'Required'
 required git 'submodules and versioning'
 required flutter 'every build and test'
 required dart 'tool/ scripts'
-required cargo 'the build hook compiles Concord, the Helper and rust_api, even for flutter test'
-required rustup 'the toolchain pinned in concord/rust-toolchain.toml'
+required cargo 'the build hooks compile rust_api, even for flutter test'
 
-for module in concord plugins/prism_ui; do
-  if [ -n "$(ls -A "$root/$module" 2>/dev/null)" ]; then
-    ok "submodule $module"
-  else
-    need "submodule $module is empty: make submodules"
-  fi
-done
+if [ -n "$(ls -A "$root/plugins/prism_ui" 2>/dev/null)" ]; then
+  ok 'submodule plugins/prism_ui'
+else
+  need 'submodule plugins/prism_ui is empty: make submodules'
+fi
 
-toolchain_file="$root/concord/rust-toolchain.toml"
-if [ -f "$toolchain_file" ] && has rustup; then
-  channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' "$toolchain_file")"
-  if rustup toolchain list | grep -q "^$channel"; then
-    ok "Rust $channel"
-    installed="$(rustup target list --installed --toolchain "$channel" 2>/dev/null)"
-    absent=()
-    for target in $(sed -n '/^targets/,/]/s/^ *"\(.*\)",*$/\1/p' "$toolchain_file"); do
-      grep -qx "$target" <<<"$installed" || absent+=("$target")
-    done
-    if [ "${#absent[@]}" -gt 0 ]; then
-      note "Rust targets not installed (only needed to build for them): ${absent[*]}"
-    fi
-  else
-    need "Rust $channel: rustup toolchain install $channel"
-  fi
+stage="$root/.singbox"
+if [ -n "$(ls -A "$stage" 2>/dev/null)" ]; then
+  ok "sing-box staged in .singbox"
+else
+  note 'no sing-box release staged: make singbox-fetch before a desktop build'
 fi
 
 if [ -n "${all_proxy:-}${ALL_PROXY:-}" ]; then

@@ -21,14 +21,10 @@ env:
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
   FLUTTER_VERSION: '3.50.2'
-  GO_VERSION: '1.27.3'
   LLVM_MINGW_VERSION: '20261104'
   LLVM_MINGW_SHA256: 7d7f8387a8706639b0b47a629d6e23f8b3ef9acce67e9832b8cd4c5bb2816eab
   NDK_VERSION: r28c
-  # Pinned by hash, so a new bundle from https://curl.se/docs/caextract.html is a reviewed bump.
-  CA_BUNDLE: cacert-2026-09-25.pem
-  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
-  # The official sing-box release beside Concord; Go and gomobile follow that tag's own CI and Makefile.
+  # The official sing-box release; Go and gomobile follow that tag's own CI and Makefile.
   SINGBOX_VERSION: '1.14.9'
   SINGBOX_GO_VERSION: '1.26.11'
   SINGBOX_GOMOBILE_VERSION: '0.1.13'
@@ -79,7 +75,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Skip the Core build hook
+      - name: Skip the sing-box build hook
         run: |
           yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
 
@@ -141,14 +137,6 @@ jobs:
         with:
           submodules: recursive
 
-      - &fetch-ca
-        name: Fetch CA certificates
-        shell: bash
-        run: |
-          bundle=concord/assets/ca-certificates.crt
-          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
-          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
-
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
@@ -190,14 +178,6 @@ jobs:
           choco install nasm --no-progress -y > /dev/null
           echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
           echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
-
-      - &setup-go
-        name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: ${{ env.BRANCH_CACHE }}
-          cache-dependency-path: concord/crates/tsnet/go/go.sum
 
       - name: Install dependencies
         run: flutter pub get
@@ -266,8 +246,6 @@ jobs:
           name: libbox-android
           path: android/singbox/libs/maven
 
-      - *fetch-ca
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -278,20 +256,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        id: ndk
-        with:
-          ndk-version: ${{ env.NDK_VERSION }}
-          link-to-sdk: true
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - *setup-go
+      - name: Setup NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          link-to-sdk: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -311,8 +287,7 @@ jobs:
           test -d "$wrapper" || flutter precache
           cp -R "$wrapper/." .
           chmod +x gradlew
-          # `:core` builds the Rust library, so one ABI of it is built.
-          ./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest :core:testDebugUnitTest \
+          ./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest \
             :singbox:testDebugUnitTest :singbox:assembleDebug \
             -Ptarget-platform=android-arm64 \
             -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
@@ -342,80 +317,11 @@ jobs:
         run: |
           cargo fmt --manifest-path services/helper/Cargo.toml -- --check
           cargo fmt --manifest-path plugins/rust_api/rust/Cargo.toml -- --check
-          cargo fmt --manifest-path android/core/jni/Cargo.toml -- --check
 
       - name: Run tests
         run: |
           cargo test --manifest-path services/helper/Cargo.toml
           cargo test --manifest-path plugins/rust_api/rust/Cargo.toml
-          cargo test --manifest-path android/core/jni/Cargo.toml --lib
-
-  rust-core:
-    name: Rust core
-    if: *checks
-    runs-on: ubuntu-latest
-    env:
-      CARGO_TERM_COLOR: always
-      # The release budget in bytes for the desktop Core; keep it equal to
-      # CORE_MAX_BYTES in concord/.github/workflows/ci.yaml.
-      CORE_MAX_BYTES: 38000000
-      CONCORD_REQUIRE_APP_TREE: '1'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: true
-
-      - name: Setup Rust cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: concord
-          save-if: ${{ env.BRANCH_CACHE }}
-
-      - name: Install cargo-deny
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-deny@0.20.2
-
-      - *fetch-ca
-
-      - name: Check format
-        working-directory: concord
-        run: cargo fmt --check
-
-      - name: Clippy
-        working-directory: concord
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Run tests
-        working-directory: concord
-        run: cargo test --workspace
-
-      - name: Check crate layers
-        working-directory: concord
-        run: cargo run -p xtask -- check-layers
-
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
-
-      - name: Check the config the app sends
-        run: dart tool/check_sent_config.dart
-
-      - name: Check generated schema
-        working-directory: concord
-        run: cargo run -p xtask -- schema --check
-
-      - name: Check dependencies
-        working-directory: concord
-        run: cargo deny check
-
-      - name: Build release core
-        working-directory: concord
-        run: cargo build --release -p concord-desktop
-
-      - name: Check binary size
-        working-directory: concord
-        run: cargo run -p xtask -- check-size target/release/concord "$CORE_MAX_BYTES"
 
   windows-helper-test:
     name: Windows helper test
@@ -472,7 +378,7 @@ jobs:
 
   build:
     if: *release
-    needs: version
+    needs: [ version, libbox ]
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -523,6 +429,18 @@ jobs:
         run: |
           sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
           mv pubspec.yaml.tmp pubspec.yaml
+
+      - name: Download libbox
+        if: matrix.platform == 'android'
+        uses: actions/download-artifact@v4
+        with:
+          name: libbox-android
+          path: android/singbox/libs/maven
+
+      - name: Fetch sing-box
+        if: matrix.platform != 'android'
+        shell: bash
+        run: bash tool/singbox/fetch.sh ${{ matrix.platform }} ${{ matrix.arch }}
 
       - name: Setup Android Signing
         if: startsWith(matrix.platform,'android')
@@ -575,8 +493,6 @@ jobs:
           add-to-path: true
           link-to-sdk: true
 
-      - *setup-go
-
       # GITHUB_PATH puts each line ahead of the last: bindgen must keep finding LLVM's, not llvm-mingw's.
       - name: Setup llvm-mingw
         if: startsWith(matrix.os, 'windows-11-arm')
@@ -600,12 +516,10 @@ jobs:
         if: matrix.platform == 'macos' && matrix.arch == 'amd64'
         run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
 
-      - *fetch-ca
-
       - name: Setup
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
-        # `dart run` first runs every build hook for this runner, Linux GTK and the Go core included; the packager builds them for the target itself.
+        # `dart run` first runs every build hook for this runner; the packager builds them for the target itself.
         run: dart tool/package.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
 
       - name: Upload
@@ -618,7 +532,7 @@ jobs:
   upload:
     permissions:
       contents: write
-    needs: [ version, build, dart, plugins, libbox, android, rust, rust-core, windows-helper-test ]
+    needs: [ version, build, dart, plugins, libbox, android, rust, windows-helper-test ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

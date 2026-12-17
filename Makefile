@@ -13,9 +13,6 @@ SHELL := /bin/bash
 ##> KIND=name      release-plan: pre (default) or stable
 
 CARGO := env -u all_proxy -u ALL_PROXY CARGO_INCREMENTAL=0 cargo
-CORE_MAX_BYTES ?= 30000000
-# concord/.agents/commands.md lists the same crates: the members that declare default features.
-CORE_FEATURE_CRATES := concord-common concord-engine concord-mitm
 KIND ?= pre
 
 PACKAGE := dart tool/package.dart
@@ -27,7 +24,7 @@ COMMENT_FILES = $(or $(FILES),$(shell git diff HEAD --name-only --diff-filter=d;
 	gen gen-watch l10n icons status-icons frb site \
 	fmt fmt-check analyze test coverage lint hooks-test comment-density plugins-check setup-hooks-test \
 	rust-check changelog-verify check \
-	core-build core-fmt core-check core-test core-sent-config core-gate core-schema \
+	singbox-fetch \
 	package package-android package-windows package-macos package-linux package-dry manifest \
 	run release-plan clean clean-core
 
@@ -42,13 +39,13 @@ help: ## List every target and variable
 
 setup: submodules pub-get ## Fetch submodules and Dart packages
 
-submodules: ## Update git submodules (Concord core, prism_ui)
+submodules: ## Update git submodules (prism_ui)
 	git submodule update --init --recursive
 
 pub-get: ## flutter pub get
 	flutter pub get
 
-doctor: ## Report missing toolchains: Flutter, cargo, the pinned Rust, NDK, JDK, packaging tools
+doctor: ## Report missing toolchains: Flutter, cargo, NDK, JDK, packaging tools
 	bash tool/doctor.sh
 
 hooks: ## Install the pre-commit, pre-push and commit-msg git hooks
@@ -115,51 +112,21 @@ plugins-check: ## Analyze and test every plugin package, as CI does
 setup-hooks-test: ## Test the setup_hooks package with dart test
 	cd plugins/setup/setup_hooks && dart test
 
-rust-check: ## Format check and test the Helper, rust_api and Android JNI glue crates, as CI does
+rust-check: ## Format check and test the Helper and rust_api crates, as CI does
 	$(CARGO) fmt --manifest-path services/helper/Cargo.toml -- --check
 	$(CARGO) fmt --manifest-path plugins/rust_api/rust/Cargo.toml -- --check
-	$(CARGO) fmt --manifest-path android/core/jni/Cargo.toml -- --check
 	$(CARGO) test --manifest-path services/helper/Cargo.toml
 	$(CARGO) test --manifest-path plugins/rust_api/rust/Cargo.toml
-	$(CARGO) test --manifest-path android/core/jni/Cargo.toml --lib
 
 changelog-verify: ## Check changelog.json and CHANGELOG.md against the commits
 	dart run tool/changelog.dart verify
 
 check: hooks-test pub-get fmt-check analyze coverage ## Run CI's dart job: hooks, format, analyze, tests with coverage
 
-##@ Concord
+##@ sing-box
 
-core-build: ## Build the desktop Core in debug
-	cd concord && $(CARGO) build -p concord-desktop
-
-core-fmt: ## Format the Concord workspace
-	cd concord && $(CARGO) fmt
-
-core-check: ## cargo fmt --check, clippy (also each crate without its default features), check-layers and schema --check
-	cd concord && $(CARGO) fmt --check
-	cd concord && $(CARGO) clippy --workspace --all-targets -- -D warnings
-	cd concord && for crate in $(CORE_FEATURE_CRATES); do \
-		$(CARGO) clippy -p $$crate --no-default-features --all-targets -- -D warnings || exit 1; done
-	cd concord && $(CARGO) xtask check-layers
-	cd concord && $(CARGO) xtask schema --check
-
-core-test: ## cargo test --workspace, with the app-tree contract tests required, and each crate without its default features
-	cd concord && CONCORD_REQUIRE_APP_TREE=1 $(CARGO) test --workspace
-	cd concord && for crate in $(CORE_FEATURE_CRATES); do \
-		$(CARGO) test -p $$crate --no-default-features || exit 1; done
-
-core-sent-config: ## Load the config each platform sends with concord -t
-	env -u all_proxy dart tool/check_sent_config.dart
-
-core-gate: core-check core-test core-sent-config ## The full Concord gate: also deny, fuzz, release build and size budget
-	cd concord && $(CARGO) deny check
-	cd concord && $(CARGO) check --manifest-path fuzz/Cargo.toml
-	cd concord && $(CARGO) build --release -p concord-desktop
-	cd concord && $(CARGO) xtask check-size target/release/concord $(CORE_MAX_BYTES)
-
-core-schema: ## Rewrite concord/schema/ after an API or config change
-	cd concord && $(CARGO) xtask schema
+singbox-fetch: ## Stage the official sing-box release for this host; ARCH=x64 or arm64
+	bash tool/singbox/fetch.sh $(shell uname -s | tr A-Z a-z | sed 's/darwin/macos/') $(or $(ARCH),$(shell uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/'))
 
 ##@ Package
 
@@ -201,5 +168,5 @@ clean: ## flutter clean and remove dist/
 	flutter clean
 	rm -rf dist
 
-clean-core: ## Drop the staged Core and the build hook cache so the next build reruns the hook
+clean-core: ## Drop the staged sing-box sets and the build hook cache so the next build reruns the hook
 	rm -rf libclash .dart_tool/setup_build_cache
