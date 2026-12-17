@@ -281,8 +281,9 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Stream<List<MeshStatus>> watchTailnets() {
     final host = tailnet;
-    if (host == null)
+    if (host == null) {
       return Stream.error(_unsupported('report Tailscale status'));
+    }
     return host.watch().map((statuses) => _tailnets = statuses);
   }
 

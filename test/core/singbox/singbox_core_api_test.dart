@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:mew_box/core/api/core_api.dart';
 import 'package:mew_box/core/api/dto.dart';
 import 'package:mew_box/core/api/errors.dart';
-import 'package:mew_box/core/api/event_dto.dart';
 import 'package:mew_box/core/singbox/clash_mapping.dart';
 import 'package:mew_box/core/singbox/config.dart';
 import 'package:mew_box/core/singbox/singbox_core_api.dart';
