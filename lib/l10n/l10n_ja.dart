@@ -2973,4 +2973,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get scriptMissingTip => 'このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。';
+
+  @override
+  String get coreStartTimeoutTip =>
+      'sing-box の起動がタイムアウトしました：Clash API が応答しません。';
 }

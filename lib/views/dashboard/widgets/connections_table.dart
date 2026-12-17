@@ -178,8 +178,7 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
         WidgetsBindingObserver,
         ActivePollingMixin<ConnectionsTableCard>,
         RouteMotionHoldMixin<ConnectionsTableCard>,
-        ConnectionsPolling<ConnectionsTableCard>,
-        ConnectionCountersMixin<ConnectionsTableCard> {
+        ConnectionsPolling<ConnectionsTableCard> {
   var _feed = DashboardFeed.connections;
   List<TrackerInfo> _requests = const [];
   List<TrackerInfo>? _allRequests;
@@ -236,7 +235,6 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
       }
       _takeSnapshot();
     });
-    syncConnectionCounters();
     if (feed == DashboardFeed.connections) {
       stopPolling();
       startPolling();

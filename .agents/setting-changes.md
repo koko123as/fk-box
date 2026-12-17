@@ -15,9 +15,9 @@ reads takes no path.
 
 `AppSettingProps.trafficStatistics` is read by Flutter, which samples and stores usage, and also by
 `buildSingBoxConfig`, which sets `route.find_process` when the switch is on and the profile leaves that key unset, so
-sing-box names each connection's app. It takes no path: turning it on starts sampling at once, but connections are named
-by app only after the next start or apply rebuilds the config, and turning it off leaves `find_process` in the running
-config until then.
+sing-box names each connection's app. `SingBoxInjection.findProcess` reads the switch at each build, and `CoreManager`
+calls `CoreApi.reinject` when it flips: `SingBoxBackend.reinject` builds the applied profile again and runs it only if
+the config changed, so a profile that sets `find_process` itself is not reloaded.
 
 ## Update
 

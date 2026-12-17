@@ -119,11 +119,7 @@ void main() {
         .update(
           (state) => state.copyWith(
             requestsView: RequestsViewProps(
-              filters: {
-                RequestsSegment.connections: RecordFilterProps(
-                  status: status.name,
-                ),
-              },
+              filters: RecordFilterProps(status: status.name),
             ),
           ),
         );

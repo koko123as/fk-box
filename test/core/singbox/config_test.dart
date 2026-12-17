@@ -311,7 +311,7 @@ void main() {
             injection: SingBoxInjection(
               clashApiPort: 1,
               clashApiSecret: 's',
-              findProcess: findProcess,
+              findProcess: () => findProcess,
             ),
           );
 
@@ -393,6 +393,41 @@ void main() {
         },
         'cache_file': {'enabled': true},
       });
+    });
+
+    test('a long profile is merged off the UI isolate while its script runs '
+        'on it', () async {
+      final profile = jsonEncode({
+        'route': {
+          'final': 'direct',
+          'rules': [
+            for (var i = 0; i < 4000; i++)
+              {'domain': 'host$i.example.com', 'outbound': 'direct'},
+          ],
+        },
+      });
+      expect(profile.length, greaterThanOrEqualTo(singBoxOffloadChars));
+      var scripts = 0;
+
+      final merged = await scriptSingBoxProfile(
+        profile: profile,
+        override: '{"route": {"final": "proxy"}}',
+        script: 'main',
+        runScript: (script, config) async {
+          scripts++;
+          return {
+            ...config,
+            'log': {'level': 'warn'},
+          };
+        },
+      );
+
+      expect(scripts, 1);
+      final config = jsonDecode(merged.json) as Map<String, Object?>;
+      expect(config['log'], {'level': 'warn'});
+      final route = config['route']! as Map<String, Object?>;
+      expect(route['final'], 'proxy');
+      expect(route['rules'], hasLength(4000));
     });
 
     test('applies the override onto the profile', () async {

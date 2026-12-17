@@ -65,8 +65,7 @@ void main() {
 
   RequestsViewProps saved() => container.read(appSettingProvider).requestsView;
 
-  RecordFilterProps savedConnections() =>
-      saved().filtersOf(RequestsSegment.connections);
+  RecordFilterProps savedConnections() => saved().filters;
 
   void save(RequestsViewProps view) => container
       .read(appSettingProvider.notifier)
@@ -235,9 +234,7 @@ void main() {
       conditions: [ConditionProps(field: 'host', value: 'saved')],
       facets: [FacetProps(kind: RecordFacetKind.app, value: 'saved')],
     );
-    save(
-      const RequestsViewProps(filters: {RequestsSegment.connections: picked}),
-    );
+    save(const RequestsViewProps(filters: picked));
 
     await open(
       tester,
@@ -246,7 +243,6 @@ void main() {
     expect(shownStatusText(tester), 'Active 0');
     await pickOrder(tester, 'Time', 'Total traffic');
 
-    expect(saved().segment, RequestsSegment.connections);
     expect(savedConnections(), picked.copyWith(order: ConnectionOrder.total));
 
     filtersIn<TrackerInfo, ConnectionStatus>(
@@ -274,14 +270,12 @@ void main() {
     testWidgets('the dashboard\'s ${feed.name} open on what they list, by time '
         'and unfiltered', (tester) async {
       const picked = RequestsViewProps(
-        filters: {
-          RequestsSegment.connections: RecordFilterProps(
-            status: 'failed',
-            order: ConnectionOrder.total,
-            conditions: [ConditionProps(field: 'host', value: 'saved')],
-            facets: [FacetProps(kind: RecordFacetKind.app, value: 'saved')],
-          ),
-        },
+        filters: RecordFilterProps(
+          status: 'failed',
+          order: ConnectionOrder.total,
+          conditions: [ConditionProps(field: 'host', value: 'saved')],
+          facets: [FacetProps(kind: RecordFacetKind.app, value: 'saved')],
+        ),
       );
       save(picked);
       late BuildContext context;

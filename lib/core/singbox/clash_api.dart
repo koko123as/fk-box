@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:mew_box/core/api/dto.dart';
 import 'package:mew_box/core/api/errors.dart';
+
+const clashOffloadChars = 65536;
 
 JsonMap clashObject(Object? value) =>
     value is JsonMap ? value : Map<String, Object?>.from(value as Map);
@@ -197,12 +200,50 @@ final class SingBoxClashApi {
     StreamSubscription<Object?>? messages;
     var cancelled = false;
     late final StreamController<Object?> controller;
+    Future<void>? decoding;
+
+    void emit(Object? value) {
+      if (!cancelled && !controller.isClosed) controller.add(value);
+    }
+
+    void fail(FormatException error) {
+      if (!cancelled && !controller.isClosed) controller.addError(error);
+    }
 
     void onMessage(Object? message) {
-      try {
-        controller.add(jsonDecode(message as String));
-      } on FormatException catch (error) {
-        controller.addError(error);
+      final text = message as String;
+      final pending = decoding;
+      if (pending == null && text.length < clashOffloadChars) {
+        try {
+          emit(jsonDecode(text));
+        } on FormatException catch (error) {
+          fail(error);
+        }
+        return;
+      }
+      late final Future<void> step;
+      step = (pending ?? Future<void>.value()).then((_) async {
+        try {
+          emit(
+            text.length < clashOffloadChars
+                ? jsonDecode(text)
+                : await _decodeOff(text),
+          );
+        } on FormatException catch (error) {
+          fail(error);
+        } finally {
+          if (identical(decoding, step)) decoding = null;
+        }
+      });
+      decoding = step;
+    }
+
+    void onDone() {
+      final pending = decoding;
+      if (pending == null) {
+        unawaited(controller.close());
+      } else {
+        unawaited(pending.then((_) => controller.close()));
       }
     }
 
@@ -221,7 +262,7 @@ final class SingBoxClashApi {
         messages = connected.listen(
           onMessage,
           onError: controller.addError,
-          onDone: controller.close,
+          onDone: onDone,
         );
       } on Exception catch (error) {
         controller.addError(_unreachable(error));
@@ -244,3 +285,5 @@ final class SingBoxClashApi {
 
   void close() => _client.close(force: true);
 }
+
+Future<Object?> _decodeOff(String text) => Isolate.run(() => jsonDecode(text));

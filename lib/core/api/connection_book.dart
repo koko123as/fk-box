@@ -12,30 +12,9 @@ typedef ConnectionChange = ({
   Map<int, ConnectionEnd> ended,
 });
 
-/// While no view shows per-connection traffic, the Core is not asked for counters.
-class CounterDemand extends ChangeNotifier {
-  int _holders = 0;
-
-  bool get wanted => _holders > 0;
-
-  void acquire() {
-    if (_holders++ == 0) {
-      notifyListeners();
-    }
-  }
-
-  void release() {
-    if (--_holders == 0) {
-      notifyListeners();
-    }
-  }
-}
-
 class ConnectionBook {
   /// Each hash taken as the connection opened; only its counters move after.
   final _open = <int, ({TrackerInfo tracker, int detail})>{};
-
-  final demand = CounterDemand();
 
   int get count => _open.length;
 
@@ -105,33 +84,6 @@ class ConnectionBook {
       closed: delta.closed,
       ended: {for (final end in delta.ended) end.id: connectionEndOf(end)},
     );
-  }
-
-  /// Totals the counting watch reports for connections this book has open.
-  Map<int, RequestTraffic> countersOf(ConnectionUpdate update) {
-    final counters = <int, RequestTraffic>{};
-    void take(int id, int upload, int download) {
-      final known = _open[id];
-      if (known == null ||
-          known.tracker.upload == upload &&
-              known.tracker.download == download) {
-        return;
-      }
-      _count(known, upload, download);
-      counters[id] = (upload: upload, download: download);
-    }
-
-    switch (update) {
-      case ConnectionsReset(:final snapshot):
-        for (final info in snapshot.connections) {
-          take(info.id, info.upload, info.download);
-        }
-      case ConnectionsChanged(:final delta):
-        for (final counter in delta.counters) {
-          take(counter.id, counter.upload, counter.download);
-        }
-    }
-    return counters;
   }
 
   void _opened(TrackerInfo tracker, List<TrackerInfo> opened) {

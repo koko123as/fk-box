@@ -140,6 +140,69 @@ void main() {
       },
     );
 
+    test('traffic statistics switched on while sing-box runs reach its next '
+        'config, and the same config is not run twice', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      var statistics = false;
+      final subject = SingBoxBackend(
+        engine: engine,
+        api: api,
+        runConfigPath: () async => '${directory.path}/config.json',
+        injection: () async => SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 'secret',
+          findProcess: () => statistics,
+        ),
+        ready: (config) async => readied.add(config),
+      );
+      await subject.start();
+      write('config.json', _profile);
+      await subject.applyProfile(null);
+      await subject.startEngine();
+
+      statistics = true;
+      await api.reinject();
+      await api.reinject();
+
+      Object? findProcessOf(String config) =>
+          ((jsonDecode(config) as Map)['route'] as Map?)?['find_process'];
+      expect(engine.runConfigs, hasLength(2));
+      expect(findProcessOf(engine.runConfigs.first), isNull);
+      expect(findProcessOf(engine.runConfigs.last), isTrue);
+    });
+
+    test(
+      'a long profile is built off the UI isolate as it would be on it',
+      () async {
+        final engine = _FakeEngine(followsVpnService: false);
+        final subject = backend(engine);
+        await subject.start();
+        final long = {
+          ..._profile,
+          'route': {
+            'rules': [
+              for (var i = 0; i < 4000; i++)
+                {'domain': 'host$i.example.com', 'outbound': 'direct'},
+            ],
+          },
+        };
+        final source = jsonEncode(long);
+        expect(source.length, greaterThanOrEqualTo(singBoxOffloadChars));
+        write('config.json', source);
+
+        await subject.applyProfile(null);
+
+        const injection = SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 'secret',
+        );
+        expect(
+          subject.config?.json,
+          buildSingBoxConfig(profile: source, injection: injection).json,
+        );
+      },
+    );
+
     test('start launches nothing until a profile runs', () async {
       final engine = _FakeEngine(followsVpnService: false);
       final subject = backend(engine);
@@ -449,6 +512,32 @@ void main() {
         allOf(startsWith(en.profileNotJsonTip('')), isNot(contains(_cjk))),
       );
     });
+  });
+
+  test('a Clash API that never answers fails in the app\'s language', () async {
+    final en = loadAppLocalizations(const Locale('en'));
+    final port = await pickLoopbackPort();
+    final config = SingBoxConfig(
+      json: '{}',
+      clashApiController: '127.0.0.1:$port',
+      clashApiSecret: 'secret',
+      clashModes: const [],
+    );
+
+    await expectLater(
+      waitForSingBoxClashApi(
+        config,
+        timeout: Duration.zero,
+        interval: const Duration(milliseconds: 1),
+      ),
+      throwsA(
+        isA<MessageException>().having(
+          (error) => error.message,
+          'message',
+          allOf(en.coreStartTimeoutTip, isNot(contains(_cjk))),
+        ),
+      ),
+    );
   });
 
   test('the controller reaches the sing-box backend', () {

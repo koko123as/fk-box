@@ -25,8 +25,6 @@ class CoreManager extends ConsumerStatefulWidget {
 class _CoreContainerState extends ConsumerState<CoreManager> {
   CoreController get _core => ref.read(coreHandlerProvider);
 
-  late final CounterDemand _demand = ref.read(connectionBookProvider).demand;
-
   final _feeds = <String, StreamSubscription<Object?>>{};
   StreamSubscription<String>? _crashes;
   ProviderSubscription<ConfigPatch>? _edits;
@@ -36,12 +34,11 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
   bool _metering = false;
   Timer? _usageTimer;
 
-  static const _pausedAway = ['connections', 'counters', 'logs'];
+  static const _pausedAway = ['connections', 'logs'];
 
   @override
   void initState() {
     super.initState();
-    _demand.addListener(_syncConnectionCounters);
     _crashes = _core.crashes.listen(_onCrash);
     ref.read(updatingActionProvider.notifier);
     // A rejected profile stays selected on purpose: silently reverting to
@@ -68,6 +65,14 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         _syncLogFeed();
       }
     });
+    ref.listenManual(
+      patchClashConfigProvider.select((state) => state.logLevel),
+      (prev, next) {
+        if (prev != next) {
+          _syncLogFeed();
+        }
+      },
+    );
     ref.listenManual(appVisibleProvider, (_, visible) {
       _setAway(!visible);
       if (visible && _usageOn) {
@@ -82,6 +87,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         if (!enabled) {
           unawaited(ref.read(usageActionProvider.notifier).end());
         }
+        unawaited(_reinject());
       },
     );
     ref.listenManual(coreStatusProvider, (prev, next) {
@@ -102,6 +108,17 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     }, fireImmediately: true);
   }
 
+  Future<void> _reinject() async {
+    try {
+      await _core.api.reinject();
+    } catch (error) {
+      commonPrint.log(
+        'reinject: ${compactError(error)}',
+        logLevel: coreFailureLogLevel(error),
+      );
+    }
+  }
+
   /// Samples sing-box every [usageSampleInterval] on every platform.
   void _syncUsage() {
     final android = !ref.read(separateCoreProvider);
@@ -113,9 +130,9 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       _metering = metering;
       _usageTimer?.cancel();
       _usageTimer = metering
-          ? Timer.periodic(usageSampleInterval, (_) => _sampleUsage(android))
+          ? Timer.periodic(usageSampleInterval, (_) => _collectUsage())
           : null;
-      if (metering && android) _sampleUsage(android);
+      if (metering && !on) _collectUsage();
     }
     if (on == _usageOn) {
       return;
@@ -124,11 +141,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     if (on) {
       _collectUsage();
     }
-  }
-
-  void _sampleUsage(bool android) {
-    final usage = ref.read(usageActionProvider.notifier);
-    unawaited(android ? usage.sample() : usage.collect());
   }
 
   void _collectUsage() {
@@ -173,28 +185,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
 
   /// Kept for the session: a new watch's snapshot misses what closed meanwhile.
   void _openConnections() {
-    _feed(
-      'connections',
-      _core.api.watchConnections(maxBatchMs: 250, counters: false),
-      _onConnections,
-    );
-    _syncConnectionCounters();
-  }
-
-  void _syncConnectionCounters() {
-    if (!_feeds.containsKey('connections') ||
-        _demand.wanted == _feeds.containsKey('counters')) {
-      return;
-    }
-    if (!_demand.wanted) {
-      unawaited(_feeds.remove('counters')?.cancel());
-      return;
-    }
-    _feed(
-      'counters',
-      _core.api.watchConnections(maxBatchMs: 250, counters: true),
-      _onCounters,
-    );
+    _feed('connections', _core.api.watchConnections(), _onConnections);
   }
 
   void _setAway(bool away) {
@@ -240,7 +231,8 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       return;
     }
     if (ref.read(appSettingProvider).openLogs) {
-      _feed('logs', _core.api.watchLogs(), _onLogs);
+      final level = ref.read(patchClashConfigProvider).logLevel;
+      _feed('logs', _core.api.watchLogs(level: level), _onLogs);
     } else {
       unawaited(_feeds.remove('logs')?.cancel());
     }
@@ -248,7 +240,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
 
   @override
   void dispose() {
-    _demand.removeListener(_syncConnectionCounters);
     unawaited(_crashes?.cancel());
     _closeFeeds();
     _usageTimer?.cancel();
@@ -354,13 +345,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       ref
           .read(requestCountProvider.notifier)
           .update((count) => count + change.opened.length);
-    }
-  }
-
-  void _onCounters(ConnectionUpdate update) {
-    final counters = ref.read(connectionBookProvider).countersOf(update);
-    if (counters.isNotEmpty) {
-      ref.read(requestsProvider.notifier).updateTraffic(counters);
     }
   }
 

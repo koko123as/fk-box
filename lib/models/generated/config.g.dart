@@ -183,28 +183,13 @@ const _$DashboardWidgetEnumMap = {
 
 _RequestsViewProps _$RequestsViewPropsFromJson(Map<String, dynamic> json) =>
     _RequestsViewProps(
-      segment:
-          $enumDecodeNullable(_$RequestsSegmentEnumMap, json['segment']) ??
-          RequestsSegment.connections,
-      filters:
-          (json['filters'] as Map<String, dynamic>?)?.map(
-            (k, e) => MapEntry(
-              $enumDecode(_$RequestsSegmentEnumMap, k),
-              RecordFilterProps.fromJson(e as Map<String, dynamic>),
-            ),
-          ) ??
-          const {},
+      filters: json['filters'] == null
+          ? const RecordFilterProps()
+          : RecordFilterProps.fromJson(json['filters'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$RequestsViewPropsToJson(_RequestsViewProps instance) =>
-    <String, dynamic>{
-      'segment': _$RequestsSegmentEnumMap[instance.segment]!,
-      'filters': instance.filters.map(
-        (k, e) => MapEntry(_$RequestsSegmentEnumMap[k]!, e),
-      ),
-    };
-
-const _$RequestsSegmentEnumMap = {RequestsSegment.connections: 'connections'};
+    <String, dynamic>{'filters': instance.filters};
 
 _RecordFilterProps _$RecordFilterPropsFromJson(Map<String, dynamic> json) =>
     _RecordFilterProps(

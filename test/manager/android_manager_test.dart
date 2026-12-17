@@ -1,12 +1,10 @@
 import 'dart:convert';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/manager/android_manager.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:mew_box/providers/action.dart';
-import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
 import 'package:mew_box/providers/database.dart';
@@ -86,33 +84,6 @@ void main() {
 
     expect(find.byKey(const Key('child')), findsOneWidget);
     expect(tester.takeException(), null);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('a batch the service kept is stored while the app is on screen, '
-      'without another take', (tester) async {
-    await pumpAndroidManager(tester);
-    final listener =
-        tester.state(find.byType(AndroidManager)) as ServiceListener;
-    final calls = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      Service().methodChannel,
-      (call) async {
-        calls.add(call.method);
-        return null;
-      },
-    );
-    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
-
-    listener.onUsageKept();
-    await tester.pump();
-    expect(calls, ['listUsage']);
-
-    container.read(appVisibleProvider.notifier).shown = false;
-    listener.onUsageKept();
-    await tester.pump();
-    expect(calls, ['listUsage']);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

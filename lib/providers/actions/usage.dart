@@ -6,14 +6,6 @@ const usageLastTimeout = Duration(seconds: 1);
 /// counts under no app; reads this often keep that small.
 const usageSampleInterval = Duration(seconds: 15);
 
-/// A batch above this size is decoded off the UI isolate.
-const usageOffloadBytes = 51200;
-
-/// A quarter hour of ordinary use keeps under 100 KiB, so this many files are
-/// ordinarily a few MiB however long the backlog, and about 80 MiB if each is at
-/// the Core's cap.
-const usageFilesPerStore = 16;
-
 @Riverpod(keepAlive: true)
 class UsageAction extends _$UsageAction {
   Future<void> _queue = Future.value();
@@ -27,43 +19,19 @@ class UsageAction extends _$UsageAction {
 
   /// One answer holds only part of what the Core has, and a moving connection never empties it.
   Future<void> collect() {
-    final step = _serviceStep();
-    if (step != null) {
-      return step;
-    }
     final session = _readySession;
     return _enqueue(() => _collect(session: session));
   }
 
-  /// On Android too the counts are sing-box's, read from its Clash API while
-  /// the engine lives; the service's spool takes nothing from sing-box.
-  Future<void> sample() {
-    final session = _readySession;
-    return _enqueue(() => _collect(session: session));
-  }
-
-  Service? get _spool => ref.read(separateCoreProvider) ? null : Service();
-
-  Future<void> storeKept() {
-    final spool = _spool;
-    return spool == null ? Future.value() : _enqueue(() => _storeKept(spool));
-  }
-
-  /// On Android an exit leaves the Core running and a run's end has the service take.
   Future<void> collectLast() {
-    final spool = _spool;
-    final session = spool == null ? _readySession : null;
+    final session = _readySession;
     return _enqueue(
-      () => spool != null ? _storeKept(spool) : _takeTwice(session),
+      () => _takeTwice(session),
     ).timeout(usageLastTimeout, onTimeout: () {});
   }
 
   /// With a session ready as the close is accepted, the two takes are for it and end with it.
   Future<void> end() {
-    final step = _serviceStep();
-    if (step != null) {
-      return step;
-    }
     final session = _readySession;
     if (session == null) {
       return stop();
@@ -84,10 +52,6 @@ class UsageAction extends _$UsageAction {
   }
 
   Future<void> stop() {
-    final step = _serviceStep();
-    if (step != null) {
-      return step;
-    }
     _stopOwed = true;
     return _enqueue(_deliverStop);
   }
@@ -136,19 +100,6 @@ class UsageAction extends _$UsageAction {
     }
   }
 
-  Future<void>? _serviceStep() {
-    final spool = _spool;
-    return spool == null ? null : _enqueue(() => _collectKept(spool));
-  }
-
-  Future<void> _collectKept(Service spool) async {
-    try {
-      await spool.collectUsage();
-    } finally {
-      await _storeKept(spool);
-    }
-  }
-
   Future<void> _deliverStop() async {
     if (!_stopOwed) {
       return;
@@ -161,51 +112,6 @@ class UsageAction extends _$UsageAction {
       rethrow;
     }
   }
-
-  Future<void> _storeKept(Service spool) async {
-    final files = await spool.listUsage();
-    for (var from = 0; from < files.length; from += usageFilesPerStore) {
-      await _storeGroup(
-        spool,
-        files.skip(from).take(usageFilesPerStore).toList(),
-      );
-    }
-  }
-
-  Future<void> _storeGroup(Service spool, List<String> files) async {
-    final batches = <UsageStored>[];
-    for (final file in files) {
-      final batch = await _parse(file, await spool.readUsage(file));
-      if (batch != null) {
-        batches.add(batch);
-      }
-    }
-    await usageDatabase.ingestAll(batches);
-    // Oldest first, and all before the next group: [UsageDatabase.ingestAll]
-    // needs what is left of a group to include its newest and to be listed first.
-    for (final file in files) {
-      await spool.dropUsage(file);
-    }
-  }
-
-  Future<UsageStored?> _parse(String file, String text) async {
-    try {
-      return text.length < usageOffloadBytes
-          ? _decode(text)
-          : await Isolate.run(() => _decode(text));
-    } catch (error) {
-      commonPrint.log(
-        'usage batch $file dropped: ${compactError(error)}',
-        logLevel: LogLevel.error,
-      );
-      return null;
-    }
-  }
-}
-
-UsageStored _decode(String text) {
-  final batch = UsageBatch.fromJson(json.decode(text) as Map<String, Object?>);
-  return (id: batch.id, samples: _samples(batch));
 }
 
 List<UsageSample> _samples(UsageBatch batch) => [

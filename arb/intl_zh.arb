@@ -911,5 +911,6 @@
   "scriptFailedTip": "脚本运行失败：{detail}",
   "scriptNotObjectTip": "脚本的 main(config) 必须返回 JSON 对象",
   "scriptNotJsonTip": "脚本返回的不是有效的 JSON：{detail}",
-  "scriptMissingTip": "配置选用的脚本不存在，请重新选择"
+  "scriptMissingTip": "配置选用的脚本不存在，请重新选择",
+  "coreStartTimeoutTip": "sing-box 启动超时：Clash API 无响应"
 }

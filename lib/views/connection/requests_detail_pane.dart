@@ -1,4 +1,3 @@
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/features.dart';
 import 'package:mew_box/views/dashboard/style.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -59,9 +58,8 @@ class RequestsSplitLayout extends StatelessWidget {
   }
 }
 
-/// The selection of [segment] shown in a narrow-desktop side sheet.
+/// The selection shown in a narrow-desktop side sheet.
 class RequestsDetailSheet extends StatelessWidget {
-  final RequestsSegment segment;
   final TrackerMenuActions menuActions;
   final ValueListenable<int?> selected;
   final ConnectionRows rows;
@@ -69,7 +67,6 @@ class RequestsDetailSheet extends StatelessWidget {
 
   const RequestsDetailSheet({
     super.key,
-    required this.segment,
     required this.menuActions,
     required this.selected,
     required this.rows,
@@ -77,25 +74,22 @@ class RequestsDetailSheet extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => switch (segment) {
-    RequestsSegment.connections => TrackerMenuScope(
-      actions: menuActions,
-      child: TrackerClock(
-        child: TrackerInfoDetailSheet(
-          selected: selected,
-          rows: rows,
-          title: detailTitle,
-        ),
+  Widget build(BuildContext context) => TrackerMenuScope(
+    actions: menuActions,
+    child: TrackerClock(
+      child: TrackerInfoDetailSheet(
+        selected: selected,
+        rows: rows,
+        title: detailTitle,
       ),
     ),
-  };
+  );
 }
 
 class RequestsDetailPane extends StatelessWidget {
   static final minWidth =
       _detailMinWidth + _detailMargin.start + _detailMargin.end;
 
-  final RequestsSegment segment;
   final ValueListenable<int?> selected;
   final ConnectionRows rows;
   final String detailTitle;
@@ -104,7 +98,6 @@ class RequestsDetailPane extends StatelessWidget {
 
   const RequestsDetailPane({
     super.key,
-    required this.segment,
     required this.selected,
     required this.rows,
     required this.detailTitle,
@@ -117,15 +110,13 @@ class RequestsDetailPane extends StatelessWidget {
     return ListenableBuilder(
       listenable: selected,
       builder: (context, _) {
-        final detail = switch (segment) {
-          RequestsSegment.connections when selected.value != null =>
-            TrackerSelectedDetail(
-              selected: selected,
-              rows: rows,
-              title: detailTitle,
-            ),
-          _ => null,
-        };
+        final detail = selected.value == null
+            ? null
+            : TrackerSelectedDetail(
+                selected: selected,
+                rows: rows,
+                title: detailTitle,
+              );
         return Padding(
           padding: EdgeInsets.only(
             top: MediaQuery.paddingOf(context).top + top,

@@ -60,7 +60,7 @@ class ConnectionsSegmentController {
       ..addListener(_offerCounts)
       ..addListener(_dropGone);
     filters.addListener(_showWhere);
-    rememberFilters(ref, RequestsSegment.connections, filters, entry: entry);
+    rememberFilters(ref, filters, entry: entry);
     follow();
     _requestsSubscription = _ref.listenManual(
       requestsProvider.select((state) => state.revision),

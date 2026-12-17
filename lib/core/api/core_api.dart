@@ -219,6 +219,9 @@ abstract interface class CoreApi {
 
   Future<void> stopUsage();
 
+  /// Rebuilds the applied config with what the app injects now.
+  Future<void> reinject();
+
   Stream<ConnectionUpdate> watchConnections({
     int? maxBatchMs,
     bool counters = true,

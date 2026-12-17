@@ -374,10 +374,14 @@ pipeline injected (`SingBoxClashApi`). `CoreApi` returns the decoded result or t
 
 Streams replace polling where sing-box offers them, and `CoreManager` opens them when the Core is connected:
 
-- `traffic`, `connections`, `logs` and `memory` are Clash API WebSocket feeds. `watchConnections` sends the whole set
-  as each run starts and then what changed every `maxBatchMs`, which sing-box takes as its interval (a second by
-  default); a stop empties the set. `ConnectionBook` folds it into the open set.
-- Logs carry only what the config's `log.level` lets through, and nothing while sing-box is stopped.
+- `traffic`, `connections`, `logs` and `memory` are Clash API WebSocket feeds. sing-box writes every open connection
+  with its counters at each tick of the `connections` socket (`experimental/clashapi/connections.go`), so `CoreManager`
+  opens one `watchConnections` at sing-box's own interval of a second: it sends the whole set as each run starts and
+  then what changed, counters included; a stop empties the set. `ConnectionBook` folds it into the open set.
+  `SingBoxClashApi.watch` decodes a message of `clashOffloadChars` or more off the UI isolate, keeping the order.
+- A log watch carries what is at the level asked for or more severe, whatever the config's `log.level`
+  (`getLogs` in `experimental/clashapi/server.go`; the clash API makes every entry observable), and nothing while
+  sing-box is stopped. `CoreManager` asks for the logs page's level and opens the watch again when it changes.
 - The proxy listing is `GET /proxies`, read on listening, after a pick, a delay test or an attach, and every
   `proxyPollInterval`, and sent only when it differs; it is empty while sing-box is stopped. `ProxyBook` folds it into
   what `ProxiesAction` shows.
@@ -1345,8 +1349,8 @@ than the frames a load costs. What a transition must not carry is work that repe
 
 ## Requests Page View State
 
-- `AppSettingProps.requestsView` holds what the requests page shows and how: its segment and, per segment, the status,
-  the connection order, the filter conditions and the values picked from a row. It is read as the page is built and
+- `AppSettingProps.requestsView` holds what the requests page shows and how: the status, the connection order, the
+  filter conditions and the values picked from a row. The page lists connections only, so it has no segments. It is read as the page is built and
   written as the user changes it (`views/connection/requests_memory.dart`). The search, the scroll position and the
   selection are not kept.
 - A dashboard card opens the page on its own list (`RequestsEntry`): that status, newest first and unfiltered, whatever
@@ -1573,7 +1577,7 @@ what moved since, under a new id, and `stopUsage` drops the meter, so a recordin
 connections open then.
 
 `CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected and the switch is on, on
-Android too (`UsageAction.sample`, which always asks the Core), and `UsageAction` also collects on connect and on return
+Android too, and `UsageAction` also collects on connect and on return
 to the foreground; a Core is collected once more before it is restarted or closed. The statistics page collects once
 each time it is shown. The switch decides every take, so the stats page, the timer, the foreground, a restart and an
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
@@ -1582,9 +1586,9 @@ reconnect delivers it before it takes anything, and the connect event sends it a
 collection takes only from the session that was ready when it was accepted. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
-On Android the older service path is still wired: a collection asks the service for a step (`collectUsage`) and stores
-what `UsageSpool` (`android/app`, driven by `UsageCollector`, kept in `noBackupFilesDir`) kept, and `setUsageRecording`
-switches it. The libbox engine gives that spool nothing, so it stays empty; it is dead code awaiting removal.
+`UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too. The Android
+service's `UsageSpool` (`android/app`, driven by `UsageCollector`) is still switched by `setUsageRecording`, but the
+libbox engine gives it nothing and the app no longer reads it; it is dead code awaiting removal.
 
 `ingest` builds its statements `usageIngestSlice` entries at a time, so a large batch never holds the UI isolate for a
 frame. As a new day is first recorded, every day before the last `usageKeepDays` (90) is pruned. Per-app traffic is

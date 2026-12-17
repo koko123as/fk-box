@@ -445,7 +445,7 @@ $RequestsViewPropsCopyWith<$Res> get requestsView {
 /// @nodoc
 mixin _$RequestsViewProps {
 
- RequestsSegment get segment; Map<RequestsSegment, RecordFilterProps> get filters;
+ RecordFilterProps get filters;
 /// Create a copy of RequestsViewProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -459,20 +459,20 @@ $RequestsViewPropsCopyWith<RequestsViewProps> get copyWith => _$RequestsViewProp
 @override
 bool operator ==(Object other) {
   final _this = this as RequestsViewProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RequestsViewProps&&(identical(other.segment, _this.segment) || other.segment == _this.segment)&&const DeepCollectionEquality().equals(other.filters, _this.filters));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RequestsViewProps&&(identical(other.filters, _this.filters) || other.filters == _this.filters));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RequestsViewProps;
-  return Object.hash(runtimeType,_this.segment,const DeepCollectionEquality().hash(_this.filters));
+  return Object.hash(runtimeType,_this.filters);
 }
 
 @override
 String toString() {
   final _this = this as RequestsViewProps;
-  return 'RequestsViewProps(segment: ${_this.segment}, filters: ${_this.filters})';
+  return 'RequestsViewProps(filters: ${_this.filters})';
 }
 
 
@@ -483,11 +483,11 @@ abstract mixin class $RequestsViewPropsCopyWith<$Res>  {
   factory $RequestsViewPropsCopyWith(RequestsViewProps value, $Res Function(RequestsViewProps) _then) = _$RequestsViewPropsCopyWithImpl;
 @useResult
 $Res call({
- RequestsSegment segment, Map<RequestsSegment, RecordFilterProps> filters
+ RecordFilterProps filters
 });
 
 
-
+$RecordFilterPropsCopyWith<$Res> get filters;
 
 }
 /// @nodoc
@@ -500,14 +500,22 @@ class _$RequestsViewPropsCopyWithImpl<$Res>
 
 /// Create a copy of RequestsViewProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? segment = null,Object? filters = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? filters = null,}) {
   return _then(RequestsViewProps(
-segment: null == segment ? _self.segment : segment // ignore: cast_nullable_to_non_nullable
-as RequestsSegment,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
-as Map<RequestsSegment, RecordFilterProps>,
+filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
+as RecordFilterProps,
   ));
 }
-
+/// Create a copy of RequestsViewProps
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RecordFilterPropsCopyWith<$Res> get filters {
+  
+  return $RecordFilterPropsCopyWith<$Res>(_self.filters, (value) {
+    return _then(_self.copyWith(filters: value));
+  });
+}
 }
 
 
@@ -589,10 +597,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestsSegment segment,  Map<RequestsSegment, RecordFilterProps> filters)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RecordFilterProps filters)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RequestsViewProps() when $default != null:
-return $default(_that.segment,_that.filters);case _:
+return $default(_that.filters);case _:
   return orElse();
 
 }
@@ -610,10 +618,10 @@ return $default(_that.segment,_that.filters);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestsSegment segment,  Map<RequestsSegment, RecordFilterProps> filters)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RecordFilterProps filters)  $default,) {final _that = this;
 switch (_that) {
 case _RequestsViewProps():
-return $default(_that.segment,_that.filters);case _:
+return $default(_that.filters);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -630,10 +638,10 @@ return $default(_that.segment,_that.filters);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestsSegment segment,  Map<RequestsSegment, RecordFilterProps> filters)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RecordFilterProps filters)?  $default,) {final _that = this;
 switch (_that) {
 case _RequestsViewProps() when $default != null:
-return $default(_that.segment,_that.filters);case _:
+return $default(_that.filters);case _:
   return null;
 
 }
@@ -645,17 +653,10 @@ return $default(_that.segment,_that.filters);case _:
 @JsonSerializable()
 
 class _RequestsViewProps implements RequestsViewProps {
-  const _RequestsViewProps({this.segment = RequestsSegment.connections,  Map<RequestsSegment, RecordFilterProps> filters = const {}}): _filters = filters;
+  const _RequestsViewProps({this.filters = const RecordFilterProps()});
   factory _RequestsViewProps.fromJson(Map<String, dynamic> json) => _$RequestsViewPropsFromJson(json);
 
-@override@JsonKey() final  RequestsSegment segment;
- final  Map<RequestsSegment, RecordFilterProps> _filters;
-@override@JsonKey() Map<RequestsSegment, RecordFilterProps> get filters {
-  if (_filters is EqualUnmodifiableMapView) return _filters;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_filters);
-}
-
+@override@JsonKey() final  RecordFilterProps filters;
 
 /// Create a copy of RequestsViewProps
 /// with the given fields replaced by the non-null parameter values.
@@ -670,18 +671,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequestsViewProps&&(identical(other.segment, segment) || other.segment == segment)&&const DeepCollectionEquality().equals(other.filters, _filters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequestsViewProps&&(identical(other.filters, filters) || other.filters == filters));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,segment,const DeepCollectionEquality().hash(_filters));
+    return Object.hash(runtimeType,filters);
 }
 
 @override
 String toString() {
-    return 'RequestsViewProps(segment: $segment, filters: $filters)';
+    return 'RequestsViewProps(filters: $filters)';
 }
 
 
@@ -692,11 +693,11 @@ abstract mixin class _$RequestsViewPropsCopyWith<$Res> implements $RequestsViewP
   factory _$RequestsViewPropsCopyWith(_RequestsViewProps value, $Res Function(_RequestsViewProps) _then) = __$RequestsViewPropsCopyWithImpl;
 @override @useResult
 $Res call({
- RequestsSegment segment, Map<RequestsSegment, RecordFilterProps> filters
+ RecordFilterProps filters
 });
 
 
-
+@override $RecordFilterPropsCopyWith<$Res> get filters;
 
 }
 /// @nodoc
@@ -709,15 +710,23 @@ class __$RequestsViewPropsCopyWithImpl<$Res>
 
 /// Create a copy of RequestsViewProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? segment = null,Object? filters = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filters = null,}) {
   return _then(_RequestsViewProps(
-segment: null == segment ? _self.segment : segment // ignore: cast_nullable_to_non_nullable
-as RequestsSegment,filters: null == filters ? _self._filters : filters // ignore: cast_nullable_to_non_nullable
-as Map<RequestsSegment, RecordFilterProps>,
+filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
+as RecordFilterProps,
   ));
 }
 
-
+/// Create a copy of RequestsViewProps
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RecordFilterPropsCopyWith<$Res> get filters {
+  
+  return $RecordFilterPropsCopyWith<$Res>(_self.filters, (value) {
+    return _then(_self.copyWith(filters: value));
+  });
+}
 }
 
 

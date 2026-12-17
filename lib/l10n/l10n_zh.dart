@@ -2954,4 +2954,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scriptMissingTip => '配置选用的脚本不存在，请重新选择';
+
+  @override
+  String get coreStartTimeoutTip => 'sing-box 启动超时：Clash API 无响应';
 }

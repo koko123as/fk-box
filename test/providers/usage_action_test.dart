@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:mew_box/core/core.dart';
@@ -49,44 +48,11 @@ class _FailingBatch extends UsageDatabase {
   }
 }
 
-class _KeptService {
-  final kept = <String, String>{};
-  int? failingDrop;
-  var drops = 0;
-  var steps = 0;
-
-  void keep(UsageBatch batch) => kept['${batch.id}.json'] = json.encode({
-    'id': batch.id,
-    'entries': [
-      for (final entry in batch.entries)
-        {
-          'slot': entry.slot,
-          'app': entry.app,
-          'domain': entry.domain,
-          'host': entry.host,
-          'node': entry.node,
-          'direct': entry.direct,
-          'up': entry.up,
-          'down': entry.down,
-        },
-    ],
-  });
+class _ServiceCalls {
+  final methods = <String>[];
 
   Future<Object?> handle(MethodCall call) async {
-    switch (call.method) {
-      case 'collectUsage':
-        steps++;
-      case 'listUsage':
-        return kept.keys.toList();
-      case 'readUsage':
-        return kept[call.arguments]!;
-      case 'dropUsage':
-        if (drops == failingDrop) throw PlatformException(code: 'USAGE_SPOOL');
-        drops++;
-        kept.remove(call.arguments);
-      default:
-        throw MissingPluginException();
-    }
+    methods.add(call.method);
     return null;
   }
 }
@@ -299,11 +265,11 @@ void main() {
     expect(await stored(), 5);
   });
 
-  group('what the Android service keeps', () {
-    late _KeptService service;
+  group('on Android', () {
+    late _ServiceCalls service;
 
     setUp(() {
-      service = _KeptService();
+      service = _ServiceCalls();
       container.updateOverrides(overrides(separate: false));
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -312,116 +278,39 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     });
 
-    test(
-      'is left alone by a sample, which stores what sing-box counted',
-      () async {
-        service.keep(_batch(1, up: 4));
-        waiting = [_batch(9, up: 6)];
-
-        await action().sample();
-
-        expect(await stored(), 6);
-        expect(waiting, isEmpty);
-        expect(service.kept, hasLength(1));
-        expect(service.steps, 0);
-      },
-    );
-
-    test(
-      'is stored on the service\'s word without asking it for a step',
-      () async {
-        service.keep(_batch(1, up: 4));
-
-        await action().storeKept();
-
-        expect(await stored(), 4);
-        expect(service.kept, isEmpty);
-        expect(service.steps, 0);
-      },
-    );
-
-    test('is stored whole in one transaction, then dropped', () async {
-      for (var id = 1; id <= 3; id++) {
-        service.keep(_batch(id, up: id));
-      }
+    test('a collect stores what sing-box counted', () async {
+      waiting = [_batch(9, up: 6)];
 
       await action().collect();
 
       expect(await stored(), 6);
-      expect(service.kept, isEmpty);
-      verifyNever(() => mocks.api.takeUsage());
+      expect(waiting, isEmpty);
+      expect(service.methods, isEmpty);
     });
 
-    test('stays whole when one batch of it cannot be stored', () async {
-      await usageDatabase.customStatement(
-        'CREATE TRIGGER no_room BEFORE INSERT ON usage_records '
-        'WHEN NEW.up = 3 BEGIN SELECT RAISE(ABORT, \'no room\'); END',
-      );
-      for (var id = 1; id <= 3; id++) {
-        service.keep(_batch(id, up: id));
-      }
+    test(
+      'turning the recording off takes what was counted and has sing-box '
+      'count from nothing, so the time it was off is never counted',
+      () async {
+        waiting = [_batch(9, up: 6)];
 
-      await action().collect();
+        await action().end();
 
-      expect(await stored(), 0);
-      expect(service.kept, hasLength(3));
-    });
+        expect(await stored(), 6);
+        verify(() => mocks.api.stopUsage()).called(1);
+        await action().stop();
+        verify(() => mocks.api.stopUsage()).called(1);
+        expect(service.methods, isEmpty);
+      },
+    );
 
-    test('is stored a group at a time, and a group that cannot be stored stays '
-        'with those after it', () async {
-      const failing = usageFilesPerStore + 1;
-      await usageDatabase.customStatement(
-        'CREATE TRIGGER no_room BEFORE INSERT ON usage_records '
-        'WHEN NEW.up = $failing BEGIN SELECT RAISE(ABORT, \'no room\'); END',
-      );
-      for (var id = 1; id <= failing + 1; id++) {
-        service.keep(_batch(id, up: id));
-      }
+    test('the last take before an exit asks sing-box', () async {
+      waiting = [_batch(9, up: 6)];
 
-      await action().collect();
+      await action().collectLast();
 
-      expect(
-        await stored(),
-        usageFilesPerStore * (usageFilesPerStore + 1) ~/ 2,
-      );
-      expect(service.kept.keys, ['$failing.json', '${failing + 1}.json']);
-    });
-
-    for (final dropped in [
-      0,
-      1,
-      usageFilesPerStore - 1,
-      usageFilesPerStore + 1,
-    ]) {
-      test('is counted once when the app dies after storing it with $dropped '
-          'files dropped', () async {
-        const count = usageFilesPerStore + 3;
-        for (var id = 1; id <= count; id++) {
-          service.keep(_batch(id, up: id));
-        }
-        service.failingDrop = dropped;
-        await action().collect();
-        expect(service.kept, hasLength(count - dropped));
-
-        service
-          ..failingDrop = null
-          ..keep(_batch(count + 1, up: count + 1));
-        await action().collect();
-
-        expect(await stored(), (count + 1) * (count + 2) ~/ 2);
-        expect(service.kept, isEmpty);
-      });
-    }
-
-    test('drops a file that is no batch and stores the rest', () async {
-      service.keep(_batch(1, up: 1));
-      service.kept['2.json'] = 'not json';
-      service.keep(_batch(3, up: 3));
-
-      await action().collect();
-
-      expect(await stored(), 4);
-      expect(service.kept, isEmpty);
+      expect(await stored(), 6);
+      expect(service.methods, isEmpty);
     });
   });
 }

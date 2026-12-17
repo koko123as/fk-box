@@ -3154,4 +3154,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scriptMissingTip =>
       'Le script utilisé par ce profil n’existe plus. Choisissez-en un autre.';
+
+  @override
+  String get coreStartTimeoutTip =>
+      'sing-box n’a pas démarré à temps : son API Clash ne répond pas.';
 }

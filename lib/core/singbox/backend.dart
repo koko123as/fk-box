@@ -38,7 +38,7 @@ Future<void> waitForSingBoxClashApi(
         return;
       } on Exception {
         if (waited.elapsed >= timeout) {
-          throw const MessageException('sing-box 启动超时：Clash API 无响应');
+          throw MessageException(currentAppLocalizations.coreStartTimeoutTip);
         }
         await Future<void>.delayed(interval);
       }
@@ -201,7 +201,10 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
       return;
     }
     final injection = _injected ??= await _injection();
-    final config = buildSingBoxConfig(profile: text, injection: injection);
+    final config = await buildSingBoxConfigOffUi(
+      profile: text,
+      injection: injection,
+    );
     _profileText = text;
     _setConfig(config);
     if (_engine.followsVpnService || _listening) await _run(config);
@@ -212,7 +215,10 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
     final text = _profileText;
     final injection = _injected;
     if (text == null || injection == null) return;
-    final config = buildSingBoxConfig(profile: text, injection: injection);
+    final config = await buildSingBoxConfigOffUi(
+      profile: text,
+      injection: injection,
+    );
     if (config.json == _config?.json) return;
     _setConfig(config);
     if (_engine.followsVpnService || _listening) await _run(config);
