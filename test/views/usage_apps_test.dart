@@ -77,10 +77,8 @@ Future<void> _askToClear(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-Finder _action(String label) => find.descendant(
-  of: find.byType(TextButton),
-  matching: find.text(label),
-);
+Finder _action(String label) =>
+    find.descendant(of: find.byType(TextButton), matching: find.text(label));
 
 void main() {
   setUp(() {
