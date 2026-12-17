@@ -285,13 +285,11 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool openLogs,
     @Default(true) bool closeConnections,
     @Default(defaultDelayTestTimeout) int delayTestTimeout,
-    @Default(TabAnimation.fade)
-    TabAnimation tabAnimation,
+    @Default(TabAnimation.fade) TabAnimation tabAnimation,
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,
-    @Default(true)
-    bool sidebarExpanded,
+    @Default(true) bool sidebarExpanded,
     @Default(true) bool minimizeOnExit,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
@@ -299,8 +297,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool showTrayTitle,
     @Default(true) bool monochromeTrayIcon,
     @Default(true) bool checkCertificate,
-    @Default(defaultUserAgents)
-    List<String> userAgents,
+    @Default(defaultUserAgents) List<String> userAgents,
     @Default(defaultFilters) List<Filter> filters,
     @Default(false) bool hideIp,
     @Default(false) bool editorLineWrap,
@@ -544,8 +541,7 @@ abstract class ThemeProps with _$ThemeProps {
     int? primaryColor,
     @Default(defaultPrimaryColors) List<int> primaryColors,
     @Default(ThemeMode.system) ThemeMode themeMode,
-    @Default(ColorStyle.vivid)
-    ColorStyle colorStyle,
+    @Default(ColorStyle.vivid) ColorStyle colorStyle,
     @Default(false) bool pureBlack,
     @Default(false) bool sidebarBlur,
     @Default(false) bool filledPrefixIcons,
