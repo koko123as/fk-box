@@ -179,7 +179,6 @@ SingBoxConfig buildSingBoxConfig({
       },
       'cache_file': {
         'enabled': true,
-        'store_selected': true,
         'path': ?(elevated
             ? injection.elevatedCacheFilePath ?? injection.cacheFilePath
             : injection.cacheFilePath),
