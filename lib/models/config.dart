@@ -218,17 +218,11 @@ abstract class AppSettingProps with _$AppSettingProps {
 @freezed
 abstract class RequestsViewProps with _$RequestsViewProps {
   const factory RequestsViewProps({
-    @Default(RequestsSegment.connections) RequestsSegment segment,
-    @Default({}) Map<RequestsSegment, RecordFilterProps> filters,
+    @Default(RecordFilterProps()) RecordFilterProps filters,
   }) = _RequestsViewProps;
 
   factory RequestsViewProps.fromJson(Map<String, Object?> json) =>
       _$RequestsViewPropsFromJson(json);
-}
-
-extension RequestsViewPropsExt on RequestsViewProps {
-  RecordFilterProps filtersOf(RequestsSegment segment) =>
-      filters[segment] ?? const RecordFilterProps();
 }
 
 @freezed

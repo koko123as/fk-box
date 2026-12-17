@@ -6,8 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension RequestsEntryExt on RequestsEntry {
-  RequestsSegment get segment => RequestsSegment.connections;
-
   RecordFilterProps get filters => switch (this) {
     RequestsEntry.activeConnections => RecordFilterProps(
       status: ConnectionStatus.active.name,
@@ -29,14 +27,11 @@ void rememberRequestsView(
 
 void rememberFilters<T extends Object, S extends Enum>(
   WidgetRef ref,
-  RequestsSegment segment,
   ConditionFilterController<T, S> filters, {
   RequestsEntry? entry,
 }) {
   filters.restore(
-    entry != null && entry.segment == segment
-        ? entry.filters
-        : ref.read(appSettingProvider).requestsView.filtersOf(segment),
+    entry?.filters ?? ref.read(appSettingProvider).requestsView.filters,
   );
   var shown = filters.props;
   filters.addListener(() {
@@ -45,12 +40,10 @@ void rememberFilters<T extends Object, S extends Enum>(
     if (next == previous) {
       return;
     }
-    rememberRequestsView(ref, (view) {
-      final kept = view.filtersOf(segment);
-      return view.copyWith(
-        filters: {...view.filters, segment: _changed(kept, previous, next)},
-      );
-    });
+    rememberRequestsView(
+      ref,
+      (view) => view.copyWith(filters: _changed(view.filters, previous, next)),
+    );
   });
 }
 

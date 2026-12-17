@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/features.dart';
@@ -34,19 +32,16 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     with
         WidgetsBindingObserver,
         ActivePollingMixin<RequestsView>,
-        RouteMotionHoldMixin<RequestsView>,
-        ConnectionCountersMixin<RequestsView> {
+        RouteMotionHoldMixin<RequestsView> {
   late final ConnectionsSegmentController _connections;
 
-  var _query = '';
-  late final _segment =
-      widget.entry?.segment ??
-      ref.read(appSettingProvider).requestsView.segment;
-
-  /// Each segment shown so far, kept as it was left while another shows.
-  final _bodies = <RequestsSegment, Widget>{};
-  final _kept = <RequestsSegment, Offstage>{};
-  final _scrollControllers = <RequestsSegment, ScrollController>{};
+  ScrollController? _ownScrollController;
+  late final Widget _list = ConnectionsSegmentList(
+    controller: _connections,
+    scrollController:
+        widget.scrollController ??
+        (_ownScrollController = sheetScrollController(context)),
+  );
 
   BuildContext? _sheet;
 
@@ -60,26 +55,19 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       ref: ref,
       entry: widget.entry,
       isMounted: () => mounted,
-      isShowing: () => isPageActive && _segment == RequestsSegment.connections,
+      isShowing: () => isPageActive,
       updateWhenRouteSettled: (update) =>
-          updateWhenRouteSettled(update, key: RequestsSegment.connections),
+          updateWhenRouteSettled(update, key: #connections),
       onSelectionGone: _closeSheet,
     );
   }
 
   @override
   void dispose() {
-    for (final controller in _scrollControllers.values) {
-      if (controller != widget.scrollController) {
-        controller.dispose();
-      }
-    }
+    _ownScrollController?.dispose();
     _connections.dispose();
     super.dispose();
   }
-
-  @override
-  bool get showsConnectionTraffic => _segment == RequestsSegment.connections;
 
   @override
   Duration get pollInterval => const Duration(seconds: 1);
@@ -90,27 +78,8 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   }
 
   @override
-  void didActivatePage() => updateWhenRouteSettled(_catchUpShown);
-
-  void _catchUpShown() {
-    switch (_segment) {
-      case RequestsSegment.connections:
-        _connections.catchUpIfBehind();
-    }
-  }
-
-  void _search(String query) {
-    _query = query;
-    _searchShown();
-  }
-
-  /// A hidden segment takes the search when shown.
-  void _searchShown() {
-    switch (_segment) {
-      case RequestsSegment.connections:
-        _connections.search(_query);
-    }
-  }
+  void didActivatePage() =>
+      updateWhenRouteSettled(_connections.catchUpIfBehind);
 
   void _showSelected() {
     if (!_split && _sheet == null) {
@@ -124,15 +93,13 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     }
   }
 
-  /// The selection of the segment shown, which closing the sheet drops.
+  /// The selection, which closing the sheet drops.
   Future<void> _openSheet() async {
-    final segment = _segment;
     await showNestedSheet<void>(
       context,
       builder: (context) {
         _sheet = context;
         return RequestsDetailSheet(
-          segment: segment,
           menuActions: _connections.menuActions,
           selected: _connections.selected,
           rows: _connections.rows,
@@ -142,19 +109,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     );
     _sheet = null;
     if (mounted && !_split) {
-      _dropSelectionsBut(null);
-    }
-  }
-
-  void _dropSelectionsBut(RequestsSegment? kept) {
-    if (kept != RequestsSegment.connections) {
       _connections.clearSelection();
     }
   }
-
-  bool get _hasSelection => switch (_segment) {
-    RequestsSegment.connections => _connections.selected.value != null,
-  };
 
   void _closeSheet() {
     final sheet = _sheet;
@@ -166,21 +123,17 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   List<PopupMenuItem> _buildMenuItems({required bool hasActive}) {
     final appLocalizations = context.appLocalizations;
     return [
-      ...switch (_segment) {
-        RequestsSegment.connections => [
-          PopupMenuItem(
-            label: appLocalizations.closeActiveConnections,
-            danger: true,
-            onPressed: hasActive
-                ? () => _connections.closeActiveConnections(appLocalizations)
-                : null,
-          ),
-          PopupMenuItem(
-            label: appLocalizations.clearDnsCache,
-            onPressed: () => _connections.clearDnsCache(appLocalizations),
-          ),
-        ],
-      },
+      PopupMenuItem(
+        label: appLocalizations.closeActiveConnections,
+        danger: true,
+        onPressed: hasActive
+            ? () => _connections.closeActiveConnections(appLocalizations)
+            : null,
+      ),
+      PopupMenuItem(
+        label: appLocalizations.clearDnsCache,
+        onPressed: () => _connections.clearDnsCache(appLocalizations),
+      ),
     ];
   }
 
@@ -188,14 +141,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   Widget build(BuildContext context) {
     final hasActive = ref.watch(
       requestsProvider.select((log) => log.activeCount > 0),
-    );
-    final body = Stack(
-      fit: StackFit.passthrough,
-      children: [
-        for (final segment in RequestsSegment.values)
-          if (segment == _segment || _bodies.containsKey(segment))
-            _keptSegment(segment),
-      ],
     );
     final mobile = ViewScope.isMobileOf(context);
     return TrackerMenuScope(
@@ -211,7 +156,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               );
             }
             return _buildPage(
-              body,
+              _list,
               mobile: mobile,
               split: split,
               hasActive: hasActive,
@@ -220,40 +165,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         ),
       ),
     );
-  }
-
-  /// A hidden segment's list keeps its place and its clock stops; one that
-  /// follows the end leaves the changes it misses until it shows.
-  Widget _keptSegment(RequestsSegment segment) {
-    final shown = segment == _segment;
-    if (_kept[segment] case final kept? when kept.offstage != shown) {
-      return kept;
-    }
-    return _kept[segment] = Offstage(
-      key: ValueKey(segment),
-      offstage: !shown,
-      child: ExcludeFocus(
-        excluding: !shown,
-        child: TickerMode(
-          enabled: shown,
-          child: _bodies[segment] ??= _buildSegment(segment),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSegment(RequestsSegment segment) {
-    // The segment the page opens on is built first.
-    final scrollController = _scrollControllers[segment] =
-        _scrollControllers.isEmpty
-        ? widget.scrollController ?? sheetScrollController(context)
-        : sheetScrollController(context);
-    return switch (segment) {
-      RequestsSegment.connections => ConnectionsSegmentList(
-        controller: _connections,
-        scrollController: scrollController,
-      ),
-    };
   }
 
   /// The selection moves between the sheet and the pane as the page's width
@@ -266,8 +177,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       _closeSheet();
       return;
     }
-    _dropSelectionsBut(_segment);
-    if (_hasSelection && _sheet == null) {
+    if (_connections.selected.value != null && _sheet == null) {
       _openSheet();
     }
   }
@@ -285,13 +195,10 @@ class _RequestsViewState extends ConsumerState<RequestsView>
             onSelect: _select,
             child: body,
           );
-    final header = _RequestsHeader(
-      segment: _segment,
-      connectionsFilters: _connections.filters,
-    );
+    final header = _RequestsHeader(filters: _connections.filters);
     return Scaffold(
       title: PageLabel.requests.label,
-      searchState: AppBarSearchState(onSearch: _search),
+      searchState: AppBarSearchState(onSearch: _connections.search),
       header: split ? null : header,
       menuItems: _buildMenuItems(hasActive: hasActive),
       body: split
@@ -299,18 +206,15 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               header: header,
               list: list,
               detail: RequestsDetailPane(
-                segment: _segment,
                 selected: _connections.selected,
                 rows: _connections.rows,
                 detailTitle: connectionDetailTitle(context),
                 top: _headerTop,
                 overview: CaptureOverview(
-                  filter: switch (_segment) {
-                    RequestsSegment.connections => HostFilter<TrackerInfo>(
-                      _connections.filters,
-                      ConnectionField.host,
-                    ),
-                  },
+                  filter: HostFilter<TrackerInfo>(
+                    _connections.filters,
+                    ConnectionField.host,
+                  ),
                 ),
               ),
             )
@@ -320,30 +224,17 @@ class _RequestsViewState extends ConsumerState<RequestsView>
 }
 
 class _RequestsHeader extends StatelessWidget {
-  final RequestsSegment segment;
-  final ConnectionFilterController connectionsFilters;
+  final ConnectionFilterController filters;
 
-  const _RequestsHeader({
-    required this.segment,
-    required this.connectionsFilters,
-  });
+  const _RequestsHeader({required this.filters});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: _headerTop, bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          switch (segment) {
-            RequestsSegment.connections => ConditionFilterRow(
-              controller: connectionsFilters,
-              order: (context) =>
-                  connectionOrderButton(context, connectionsFilters),
-            ),
-          },
-        ],
+      child: ConditionFilterRow(
+        controller: filters,
+        order: (context) => connectionOrderButton(context, filters),
       ),
     );
   }

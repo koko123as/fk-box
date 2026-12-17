@@ -179,21 +179,19 @@ void main() {
         const RequestsViewProps(),
       );
       const view = RequestsViewProps(
-        filters: {
-          RequestsSegment.connections: RecordFilterProps(
-            status: 'active',
-            order: ConnectionOrder.speed,
-            conditions: [
-              ConditionProps(
-                field: 'host',
-                value: 'ads',
-                excludes: true,
-                match: ConditionMatch.equals,
-              ),
-            ],
-            facets: [FacetProps(kind: RecordFacetKind.app, value: 'curl')],
-          ),
-        },
+        filters: RecordFilterProps(
+          status: 'active',
+          order: ConnectionOrder.speed,
+          conditions: [
+            ConditionProps(
+              field: 'host',
+              value: 'ads',
+              excludes: true,
+              match: ConditionMatch.equals,
+            ),
+          ],
+          facets: [FacetProps(kind: RecordFacetKind.app, value: 'curl')],
+        ),
       );
       final restored = roundTrip(
         const AppSettingProps(requestsView: view).toJson,
@@ -201,10 +199,10 @@ void main() {
       );
       expect(restored.requestsView, view);
       final salvaged = AppSettingProps.safeFromJson({
-        'requestsView': {'segment': 'nonsense'},
+        'requestsView': {'filters': 'nonsense'},
         'hideIp': true,
       });
-      expect(salvaged.requestsView.segment, RequestsSegment.connections);
+      expect(salvaged.requestsView, const RequestsViewProps());
       expect(salvaged.hideIp, isTrue);
     });
 
