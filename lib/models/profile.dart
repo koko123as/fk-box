@@ -5,8 +5,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'clash_config.dart';
-
 part 'generated/profile.freezed.dart';
 part 'generated/profile.g.dart';
 

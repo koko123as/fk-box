@@ -494,7 +494,10 @@ mod tests {
         assert_eq!(nodes.count(), 10);
         assert_eq!(groups.count(), 17);
         assert_eq!(rules.len(), 10);
-        assert_eq!(rules[0], json!({ "rule_set": "private", "outbound": "直连" }));
+        assert_eq!(
+            rules[0],
+            json!({ "rule_set": "private", "outbound": "直连" })
+        );
         assert_eq!(result["route"]["final"], json!("手动选择"));
         assert_eq!(result["route"]["rule_set"][1]["tag"], json!("geoip-cn"));
     }
