@@ -152,22 +152,6 @@ final class SingBoxClashApi {
     return clashObject(answer)['delay'] as int;
   }
 
-  /// The members that answered, by tag. A urltest group runs its own test and
-  /// URL; a selector tests each member with [url].
-  Future<Map<String, int>> groupDelay(
-    String group, {
-    String? url,
-    required int timeout,
-  }) async {
-    final query = {'url': ?url, 'timeout': '$timeout'};
-    final path = ['group', group, 'delay'];
-    final answer = await _send('GET', path, query: query);
-    final body = clashObject(answer);
-    return {
-      for (final MapEntry(:key, :value) in body.entries) key: value as int,
-    };
-  }
-
   /// `connections`, `uploadTotal`, `downloadTotal` and `memory`.
   Future<JsonMap> connections() async =>
       clashObject(await _send('GET', ['connections']));
@@ -188,9 +172,6 @@ final class SingBoxClashApi {
       _send('PATCH', ['configs'], body: {'mode': mode});
 
   Future<void> flushDnsCache() => _send('POST', ['cache', 'dns', 'flush']);
-
-  /// Drops every fake-ip mapping, which breaks connections made through one.
-  Future<void> flushFakeIp() => _send('POST', ['cache', 'fakeip', 'flush']);
 
   /// The JSON values sing-box writes to the WebSocket at [path], one per
   /// message. Listening connects, pausing stops reading and cancelling closes

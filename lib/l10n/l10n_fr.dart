@@ -357,9 +357,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Veuillez saisir le nom du profil';
 
   @override
-  String get rename => 'Renommer';
-
-  @override
   String get profileUrlNullValidationDesc => 'Veuillez saisir l’URL du profil';
 
   @override
@@ -922,9 +919,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoCloseConnections => 'Fermer les connexions automatiquement';
-
-  @override
-  String get onlyStatisticsProxy => 'Ne compter que le trafic proxy';
 
   @override
   String get showNotificationStopAction =>
@@ -2468,9 +2462,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get running => 'En cours d’exécution';
-
-  @override
-  String get root => 'Root';
 
   @override
   String get notRunning => 'À l’arrêt';

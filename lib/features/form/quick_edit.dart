@@ -40,7 +40,7 @@ Future<void> showQuickEdit(
   BuildContext context, {
   required String title,
   required String content,
-  Language language = Language.yaml,
+  Language language = Language.json,
   String? invalidMessage,
   required FutureOr<void> Function(String content) apply,
 }) {

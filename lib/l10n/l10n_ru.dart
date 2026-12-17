@@ -357,9 +357,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileNameNullValidationDesc => 'Введите название профиля';
 
   @override
-  String get rename => 'Переименовать';
-
-  @override
   String get profileUrlNullValidationDesc => 'Введите URL профиля';
 
   @override
@@ -914,9 +911,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get autoCloseConnections => 'Автозакрытие соединений';
-
-  @override
-  String get onlyStatisticsProxy => 'Учитывать только трафик прокси';
 
   @override
   String get showNotificationStopAction => 'Кнопка остановки в уведомлении';
@@ -2448,9 +2442,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get running => 'Работает';
-
-  @override
-  String get root => 'Root';
 
   @override
   String get notRunning => 'Не запущено';

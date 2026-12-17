@@ -25,7 +25,6 @@ import 'package:re_highlight/languages/javascript.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/languages/plaintext.dart';
 import 'package:re_highlight/languages/xml.dart';
-import 'package:re_highlight/languages/yaml.dart';
 import 'package:re_highlight/styles/atom-one-dark.dart';
 import 'package:re_highlight/styles/atom-one-light.dart';
 import 'package:rust_api/rust_api.dart' show isRustLibInitialized;
@@ -52,7 +51,7 @@ class EditorView extends ConsumerStatefulWidget {
   const EditorView({
     super.key,
     required this.document,
-    this.language = Language.yaml,
+    this.language = Language.json,
     this.readOnly = false,
     this.undoController,
     this.onReady,
@@ -481,7 +480,6 @@ class _CodeEditorState extends ConsumerState<_CodeEditor> {
       verticalScrollController: _verticalController,
       readOnly: widget.readOnly,
       language: switch (widget.language) {
-        Language.yaml => langYaml,
         Language.javaScript => langJavascript,
         Language.json => langJson,
         Language.ini => langIni,

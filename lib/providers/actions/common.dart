@@ -10,10 +10,6 @@ class CommonAction extends _$CommonAction {
   void build() {
     ref.onDispose(() => _trafficSubscription?.cancel());
     ref.listen(coreStatusProvider, (_, _) => _syncTrafficFeed());
-    ref.listen(
-      appSettingProvider.select((state) => state.onlyStatisticsProxy),
-      (_, _) => _syncTrafficFeed(),
-    );
   }
 
   void toggleRunning() {
@@ -85,15 +81,8 @@ class CommonAction extends _$CommonAction {
         ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;
     }
-    final onlyProxy = ref.read(
-      appSettingProvider.select((state) => state.onlyStatisticsProxy),
-    );
     _trafficSubscription = _core.api
-        .watchTraffic(
-          intervalMs: 1000,
-          onlyProxy: onlyProxy,
-          changesOnly: _trafficFeed == TrafficFeed.changesOnly,
-        )
+        .watchTraffic(changesOnly: _trafficFeed == TrafficFeed.changesOnly)
         .listen(
           (sample) {
             ref

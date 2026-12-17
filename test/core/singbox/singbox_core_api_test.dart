@@ -326,16 +326,6 @@ void main() {
     },
   );
 
-  test('a group delay test reads each member', () async {
-    api.attach(config());
-    server.json('GET', '/group/auto/delay', {'hk': 70, 'jp': 90});
-
-    expect(await api.testGroupDelay('auto'), {'hk': 70, 'jp': 90});
-    expect(server.sent('GET', '/group/auto/delay').single.query, {
-      'timeout': '5000',
-    });
-  });
-
   test('connections stream whole, then as changes, and close', () async {
     api.attach(config());
     final first = {
@@ -424,18 +414,6 @@ void main() {
     expect(batch.single.text, 'dial timeout');
     expect(server.sent('GET', '/logs').single.query, {'level': 'warn'});
     expect(await api.watchLogs(level: LogLevel.silent).toList(), isEmpty);
-  });
-
-  test('memory leaves out the zero sing-box always sends first', () async {
-    api.attach(config());
-    server.socket('/memory', (socket, request) {
-      for (final inuse in [0, 2048, 0]) {
-        socket.add(jsonEncode({'inuse': inuse, 'oslimit': 0}));
-      }
-      socket.listen((_) {});
-    });
-
-    expect(await api.watchMemory().take(2).toList(), [2048, 0]);
   });
 
   test('stats read the memory and open connections', () async {
@@ -533,7 +511,6 @@ void main() {
       api.applyConfig(options: const CoreOptionsArg(testUrl: '')),
       _failsWith('unsupported'),
     );
-    expect(api.readySession, isNull);
   });
 
   test('usage is what connections moved since the last acked take', () async {

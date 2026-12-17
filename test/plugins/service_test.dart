@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:mew_box/common/constant.dart';
@@ -24,13 +23,6 @@ class _RecordingStopListener with ServiceListener {
     revisions.add(revision);
     controls.add(control);
   }
-}
-
-class _UsageListener with ServiceListener {
-  var kept = 0;
-
-  @override
-  void onUsageKept() => kept++;
 }
 
 class _ThrowingListener with ServiceListener {
@@ -179,91 +171,10 @@ void main() {
             startTip: 'startTip',
             currentProfileName: 'profile',
             stopText: 'stop',
-            onlyStatisticsProxy: false,
           ),
         ),
         isEmpty,
       );
-    });
-
-    List<(String, Object?)> sent() => [
-      for (final call in calls) (call.method, call.arguments),
-    ];
-
-    test('a recording switch is sent only once the one before is '
-        'answered', () async {
-      final opened = Completer<void>();
-      mockChannel((call) async {
-        if (call.arguments == true) {
-          await opened.future;
-        }
-        return null;
-      });
-
-      final on = Service().setUsageRecording(true);
-      final off = Service().setUsageRecording(false);
-      await pumpEventQueue();
-
-      expect(sent(), [('setUsageRecording', true)]);
-
-      opened.complete();
-      await on;
-      await off;
-      expect(sent(), [
-        ('setUsageRecording', true),
-        ('setUsageRecording', false),
-      ]);
-    });
-
-    test('a switch the service could not carry out still lets the next '
-        'one through', () async {
-      mockChannel((call) async {
-        if (call.arguments == true) {
-          throw PlatformException(code: 'USAGE_SPOOL');
-        }
-        return null;
-      });
-
-      final on = Service().setUsageRecording(true);
-      final off = Service().setUsageRecording(false);
-
-      await expectLater(on, throwsA(isA<PlatformException>()));
-      await off;
-      expect(sent(), [
-        ('setUsageRecording', true),
-        ('setUsageRecording', false),
-      ]);
-    });
-
-    test('the kept usage is listed, read and dropped by name', () async {
-      mockChannel((call) async {
-        return switch (call.method) {
-          'listUsage' => ['1.json'],
-          'readUsage' => '{"id":1}',
-          _ => null,
-        };
-      });
-
-      final files = await Service().listUsage();
-      final batch = await Service().readUsage(files.single);
-      await Service().dropUsage(files.single);
-      await Service().clearUsage();
-
-      expect(batch, '{"id":1}');
-      expect(calls.map((call) => call.method), [
-        'listUsage',
-        'readUsage',
-        'dropUsage',
-        'clearUsage',
-      ]);
-      expect(calls[1].arguments, '1.json');
-      expect(calls[2].arguments, '1.json');
-    });
-
-    test('a service with nothing kept lists nothing', () async {
-      mockChannel((_) async => null);
-
-      expect(await Service().listUsage(), isEmpty);
     });
 
     test('syncState sends the encoded shared state', () async {
@@ -277,14 +188,14 @@ void main() {
         startTip: 'startTip',
         currentProfileName: 'profile',
         stopText: 'stop',
-        onlyStatisticsProxy: true,
+        showStopAction: false,
       );
 
       expect(await Service().syncState(state), 'ok');
 
       final sent = json.decode(calls.single.arguments as String);
       expect(sent['currentProfileName'], 'profile');
-      expect(sent['onlyStatisticsProxy'], isTrue);
+      expect(sent['showStopAction'], isFalse);
     });
   });
 
@@ -403,21 +314,6 @@ void main() {
     },
   );
 
-  test('a batch the platform says it kept reaches the listeners', () async {
-    final listener = _UsageListener();
-    Service().addListener(listener);
-    addTearDown(() => Service().removeListener(listener));
-
-    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .handlePlatformMessage(
-          channelName,
-          codec.encodeMethodCall(const MethodCall('usageKept')),
-          null,
-        );
-
-    expect(listener.kept, 1);
-  });
-
   group('listeners', () {
     test('a stop report reaches every listener', () async {
       mockChannel((_) async => null);
@@ -511,7 +407,9 @@ void main() {
           .defaultBinaryMessenger
           .handlePlatformMessage(
             channelName,
-            codec.encodeMethodCall(const MethodCall('usageKept')),
+            codec.encodeMethodCall(
+              const MethodCall('stopped', {'revision': 1}),
+            ),
             null,
           );
 

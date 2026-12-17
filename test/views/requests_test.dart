@@ -564,9 +564,11 @@ void main() {
     final total = (460 + 257835).traffic.show;
     expect(inRow(1, _figure(total)), findsNothing);
 
-    container.read(requestsProvider.notifier).updateTraffic({
-      1: (upload: 460, download: 257835),
-    });
+    container
+        .read(requestsProvider.notifier)
+        .update(
+          (log) => log.updateTraffic({1: (upload: 460, download: 257835)}),
+        );
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     await tester.pump();
@@ -2466,9 +2468,11 @@ void main() {
 
       final built = await rowsBuiltBy(
         tester,
-        () => container.read(requestsProvider.notifier).updateTraffic({
-          499: (upload: 0, download: 2048),
-        }),
+        () => container
+            .read(requestsProvider.notifier)
+            .update(
+              (log) => log.updateTraffic({499: (upload: 0, download: 2048)}),
+            ),
         frames: 8,
       );
       expect(built, 0);

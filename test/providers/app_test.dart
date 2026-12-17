@@ -262,45 +262,6 @@ void main() {
       expect(container.read(requestsProvider).length, 1);
     });
 
-    test('Requests.updateTraffic updates the requests it names', () {
-      TrackerInfo request(int id) => TrackerInfo(
-        id: id,
-        upload: 460,
-        start: DateTime.utc(2026),
-        metadata: const Metadata(network: 'tcp', host: 'example.com'),
-        chains: const ['Proxy'],
-        rule: 'DOMAIN',
-        rulePayload: 'example.com',
-      );
-      final notifier = container.read(requestsProvider.notifier);
-      notifier.value = ConnectionLog(3);
-      notifier.addRequests([request(1)]);
-      notifier.addRequests([request(2)]);
-      var notifications = 0;
-      final subscription = container.listen(
-        requestsProvider.select((state) => state.revision),
-        (_, _) => notifications++,
-      );
-      addTearDown(subscription.close);
-
-      notifier.updateTraffic({99: (upload: 1, download: 1)});
-      expect(notifications, 0);
-
-      notifier.updateTraffic({
-        1: (upload: 520, download: 257835),
-        99: (upload: 1, download: 1),
-      });
-
-      expect(notifications, 1);
-      expect(
-        container
-            .read(requestsProvider)
-            .list
-            .map((request) => (request.id, request.upload, request.download)),
-        [(1, 520, 257835), (2, 460, 0)],
-      );
-    });
-
     test('Requests notifies once per close, sync and closeAll that changes '
         'the log, and not for one that changes nothing', () {
       TrackerInfo request(int id, int second) => TrackerInfo(
@@ -590,12 +551,6 @@ void main() {
       container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
 
       expect(container.read(coreStopReasonProvider), isNull);
-    });
-
-    test('a core that reports nothing supports everything', () {
-      final capabilities = container.read(coreCapabilitiesStateProvider);
-
-      expect(capabilities.restricted, isFalse);
     });
   });
 }

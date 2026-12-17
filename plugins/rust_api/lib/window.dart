@@ -290,9 +290,9 @@ class _NativeDesktopWindow extends DesktopWindow {
     } catch (_) {
       _pendingInits--;
       if (!_initialized && _pendingInits == 0) {
-        final signals = _signals;
+        final cancelled = _signals?.cancel();
         _signals = null;
-        await signals?.cancel();
+        await cancelled;
       }
       rethrow;
     }

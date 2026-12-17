@@ -16,7 +16,6 @@ import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
 import 'package:mew_box/views/dashboard/widgets/card.dart';
 import 'package:mew_box/views/dashboard/widgets/status_card.dart';
-import 'package:mew_box/views/dashboard/widgets/su_access_glow.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'dart:async';
 
@@ -167,7 +166,6 @@ Widget _card({
 Widget _app(
   Future<IpQuality> Function(Ref ref, String ip) quality, {
   DashboardDensity density = DashboardDensity.standard,
-  bool root = false,
   String countryCode = 'GB',
   double? width,
   Locale locale = const Locale('en'),
@@ -177,7 +175,6 @@ Widget _app(
     overrides: [
       profilesProvider.overrideWithValue(const [_profile]),
       suspendProvider.overrideWithValue(false),
-      rootAccessProvider.overrideWith((_) async => root),
       outboundIpProbeProvider.overrideWithBuild(
         (_, _) => RoutedProbeState({
           routedOutbound: ProbeEntry(
@@ -263,18 +260,6 @@ Finder _badgeDisc() => find.descendant(
   ),
 );
 
-double _rootGlow(WidgetTester tester) {
-  final paint = tester.widget<CustomPaint>(
-    find
-        .ancestor(
-          of: find.byType(DashboardCard),
-          matching: find.byType(CustomPaint),
-        )
-        .first,
-  );
-  return (paint.painter! as dynamic).opacity as double;
-}
-
 double _ringOpacity(WidgetTester tester) => tester
     .widget<FadeTransition>(
       find
@@ -291,61 +276,6 @@ DashboardChip _chip(WidgetTester tester, String label) =>
 
 void main() {
   setUpAll(() => registerFallbackValue(const OutboundIpParams(timeout: 0)));
-
-  group('su access glow', () {
-    Widget glow({required bool granted}) => TestApp(
-      locale: const Locale('en'),
-      child: Center(
-        child: SizedBox(
-          width: 320,
-          height: 120,
-          child: SuAccessGlow(
-            granted: granted,
-            shape: AppShape.all(AppCorner.lg),
-            child: const SizedBox.expand(),
-          ),
-        ),
-      ),
-    );
-
-    testWidgets('fades in and names it only to a screen reader', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(glow(granted: false));
-      await tester.pumpWidget(glow(granted: true));
-      await tester.pump(const Duration(milliseconds: 150));
-
-      expect(_rootGlow(tester), inExclusiveRange(0, 1));
-
-      await tester.pump(commonDuration);
-
-      expect(_rootGlow(tester), 1);
-      expect(find.text('Root'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp('Status Root')), findsOneWidget);
-      semantics.dispose();
-    });
-
-    testWidgets('stays plain without su', (tester) async {
-      await tester.pumpWidget(glow(granted: false));
-      await tester.pump(commonDuration);
-
-      expect(_rootGlow(tester), 0);
-    });
-
-    testWidgets('is off on the status card even with su granted', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(_app((_, _) async => _residential, root: true));
-      await tester.pump(commonDuration);
-
-      expect(suAccessGlowShown, isFalse);
-      expect(find.byType(SuAccessGlow), findsNothing);
-      expect(find.bySemanticsLabel(RegExp('Status Root')), findsNothing);
-      semantics.dispose();
-    });
-  });
 
   group('the exit address', () {
     testWidgets('shows with its country, type, quality and organization', (

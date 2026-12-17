@@ -4,7 +4,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/database/database.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/plugins/service.dart';
 
 Future<void> clearAppData() async {
   await preferences.clearPreferences();
@@ -34,5 +33,4 @@ Future<void> clearAppData() async {
     await File('$path-shm').safeDelete(recursive: true);
   }
   await Directory(await appPath.profilesPath).safeDelete(recursive: true);
-  await service?.clearUsage();
 }

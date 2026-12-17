@@ -1,37 +1,18 @@
 part of '../action.dart';
 
 mixin _SetupTunAuthorization on _$SetupAction {
-  CoreController get _core;
-  Future<bool> _restartFor(TunGrant grant);
-
-  static final _unauthorizedHelper = Object();
-
   TunAuthorization get _tun => ref.read(tunAuthorizationStateProvider);
 
   set _tun(TunAuthorization next) =>
       ref.read(tunAuthorizationStateProvider.notifier).value = next;
 
-  /// Claims a grant as it is published: by [restart], or by a fresh restart.
-  Future<_Admission> _admit(CoreRestart? restart) async {
-    Future<bool>? restarted;
+  /// Asks for the TUN grant the config needs; [restart] claims it as it is
+  /// published.
+  Future<void> _admit(CoreRestart? restart) async {
     await requestAdmin(
       ref.read(patchClashConfigProvider).tun.enable,
-      onGrant: (grant) {
-        if (_admitsTun(_core.session)) {
-          restart?._hold(grant);
-        } else {
-          restarted = _restartFor(grant);
-        }
-      },
+      onGrant: restart?._hold,
     );
-    if (restarted case final restarted?) {
-      return _Refused(_FreshSessionNeeded(restarted));
-    }
-    final session = _core.session;
-    if (session == null && _core.bindsSessions) {
-      return const _Refused(_NoSession());
-    }
-    return _Admitted(session);
   }
 
   void _revokeTunGrant(TunGrant grant) {
@@ -40,56 +21,9 @@ mixin _SetupTunAuthorization on _$SetupAction {
     }
   }
 
-  /// A backend that binds no session, sing-box's, takes the TUN with each
-  /// config it builds, and runs it elevated when the Helper is ready.
-  bool _admitsTun(DesktopCoreSession? session) {
-    final grant = _tun;
-    if (grant is! TunGrant) {
-      return false;
-    }
-    if (session == null) {
-      return _core.takesTunWithConfig;
-    }
-    final fresh = switch (grant.freshAfter) {
-      null => true,
-      final after => session.launchEpoch > after,
-    };
-    return fresh &&
-        (!helperGrantsTun || session.owner == CoreProcessOwner.helper);
-  }
-
-  /// What the next launch needs the Helper for: the grant it is to use, or an
-  /// installed Helper not yet asked this run. The session keeps the answer.
-  Object? helperDemand() {
-    if (!helperGrantsTun ||
-        !_tunWanted(ref.read(patchClashConfigProvider).tun.enable)) {
-      return null;
-    }
-    return switch (_tun) {
-      final TunGrant grant => grant,
-      TunDisabled() => null,
-      TunUnasked() ||
-      TunAsking() => helperInstalled ? _unauthorizedHelper : null,
-    };
-  }
-
-  @protected
-  bool get helperGrantsTun => system.hasHelperService;
-
-  @protected
-  bool get helperInstalled => system.helperServiceInstalled;
-
-  /// A launch that needed the Helper and ran without it fails the TUN
-  /// authorization, unless what it needed it for has changed since.
-  void _refuseUnprivilegedTun(DesktopCoreSession? session) {
-    final demand = session?.helperDemand;
-    if (demand == null ||
-        session!.owner == CoreProcessOwner.helper ||
-        !identical(demand, helperDemand())) {
-      return;
-    }
-    disableTunThisRun(currentAppLocalizations.tunAuthorizationFailed);
-  }
+  /// sing-box takes the TUN with each config it builds, and runs it elevated
+  /// when the Helper is ready.
+  bool _admitsTun() => _tun is TunGrant;
 
   void disableTunThisRun(String message) {
     if (_tun is TunDisabled) {
@@ -131,16 +65,14 @@ mixin _SetupTunAuthorization on _$SetupAction {
       }
       rethrow;
     }
-    // A Core TUN fault or _refuseUnprivilegedTun may have disabled it meanwhile.
+    // A Core TUN fault may have disabled it meanwhile.
     if (_tun is! TunAsking) {
       return null;
     }
 
     switch (code) {
       case AuthorizeCode.success || AuthorizeCode.none:
-        final grant = TunGrant(
-          code == AuthorizeCode.success ? _core.lifecycleRevision : null,
-        );
+        final grant = TunGrant();
         _tun = grant;
         onGrant?.call(grant);
         return grant;

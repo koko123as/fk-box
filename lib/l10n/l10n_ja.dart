@@ -354,9 +354,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileNameNullValidationDesc => 'プロファイル名を入力してください';
 
   @override
-  String get rename => '名前を変更';
-
-  @override
   String get profileUrlNullValidationDesc => 'プロファイルのURLを入力してください';
 
   @override
@@ -890,9 +887,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoCloseConnections => '接続を自動的に閉じる';
-
-  @override
-  String get onlyStatisticsProxy => 'プロキシトラフィックのみ集計';
 
   @override
   String get showNotificationStopAction => '通知に停止ボタンを表示';
@@ -2346,9 +2340,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get running => '実行中';
-
-  @override
-  String get root => 'Root';
 
   @override
   String get notRunning => '停止中';

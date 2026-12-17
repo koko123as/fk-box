@@ -844,76 +844,6 @@ void main() {
       );
     });
 
-    test(
-      'restarts core after newly granting admin during config update',
-      () async {
-        late _AuthorizationSetupAction setupAction;
-        late _TestCoreAction coreAction;
-        final container = ProviderContainer(
-          overrides: [
-            coreHandlerProvider.overrideWithValue(coreMocks().controller),
-            setupActionProvider.overrideWith(() {
-              setupAction = _HandoffSetupAction([AuthorizeCode.success]);
-              return setupAction;
-            }),
-            coreActionProvider.overrideWith(() {
-              coreAction = _TestCoreAction();
-              return coreAction;
-            }),
-          ],
-        );
-        addTearDown(container.dispose);
-        container
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith.tun(enable: true));
-        container.read(setupActionProvider);
-        container.read(coreActionProvider);
-
-        await setupAction.updateConfig();
-
-        expect(setupAction.authorizationRequestCount, 1);
-        expect(container.read(tunAuthorizationStateProvider), isA<TunGrant>());
-        expect(coreAction.lifecycleRestartCount, 1);
-      },
-    );
-
-    test(
-      'a config Core rejects on the handoff path reports failure, not success',
-      () async {
-        late _AuthorizationSetupAction setupAction;
-        late _TestCoreAction coreAction;
-        final container = ProviderContainer(
-          overrides: [
-            coreHandlerProvider.overrideWithValue(coreMocks().controller),
-            currentProfileProvider.overrideWithValue(null),
-            setupActionProvider.overrideWith(() {
-              setupAction = _AuthorizationSetupAction([AuthorizeCode.success]);
-              return setupAction;
-            }),
-            coreActionProvider.overrideWith(() {
-              coreAction = _TestCoreAction()
-                ..restartResult = const CoreLifecycleResult(
-                  revision: 1,
-                  outcome: CoreLifecycleOutcome.superseded,
-                );
-              return coreAction;
-            }),
-          ],
-        );
-        addTearDown(container.dispose);
-        container
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith.tun(enable: true));
-        container.read(setupActionProvider);
-        container.read(coreActionProvider);
-
-        final succeeded = await setupAction.applyProfile(force: true);
-
-        expect(coreAction.lifecycleRestartCount, 1);
-        expect(succeeded, isFalse);
-      },
-    );
-
     test('a restart whose apply needs TUN authorization asks before it '
         'restarts the Core, so it never waits on itself', () async {
       late _HandoffSetupAction setupAction;
@@ -963,13 +893,13 @@ void main() {
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith.tun(enable: true));
       container.read(setupActionProvider);
-      container.read(coreActionProvider);
 
       await expectLater(
-        setupAction.applyProfile(force: true),
+        container.read(coreActionProvider.notifier).restartCore(),
         throwsA(same(_restartFailure)),
       );
 
+      expect(setupAction.authorizationRequestCount, 1);
       expect(container.read(tunAuthorizationStateProvider), isA<TunUnasked>());
     });
 

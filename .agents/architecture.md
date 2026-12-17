@@ -163,39 +163,30 @@ callers must not try to reuse a closed platform implementation.
   holds where the run stands (`TunUnasked`, `TunAsking`, `TunGrant`, `TunDisabled`); it is kept alive, not persisted,
   and only `SetupAction` writes it. A refused authorization (`AuthorizeCode.error`) and a TUN fault from the Core
   (`CoreManager._onEngineStatus`, desktop only) both end in `disableTunThisRun`. The TUN value sent to the Core is
-  the saved setting and `SetupAction._admitsTun(session)` together: a grant, a session the
-  grant holds for (a grant that needed a restart holds only for Cores launched after it, by `launchEpoch`), and, where
-  the Helper grants TUN, a session the Helper runs. Full applies and patches both take the session first and write to
-  that connection only (`generation`, which the native outbox checks as it queues the frame; a replaced one fails
-  `session_superseded` unsent). On desktop, with no session committed, nothing is written:
-  the config waits for a restart in progress, or fails when there is none. Once disabled,
+  the saved setting and `SetupAction._admitsTun()` together, which holds while the run has a `TunGrant`: sing-box
+  takes the TUN with each config it builds, and `SingBoxBackend.reinject` restarts it elevated or as the user as the
+  TUN requires, so a grant needs no fresh Core of its own. Once disabled,
   `requestAdmin` passes without asking again, and the failure banner shows once, when it flips. Turning TUN off and on
   again does not clear it; a restart of the app retries. The copy says TUN is not used this run, never that the
   switch was turned off.
 - `SetupAction.restartCore()`, which `CoreAction.restartCore()` forwards to, coalesces overlapping callers behind one
   worker and one `CoreRestart`; every caller waits for its final result. `CoreAction` takes part only to replace the
   Core (`_relaunch`) and to show a restart that threw as stopped (`_markStopped`). What is pending is one step:
-  nothing, a reapply, or a fresh session; a fresh session outranks a reapply. The lifecycle revision a grant's session
-  must have been launched after is kept in `TunGrant.freshAfter`, not in the step. A close issued while the
-  lifecycle restart runs supersedes it, which ends the worker. Each fresh desktop session restores listeners for
-  the latest running request at preload. A reapply on that session does not open them again.
+  nothing, a reapply, or a fresh Core; a fresh Core outranks a reapply. A close issued while the lifecycle restart
+  runs supersedes it, which ends the worker. Each fresh desktop Core restores listeners for the latest running request
+  at preload. A reapply on that Core does not open them again.
 - A desktop Core being replaced or initialized can refuse listener commands. `_acrossRestart` retries a refused
   command once after the restart ends, provided the request is still current. Commands the restart itself awaits
   bypass this retry. Android resumes by revision and consumes an explicit VPN restart at dispatch.
-- A grant is claimed in the step that publishes it (`requestAdmin`'s `onGrant`). One the committed session cannot use
-  asks the running restart, or a new one, for a fresh session there and then, and the apply or patch returns
-  `_FreshSessionNeeded`, which a caller out of the setup queue waits on and the restart's own apply leaves to the
-  worker. One the restart's own apply makes for a session that can use it is that restart's too. A restart that
-  does not succeed takes back the grants it holds before it reports, and no later one.
+- A grant is claimed in the step that publishes it (`requestAdmin`'s `onGrant`): one a restart asks for before it
+  relaunches, or its own apply makes, belongs to that restart. A restart that does not succeed takes back the grants
+  it holds before it reports, and no later one. A grant an apply or patch outside a restart makes is the run's.
 - An initializing run lives until the one that began it ends it (`_endStart`, rollback included), and bootstrap's
   `initStatus` waits for that. A restart applies the run under way or begins its own, which it ends before it
   reports.
 - When the TUN is on and the Helper grants it (authorized this run, or its service registered: the unit file on
   Linux, the service key on Windows unless it is disabled or marked for deletion), a launch waits for the Helper within
-  `waitForHelperService`'s deadline, which also bounds each probe's read of the Core manifest. The
-  launch asks `SetupAction.helperDemand` once and its session keeps the answer: the grant, or the installed Helper. A
-  session that needed the Helper and runs direct fails the TUN authorization the usual way and runs on without it,
-  unless what it needed the Helper for has changed since.
+  `waitForHelperService`'s deadline, which also bounds each probe's read of the Core manifest.
 - The provider is an orchestration and presentation layer, not a process owner. Platform lifecycle code remains responsible
   for determining whether a Core process/service is actually running.
 
@@ -309,7 +300,7 @@ Android publishes the service state to Flutter on the service observation EventC
 - The service channel keeps state snapshots apart from commands. `SharedState` carries only fields where the newest
   value is all that counts and a replay changes nothing, and `syncState` answers once the sync is applied. A switch
   with a side effect the caller must know took effect is its own command, answered once carried out and sent only
-  after the one before was answered, as `setUsageRecording` is for traffic statistics.
+  after the one before was answered.
 - Each explicit start gets a new request. A stable run keeps its previous owner until adoption, so its revoke
   cannot cancel the new preparation. A read failure can adopt that run with its actual options. A stop clears
   `satisfiedBy` immediately. That run awaits teardown and cannot be adopted, even if superseded before teardown.
@@ -387,7 +378,7 @@ Streams replace polling where sing-box offers them, and `CoreManager` opens them
   what `ProxiesAction` shows.
 - A delay test is the Clash API's delay endpoint; sing-box reads `timeout` as int16, which caps a single test.
 - `closeConnections` with no ids closes all, which also resets sing-box's network as its Clash API does;
-  `clearDnsCache` and `flushFakeIp` are the Clash API's flush endpoints.
+  `clearDnsCache` is the Clash API's DNS flush endpoint.
 
 Keep arguments, results and event data as structured JSON values rather than pre-encoded JSON strings.
 
@@ -1583,12 +1574,11 @@ each time it is shown. The switch decides every take, so the stats page, the tim
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
 A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
 reconnect delivers it before it takes anything, and the connect event sends it at once if the switch is still off. A
-collection takes only from the session that was ready when it was accepted. Counts the app has not read yet are lost
+collection runs only while the Core is connected. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
-`UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too. The Android
-service's `UsageSpool` (`android/app`, driven by `UsageCollector`) is still switched by `setUsageRecording`, but the
-libbox engine gives it nothing and the app no longer reads it; it is dead code awaiting removal.
+`UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too; the Android
+service keeps no usage of its own.
 
 `ingest` builds its statements `usageIngestSlice` entries at a time, so a large batch never holds the UI isolate for a
 frame. As a new day is first recorded, every day before the last `usageKeepDays` (90) is pruned. Per-app traffic is
@@ -2035,19 +2025,12 @@ targets on first use.
 `rust/src/frb_generated.rs`; none of them is edited by hand. A new Rust function is a public function in `rust/src/api/`,
 plus `pub mod <name>;` in `api/mod.rs` and an export from `lib/rust_api.dart` when it starts a new module. `RustLib` is
 the singleton entry point: `RustLib.init()` runs before any call and `RustLib.dispose()` on teardown. It is initialized on
-the main isolate only, so an isolate hands its result back and the main isolate makes the call; `transcodeCharset` returns
-UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolate as well.
+the main isolate only, so an isolate hands its result back and the main isolate makes the call.
 
 `plugins/rust_api/rust/src/` separates the bridge boundary from the code behind it:
 
 - `api/` is the only input flutter_rust_bridge parses (`rust_input: crate::api`). Every function there is a thin
   delegation, so the generated bindings stay identical on every platform.
-- `ipc/` implements the desktop socket server: `frame` (length-prefixed framing), `outbox` (the byte-bounded send
-  queue), `access` (the private socket directory, socket mode, the Unix peer uid check, and the peer PID), and `server` (bind, the accept loop, and
-  the read and write halves of a connection). Each `Server` runs a current-thread tokio runtime on an `ipc-server`
-  thread of its own, so I/O is event-driven on every platform and closing or dropping the handle releases the
-  socket. The only state servers share is the counter that names each accepted connection, so no id comes back
-  within the process. It serves one peer at a time; a second one waits in the backlog.
 - `script/` runs profile override scripts on QuickJS through `rquickjs`.
 - `editor/` backs `plugins/code_forge`: a `ropey` buffer that opens files and UTF-8 bytes and compares and copies its
   text itself, fold ranges and bracket matching, indent guides for the viewport, and completion words. `api/editor.rs` exposes the buffer as the opaque `RopeBridge`; the selection
@@ -2079,8 +2062,8 @@ UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolat
   format (the Windows Run value is the bare unquoted path), so an entry an older build registered reads as enabled
   and is removed on disable. `SMAppService` is not tied to a thread, so these are plain worker-pool calls. It also
   registers the `clash` URL schemes under `HKCU\Software\Classes` on Windows, and `readLocalMachineDword` is the
-  synchronous HKLM read behind the Helper port and the Smart App Control state. `readServiceRegistration` reads a
-  service's `Start` and `DeleteFlag` through one open of its key and tells a missing key from one it cannot read. The
+  synchronous HKLM read behind the Helper port and the Smart App Control state. `System.helperServiceInstalled`
+  reads the Helper service's `Start` and `DeleteFlag` through it; a key it cannot read counts as no registration. The
   Linux scheme handler stays in `lib/common/protocol.dart`: it is a desktop file and an `xdg-mime` call, with nothing
   native to replace.
 - `device/` reports the OS major version `System.init` hands to bootstrap: the macOS major version from
@@ -2133,16 +2116,9 @@ UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolat
 - `window/` drives the desktop window the Flutter view lives in, one submodule per platform (Win32 and DWM, AppKit
   through `objc2`, GTK through the `-sys` crates). See Desktop Window.
 
-`IpcServer.bind` resolves once the address is bound, `events()` attaches the one event stream, `send` and `sendTo`
-only enqueue and are synchronous calls so frames keep the order they were sent in (`sendTo` checks the connection
-under the same lock that queues the frame), and `close` joins the thread. A bridge function
-that takes a `StreamSink` must not return an error: the generated Dart code drops that call's future, so an `Err`
-surfaces as an unhandled async error instead of reaching the caller. That is why binding is its own call and
-everything after it is reported as an event.
-
-What a platform does not use, it does not compile. `interprocess`, `tokio` and `global-hotkey` are declared under
+What a platform does not use, it does not compile. `tokio` and `global-hotkey` are declared under
 `cfg(not(target_os = "android"))`, `objc2` and its framework crates only for macOS, `ksni` and `zbus` only for Linux
-and `windows` only for Windows, and `ipc/mod.rs`, `hotkey/mod.rs`, `tray/mod.rs` and `wifi/mod.rs` swap in their
+and `windows` only for Windows, and `hotkey/mod.rs`, `tray/mod.rs` and `wifi/mod.rs` swap in their
 `unsupported.rs` on Android, which loads the Core in-process, has no global shortcuts or status item, and reads the
 SSID in Kotlin. Adding a capability follows the same shape: implement it in its own module, gate the dependency by
 target, and keep the `api/` entry point unconditional so one set of bindings still serves every platform.
@@ -2181,10 +2157,9 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 
 ## Rust Helper Service
 
-`services/helper/` is the privileged helper that started the previous core elevated so TUN worked on Windows and Linux.
-The setup build hook no longer builds or publishes it, and sing-box runs unprivileged as the app's child process (see
-Desktop Lifecycle); the sections below describe the Helper's own code in `services/helper/` and
-`lib/core/desktop/`, which nothing on the sing-box path launches.
+`services/helper/` is the privileged helper that starts sing-box elevated when a config has a TUN inbound, on Windows
+and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
+the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
 
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 
@@ -2232,8 +2207,6 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
   `/run/mewbox/helper.sock` at mode `0660`, additionally drops any connection whose `SO_PEERCRED` UID is not the
   owner's, logs and retries an `accept` failure instead of letting hyper end the server, and handles SIGTERM so
   `systemctl stop` still runs its own Core teardown.
-- `/start` additionally requires the Core address to be a socket owned by the owner UID before spawning, since the
-  Core connects to it as root.
 - The Core is spawned with the owner's real UID and an effective UID of 0, which is what a setuid Core would have had.
   It is the signal the Core uses to hand the files it created back to the user; without it a root
   service would leave a root-owned config tree in the owner's home.
@@ -2242,7 +2215,7 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
 - A Linux host without systemd (`/run/systemd/system` absent) has no Helper: `system.hasHelperService` is false there,
   readiness is the `stat` check, and the same elevation sets the setuid bit on the bundled Core as before.
 
-A setuid Core is a root process for whoever gives it an address to dial (`argv[1]`) and a token to prove it with, so its mode never lets others
+A setuid Core is a root process for whoever hands it a config to run, so its mode never lets others
 execute it: macOS runs `chown root:admin` and `chmod 4750` (and refuses an account outside the `admin` group, which
 could not run the result), and a Linux host without systemd hands it to the primary group of the user that
 `PKEXEC_UID` or `SUDO_UID` names. `CorePrivilege.isPrivilegedStatOutput` reads a Core that others can execute as unauthorized, so one that an earlier
@@ -2251,19 +2224,17 @@ version marked `+sx` is re-authorized on the next TUN enable.
 In every Flutter build mode `/start` opens the fixed Core executable beside the Helper without write/delete sharing,
 validates it against the SHA256 embedded only in the Helper, and keeps that handle open through process creation.
 `/ping` only compares the requested `coreSha256` with the Helper's embedded value and checks the fixed Core path exists;
-it never hashes the Core. Protocol version 7 (9 on Windows; the session ID doubles as the Core's IPC token, so an
-older Helper must be reinstalled) uses 32-character lowercase-hex session ownership:
+it never hashes the Core. Protocol version 8 (11 on Windows) uses 32-character lowercase-hex session ownership:
 
 - `GET /ping?coreSha256=...` returns the current Helper executable path with `x-mewbox-helper-protocol` when the
   requested SHA matches.
-- `POST /start` rejects unknown JSON fields and validates `{address, sessionId}` and, on Linux, the socket owner, which
+- `POST /start` rejects unknown JSON fields and validates `{sessionId, config, directory}` with `is_allowed_run`, which
   leaves a running Core alone. Each independent launch attempt uses a fresh `sessionId`. Under the one manager lock it
   releases any previously managed Core, verifies the Core binary and spawns it. If the Helper cannot confine the new
-  Core or hand it its session, that `/start` answers HTTP 500 `internalError`, even when retiring the child fails too. A
+  Core, that `/start` answers HTTP 500 `internalError`, even when retiring the child fails too. A
   Core whose exit cannot be confirmed stays the managed Core: a later `/start` releases it first and, while its exit
-  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. Once the Core is confined, the
-  Helper passes `sessionId` to it as one line on its standard input, then closes it; it is the Core's IPC token and
-  appears in no argument list, environment, or log.
+  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. The Core's standard input is
+  closed.
 - `POST /stop` validates `{sessionId}` and only acts on the matching session; another one is HTTP 409
   `sessionMismatch`, and an empty slot is `notRunning`.
 - `GET /logs` exposes the bounded recent Helper/Core stderr buffer with `no-store` caching.
@@ -2281,14 +2252,10 @@ key, which only administrators can write; `HelperClient` reads it per request an
 from before listens. Who may call them is decided per connection, before any request is read: the Linux
 socket drops a peer whose `SO_PEERCRED` UID is not the owner's, and the Windows listener (`service/peer.rs`) traces the
 connection through the TCP table to the process holding its client end and drops it unless that process runs as the
-owner SID the service was registered with. The Windows Core runs as SYSTEM and dials whatever pipe `/start` names, so
-without that check any local account would host a SYSTEM Core. What no per-connection check closes is a process that
-runs as the owner itself, on either platform. Lifecycle safety also comes from the fixed executable/hash, the strict
-address namespace (`\\.\pipe\MewBoxCore_<32 hex>` on Windows, `/run/user/<uid>/MewBox/<32 hex>.sock` or
-`/tmp/MewBox/<32 hex>.sock` on Linux, the directory owned by the Helper owner and closed to others), the session-scoped
-stop contract, Dart-side peer-PID verification on Windows and, on Unix, the Core socket that `plugins/rust_api` sets to
-mode `0600` in a `0700` directory so only the owning user (and the root-effective Core) can connect, and the transport
-handshake that a listener without the token cannot complete. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
+owner SID the service was registered with. The Windows Core runs as SYSTEM on whatever config `/start` names, so
+without that check any local account would run a SYSTEM Core. What no per-connection check closes is a process that
+runs as the owner itself, on either platform. Lifecycle safety also comes from the fixed executable/hash, the fixed
+`sing-box run` argv on a `config.json` in a `sing-box` directory, and the session-scoped stop contract. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
 `Verifying` slot, marks any `Spawning` slot cancelled (preserving ownership so a returning child is bound and retired),
 and stops any running Core without dropping an unconfirmed child before unpublishing its Windows runtime port registry
 entry; under systemd the unit's control group does the same.

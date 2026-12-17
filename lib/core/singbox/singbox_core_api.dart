@@ -253,18 +253,6 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   @override
-  Future<CapabilitiesInfo> capabilities() async => CapabilitiesInfo(
-    implementation: 'sing-box',
-    version: await _clash.version(),
-    proxyTypes: const [],
-    transports: const [],
-    ruleTypes: const [],
-    ssPlugins: const [],
-    congestionControllers: const [],
-    features: const Features(),
-  );
-
-  @override
   Future<List<WarningInfo>> lastWarnings() async => const [];
 
   @override
@@ -326,15 +314,13 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<List<WarningInfo>> applyConfig({
-    String? profilePath,
     Map<String, String> selection = const {},
     required CoreOptionsArg options,
     JsonMap? host,
-    int? generation,
   }) async {
     final apply = _host('apply a profile');
     _selection = Map.of(selection);
-    await apply.applyProfile(profilePath);
+    await apply.applyProfile(null);
     _moveRoute();
     await _settled;
     return const [];
@@ -343,7 +329,7 @@ final class SingBoxCoreApi implements CoreApi {
   /// Only the mode changes live, and only to a `clash_mode` the config's
   /// rules match; the rest takes a new config and a reload.
   @override
-  Future<int> patchConfig(ConfigPatch patch, {int? generation}) async {
+  Future<int> patchConfig(ConfigPatch patch) async {
     final local = localInbounds;
     _mixedPort = patch.mixedPort ?? _mixedPort;
     _localTun = patch.tun?.enable ?? _localTun;
@@ -483,35 +469,11 @@ final class SingBoxCoreApi implements CoreApi {
     }
   }
 
-  /// Each member of [group] that answered, by name. A urltest group tests with
-  /// its own URL and moves to the fastest; a selector keeps its pick.
-  Future<Map<String, int>> testGroupDelay(
-    String group, {
-    String? url,
-    int? timeout,
-  }) async {
-    final clash = _clash;
-    try {
-      final delays = await clash.groupDelay(
-        group,
-        url: url,
-        timeout: timeout ?? _defaultDelayTimeout,
-      );
-      return delays;
-    } finally {
-      _changedSoon();
-    }
-  }
-
   /// One sample a second, as sing-box sends them, while it runs; totals count
-  /// from the last [resetTraffic]. [intervalMs] and [onlyProxy] are not
-  /// sing-box's to honor.
+  /// from the last [resetTraffic].
   @override
-  Stream<TrafficSample> watchTraffic({
-    int? intervalMs,
-    bool onlyProxy = false,
-    bool changesOnly = false,
-  }) => _whileRunning((clash) => _traffic(clash, changesOnly: changesOnly));
+  Stream<TrafficSample> watchTraffic({bool changesOnly = false}) =>
+      _whileRunning((clash) => _traffic(clash, changesOnly: changesOnly));
 
   Stream<TrafficSample> _traffic(
     SingBoxClashApi clash, {
@@ -559,9 +521,6 @@ final class SingBoxCoreApi implements CoreApi {
     _usageBatch = max(_usageBatch + 1, now.millisecondsSinceEpoch);
     return UsageBatch(id: _usageBatch, entries: _usageOwed);
   }
-
-  @override
-  int? get readySession => null;
 
   @override
   Future<void> ackUsage(int id) async {
@@ -632,9 +591,6 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Future<void> clearDnsCache() => _clash.flushDnsCache();
 
-  /// Drops every fake-ip mapping; [clearDnsCache] keeps them.
-  Future<void> flushFakeIp() => _clash.flushFakeIp();
-
   /// sing-box sends what is at [level] or more severe, whatever its config's
   /// `log.level`, and nothing while it is stopped.
   @override
@@ -648,23 +604,6 @@ final class SingBoxCoreApi implements CoreApi {
     await for (final value in clash.watch(['logs'], query: query)) {
       final time = DateTime.now().millisecondsSinceEpoch;
       yield [logEntryOf(clashObject(value), time: time)];
-    }
-  }
-
-  /// The Go heap sing-box holds in bytes, a sample a second while it runs.
-  /// sing-box always sends 0 first, which is left out.
-  Stream<int> watchMemory() => _whileRunning(_memory);
-
-  Stream<int> _memory(SingBoxClashApi clash) async* {
-    var first = true;
-    await for (final value in clash.watch(['memory'])) {
-      final inuse = clashObject(value)['inuse'] as int? ?? 0;
-      if (first && inuse == 0) {
-        first = false;
-        continue;
-      }
-      first = false;
-      yield inuse;
     }
   }
 

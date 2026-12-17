@@ -114,12 +114,6 @@ abstract base class ProxiesReset extends ProxyUpdate {
   ProxyGroupsDto get groups;
 }
 
-final class ProxiesChanged extends ProxyUpdate {
-  final ProxyDelta delta;
-
-  const ProxiesChanged(this.delta);
-}
-
 typedef SelectResult = ({bool changed, int seq});
 
 /// The Core as the app sees it: typed methods and streams, no transport.
@@ -132,8 +126,6 @@ abstract interface class CoreApi {
   Future<void> init({required String home, int? sdkInt});
 
   Future<CoreStats> stats({StatsView? view});
-
-  Future<CapabilitiesInfo> capabilities();
 
   Future<List<WarningInfo>> lastWarnings();
 
@@ -163,20 +155,17 @@ abstract interface class CoreApi {
 
   Future<void> stopEngine();
 
-  /// A null [profilePath] applies the config.json already in the home directory.
-  /// A null [host] keeps the host settings in force.
-  /// With [generation], the apply is for that connection only.
+  /// Applies the config.json already in the home directory. A null [host]
+  /// keeps the host settings in force.
   Future<List<WarningInfo>> applyConfig({
-    String? profilePath,
     Map<String, String> selection = const {},
     required CoreOptionsArg options,
     JsonMap? host,
-    int? generation,
   });
 
   /// Answers the `seq` of the change it made, or of the last change when it
-  /// made none. With [generation], the patch is for that connection only.
-  Future<int> patchConfig(ConfigPatch patch, {int? generation});
+  /// made none.
+  Future<int> patchConfig(ConfigPatch patch);
 
   Future<GeneralStateDto> general();
 
@@ -195,23 +184,13 @@ abstract interface class CoreApi {
     Future<void>? abort,
   });
 
-  Stream<TrafficSample> watchTraffic({
-    int? intervalMs,
-    bool onlyProxy = false,
-    bool changesOnly = false,
-  });
+  Stream<TrafficSample> watchTraffic({bool changesOnly = false});
 
   Future<void> resetTraffic();
 
   /// The traffic counted and not yet acked, the empty batch when there is none.
   /// A batch comes again until acked, and the first call starts the recording.
-  /// It asks the session that is ready as it is called, and fails when there is
-  /// none, rather than waiting for the next: what that session counts is for the
-  /// settings of its time.
   Future<UsageBatch> takeUsage();
-
-  /// The session [takeUsage] would ask, null while none is ready.
-  int? get readySession;
 
   Future<void> ackUsage(int id);
 

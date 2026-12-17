@@ -139,44 +139,6 @@ final class HostCredentialProvider
 
 String _$hostCredentialHash() => r'0d794c42d6a603928abcdbe2bb6ca5faba9bde78';
 
-/// Android: su is there and granted MewBox's last request.
-
-@ProviderFor(rootAccess)
-final rootAccessProvider = RootAccessProvider._();
-
-/// Android: su is there and granted MewBox's last request.
-
-final class RootAccessProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
-    with $FutureModifier<bool>, $FutureProvider<bool> {
-  /// Android: su is there and granted MewBox's last request.
-  RootAccessProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'rootAccessProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$rootAccessHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<bool> create(Ref ref) {
-    return rootAccess(ref);
-  }
-}
-
-String _$rootAccessHash() => r'59f43852dbede9ebe3301b885d63cd0a3961126d';
-
 /// Written by `SetupAction` alone. Never saved, so the next launch tries TUN
 /// again.
 
@@ -291,59 +253,6 @@ abstract class _$AppUpdateState extends $Notifier<UpdateState> {
             as $ClassProviderElement<
               AnyNotifier<UpdateState, UpdateState>,
               UpdateState,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(CoreCapabilitiesState)
-final coreCapabilitiesStateProvider = CoreCapabilitiesStateProvider._();
-
-final class CoreCapabilitiesStateProvider
-    extends $NotifierProvider<CoreCapabilitiesState, CoreCapabilities> {
-  CoreCapabilitiesStateProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'coreCapabilitiesStateProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$coreCapabilitiesStateHash();
-
-  @$internal
-  @override
-  CoreCapabilitiesState create() => CoreCapabilitiesState();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(CoreCapabilities value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<CoreCapabilities>(value),
-    );
-  }
-}
-
-String _$coreCapabilitiesStateHash() =>
-    r'd1e986c16b1dac28ab6480019ee33108da0ef185';
-
-abstract class _$CoreCapabilitiesState extends $Notifier<CoreCapabilities> {
-  CoreCapabilities build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<CoreCapabilities, CoreCapabilities>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<CoreCapabilities, CoreCapabilities>,
-              CoreCapabilities,
               Object?,
               Object?
             >;
@@ -693,7 +602,7 @@ final class RequestsProvider
   }
 }
 
-String _$requestsHash() => r'19edaedf2e0dbf433cf8f0aec8bc742488ccec71';
+String _$requestsHash() => r'd7ab356e025231cd6e115cf7cb899e9891d5f8d8';
 
 abstract class _$Requests extends $Notifier<ConnectionLog> {
   ConnectionLog build();

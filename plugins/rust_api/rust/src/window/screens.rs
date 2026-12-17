@@ -1,8 +1,8 @@
-use futures_util::{Stream, StreamExt};
+use futures_util::{pin_mut, Stream, StreamExt};
 
 /// A dropped bus ends a signal, and the app must not stay out of sight until it restarts.
 pub(super) async fn follow(readings: impl Stream<Item = bool>, mut set: impl FnMut(bool)) {
-    let mut readings = std::pin::pin!(readings);
+    pin_mut!(readings);
     while let Some(unseen) = readings.next().await {
         set(unseen);
     }

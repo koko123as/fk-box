@@ -172,7 +172,6 @@ void main() {
       void stubApply() {
         when(
           () => api.applyConfig(
-            profilePath: any(named: 'profilePath'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
             host: any(named: 'host'),
@@ -188,7 +187,6 @@ void main() {
 
         verify(
           () => api.applyConfig(
-            profilePath: null,
             selection: {'G': 'P'},
             options: any(
               named: 'options',
@@ -216,7 +214,6 @@ void main() {
 
         verify(
           () => api.applyConfig(
-            profilePath: null,
             selection: const {},
             options: any(named: 'options'),
             host: host,
@@ -233,7 +230,6 @@ void main() {
 
         verify(
           () => api.applyConfig(
-            profilePath: null,
             selection: const {},
             options: any(named: 'options'),
           ),
@@ -246,7 +242,6 @@ void main() {
         final events = <String>[];
         when(
           () => api.applyConfig(
-            profilePath: any(named: 'profilePath'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
           ),
@@ -281,7 +276,6 @@ void main() {
       test('surfaces what the Core refuses', () async {
         when(
           () => api.applyConfig(
-            profilePath: any(named: 'profilePath'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
           ),
@@ -300,7 +294,6 @@ void main() {
         () async {
           when(
             () => api.applyConfig(
-              profilePath: any(named: 'profilePath'),
               selection: any(named: 'selection'),
               options: any(named: 'options'),
             ),
@@ -339,7 +332,6 @@ void main() {
           addTearDown(() => debugPrint = print);
           when(
             () => api.applyConfig(
-              profilePath: any(named: 'profilePath'),
               selection: any(named: 'selection'),
               options: any(named: 'options'),
             ),

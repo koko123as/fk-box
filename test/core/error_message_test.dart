@@ -288,37 +288,11 @@ void main() {
   });
 
   group('a Core start that fails', () {
-    DesktopCoreFailure wrapped(Object cause) => DesktopCoreFailure(
-      code: 'start_failed',
-      phase: DesktopCorePhase.starting,
-      revision: 1,
-      cause: cause,
-    );
-
-    test('says what its cause would say', () {
-      const unavailable = CoreMethodException(
-        code: 'core_unavailable',
-        message: 'Core is not connected',
-      );
-      const refused = CoreMethodException(code: 'io', message: 'pipe reset');
-
-      for (final cause in [unavailable, refused]) {
-        expect(
-          userFacingErrorMessage(wrapped(cause), appLocalizations),
-          userFacingErrorMessage(cause, appLocalizations),
-        );
-      }
-    });
-
     test('calls a Core that never answers unavailable', () {
       final silent = TimeoutException('Core method core.hello timed out');
 
       expect(
         userFacingErrorMessage(silent, appLocalizations),
-        appLocalizations.coreUnavailableTip,
-      );
-      expect(
-        userFacingErrorMessage(wrapped(silent), appLocalizations),
         appLocalizations.coreUnavailableTip,
       );
     });
@@ -351,15 +325,10 @@ void main() {
   });
 
   group('policy-blocked Core launch', () {
-    const blocked = DesktopCoreFailure(
-      code: 'start_failed',
-      phase: DesktopCorePhase.starting,
-      revision: 1,
-      cause: HelperException(
-        code: 'processLaunchFailed',
-        message: 'spawn failed',
-        details: {'osError': 577},
-      ),
+    const blocked = HelperException(
+      code: 'processLaunchFailed',
+      message: 'spawn failed',
+      details: {'osError': 577},
     );
 
     tearDown(() {
@@ -386,14 +355,9 @@ void main() {
 
     test('leaves other start failures on the raw description', () {
       smartAppControlStateReader = () => SmartAppControlState.on;
-      const timedOut = DesktopCoreFailure(
-        code: 'start_failed',
-        phase: DesktopCorePhase.starting,
-        revision: 1,
-        cause: HelperException(
-          code: 'transportError',
-          message: 'Helper start request failed',
-        ),
+      const timedOut = HelperException(
+        code: 'transportError',
+        message: 'Helper start request failed',
       );
 
       expect(

@@ -21,7 +21,6 @@ _AppSettingProps _$AppSettingPropsFromJson(
       StatusCardStyle.bloom,
   statusCardExitAddress: json['statusCardExitAddress'] as bool? ?? true,
   memoryTrend: json['memoryTrend'] as bool? ?? false,
-  onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? false,
   trafficStatistics: json['trafficStatistics'] as bool? ?? true,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
@@ -102,7 +101,6 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'statusCardStyle': _$StatusCardStyleEnumMap[instance.statusCardStyle]!,
       'statusCardExitAddress': instance.statusCardExitAddress,
       'memoryTrend': instance.memoryTrend,
-      'onlyStatisticsProxy': instance.onlyStatisticsProxy,
       'trafficStatistics': instance.trafficStatistics,
       'showNotificationStopAction': instance.showNotificationStopAction,
       'autoLaunch': instance.autoLaunch,

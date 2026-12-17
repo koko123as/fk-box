@@ -6,7 +6,6 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 
 import 'core_api.dart';
-import 'dto.dart';
 import 'mapping.dart';
 import 'proxy_book.dart';
 
@@ -193,26 +192,10 @@ class ProxyWorker {
     final updatedByName = {
       for (final group in response.updated) group.name: group,
     };
-    final metaByName = {
-      for (final patch in response.metaPatches) patch.name: patch,
-    };
     final nextPublished = <String, Group>{};
     final result = <Group>[];
     for (final name in order) {
-      final Group group;
-      if (updatedByName[name] case final updated?) {
-        group = updated;
-      } else if (metaByName[name] case final patch?) {
-        group = _published[name]!.copyWith(
-          type: patch.type,
-          now: patch.now,
-          hidden: patch.hidden,
-          testUrl: patch.testUrl,
-          icon: patch.icon,
-        );
-      } else {
-        group = _published[name]!;
-      }
+      final group = updatedByName[name] ?? _published[name]!;
       nextPublished[name] = group;
       result.add(group);
     }
@@ -231,21 +214,7 @@ typedef _BuildRequest = ({
   String defaultTestUrl,
 });
 
-typedef _GroupMetaPatch = ({
-  String name,
-  GroupType type,
-  String? now,
-  bool? hidden,
-  String? testUrl,
-  String icon,
-});
-
-typedef _BuildResponse = ({
-  int id,
-  List<String>? order,
-  List<Group> updated,
-  List<_GroupMetaPatch> metaPatches,
-});
+typedef _BuildResponse = ({int id, List<String>? order, List<Group> updated});
 
 typedef _BuildError = ({int id, Object error, StackTrace stackTrace});
 
@@ -285,10 +254,6 @@ void _workerMain(SendPort replyPort) {
 final class _ProxyWorkerState {
   final _book = ProxyBook();
   final Map<String, Group> _unsorted = {};
-  final Map<String, GroupInfo> _builtInfos = {};
-  final Map<String, Set<String>> _memberSets = {};
-  final Set<String> _dirtyMembers = {};
-  final Set<String> _dirtyMeta = {};
   final Map<String, Group> _sent = {};
   ProxiesSortType? _lastSortType;
 
@@ -297,77 +262,8 @@ final class _ProxyWorkerState {
       case ProxiesReset():
         _book.apply(update);
         _unsorted.clear();
-        _builtInfos.clear();
-        _memberSets.clear();
-        _dirtyMembers.clear();
-        _dirtyMeta.clear();
         _sent.clear();
-      case ProxiesChanged(:final delta):
-        _applyDelta(update, delta);
     }
-  }
-
-  void _applyDelta(ProxiesChanged update, ProxyDelta delta) {
-    final changedRefs = <String>{
-      ...delta.removed,
-      for (final node in delta.nodes) node.name,
-      for (final group in delta.groups) group.name,
-    };
-    for (final group in delta.groups) {
-      final name = group.name;
-      final prevInfo = _builtInfos[name];
-      if (!_dirtyMembers.contains(name) &&
-          prevInfo != null &&
-          _sameNames(prevInfo.all, group.all)) {
-        _dirtyMeta.add(name);
-      } else {
-        _dirtyMembers.add(name);
-        _memberSets.remove(name);
-      }
-    }
-    _book.apply(update);
-    for (final name in delta.removed) {
-      _dropUnsorted(name);
-      _dirtyMembers.remove(name);
-      _dirtyMeta.remove(name);
-    }
-    if (changedRefs.isEmpty) {
-      return;
-    }
-    for (final groupName in _unsorted.keys) {
-      if (_dirtyMembers.contains(groupName)) {
-        continue;
-      }
-      final rawAll = _builtInfos[groupName]?.all;
-      if (rawAll == null || rawAll.isEmpty) {
-        continue;
-      }
-      if (_referencesAny(groupName, rawAll, changedRefs)) {
-        _dirtyMembers.add(groupName);
-      }
-    }
-  }
-
-  bool _referencesAny(
-    String groupName,
-    List<String> rawAll,
-    Set<String> changedRefs,
-  ) {
-    if (changedRefs.length < rawAll.length) {
-      final members = _memberSets[groupName] ??= Set<String>.of(rawAll);
-      for (final ref in changedRefs) {
-        if (members.contains(ref)) {
-          return true;
-        }
-      }
-      return false;
-    }
-    for (final name in rawAll) {
-      if (changedRefs.contains(name)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   _BuildResponse build(_BuildRequest request) {
@@ -375,17 +271,11 @@ final class _ProxyWorkerState {
     if (order.isEmpty) {
       _sent.clear();
       _lastSortType = null;
-      return (
-        id: request.id,
-        order: null,
-        updated: const <Group>[],
-        metaPatches: const <_GroupMetaPatch>[],
-      );
+      return (id: request.id, order: null, updated: const <Group>[]);
     }
 
     final rebuiltMembers = <String>{};
-    final rebuiltMeta = <String>{};
-    _reconcileUnsorted(order, rebuiltMembers, rebuiltMeta);
+    _reconcileUnsorted(order, rebuiltMembers);
 
     final orderedNames = <String>[];
     for (final name in order) {
@@ -396,11 +286,9 @@ final class _ProxyWorkerState {
 
     final sortedByName = _sortGroups(request, orderedNames, rebuiltMembers);
     final updated = <Group>[];
-    final metaPatches = <_GroupMetaPatch>[];
     final nextSent = <String, Group>{};
 
     for (final name in orderedNames) {
-      final unsorted = _unsorted[name]!;
       final prevSent = _sent[name];
       final candidate = sortedByName[name];
 
@@ -410,14 +298,7 @@ final class _ProxyWorkerState {
               !rebuiltMembers.contains(name) &&
               _sameProxyIdentities(prevSent.all, candidate.all));
       if (reuseAll) {
-        final sent = prevSent!;
-        if (rebuiltMeta.contains(name)) {
-          final metaSource = candidate ?? unsorted;
-          nextSent[name] = _withMeta(sent, metaSource);
-          metaPatches.add(_metaPatchOf(metaSource));
-        } else {
-          nextSent[name] = sent;
-        }
+        nextSent[name] = prevSent!;
         continue;
       }
 
@@ -429,22 +310,11 @@ final class _ProxyWorkerState {
       ..clear()
       ..addAll(nextSent);
     _lastSortType = request.sortType;
-    _dirtyMembers.clear();
-    _dirtyMeta.clear();
 
-    return (
-      id: request.id,
-      order: orderedNames,
-      updated: updated,
-      metaPatches: metaPatches,
-    );
+    return (id: request.id, order: orderedNames, updated: updated);
   }
 
-  void _reconcileUnsorted(
-    List<String> order,
-    Set<String> rebuiltMembers,
-    Set<String> rebuiltMeta,
-  ) {
+  void _reconcileUnsorted(List<String> order, Set<String> rebuiltMembers) {
     final nodeCache = <String, Proxy>{};
     Proxy? memberOf(String name) {
       if (nodeCache[name] case final cached?) {
@@ -474,41 +344,22 @@ final class _ProxyWorkerState {
         _dropUnsorted(name);
         continue;
       }
-      if (!_unsorted.containsKey(name) || _dirtyMembers.contains(name)) {
+      if (!_unsorted.containsKey(name)) {
         final built = groupOf(info, memberOf);
         if (built == null) {
           _dropUnsorted(name);
           continue;
         }
         _unsorted[name] = built;
-        _builtInfos[name] = info;
         rebuiltMembers.add(name);
         activeNames.add(name);
         continue;
-      }
-      if (_dirtyMeta.contains(name)) {
-        final type = GroupType.parse(info.type);
-        if (type == null) {
-          _dropUnsorted(name);
-          continue;
-        }
-        _unsorted[name] = _unsorted[name]!.copyWith(
-          type: type,
-          now: info.now,
-          hidden: info.hidden,
-          testUrl: info.testUrl.isEmpty ? null : info.testUrl,
-          icon: info.icon,
-        );
-        _builtInfos[name] = info;
-        rebuiltMeta.add(name);
       }
       activeNames.add(name);
     }
 
     if (_unsorted.length != activeNames.length) {
       _unsorted.removeWhere((name, _) => !activeNames.contains(name));
-      _builtInfos.removeWhere((name, _) => !activeNames.contains(name));
-      _memberSets.removeWhere((name, _) => !activeNames.contains(name));
     }
   }
 
@@ -565,46 +416,7 @@ final class _ProxyWorkerState {
 
   void _dropUnsorted(String name) {
     _unsorted.remove(name);
-    _builtInfos.remove(name);
-    _memberSets.remove(name);
   }
-}
-
-Group _withMeta(Group base, Group source) => base.copyWith(
-  type: source.type,
-  now: source.now,
-  hidden: source.hidden,
-  testUrl: source.testUrl,
-  icon: source.icon,
-);
-
-_GroupMetaPatch _metaPatchOf(Group group) => (
-  name: group.name,
-  type: group.type,
-  now: group.now,
-  hidden: group.hidden,
-  testUrl: group.testUrl,
-  icon: group.icon,
-);
-
-bool _sameNames(List<String>? a, List<String>? b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  final lengthA = a?.length ?? 0;
-  final lengthB = b?.length ?? 0;
-  if (lengthA != lengthB) {
-    return false;
-  }
-  if (a == null || b == null) {
-    return true;
-  }
-  for (var i = 0; i < lengthA; i++) {
-    if (a[i] != b[i]) {
-      return false;
-    }
-  }
-  return true;
 }
 
 bool _sameProxyIdentities(List<Proxy> a, List<Proxy> b) {

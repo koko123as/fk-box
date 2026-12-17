@@ -1,15 +1,11 @@
 import 'package:mew_box/common/system.dart';
 import 'package:mew_box/core/core.dart';
-import 'package:mew_box/providers/action.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/core.g.dart';
 
 @Riverpod(keepAlive: true)
-CoreController coreHandler(Ref ref) =>
-    coreController
-      ..helperDemand = () =>
-          ref.read(setupActionProvider.notifier).helperDemand();
+CoreController coreHandler(Ref ref) => coreController;
 
 /// Whether the Core runs in its own process rather than inside the app.
 @Riverpod(keepAlive: true)

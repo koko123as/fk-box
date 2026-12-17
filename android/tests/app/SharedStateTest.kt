@@ -2,7 +2,6 @@ package com.season.box.models
 
 import com.season.box.common.AccessControlMode
 import com.season.box.sharedStateFrom
-import com.season.box.usageRecordingFrom
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File
@@ -45,7 +44,6 @@ class SharedStateTest {
               "stopTip": "Stopping",
               "currentProfileName": "Work",
               "stopText": "Halt",
-              "onlyStatisticsProxy": true,
               "showStopAction": false,
               "vpnOptions": {
                 "enable": true,
@@ -68,7 +66,6 @@ class SharedStateTest {
 
         assertEquals("Starting", state.startTip)
         assertEquals("Work", state.currentProfileName)
-        assertEquals(true, state.onlyStatisticsProxy)
         assertEquals(false, state.showStopAction)
         assertEquals(7890, state.vpnOptions?.port)
         assertEquals(
@@ -87,7 +84,6 @@ class SharedStateTest {
 
         assertEquals("MewBox", defaults.currentProfileName)
         assertEquals("Stop", defaults.stopText)
-        assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)
         assertNull(defaults.vpnOptions)
         assertNull(defaults.setupParams)
@@ -105,17 +101,6 @@ class SharedStateTest {
         assertEquals("MewBox", state.currentProfileName)
         assertNull(state.vpnOptions)
         assertNull(state.setupParams)
-    }
-
-    @Test
-    fun `the recording switch is the user's choice as Flutter saved it, on unless turned off`() {
-        fun config(value: String) = """{"appSettingProps":{"trafficStatistics":$value}}"""
-
-        assertEquals(true, usageRecordingFrom(config("true")))
-        assertEquals(false, usageRecordingFrom(config("false")))
-        assertEquals(true, usageRecordingFrom("""{"appSettingProps":{}}"""))
-        assertEquals(true, usageRecordingFrom(null))
-        assertEquals(true, usageRecordingFrom("{"))
     }
 
     @Test

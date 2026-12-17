@@ -185,8 +185,8 @@ how important it feels.
   that.
 - **A fact that is true only at one call site, and is not visible from that call site, is the one thing a comment does
   better than a test or a document.** Its value is being in the reader's line of sight at the moment of the edit.
-  `lib/common/constant.dart` carries one: the delay-test concurrency cap is bound to the Core's own cap, and
-  whoever changes that number must see the constraint on the same screen. This is the case a
+  `lib/core/singbox/singbox_core_api.dart` carries one: `singBoxMaxDelayTimeout` is bound to sing-box reading the
+  delay `timeout` as an int16, and whoever changes that number must see the constraint on the same screen. This is the case a
   comment is for; the bar is that no test and no `.agents/` entry could hold the fact instead.
 
 Both failure directions are real. Moving a local constraint into `.agents/` hides it from the person editing the line;
@@ -194,27 +194,22 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
 
 ## Core API Safety
 
-- Do not expose direct filesystem deletion APIs through Core or helper IPC; use
+- Do not expose direct filesystem deletion APIs through the Core or the Helper; use
   a scope-specific cleanup API instead.
-- The desktop IPC socket in `plugins/rust_api` lives in a `0700` directory of the app user (`/run/user/<uid>` or `/tmp` on Linux, `$XDG_RUNTIME_DIR` or the
-  system temp directory on macOS, subdirectory `MewBox`, 128-bit random file name) and admits a Unix peer only when its
-  effective uid is the app's own or root: the Core connects as root whenever it runs setuid for TUN or under the Linux
-  Helper. A launch mode that runs the Core as any other user has to widen `admit` in `ipc/access.rs`, and Windows
-  keeps its identity check on the Dart side, which compares the named-pipe peer PID with the Core it launched.
 - The Helper runs only the sing-box its build pinned, only as `sing-box run` on `config.json` in a `sing-box`
   directory (`is_allowed_run` in `services/helper/src/service/protocol.rs`), and nothing reaches its argv from the
   caller but those two paths. Changing `/start` or `/stop` changes the wire format both ends must pin, and
   `helperProtocolVersion` moves with `PROTOCOL_VERSION`.
 - Delay-test progress lives in `pendingDelayTestsProvider`, never as a sentinel value in `DelayDataSource`, so a result
   and the state of a test cannot overwrite each other and no card spins on after the Core restarts. A test owns its
-  key until its `delay.test` call settles, which the call's guard bounds, so nothing depends on a reply arriving; core
+  key until its delay request settles, which the `timeout` it sends bounds (sing-box answers 504 once it passes); core
   status leaving `connected` cancels every test queued or in flight.
 - Every delay test goes through the one window `ProxiesAction` holds, `maxConcurrentDelayTests` wide across groups,
   test URLs and requests; only a tap on a single node starts beside it. A node already queued or in flight under the
-  same URL is awaited, not sent again. Cancelling aborts the calls in flight, which sends `$/cancel`, so the Core drops
-  their probes and no reply to them lands; a `delay` event the Core had already sent still can. A Core that cannot be
-  reached cancels the whole window, but a call past its guard drops only its own node, since a health-check timeout the
-  config declares may outlast the guard.
+  same URL is awaited, not sent again. Cancelling aborts the HTTP requests in flight, so no reply to them lands;
+  sing-box still runs each probe to its own timeout, since `getProxyDelay` (`experimental/clashapi/proxies.go`) tests
+  on a background context, and keeps the result in its URL test history. A Core that cannot be reached cancels the
+  whole window; any other failure drops only its own node.
 
 ### Core Constants
 

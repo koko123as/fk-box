@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:mew_box/core/desktop/helper_client.dart';
 import 'package:mew_box/core/desktop/launch_policy.dart';
-import 'package:mew_box/core/desktop/model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -44,18 +43,6 @@ void main() {
     expect(isPolicyBlockedLaunch(error), isTrue);
   });
 
-  test('looks through the lifecycle failure to its cause', () {
-    const failure = DesktopCoreFailure(
-      code: 'start_failed',
-      phase: DesktopCorePhase.starting,
-      revision: 1,
-      cause: ProcessException('sing-box.exe', [], 'refused', 577),
-    );
-
-    expect(launchOsError(failure), 577);
-    expect(isPolicyBlockedLaunch(failure), isTrue);
-  });
-
   test('a missing file or a plain crash is not a policy block', () {
     expect(
       isPolicyBlockedLaunch(
@@ -65,11 +52,9 @@ void main() {
     );
     expect(
       isPolicyBlockedLaunch(
-        const DesktopCoreFailure(
-          code: 'start_failed',
-          phase: DesktopCorePhase.starting,
-          revision: 1,
-          cause: 'receive timeout',
+        const HelperException(
+          code: 'transportError',
+          message: 'receive timeout',
         ),
       ),
       isFalse,

@@ -5,7 +5,6 @@ import 'package:mew_box/l10n/l10n.dart';
 
 import 'api/errors.dart';
 import 'desktop/launch_policy.dart';
-import 'desktop/model.dart';
 import 'network_error.dart';
 
 String? coreLaunchBlockedMessage(
@@ -35,10 +34,6 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
         CoreMethodException(details: {'clashMode': String()}) =>
           appLocalizations.modeUnavailableTip,
         CoreMethodException(:final message) => message,
-        DesktopCoreFailure(
-          cause: final cause? && (CoreMethodException() || TimeoutException()),
-        ) =>
-          userFacingErrorMessage(cause, appLocalizations),
         TimeoutException() => appLocalizations.coreUnavailableTip,
         ProfileConfigException(:final kind, :final detail) =>
           _profileConfigMessage(kind, detail ?? '', appLocalizations),

@@ -10,22 +10,9 @@ class CoreAction extends _$CoreAction {
   Future<void> initCore() async {
     final isInit =
         (await _core.api.engineStatus()).state != EngineState.created;
-    await _loadCapabilities();
 
     if (!isInit) {
       await _core.init(ref.read(versionProvider));
-    }
-  }
-
-  Future<void> _loadCapabilities() async {
-    try {
-      final capabilities = await _core.api.getCapabilities();
-      ref.read(coreCapabilitiesStateProvider.notifier).value = capabilities;
-    } catch (error) {
-      commonPrint.log(
-        'core capabilities unavailable: ${compactError(error)}',
-        logLevel: coreFailureLogLevel(error),
-      );
     }
   }
 
@@ -69,9 +56,6 @@ class CoreAction extends _$CoreAction {
     if (result.outcome == CoreLifecycleOutcome.superseded) {
       return false;
     }
-    ref
-        .read(setupActionProvider.notifier)
-        ._refuseUnprivilegedTun(result.session);
     if (statusFirst) {
       ref.read(coreStatusProvider.notifier).value = CoreStatus.connected;
       await initCore();

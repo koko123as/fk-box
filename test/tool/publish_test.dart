@@ -39,7 +39,7 @@ void main() {
       ]);
     });
 
-    test('leaves the -rs.N releases of the Concord preview', () {
+    test('leaves the -rs.N releases of other builds', () {
       final pruned = prereleasesToPrune([
         ...releases,
         _release('v1.2.0'),

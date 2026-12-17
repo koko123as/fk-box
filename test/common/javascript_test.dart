@@ -82,9 +82,8 @@ void main() {
   });
 
   test('names the engine refusing a non-object result', () async {
-    scriptEvaluator = ({required String script, required String config}) async {
-      throw 'main() must return a JSON object';
-    };
+    scriptEvaluator = ({required String script, required String config}) =>
+        Future.error('main() must return a JSON object');
 
     await expectLater(
       handleEvaluate('main', {}),

@@ -32,51 +32,6 @@ void main() {
       );
   });
 
-  test('a change replaces what it names and keeps the rest', () {
-    book.apply(
-      ProxiesChanged(
-        ProxyDelta(
-          groups: [_group('G', now: 'b')],
-          nodes: [_node('b', type: 'trojan')],
-        ),
-      ),
-    );
-
-    expect(book.order, ['G']);
-    expect(book.groupOf('G')?.now, 'b');
-    expect(book.nodeOf('a')?.type, 'ss');
-    expect(book.nodeOf('b')?.type, 'trojan');
-  });
-
-  test('a change drops what it removes and takes a new order', () {
-    book.apply(
-      ProxiesChanged(
-        ProxyDelta(
-          order: const ['H', 'G'],
-          groups: [_group('H')],
-          removed: const ['a'],
-        ),
-      ),
-    );
-
-    expect(book.order, ['H', 'G']);
-    expect(book.groupOf('G')?.now, 'a');
-    expect(book.groupOf('H')?.now, isNull);
-    expect(book.nodeOf('a'), isNull);
-    expect(book.nodeOf('b')?.type, 'ss');
-  });
-
-  test('a name can turn from a node into a group', () {
-    book.apply(
-      ProxiesChanged(ProxyDelta(groups: [_group('a')], removed: const ['a'])),
-    );
-
-    expect(book.groupOf('G')?.now, 'a');
-    expect(book.groupOf('a')?.name, 'a');
-    expect(book.nodeOf('a'), isNull);
-    expect(book.nodeOf('b')?.type, 'ss');
-  });
-
   test('a Core with no config lists nothing and leaves nothing behind', () {
     book.apply(const DecodedProxiesReset(ProxyGroupsDto()));
 
@@ -85,7 +40,9 @@ void main() {
     expect(book.nodeOf('a'), isNull);
 
     book.apply(
-      ProxiesChanged(ProxyDelta(order: const ['H'], groups: [_group('H')])),
+      DecodedProxiesReset(
+        ProxyGroupsDto(order: const ['H'], groups: [_group('H')]),
+      ),
     );
 
     expect(book.order, ['H']);

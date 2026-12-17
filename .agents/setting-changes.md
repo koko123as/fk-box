@@ -25,13 +25,12 @@ the config changed, so a profile that sets `find_process` itself is not reloaded
 `configPatchOf(PatchClashConfig, ...)` (`lib/core/api/mapping.dart`) as a `ConfigPatch` to the Core, which
 `SingBoxCoreApi.patchConfig` maps onto sing-box's Clash API. A key sing-box cannot change live is left to a restart.
 
-The update path carries `mixed-port`, `allow-lan`, `mode`, `log-level`, `geo-auto-update`, `geo-update-interval`, `geox-url`, the
-TUN switch (`Tun.enable`, sent with the app's device name and `autoRoute` on), the host credential (`HostSettings`), and
-`coreOptionsProvider`'s `CoreOptions` (`testUrl`, `skipCertVerify` from `AppSettingProps.checkCertificate`,
+The update path carries `mixedPort`, `allowLan`, `mode`, `logLevel`, the TUN switch (`Tun.enable`, sent with the app's
+device name and `autoRoute` on), the host credential (`HostSettings`), and `coreOptionsProvider`'s `CoreOptions` (`testUrl`, `skipCertVerify` from `AppSettingProps.checkCertificate`,
 `delayTestTimeout`). `SetupParams.options` carries the same `CoreOptions`, so a Core holds them from its first config.
 
-On desktop, enabling TUN may need authorization first. When `requestAdmin` gets it newly granted, `updateConfig`
-restarts the Core instead of patching it. `SingBoxCoreApi.patchConfig` keeps the TUN switch, the mixed port and `allowLan` as
+On desktop, enabling TUN may need authorization first; `updateConfig` asks `requestAdmin` before it patches, and
+sends the TUN on once the run holds a grant. `SingBoxCoreApi.patchConfig` keeps the TUN switch, the mixed port and `allowLan` as
 `localInbounds`; when any of them changes it has `SingBoxBackend.reinject` rebuild the applied profile with the TUN and
 mixed inbounds desktop adds, which restarts sing-box elevated or as the user as the TUN requires. On Android the Core skips TUN, so the switch reaches the VPN only through a
 restart.

@@ -133,67 +133,6 @@ class EngineStatus {
   int get hashCode => Object.hash(state, kind, Object.hashAll(faults));
 }
 
-@immutable
-class Features {
-  final bool ech;
-
-  const Features({this.ech = false});
-
-  factory Features.fromJson(JsonMap json) =>
-      Features(ech: json['ech'] as bool? ?? false);
-}
-
-@immutable
-class HelloResult {
-  final int protocol;
-  final String implementation;
-  final String version;
-  final String build;
-  final String os;
-  final bool privileged;
-  final List<String> platformCapabilities;
-  final int maxMessage;
-  final int maxBatchBytes;
-  final List<String> methods;
-  final Features features;
-  final EngineStatus engine;
-
-  const HelloResult({
-    required this.protocol,
-    required this.implementation,
-    required this.version,
-    required this.build,
-    required this.os,
-    required this.privileged,
-    required this.platformCapabilities,
-    required this.maxMessage,
-    required this.maxBatchBytes,
-    required this.methods,
-    required this.features,
-    required this.engine,
-  });
-
-  factory HelloResult.fromJson(JsonMap json) {
-    final server = _map(json['server']);
-    final platform = _map(json['platform']);
-    final limits = _map(json['limits']);
-    return HelloResult(
-      protocol: json['protocol'] as int,
-      implementation: server['implementation'] as String,
-      version: server['version'] as String,
-      build: server['build'] as String,
-      os: platform['os'] as String,
-      privileged: platform['privileged'] as bool,
-      platformCapabilities: _strings(platform['capabilities']),
-      maxMessage: limits['maxMessage'] as int,
-      maxBatchBytes: limits['maxBatchBytes'] as int,
-      methods: _strings(json['methods']),
-      features: Features.fromJson(_map(json['features'])),
-      engine: EngineStatus.fromJson(_map(json['engine'])),
-    );
-  }
-}
-
 enum StatsView { summary, detail }
 
 @immutable
@@ -204,40 +143,6 @@ class CoreStats {
   final int? connections;
 
   const CoreStats({required this.rss, this.connections});
-}
-
-@immutable
-class CapabilitiesInfo {
-  final String implementation;
-  final String version;
-  final List<String> proxyTypes;
-  final List<String> transports;
-  final List<String> ruleTypes;
-  final List<String> ssPlugins;
-  final List<String> congestionControllers;
-  final Features features;
-
-  const CapabilitiesInfo({
-    required this.implementation,
-    required this.version,
-    required this.proxyTypes,
-    required this.transports,
-    required this.ruleTypes,
-    required this.ssPlugins,
-    required this.congestionControllers,
-    required this.features,
-  });
-
-  factory CapabilitiesInfo.fromJson(JsonMap json) => CapabilitiesInfo(
-    implementation: json['implementation'] as String,
-    version: json['version'] as String,
-    proxyTypes: _strings(json['proxyTypes']),
-    transports: _strings(json['transports']),
-    ruleTypes: _strings(json['ruleTypes']),
-    ssPlugins: _strings(json['ssPlugins']),
-    congestionControllers: _strings(json['congestionControllers']),
-    features: Features.fromJson(_map(json['features'])),
-  );
 }
 
 @immutable
@@ -367,28 +272,6 @@ class ProxyGroupsDto {
     order: _strings(json['order']),
     groups: _list(json['groups'], GroupInfo.fromJson),
     nodes: _list(json['nodes'], NodeInfo.fromJson),
-  );
-}
-
-@immutable
-class ProxyDelta {
-  final List<String>? order;
-  final List<GroupInfo> groups;
-  final List<NodeInfo> nodes;
-  final List<String> removed;
-
-  const ProxyDelta({
-    this.order,
-    this.groups = const [],
-    this.nodes = const [],
-    this.removed = const [],
-  });
-
-  factory ProxyDelta.fromJson(JsonMap json) => ProxyDelta(
-    order: json['order'] == null ? null : _strings(json['order']),
-    groups: _list(json['groups'], GroupInfo.fromJson),
-    nodes: _list(json['nodes'], NodeInfo.fromJson),
-    removed: _strings(json['removed']),
   );
 }
 

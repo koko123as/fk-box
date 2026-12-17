@@ -13,10 +13,6 @@ import 'system.dart';
 /// Subscription servers match it in the User-Agent.
 const appName = 'MewBox';
 
-/// The status card's glow while su is granted stays off until the card shows
-/// something that needs root again.
-const suAccessGlowShown = false;
-
 const appHelperService = 'MewBoxHelperService';
 const coreManifestName = 'manifest.json';
 const browserUa =
@@ -76,7 +72,8 @@ const downloadTimeoutDuration = Duration(seconds: 20);
 /// A healthy source answers within a second; past this the outbound is down.
 const outboundIpTimeoutDuration = Duration(seconds: 6);
 
-/// Each test in flight holds one of the 200 requests the Core admits at once.
+/// sing-box takes any number of delay requests at once; this bounds how many
+/// probes dial out together.
 const maxConcurrentDelayTests = 32;
 const maxConcurrentImports = 4;
 const maxConcurrentIconLoads = 8;

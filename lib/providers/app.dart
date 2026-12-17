@@ -28,15 +28,6 @@ AppIconSource? packageIconSource(Ref ref) => app ?? DesktopAppIconSource();
 @Riverpod(keepAlive: true)
 String hostCredential(Ref ref) => '';
 
-/// Android: su is there and granted MewBox's last request.
-@Riverpod(keepAlive: true)
-Future<bool> rootAccess(Ref ref) async {
-  if (!system.isAndroid || app == null) {
-    return false;
-  }
-  return app!.hasRootAccess();
-}
-
 /// Written by `SetupAction` alone. Never saved, so the next launch tries TUN
 /// again.
 @Riverpod(keepAlive: true)
@@ -51,13 +42,6 @@ class TunAuthorizationState extends _$TunAuthorizationState
 class AppUpdateState extends _$AppUpdateState with AutoDisposeNotifierMixin {
   @override
   UpdateState build() => const UpdateIdle();
-}
-
-@Riverpod(keepAlive: true)
-class CoreCapabilitiesState extends _$CoreCapabilitiesState
-    with AutoDisposeNotifierMixin {
-  @override
-  CoreCapabilities build() => const CoreCapabilities.everything();
 }
 
 /// The warnings of the config the Core last set up; they end with the Core.
@@ -161,9 +145,6 @@ class Requests extends _$Requests with AutoDisposeNotifierMixin {
 
   void addRequests(Iterable<TrackerInfo> values) =>
       _apply((log) => log.open(values));
-
-  void updateTraffic(Map<int, RequestTraffic> traffic) =>
-      _apply((log) => log.updateTraffic(traffic));
 
   void close(
     Iterable<int> ids, {

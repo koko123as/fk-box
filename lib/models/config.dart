@@ -57,7 +57,7 @@ const defaultPacScript = '''function FindProxyForURL(url, host) {
 }
 ''';
 
-const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
+const defaultUserAgents = ['sing-box/1.14.9', 'SFA/1.14.9'];
 
 const defaultAppSettingProps = AppSettingProps();
 const defaultVpnProps = VpnProps();
@@ -172,7 +172,6 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(StatusCardStyle.bloom) StatusCardStyle statusCardStyle,
     @Default(true) bool statusCardExitAddress,
     @Default(false) bool memoryTrend,
-    @Default(false) bool onlyStatisticsProxy,
     @Default(true) bool trafficStatistics,
     @Default(true) bool showNotificationStopAction,
     @Default(false) bool autoLaunch,

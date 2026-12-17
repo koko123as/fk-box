@@ -716,7 +716,7 @@ enum TabAnimation { slide, fade }
 
 enum UpdateChannel { stable, pre }
 
-enum Language { yaml, javaScript, json, ini, xml, text }
+enum Language { javaScript, json, ini, xml, text }
 
 enum ScrollPositionCacheKey { proxiesTabList }
 

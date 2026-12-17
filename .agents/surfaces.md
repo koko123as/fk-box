@@ -101,10 +101,8 @@ Color marks the one item that differs, never the structure around it.
   `primaryContainer` read as a warning under rose seeds in light and as a heavy slab in dark, muddied the translucent
   marks on it, and cut a grouped run in two.
 - **Multi-select** in edit mode: the circle checkbox is the mark; the row stays at its level.
-- **Proxy groups** have two states in URLTest and Fallback: the check badge marks the proxy traffic goes through, in
-  every group type, and a pin badge (`SelectionBadge.preferred`) marks the preferred proxy (mihomo's `fixed`): filled
-  like the check while the group uses it, tonal while the group has fallen back to another proxy, which carries the
-  check.
+- **Proxy groups**: the check badge marks the proxy traffic goes through, in every group type. Only a selector takes
+  a pick; sing-box cannot pin a urltest group's node, so a urltest group carries no preferred mark.
 - **Chosen segment** in a connected button group, a mode switch, or a run of compact choice chips
   (`Card.fillsSelection`): solid `primary` with `onPrimary`, as the dashboard outbound mode does. Only one
   segment per group.
@@ -129,9 +127,6 @@ Color marks the one item that differs, never the structure around it.
   near `errorContainer`: green otherwise keeps about 60 at tone 90 and fills the wash with a vivid slab.
   A thin line drawn on a wash takes the text tone, `success` or `error`: a vivid fill stays near 3:1 on its own wash,
   enough for a disc and too little for a 2 dp line.
-- **Root access** on the dashboard's status card: a soft ring of hues around the card while su is granted
-  (`SuAccessGlow`), with no chip; its fill stays at its level, and a screen reader gets the state from the card's
-  label. `suAccessGlowShown` keeps it off for now, so the card stays plain.
 - **Destructive** action in an alert: `ColorScheme.destructive`, iOS 27's systemRed in both modes, not `error`. A
   menu's `danger` item still takes `error`.
 - **Data series** on one chart: the first is primary, the second primary at 45% over the card

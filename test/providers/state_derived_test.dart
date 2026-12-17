@@ -823,7 +823,7 @@ void main() {
         );
     container
         .read(tunAuthorizationStateProvider.notifier)
-        .update((_) => TunGrant(null));
+        .update((_) => TunGrant());
 
     final proxy = container.read(proxyStateProvider);
     expect(proxy.isStart, isTrue);
@@ -868,7 +868,7 @@ void main() {
         );
     scoped
         .read(tunAuthorizationStateProvider.notifier)
-        .update((_) => TunGrant(null));
+        .update((_) => TunGrant());
     scoped
         .read(vpnSettingProvider.notifier)
         .update((state) => state.copyWith(enable: true));

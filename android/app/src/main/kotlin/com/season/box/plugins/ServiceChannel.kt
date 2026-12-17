@@ -1,8 +1,6 @@
 package com.season.box.plugins
 
 import com.season.box.ServiceStateMachine
-import com.season.box.UsageCollector
-import com.season.box.UsageSpool
 import com.season.box.common.Components
 import com.season.box.common.RunId
 import com.season.box.models.SharedState
@@ -20,7 +18,6 @@ internal class ServiceChannel(
     messenger: BinaryMessenger,
     private val machine: ServiceStateMachine,
     private val scope: CoroutineScope,
-    private val spool: () -> UsageSpool = { UsageCollector.spool },
     private val onPluginCall: MethodChannel.MethodCallHandler,
 ) : MethodChannel.MethodCallHandler {
     private val channel = MethodChannel(messenger, NAME)
@@ -111,21 +108,6 @@ internal class ServiceChannel(
             "take" -> result.taken(machine.take(this, revision()))
             "pause" -> result.taken(machine.pause(this, revision(), call.argument("expected")))
             "resume" -> result.taken(machine.resume(this, revision(), call.argument("expected")))
-            "setUsageRecording" -> setUsageRecording(call, result)
-            "collectUsage" -> usageCall(result) {
-                spool().collect()
-                null
-            }
-            "listUsage" -> usageCall(result) { spool().kept() }
-            "readUsage" -> usageCall(result) { spool().read(call.arguments as String) }
-            "dropUsage" -> usageCall(result) {
-                spool().discard(call.arguments as String)
-                null
-            }
-            "clearUsage" -> usageCall(result) {
-                spool().clear()
-                null
-            }
             else -> onPluginCall.onMethodCall(call, result)
         }
         if (call.arguments is Map<*, *>) {
@@ -162,35 +144,6 @@ internal class ServiceChannel(
                 settled.await()
                 result.success(null)
             }
-        }
-    }
-
-    private fun setUsageRecording(call: MethodCall, result: MethodChannel.Result) {
-        val on = call.arguments as? Boolean
-        if (on == null) {
-            result.error("INVALID_ARGUMENT", "The recording switch is a boolean", null)
-            return
-        }
-        val done = spool().accept(on)
-        scope.launch(Dispatchers.IO) {
-            runCatching { spool().applySwitches() }
-            runCatching { done.await() }
-                .onSuccess { result.success(null) }
-                .onFailure { result.error("USAGE_SPOOL", it.message, null) }
-        }
-    }
-
-    private fun usageCall(result: MethodChannel.Result, work: () -> Any?) {
-        scope.launch(Dispatchers.IO) {
-            runCatching(work)
-                .onSuccess(result::success)
-                .onFailure { result.error("USAGE_SPOOL", it.message, null) }
-        }
-    }
-
-    fun reportUsageKept() {
-        scope.launch(Dispatchers.Main) {
-            spool().written.collect { channel.invokeMethod("usageKept", null) }
         }
     }
 

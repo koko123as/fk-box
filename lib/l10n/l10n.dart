@@ -777,12 +777,6 @@ abstract class AppLocalizations {
   /// **'Please enter the profile name'**
   String get profileNameNullValidationDesc;
 
-  /// No description provided for @rename.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get rename;
-
   /// No description provided for @profileUrlNullValidationDesc.
   ///
   /// In en, this message translates to:
@@ -1808,12 +1802,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto close connections'**
   String get autoCloseConnections;
-
-  /// No description provided for @onlyStatisticsProxy.
-  ///
-  /// In en, this message translates to:
-  /// **'Only count proxy traffic'**
-  String get onlyStatisticsProxy;
 
   /// No description provided for @showNotificationStopAction.
   ///
@@ -4508,12 +4496,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Running'**
   String get running;
-
-  /// No description provided for @root.
-  ///
-  /// In en, this message translates to:
-  /// **'Root'**
-  String get root;
 
   /// No description provided for @notRunning.
   ///

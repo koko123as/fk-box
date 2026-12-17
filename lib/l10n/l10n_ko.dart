@@ -353,9 +353,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileNameNullValidationDesc => '프로필 이름을 입력하세요';
 
   @override
-  String get rename => '이름 변경';
-
-  @override
   String get profileUrlNullValidationDesc => '프로필 URL을 입력하세요';
 
   @override
@@ -889,9 +886,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoCloseConnections => '연결 자동 종료';
-
-  @override
-  String get onlyStatisticsProxy => '프록시 트래픽만 집계';
 
   @override
   String get showNotificationStopAction => '알림에 중지 버튼 표시';
@@ -2403,9 +2397,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get running => '실행 중';
-
-  @override
-  String get root => 'Root';
 
   @override
   String get notRunning => '실행 중 아님';
