@@ -566,7 +566,9 @@ void main() {
 
     container
         .read(requestsProvider.notifier)
-        .update((log) => log.updateTraffic({1: (upload: 460, download: 257835)}));
+        .update(
+          (log) => log.updateTraffic({1: (upload: 460, download: 257835)}),
+        );
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     await tester.pump();

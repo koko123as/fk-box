@@ -134,9 +134,7 @@ void main() {
       expect(await subject.ensure(), isTrue);
 
       const release = 'https://github.com/SagerNet/sing-box/releases/download';
-      expect(downloads, [
-        '$release/v9.9.9/sing-box-9.9.9-linux-amd64.tar.gz',
-      ]);
+      expect(downloads, ['$release/v9.9.9/sing-box-9.9.9-linux-amd64.tar.gz']);
       expect(await subject.installedVersion(), '9.9.9');
       final directory = p.dirname(executable);
       expect(File(p.join(directory, 'libcronet.so')).readAsStringSync(), 'lib');

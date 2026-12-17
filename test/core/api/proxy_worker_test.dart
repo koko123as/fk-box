@@ -302,46 +302,42 @@ void main() {
     },
   );
 
-  test(
-    'apply error settles in-flight build and recovers on reset',
-    () async {
-      worker.apply(
-        DecodedProxiesReset(
-          ProxyGroupsDto(
-            order: const ['Initial'],
-            groups: [
-              _group('Initial', all: const ['a']),
-            ],
-            nodes: [_node('a')],
-          ),
+  test('apply error settles in-flight build and recovers on reset', () async {
+    worker.apply(
+      DecodedProxiesReset(
+        ProxyGroupsDto(
+          order: const ['Initial'],
+          groups: [
+            _group('Initial', all: const ['a']),
+          ],
+          nodes: [_node('a')],
         ),
-      );
-      expect((await _build(worker))!.map((g) => g.name), ['Initial']);
+      ),
+    );
+    expect((await _build(worker))!.map((g) => g.name), ['Initial']);
 
-      worker.apply(const DecodedProxiesReset(_ThrowingGroupsDto()));
-      final inFlight = _build(worker);
-      await expectLater(
-        inFlight.timeout(const Duration(seconds: 2)),
-        throwsA(isA<FormatException>()),
-      );
+    worker.apply(const DecodedProxiesReset(_ThrowingGroupsDto()));
+    final inFlight = _build(worker);
+    await expectLater(
+      inFlight.timeout(const Duration(seconds: 2)),
+      throwsA(isA<FormatException>()),
+    );
 
-      expect(await _build(worker), isNull);
+    expect(await _build(worker), isNull);
 
-      worker.apply(
-        DecodedProxiesReset(
-          ProxyGroupsDto(
-            order: const ['Recovered'],
-            groups: [
-              _group('Recovered', all: const ['r']),
-            ],
-            nodes: [_node('r')],
-          ),
+    worker.apply(
+      DecodedProxiesReset(
+        ProxyGroupsDto(
+          order: const ['Recovered'],
+          groups: [
+            _group('Recovered', all: const ['r']),
+          ],
+          nodes: [_node('r')],
         ),
-      );
-      final recovered = await _build(worker);
-      expect(recovered!.map((g) => g.name), ['Recovered']);
-      expect(recovered.single.all.map((p) => p.name), ['r']);
-    },
-  );
-
+      ),
+    );
+    final recovered = await _build(worker);
+    expect(recovered!.map((g) => g.name), ['Recovered']);
+    expect(recovered.single.all.map((p) => p.name), ['r']);
+  });
 }

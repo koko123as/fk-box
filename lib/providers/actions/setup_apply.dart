@@ -80,8 +80,7 @@ class _SetupConfigApplier {
     } catch (_) {
       return false;
     }
-    return applied ==
-        (setupState, _effectiveInputs(), _appliedParams);
+    return applied == (setupState, _effectiveInputs(), _appliedParams);
   }
 
   Future<void> loadConfigWarnings() async {

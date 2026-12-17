@@ -863,7 +863,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'0da1d1413cea46273b26407e507b1103b1222687';
+String _$sharedStateHash() => r'b2d6312dc4d36a262c1189ac8c4fb4389a1a8c92';
 
 @ProviderFor(vpnOptions)
 final vpnOptionsProvider = VpnOptionsProvider._();

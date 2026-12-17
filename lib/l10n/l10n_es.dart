@@ -357,9 +357,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileNameNullValidationDesc => 'Introduce el nombre del perfil';
 
   @override
-  String get rename => 'Renombrar';
-
-  @override
   String get profileUrlNullValidationDesc => 'Introduce la URL del perfil';
 
   @override
@@ -922,9 +919,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get autoCloseConnections => 'Cerrar conexiones automáticamente';
-
-  @override
-  String get onlyStatisticsProxy => 'Contar solo el tráfico del proxy';
 
   @override
   String get showNotificationStopAction =>

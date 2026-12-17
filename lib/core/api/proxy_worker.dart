@@ -215,11 +215,7 @@ typedef _BuildRequest = ({
   String defaultTestUrl,
 });
 
-typedef _BuildResponse = ({
-  int id,
-  List<String>? order,
-  List<Group> updated,
-});
+typedef _BuildResponse = ({int id, List<String>? order, List<Group> updated});
 
 typedef _BuildError = ({int id, Object error, StackTrace stackTrace});
 
@@ -276,11 +272,7 @@ final class _ProxyWorkerState {
     if (order.isEmpty) {
       _sent.clear();
       _lastSortType = null;
-      return (
-        id: request.id,
-        order: null,
-        updated: const <Group>[],
-      );
+      return (id: request.id, order: null, updated: const <Group>[]);
     }
 
     final rebuiltMembers = <String>{};
@@ -320,11 +312,7 @@ final class _ProxyWorkerState {
       ..addAll(nextSent);
     _lastSortType = request.sortType;
 
-    return (
-      id: request.id,
-      order: orderedNames,
-      updated: updated,
-    );
+    return (id: request.id, order: orderedNames, updated: updated);
   }
 
   void _reconcileUnsorted(List<String> order, Set<String> rebuiltMembers) {

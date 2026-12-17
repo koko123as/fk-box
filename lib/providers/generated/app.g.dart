@@ -298,59 +298,6 @@ abstract class _$AppUpdateState extends $Notifier<UpdateState> {
   }
 }
 
-@ProviderFor(CoreCapabilitiesState)
-final coreCapabilitiesStateProvider = CoreCapabilitiesStateProvider._();
-
-final class CoreCapabilitiesStateProvider
-    extends $NotifierProvider<CoreCapabilitiesState, CoreCapabilities> {
-  CoreCapabilitiesStateProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'coreCapabilitiesStateProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$coreCapabilitiesStateHash();
-
-  @$internal
-  @override
-  CoreCapabilitiesState create() => CoreCapabilitiesState();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(CoreCapabilities value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<CoreCapabilities>(value),
-    );
-  }
-}
-
-String _$coreCapabilitiesStateHash() =>
-    r'd1e986c16b1dac28ab6480019ee33108da0ef185';
-
-abstract class _$CoreCapabilitiesState extends $Notifier<CoreCapabilities> {
-  CoreCapabilities build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<CoreCapabilities, CoreCapabilities>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<CoreCapabilities, CoreCapabilities>,
-              CoreCapabilities,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 /// The warnings of the config the Core last set up; they end with the Core.
 
 @ProviderFor(ConfigWarningsState)
@@ -693,7 +640,7 @@ final class RequestsProvider
   }
 }
 
-String _$requestsHash() => r'19edaedf2e0dbf433cf8f0aec8bc742488ccec71';
+String _$requestsHash() => r'd7ab356e025231cd6e115cf7cb899e9891d5f8d8';
 
 abstract class _$Requests extends $Notifier<ConnectionLog> {
   ConnectionLog build();

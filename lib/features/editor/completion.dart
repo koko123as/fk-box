@@ -6,8 +6,5 @@ import 'script_completion.dart';
 CodeForgeCompletionSource? editorCompletionSource(Language language) =>
     switch (language) {
       Language.javaScript => ScriptCompletionSource().call,
-      Language.json ||
-      Language.ini ||
-      Language.xml ||
-      Language.text => null,
+      Language.json || Language.ini || Language.xml || Language.text => null,
     };

@@ -353,9 +353,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileNameNullValidationDesc => '请输入配置名称';
 
   @override
-  String get rename => '重命名';
-
-  @override
   String get profileUrlNullValidationDesc => '请输入配置URL';
 
   @override
@@ -887,9 +884,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoCloseConnections => '自动关闭连接';
-
-  @override
-  String get onlyStatisticsProxy => '仅统计代理流量';
 
   @override
   String get showNotificationStopAction => '通知栏显示停止按钮';

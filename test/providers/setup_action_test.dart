@@ -4679,9 +4679,7 @@ void main() {
         revision = 0;
         coreAction?.submit = () => ++revision;
         when(() => backend.lifecycleRevision).thenAnswer((_) => revision);
-        when(
-          () => api.patchConfig(any()),
-        ).thenAnswer((_) async => 1);
+        when(() => api.patchConfig(any())).thenAnswer((_) async => 1);
         when(() => api.lastWarnings()).thenAnswer((_) async => const []);
         final scoped = ProviderContainer(
           overrides: [
@@ -5130,9 +5128,7 @@ void main() {
           sent.add('apply');
           return const [];
         });
-        when(
-          () => api.patchConfig(any()),
-        ).thenAnswer((invocation) async {
+        when(() => api.patchConfig(any())).thenAnswer((invocation) async {
           final patch = invocation.positionalArguments.single as ConfigPatch;
           sent.add('patch mode=${patch.mode}');
           return 1;
@@ -5169,9 +5165,7 @@ void main() {
         watches = [];
         when(() => _applied(api)).thenAnswer((_) async => const []);
         registerFallbackValue(const ConfigPatch());
-        when(
-          () => api.patchConfig(any()),
-        ).thenAnswer((_) async => 1);
+        when(() => api.patchConfig(any())).thenAnswer((_) async => 1);
         when(() => api.watchProxies()).thenAnswer((_) {
           final watch = StreamController<ProxyUpdate>.broadcast();
           addTearDown(watch.close);
@@ -5273,9 +5267,7 @@ void main() {
         await settle();
         expect(listenersOpened, isTrue);
         expect(ended, isFalse);
-        verify(
-          () => api.patchConfig(any()),
-        ).called(1);
+        verify(() => api.patchConfig(any())).called(1);
 
         watches.single.add(DecodedProxiesReset(_listing('Running')));
 
