@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/features.dart';
-import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
@@ -75,7 +73,6 @@ class _OverviewState extends ConsumerState<_Overview>
     final dns = _dns ??= dnsQuality(ref.read(dnsQueriesProvider));
     final count = ref.read(requestCountProvider);
     final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
-    final l = context.appLocalizations;
     final scale = DashboardDensityScope.scaleOf(context);
     final available = connected || count > 0 || log.length > 0;
     final active = log.activeCount;

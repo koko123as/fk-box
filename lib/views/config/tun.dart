@@ -5,6 +5,7 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/widgets/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension on TunOverrideKey {
   String label(AppLocalizations l) => switch (this) {

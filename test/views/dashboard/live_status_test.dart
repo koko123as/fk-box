@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
-import 'package:mew_box/database/database.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/service.dart';
@@ -24,7 +23,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import '../../helpers/database.dart';
 import '../../helpers/glyph_finders.dart';
 import '../../helpers/host_scaffold.dart';
 import '../../helpers/test_app.dart';

@@ -8,7 +8,6 @@ import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/ui/ui.dart';
 import 'package:mew_box/views/connection/requests.dart';
-import 'package:mew_box/widgets/record.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

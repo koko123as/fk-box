@@ -4,7 +4,6 @@ import 'package:mew_box/common/search.dart';
 import 'package:flutter/foundation.dart';
 
 import 'common.dart';
-import 'core.dart';
 
 /// A field of a record that a condition is set on, named in a query by its
 /// `name`, as in `host:github.com`.

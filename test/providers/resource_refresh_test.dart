@@ -12,7 +12,6 @@ import 'package:flutter/widgets.dart' show Locale, debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:path/path.dart' show join;
 import 'package:riverpod/riverpod.dart';
 
 import '../helpers/app_paths.dart';

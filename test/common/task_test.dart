@@ -919,6 +919,16 @@ void main() {
         expect(config['routing-mark'], 6666);
       });
     });
+  });
+
+  group('makeRealProfileTask legacy provider file migration', () {
+    late Directory tempDir;
+    const url = 'https://example.com/proxy.yaml';
+    const name = 'remote';
+
+    setUp(() {
+      tempDir = Directory.systemTemp.createTempSync('task_test_providers');
+    });
 
     tearDown(() {
       if (tempDir.existsSync()) {
