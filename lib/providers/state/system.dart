@@ -63,7 +63,6 @@ TrayState trayState(Ref ref) {
     patchClashConfigProvider.select(
       (state) => (
         mode: state.mode,
-        mixedPort: state.mixedPort,
         tunEnable: state.tun.enable,
       ),
     ),

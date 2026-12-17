@@ -1,6 +1,7 @@
 part of '../action.dart';
 
-/// Takes the general settings the Core reports into the saved ones.
+/// Takes the general settings the Core reports into the saved ones; a
+/// profile's own mixed port serves the run and leaves the saved port alone.
 @Riverpod(keepAlive: true)
 class CoreGeneralAction extends _$CoreGeneralAction {
   @override
@@ -14,24 +15,18 @@ class CoreGeneralAction extends _$CoreGeneralAction {
         setup.changeMode(mode);
       }
     }
-    final mixedPort = general.mixedPort;
-    final refusedPort = !isUsableMixedPort(mixedPort);
-    final keptPort = ref.read(patchClashConfigProvider).mixedPort;
-    if (!refusedPort && mixedPort != keptPort) {
-      commonPrint.log('mixed-port $keptPort -> $mixedPort from the Core');
-    }
+    ref.read(profileMixedPortProvider.notifier).value =
+        switch (general.mixedPort) {
+          final port? when isUsableMixedPort(port) => port,
+          _ => null,
+        };
     ref
         .read(patchClashConfigProvider.notifier)
         .update(
           (state) => state.copyWith(
             logLevel:
                 LogLevel.values.asNameMap()[general.logLevel] ?? state.logLevel,
-            mixedPort: refusedPort ? state.mixedPort : mixedPort,
           ),
         );
-    if (refusedPort) {
-      dialogs.showMixedPortReset(mixedPort, keptPort);
-      setup.updateConfigDebounce();
-    }
   }
 }

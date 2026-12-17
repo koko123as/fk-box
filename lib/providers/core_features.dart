@@ -3,6 +3,7 @@ import 'package:mew_box/core/singbox/platform.dart';
 import 'package:mew_box/enum/enum.dart';
 
 import 'app.dart';
+import 'config.dart';
 
 /// The `clash_mode` values the applied sing-box profile's rules match.
 final clashModesProvider = Provider<List<String>>((ref) {
@@ -29,4 +30,27 @@ final outboundModesProvider = Provider<List<Mode>>((ref) {
 /// idle rather than empty.
 final coreIdleProvider = Provider<bool>(
   (ref) => ref.watch(runTimeProvider.select((time) => time == null)),
+);
+
+/// The running profile's own mixed port, which the app then injects none for.
+final profileMixedPortProvider = NotifierProvider<ProfileMixedPort, int?>(
+  ProfileMixedPort.new,
+);
+
+class ProfileMixedPort extends Notifier<int?> {
+  @override
+  int? build() {
+    ref.listen(runTimeProvider.select((time) => time == null), (_, stopped) {
+      if (stopped) state = null;
+    });
+    return null;
+  }
+
+  set value(int? port) => state = port;
+}
+
+final mixedPortProvider = Provider<int>(
+  (ref) =>
+      ref.watch(profileMixedPortProvider) ??
+      ref.watch(patchClashConfigProvider.select((state) => state.mixedPort)),
 );

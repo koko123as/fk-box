@@ -13,6 +13,7 @@ import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/state.dart';
@@ -1762,18 +1763,23 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('a mixed port of 0 is still set back in the Core', (
-      tester,
-    ) async {
+    testWidgets('a profile\'s own mixed port serves the run and leaves the '
+        'saved port alone', (tester) async {
       final container = await connected(tester);
 
-      dashboard(2, generalSettings(mode: 'global', mixedPort: 0));
+      dashboard(2, generalSettings(mode: 'global', mixedPort: 2080));
+      await pastDebounce(tester);
+
+      expect(container.read(patchClashConfigProvider).mixedPort, 7890);
+      expect(container.read(mixedPortProvider), 2080);
+      expect(patches, isEmpty);
+
+      dashboard(3, generalSettings(mode: 'global', mixedPort: 0));
       await pastDebounce(tester);
 
       expect(container.read(patchClashConfigProvider).mode, Mode.global);
-      expect(patches.map((patch) => (patch.mode, patch.mixedPort)), [
-        ('global', 7890),
-      ]);
+      expect(container.read(mixedPortProvider), 7890);
+      expect(patches, isEmpty);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -2171,11 +2177,10 @@ void main() {
         ]);
         await tester.pump();
         expect(
-          banners,
-          contains(
-            '[APP] banner: The mixed port cannot be 0, so it was set back to 7890',
-          ),
+          banners.where((line) => line.contains('mixed port cannot be 0')),
+          isEmpty,
         );
+        expect(container.read(mixedPortProvider), 7890);
         debouncer.cancel(FunctionTag.updateConfig);
         debouncer.cancel(FunctionTag.updateGroups);
 

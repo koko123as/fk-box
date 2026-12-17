@@ -288,10 +288,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         );
       }
     } catch (error) {
-      if (error is CoreMethodException && error.code == 'conflict') {
-        // No config applied yet; the baseline after the first apply follows.
-        return;
-      }
       commonPrint.log(
         'config.general: ${compactError(error)}',
         logLevel: coreFailureLogLevel(error),

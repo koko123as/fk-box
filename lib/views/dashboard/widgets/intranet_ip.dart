@@ -47,9 +47,7 @@ class IntranetIpCard extends ConsumerWidget {
     final allowLan =
         takesLan &&
         ref.watch(patchClashConfigProvider.select((state) => state.allowLan));
-    final port = ref.watch(
-      patchClashConfigProvider.select((state) => state.mixedPort),
-    );
+    final port = ref.watch(mixedPortProvider);
     final figure = mobile
         ? (style: AppTextStyle.title1, top: 12.0)
         : density.isCompact
