@@ -60,7 +60,10 @@ void main() {
       ),
       '1.14.9',
     );
-    expect(parseSingBoxVersion('sing-box version 1.15.0-beta.2'), '1.15.0-beta.2');
+    expect(
+      parseSingBoxVersion('sing-box version 1.15.0-beta.2'),
+      '1.15.0-beta.2',
+    );
     expect(parseSingBoxVersion('command not found'), isNull);
   });
 

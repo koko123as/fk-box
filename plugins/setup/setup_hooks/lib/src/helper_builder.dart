@@ -111,7 +111,9 @@ class HelperBuilder {
       ..addValue('arguments', args)
       ..addValue('environment', {..._rustEnvironment(), ...env});
     for (final tool in const ['cargo', 'rustc']) {
-      final version = runCommand(tool, ['--version'], workingDirectory: _helperPath);
+      final version = runCommand(tool, [
+        '--version',
+      ], workingDirectory: _helperPath);
       builder.addValue('${tool}_version', (version.stdout as String).trim());
     }
     builder.addFiles(

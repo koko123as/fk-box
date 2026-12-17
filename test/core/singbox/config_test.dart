@@ -130,17 +130,20 @@ void main() {
 
   group('buildSingBoxConfig', () {
     group('on desktop', () {
-      SingBoxConfig build(String profile, {bool tun = false, int port = 7890}) =>
-          buildSingBoxConfig(
-            profile: profile,
-            injection: SingBoxInjection(
-              clashApiPort: 1,
-              clashApiSecret: 's',
-              cacheFilePath: 'cache.db',
-              elevatedCacheFilePath: 'cache-elevated.db',
-              localInbounds: () => (tun: tun, mixedPort: port),
-            ),
-          );
+      SingBoxConfig build(
+        String profile, {
+        bool tun = false,
+        int port = 7890,
+      }) => buildSingBoxConfig(
+        profile: profile,
+        injection: SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          cacheFilePath: 'cache.db',
+          elevatedCacheFilePath: 'cache-elevated.db',
+          localInbounds: () => (tun: tun, mixedPort: port),
+        ),
+      );
 
       List<Object?> inbounds(SingBoxConfig config) =>
           _decode(config)['inbounds']! as List<Object?>;
@@ -205,7 +208,9 @@ void main() {
 
       test('adds no TUN while the switch is off', () {
         expect(
-          inbounds(build('{}')).where((inbound) => (inbound! as Map)['type'] == 'tun'),
+          inbounds(
+            build('{}'),
+          ).where((inbound) => (inbound! as Map)['type'] == 'tun'),
           isEmpty,
         );
       });

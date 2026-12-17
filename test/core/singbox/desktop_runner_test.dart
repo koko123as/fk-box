@@ -51,81 +51,93 @@ void main() {
 
   test('only a config with a TUN inbound needs sing-box elevated', () {
     expect(singBoxNeedsElevation(tunConfig), isTrue);
-    expect(
-      singBoxNeedsElevation('{"inbounds":[{"type":"mixed"}]}'),
-      isFalse,
-    );
+    expect(singBoxNeedsElevation('{"inbounds":[{"type":"mixed"}]}'), isFalse);
     expect(singBoxNeedsElevation('{}'), isFalse);
     expect(singBoxNeedsElevation('not json'), isFalse);
   });
 
-  test('a TUN config runs through the elevation in the sing-box directory', () async {
-    final elevation = _FakeElevation();
-    final subject = runner(elevation: elevation);
+  test(
+    'a TUN config runs through the elevation in the sing-box directory',
+    () async {
+      final elevation = _FakeElevation();
+      final subject = runner(elevation: elevation);
 
-    await subject.start(tunConfig);
+      await subject.start(tunConfig);
 
-    expect(started, isEmpty);
-    expect(subject.isRunning, isTrue);
-    expect(subject.isElevated, isTrue);
-    expect(subject.pid, 4242);
-    final run = elevation.started.single;
-    expect(run.config, subject.configPath);
-    expect(run.directory, '${directory.path}/work');
-    expect(run.sessionId, matches(RegExp(r'^[0-9a-f]{32}$')));
-    expect(File(subject.configPath).readAsStringSync(), tunConfig);
+      expect(started, isEmpty);
+      expect(subject.isRunning, isTrue);
+      expect(subject.isElevated, isTrue);
+      expect(subject.pid, 4242);
+      final run = elevation.started.single;
+      expect(run.config, subject.configPath);
+      expect(run.directory, '${directory.path}/work');
+      expect(run.sessionId, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect(File(subject.configPath).readAsStringSync(), tunConfig);
 
-    expect(await subject.stop(), isTrue);
-    expect(elevation.stopped, [run.sessionId]);
-    expect(subject.isRunning, isFalse);
-  });
+      expect(await subject.stop(), isTrue);
+      expect(elevation.stopped, [run.sessionId]);
+      expect(subject.isRunning, isFalse);
+    },
+  );
 
-  test('a TUN config runs as the user while the elevation is not ready', () async {
-    final elevation = _FakeElevation()..isReady = false;
-    final subject = runner(elevation: elevation);
+  test(
+    'a TUN config runs as the user while the elevation is not ready',
+    () async {
+      final elevation = _FakeElevation()..isReady = false;
+      final subject = runner(elevation: elevation);
 
-    await subject.start(tunConfig);
+      await subject.start(tunConfig);
 
-    expect(elevation.started, isEmpty);
-    expect(started, hasLength(1));
-    expect(subject.isElevated, isFalse);
-  });
+      expect(elevation.started, isEmpty);
+      expect(started, hasLength(1));
+      expect(subject.isElevated, isFalse);
+    },
+  );
 
-  test('a config without TUN runs as the user beside a ready elevation', () async {
-    final elevation = _FakeElevation();
-    final subject = runner(elevation: elevation);
+  test(
+    'a config without TUN runs as the user beside a ready elevation',
+    () async {
+      final elevation = _FakeElevation();
+      final subject = runner(elevation: elevation);
 
-    await subject.start('{}');
+      await subject.start('{}');
 
-    expect(elevation.started, isEmpty);
-    expect(started, hasLength(1));
-  });
+      expect(elevation.started, isEmpty);
+      expect(started, hasLength(1));
+    },
+  );
 
-  test('reload restarts an elevated run and moves off it without TUN', () async {
-    final elevation = _FakeElevation();
-    final subject = runner(elevation: elevation);
-    await subject.start(tunConfig);
+  test(
+    'reload restarts an elevated run and moves off it without TUN',
+    () async {
+      final elevation = _FakeElevation();
+      final subject = runner(elevation: elevation);
+      await subject.start(tunConfig);
 
-    await subject.reload(tunConfig);
-    expect(elevation.started, hasLength(2));
-    expect(elevation.stopped, [elevation.started.first.sessionId]);
+      await subject.reload(tunConfig);
+      expect(elevation.started, hasLength(2));
+      expect(elevation.stopped, [elevation.started.first.sessionId]);
 
-    await subject.reload('{}');
-    expect(elevation.stopped, hasLength(2));
-    expect(started, hasLength(1));
-    expect(subject.isElevated, isFalse);
-  });
+      await subject.reload('{}');
+      expect(elevation.stopped, hasLength(2));
+      expect(started, hasLength(1));
+      expect(subject.isElevated, isFalse);
+    },
+  );
 
-  test('a running process is restarted elevated when TUN is turned on', () async {
-    final elevation = _FakeElevation();
-    final subject = runner(elevation: elevation);
-    await subject.start('{}');
+  test(
+    'a running process is restarted elevated when TUN is turned on',
+    () async {
+      final elevation = _FakeElevation();
+      final subject = runner(elevation: elevation);
+      await subject.start('{}');
 
-    await subject.reload(tunConfig);
+      await subject.reload(tunConfig);
 
-    expect(processes.single.signals, [ProcessSignal.sigterm]);
-    expect(elevation.started, hasLength(1));
-  });
+      expect(processes.single.signals, [ProcessSignal.sigterm]);
+      expect(elevation.started, hasLength(1));
+    },
+  );
 
   test('an elevated stop the Helper refuses is reported', () async {
     final elevation = _FakeElevation()..failStop = true;

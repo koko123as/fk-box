@@ -49,7 +49,11 @@ void main() {
       }),
     );
 
-    await client.start(sessionId: _sessionId, config: _config, directory: _directory);
+    await client.start(
+      sessionId: _sessionId,
+      config: _config,
+      directory: _directory,
+    );
 
     expect(receiveTimeout, HelperClient.startTimeout);
     expect(receiveTimeout, greaterThan(const Duration(seconds: 2)));
@@ -67,7 +71,11 @@ void main() {
     );
 
     await expectLater(
-      client.start(sessionId: _sessionId, config: _config, directory: _directory),
+      client.start(
+        sessionId: _sessionId,
+        config: _config,
+        directory: _directory,
+      ),
       throwsA(
         isA<HelperException>()
             .having((error) => error.code, 'code', 'processLaunchFailed')
@@ -87,7 +95,11 @@ void main() {
     );
 
     await expectLater(
-      client.start(sessionId: _sessionId, config: _config, directory: _directory),
+      client.start(
+        sessionId: _sessionId,
+        config: _config,
+        directory: _directory,
+      ),
       throwsA(
         isA<HelperException>().having(
           (error) => error.code,

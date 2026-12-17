@@ -242,7 +242,10 @@ Map<String, Object?> parseSingBoxOverride(String source) {
   return value;
 }
 
-Map<String, Object?> _withRouteDefault(Map<String, Object?> config, String key) {
+Map<String, Object?> _withRouteDefault(
+  Map<String, Object?> config,
+  String key,
+) {
   final route = config['route'];
   if (route is Map && route.containsKey(key)) return config;
   return mergeSingBoxJson(config, {

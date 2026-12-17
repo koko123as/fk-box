@@ -72,9 +72,7 @@ Future<SingBoxInjection> _injection() async {
     elevatedCacheFilePath: system.isAndroid
         ? null
         : p.join(directory, 'cache-elevated.db'),
-    localInbounds: system.isAndroid
-        ? null
-        : () => singBoxCoreApi.localInbounds,
+    localInbounds: system.isAndroid ? null : () => singBoxCoreApi.localInbounds,
     platformTun: system.isAndroid,
     findProcess: globalState.container
         .read(appSettingProvider)

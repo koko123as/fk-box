@@ -108,7 +108,9 @@ final class SingBoxCoreInstaller {
     }
     final installed = await installedVersion();
     if (installed != version) {
-      throw MessageException('sing-box 安装后版本为 ${installed ?? '未知'}，应为 $version');
+      throw MessageException(
+        'sing-box 安装后版本为 ${installed ?? '未知'}，应为 $version',
+      );
     }
   }
 

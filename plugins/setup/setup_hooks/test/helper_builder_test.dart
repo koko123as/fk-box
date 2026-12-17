@@ -71,43 +71,45 @@ void main() {
     expect(const Target(OS.macOS, Architecture.arm64).hasHelper, isFalse);
   });
 
-  test('publishes the Helper beside sing-box with its hash in the manifest',
-      () async {
-    const target = Target(OS.linux, Architecture.x64);
-    final stage = Directory(singBoxStage(root.path, target))
-      ..createSync(recursive: true);
-    final core = File(p.join(stage.path, 'sing-box'))
-      ..writeAsStringSync('sing-box binary');
-    final helper = File(p.join(root.path, 'built', 'helper'))
-      ..createSync(recursive: true)
-      ..writeAsStringSync('helper binary');
-    String? pinned;
+  test(
+    'publishes the Helper beside sing-box with its hash in the manifest',
+    () async {
+      const target = Target(OS.linux, Architecture.x64);
+      final stage = Directory(singBoxStage(root.path, target))
+        ..createSync(recursive: true);
+      final core = File(p.join(stage.path, 'sing-box'))
+        ..writeAsStringSync('sing-box binary');
+      final helper = File(p.join(root.path, 'built', 'helper'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('helper binary');
+      String? pinned;
 
-    final report = await buildPlatform(
-      BuildRequest(rootDir: root.path, target: target),
-      buildHelper: (target, {required coreSha256, required library}) async {
-        pinned = coreSha256;
-        return (path: helper.path, inputs: [helper.path]);
-      },
-    );
+      final report = await buildPlatform(
+        BuildRequest(rootDir: root.path, target: target),
+        buildHelper: (target, {required coreSha256, required library}) async {
+          pinned = coreSha256;
+          return (path: helper.path, inputs: [helper.path]);
+        },
+      );
 
-    final expected = sha256.convert(core.readAsBytesSync()).toString();
-    expect(pinned, expected);
-    final manifest =
-        jsonDecode(
-              File(
-                p.join(report.outputDirectory, manifestName),
-              ).readAsStringSync(),
-            )
-            as Map;
-    expect(manifest['coreSha256'], expected);
-    expect(manifest['files'], [helperName, manifestName, 'sing-box']);
-    expect(
-      File(p.join(report.outputDirectory, helperName)).readAsStringSync(),
-      'helper binary',
-    );
-    expect(report.inputs, contains(helper.path));
-  });
+      final expected = sha256.convert(core.readAsBytesSync()).toString();
+      expect(pinned, expected);
+      final manifest =
+          jsonDecode(
+                File(
+                  p.join(report.outputDirectory, manifestName),
+                ).readAsStringSync(),
+              )
+              as Map;
+      expect(manifest['coreSha256'], expected);
+      expect(manifest['files'], [helperName, manifestName, 'sing-box']);
+      expect(
+        File(p.join(report.outputDirectory, helperName)).readAsStringSync(),
+        'helper binary',
+      );
+      expect(report.inputs, contains(helper.path));
+    },
+  );
 
   test('macOS publishes sing-box alone', () async {
     const target = Target(OS.macOS, Architecture.arm64);
