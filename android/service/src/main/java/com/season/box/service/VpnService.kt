@@ -34,8 +34,8 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Android starts always-on VPN through this callback instead of MewBox's bound-service
-        // path. Notify the app layer so it can restore Core and fully initialize the VPN service.
+        if (intent.isAppStart()) return enterForeground(modules)
+        // Only always-on VPN starts the service without the app's mark.
         notifyVpnStartRequested()
         return super.onStartCommand(intent, flags, startId)
     }

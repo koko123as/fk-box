@@ -28,6 +28,9 @@ class ProxyService : Service(), ManagedService, RunResources {
 
     override fun onBind(intent: Intent): IBinder = binder
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int =
+        if (intent.isAppStart()) enterForeground(modules) else super.onStartCommand(intent, flags, startId)
+
     override fun start(run: RunId, options: VpnOptions, admitted: () -> Boolean) =
         runs.start(run, options, admitted)
 

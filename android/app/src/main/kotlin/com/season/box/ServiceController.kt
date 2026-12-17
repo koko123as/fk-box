@@ -4,11 +4,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.season.box.common.GlobalState
 import com.season.box.common.intent
+import com.season.box.service.EXTRA_APP_START
 import com.season.box.service.ManagedService
 import com.season.box.service.ProxyService
 import com.season.box.service.VpnService
@@ -68,17 +70,41 @@ private class ManagedServiceBinding(
     suspend fun bind() {
         withContext(Dispatchers.Main.immediate) {
             serviceState.value = null
+            startInForeground()
             isBound = GlobalState.application.bindService(
                 intent,
                 this@ManagedServiceBinding,
                 Context.BIND_AUTO_CREATE,
             )
-            check(isBound) { "bindService() failed" }
+            if (!isBound) {
+                stopStarted()
+                error("bindService() failed")
+            }
         }
     }
 
-    override suspend fun service(): ManagedService = withTimeout(CONNECTION_TIMEOUT_MILLIS) {
-        serviceState.filterNotNull().first().getOrThrow()
+    private fun startInForeground() {
+        val start = Intent(intent).putExtra(EXTRA_APP_START, true)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                GlobalState.application.startForegroundService(start)
+            } else {
+                GlobalState.application.startService(start)
+            }
+        }.onFailure { GlobalState.log("Unable to start ${intent.component?.className} in the foreground: $it") }
+    }
+
+    private fun stopStarted() {
+        runCatching { GlobalState.application.stopService(intent) }
+    }
+
+    override suspend fun service(): ManagedService = try {
+        withTimeout(CONNECTION_TIMEOUT_MILLIS) {
+            serviceState.filterNotNull().first().getOrThrow()
+        }
+    } catch (error: Exception) {
+        if (serviceState.value?.isSuccess != true) stopStarted()
+        throw error
     }
 
     override fun connectedService(): ManagedService? = serviceState.value?.getOrNull()

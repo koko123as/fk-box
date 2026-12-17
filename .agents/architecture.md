@@ -66,7 +66,10 @@ Android:
   24–25 and API 28+; base path `filesDir`, working path the external files directory, falling back to
   `<files>/sing-box`). `BoxService.start` keeps SFA's order: command server, then the default network monitor, then
   `startOrReloadService`, then the Wi-Fi permission check; its stop closes the TUN descriptor first. The default
-  network is reported to sing-box at once on the thread that asks. What SFA has and MewBox does not: root (shell,
+  network is reported to sing-box at once on the thread that asks, and is only ever a network with
+  `NET_CAPABILITY_NOT_VPN` (SFA's `DefaultNetworkListener` request): the app's own traffic is routed into its own TUN,
+  so a request that admits a VPN reports MewBox's TUN as the interface sing-box dials out of, which loops every
+  outbound, the remote rule-set downloads during the start among them. `DefaultNetworkMonitorTest` pins it. What SFA has and MewBox does not: root (shell,
   bridge, neighbor table), the OOM and power report screens, and SFA's own settings, for which MewBox passes SFA's
   defaults.
 - sing-box's own log reaches logcat under the `sing-box` tag through a log subscription on the command socket while a
@@ -354,7 +357,11 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   its own target, following accepted policy changes. The listener queue orders the short receipts and this
   handoff. Android reads options and awaits the run outside the queue. Desktop sends settle inside the queue
   and can retry across Core restart.
-- Android may create an Always-on `VpnService` through `onStartCommand()` without MewBox's bound-service path. The service
+- `ServiceController` starts the service with `startForegroundService` and `EXTRA_APP_START` before it binds, as SFA's
+  `BoxService.startNow` does, so the service runs as a started foreground service and posts its notification in
+  `onStartCommand` at once; the binding still carries the run. A start Android refuses (the app in the background)
+  falls back to the binding alone, and a binding that fails or never connects stops the service it started.
+- Android may create an Always-on `VpnService` through `onStartCommand()` without `EXTRA_APP_START`. The service
   sends the explicit, permission-protected `VPN_START_REQUESTED` broadcast to `ServiceBroadcastReceiver`, which routes it
   through `ServiceStateMachine.handleBroadcast` to `handleStartAction()` so Core/configuration and the normal binding
   are restored before TUN is treated as ready.
