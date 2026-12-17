@@ -1572,10 +1572,8 @@ what `UsageSpool` (`android/app`, driven by `UsageCollector`, kept in `noBackupF
 switches it. The libbox engine gives that spool nothing, so it stays empty; it is dead code awaiting removal.
 
 `ingest` builds its statements `usageIngestSlice` entries at a time, so a large batch never holds the UI isolate for a
-frame. As a new day is first recorded, every day before the last `usageKeepDays` (90) is pruned. `clear` deletes every
-recorded day and keeps the last stored batch's mark, so a batch given again is still skipped. `usageAppTotalsProvider`
-lists each app's today, 7-day and 30-day totals for `UsageAppsView` (`lib/views/usage/usage_apps.dart`), opened from the
-statistics page, which also clears the statistics after a confirmation.
+frame. As a new day is first recorded, every day before the last `usageKeepDays` (90) is pruned. Per-app traffic is
+shown only by the statistics page's own app ranking and detail views; there is no separate per-app page or clear action.
 
 Tables:
 

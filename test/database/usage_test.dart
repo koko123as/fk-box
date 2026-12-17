@@ -340,19 +340,4 @@ void main() {
       (name: 'browser', up: 1, down: 2),
     ]);
   });
-
-  test(
-    'clearing drops every day and still skips a batch stored before',
-    () async {
-      await database.ingest(1, [_sample(first)]);
-
-      await database.clear();
-
-      expect(await database.recorded(), isFalse);
-      await database.ingest(1, [_sample(first)]);
-      expect(await database.recorded(), isFalse);
-      await database.ingest(2, [_sample(next)]);
-      expect(await database.recorded(), isTrue);
-    },
-  );
 }
