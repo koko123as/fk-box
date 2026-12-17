@@ -147,26 +147,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get usageTodayNarrow => 'Сег.';
 
   @override
-  String get usageAppTraffic => 'Трафик приложений';
-
-  @override
-  String usageLastDays(Object count) {
-    return 'За $count дн.';
-  }
-
-  @override
-  String usageKeptDays(Object count) {
-    return 'Хранится $count дн.';
-  }
-
-  @override
-  String get usageClear => 'Очистить статистику';
-
-  @override
-  String get usageClearTip =>
-      'Удалит всю статистику трафика на этом устройстве. Отменить нельзя.';
-
-  @override
   String get trafficUsage => 'Статистика трафика';
 
   @override

@@ -146,25 +146,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usageTodayNarrow => '今';
 
   @override
-  String get usageAppTraffic => '应用流量';
-
-  @override
-  String usageLastDays(Object count) {
-    return '近 $count 天';
-  }
-
-  @override
-  String usageKeptDays(Object count) {
-    return '统计保留 $count 天';
-  }
-
-  @override
-  String get usageClear => '清除统计';
-
-  @override
-  String get usageClearTip => '将删除本机记录的全部流量统计，且无法恢复。';
-
-  @override
   String get trafficUsage => '流量统计';
 
   @override
