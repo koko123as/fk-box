@@ -910,5 +910,15 @@
   "scriptNotObjectTip": "スクリプトの main(config) は JSON オブジェクトを返す必要があります。",
   "scriptNotJsonTip": "スクリプトが有効な JSON を返しませんでした：{detail}",
   "scriptMissingTip": "このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。",
-  "coreStartTimeoutTip": "sing-box の起動がタイムアウトしました：Clash API が応答しません。"
+  "coreStartTimeoutTip": "sing-box の起動がタイムアウトしました：Clash API が応答しません。",
+  "singBoxExitedTip": "sing-box が予期せず終了しました（終了コード {code}）",
+  "singBoxStopFailedTip": "sing-box を停止できませんでした",
+  "singBoxNoReleaseTip": "このプラットフォーム向けの公式 sing-box リリースはありません",
+  "singBoxChecksumTip": "ダウンロードした sing-box の SHA-256 検証に失敗しました",
+  "singBoxWrongVersionTip": "sing-box {installed} がインストールされましたが、{version} が必要です",
+  "singBoxNoBinaryTip": "sing-box のリリースアーカイブに sing-box 本体がありません",
+  "singBoxDownloadFailedTip": "sing-box をダウンロードできませんでした：{detail}",
+  "singBoxMissingTip": "このビルドには sing-box コアが含まれていません",
+  "tailscalePingTimeoutTip": "Tailscale ping がタイムアウトしました",
+  "tailscalePingFailedTip": "Tailscale ping に失敗しました"
 }

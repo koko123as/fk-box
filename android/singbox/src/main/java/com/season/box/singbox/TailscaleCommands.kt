@@ -58,12 +58,12 @@ object TailscaleCommands {
             },
         )
         try {
-            if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) error("Tailscale ping 超时")
+            if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) throw SingBoxCallException("tailscale_ping_timeout")
         } finally {
             runCatching { session.close() }
             runCatching { client.disconnect() }
         }
-        return answer ?: error(failure ?: "Tailscale ping 失败")
+        return answer ?: failure?.let { error(it) } ?: throw SingBoxCallException("tailscale_ping_failed")
     }
 
     private fun withClient(call: (CommandClient) -> Unit) {

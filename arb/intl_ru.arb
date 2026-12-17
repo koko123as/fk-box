@@ -910,5 +910,15 @@
   "scriptNotObjectTip": "main(config) скрипта должна возвращать объект JSON.",
   "scriptNotJsonTip": "Скрипт вернул некорректный JSON: {detail}",
   "scriptMissingTip": "Скрипт, выбранный для этого профиля, больше не существует. Выберите другой.",
-  "coreStartTimeoutTip": "sing-box не запустился вовремя: Clash API не отвечает."
+  "coreStartTimeoutTip": "sing-box не запустился вовремя: Clash API не отвечает.",
+  "singBoxExitedTip": "sing-box неожиданно завершился (код выхода {code})",
+  "singBoxStopFailedTip": "Не удалось остановить sing-box",
+  "singBoxNoReleaseTip": "Для этой платформы нет официального выпуска sing-box",
+  "singBoxChecksumTip": "Загруженный sing-box не прошёл проверку SHA-256",
+  "singBoxWrongVersionTip": "Установлен sing-box {installed}, но ожидался {version}",
+  "singBoxNoBinaryTip": "В архиве выпуска sing-box нет исполняемого файла sing-box",
+  "singBoxDownloadFailedTip": "Не удалось загрузить sing-box: {detail}",
+  "singBoxMissingTip": "Эта сборка не содержит ядро sing-box",
+  "tailscalePingTimeoutTip": "Время ожидания Tailscale ping истекло",
+  "tailscalePingFailedTip": "Tailscale ping не удался"
 }

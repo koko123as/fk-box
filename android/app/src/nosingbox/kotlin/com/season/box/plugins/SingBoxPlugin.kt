@@ -26,7 +26,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         when (call.method) {
             "status", "stop" -> result.success(singBoxStatus(available = false, selected = false, running = false))
 
-            else -> result.error("unavailable", "此版本未包含 sing-box 内核", null)
+            else -> result.error("unavailable", "this build has no sing-box core", null)
         }
     }
 }

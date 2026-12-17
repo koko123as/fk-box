@@ -402,4 +402,28 @@ void main() {
       );
     });
   });
+
+  test('a sing-box failure reads in the user\'s language', () {
+    expect(
+      userFacingErrorMessage(
+        const SingBoxException(SingBoxError.wrongVersion, null, '1.14.9'),
+        appLocalizations,
+      ),
+      'sing-box Unknown was installed, but 1.14.9 was expected',
+    );
+    expect(
+      userFacingErrorMessage(
+        const SingBoxException(SingBoxError.downloadFailed, 'refused'),
+        appLocalizations,
+      ),
+      'Couldn’t download sing-box: refused',
+    );
+    expect(
+      userFacingErrorMessage(
+        const SingBoxException(SingBoxError.stopFailed),
+        appLocalizations,
+      ),
+      appLocalizations.singBoxStopFailedTip,
+    );
+  });
 }

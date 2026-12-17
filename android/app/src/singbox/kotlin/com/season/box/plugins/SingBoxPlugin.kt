@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.season.box.common.Components
 import com.season.box.singbox.BoxService
+import com.season.box.singbox.SingBoxCallException
 import com.season.box.singbox.TailscaleCommands
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
@@ -70,7 +71,10 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         main.post {
             outcome.fold(
                 onSuccess = { result.success(it) },
-                onFailure = { result.error("singbox", it.message ?: it.toString(), null) },
+                onFailure = {
+                    val code = (it as? SingBoxCallException)?.code ?: "singbox"
+                    result.error(code, it.message ?: it.toString(), null)
+                },
             )
         }
     }
@@ -128,7 +132,7 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     private fun String?.required(): String =
-        this?.takeIf { it.isNotBlank() } ?: throw IllegalArgumentException("sing-box 配置为空")
+        this?.takeIf { it.isNotBlank() } ?: throw SingBoxCallException("config_empty")
 
     private companion object {
         val METHODS = setOf("checkConfig", "start", "reload", "stop", "status")

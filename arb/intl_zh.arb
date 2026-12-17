@@ -910,5 +910,15 @@
   "scriptNotObjectTip": "脚本的 main(config) 必须返回 JSON 对象",
   "scriptNotJsonTip": "脚本返回的不是有效的 JSON：{detail}",
   "scriptMissingTip": "配置选用的脚本不存在，请重新选择",
-  "coreStartTimeoutTip": "sing-box 启动超时：Clash API 无响应"
+  "coreStartTimeoutTip": "sing-box 启动超时：Clash API 无响应",
+  "singBoxExitedTip": "sing-box 意外退出（退出码 {code}）",
+  "singBoxStopFailedTip": "sing-box 未能停止",
+  "singBoxNoReleaseTip": "此平台没有官方 sing-box 发行版",
+  "singBoxChecksumTip": "sing-box 下载校验失败：SHA-256 不符",
+  "singBoxWrongVersionTip": "sing-box 安装后版本为 {installed}，应为 {version}",
+  "singBoxNoBinaryTip": "sing-box 发行包里没有 sing-box",
+  "singBoxDownloadFailedTip": "sing-box 下载失败：{detail}",
+  "singBoxMissingTip": "此版本未包含 sing-box 内核",
+  "tailscalePingTimeoutTip": "Tailscale ping 超时",
+  "tailscalePingFailedTip": "Tailscale ping 失败"
 }

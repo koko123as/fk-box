@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/api/dto.dart';
 
@@ -29,6 +30,19 @@ final class SingBoxStatus {
   }
 }
 
+/// The host names its own failures by code; sing-box's come as its message.
+String _messageOf(PlatformException error) {
+  final l10n = currentAppLocalizations;
+  return switch (error.code) {
+    'not_running' => l10n.memoryCoreNotRunning,
+    'config_empty' => l10n.emptyTip(l10n.profile),
+    'unavailable' => l10n.singBoxMissingTip,
+    'tailscale_ping_timeout' => l10n.tailscalePingTimeoutTip,
+    'tailscale_ping_failed' => l10n.tailscalePingFailedTip,
+    _ => error.message ?? error.code,
+  };
+}
+
 final class SingBoxAndroidBridge implements SingBoxTailnetHost {
   final MethodChannel _channel;
   final EventChannel _tailscale;
@@ -45,7 +59,7 @@ final class SingBoxAndroidBridge implements SingBoxTailnetHost {
       .map(meshStatusesOf)
       .handleError(
         (Object error) => throw MessageException(
-          error is PlatformException ? error.message ?? error.code : '$error',
+          error is PlatformException ? _messageOf(error) : '$error',
         ),
       );
 
@@ -75,7 +89,7 @@ final class SingBoxAndroidBridge implements SingBoxTailnetHost {
     try {
       return await _channel.invokeMethod<Object?>(method, arguments);
     } on PlatformException catch (error) {
-      throw MessageException(error.message ?? error.code);
+      throw MessageException(_messageOf(error));
     }
   }
 
@@ -115,7 +129,7 @@ final class SingBoxAndroidBridge implements SingBoxTailnetHost {
       );
       return SingBoxStatus.fromMap(result ?? const {});
     } on PlatformException catch (error) {
-      throw MessageException(error.message ?? error.code);
+      throw MessageException(_messageOf(error));
     }
   }
 }

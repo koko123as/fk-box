@@ -910,5 +910,15 @@
   "scriptNotObjectTip": "La fonction main(config) du script doit renvoyer un objet JSON.",
   "scriptNotJsonTip": "Le script n’a pas renvoyé de JSON valide : {detail}",
   "scriptMissingTip": "Le script utilisé par ce profil n’existe plus. Choisissez-en un autre.",
-  "coreStartTimeoutTip": "sing-box n’a pas démarré à temps : son API Clash ne répond pas."
+  "coreStartTimeoutTip": "sing-box n’a pas démarré à temps : son API Clash ne répond pas.",
+  "singBoxExitedTip": "sing-box s’est arrêté de façon inattendue (code de sortie {code})",
+  "singBoxStopFailedTip": "Impossible d’arrêter sing-box",
+  "singBoxNoReleaseTip": "Aucune version officielle de sing-box n’existe pour cette plateforme",
+  "singBoxChecksumTip": "Le sing-box téléchargé n’a pas passé la vérification SHA-256",
+  "singBoxWrongVersionTip": "sing-box {installed} a été installé, mais {version} était attendu",
+  "singBoxNoBinaryTip": "L’archive de la version sing-box ne contient pas le binaire sing-box",
+  "singBoxDownloadFailedTip": "Impossible de télécharger sing-box : {detail}",
+  "singBoxMissingTip": "Cette version n’inclut pas le cœur sing-box",
+  "tailscalePingTimeoutTip": "Le ping Tailscale a expiré",
+  "tailscalePingFailedTip": "Le ping Tailscale a échoué"
 }

@@ -19,7 +19,7 @@ void main() {
         case 'checkConfig':
           return call.arguments == '{}' ? null : 'decode config: bad';
         case 'reload':
-          throw PlatformException(code: 'notRunning', message: 'sing-box 未运行');
+          throw PlatformException(code: 'not_running', message: 'not_running');
         case 'stop':
           return null;
       }
@@ -54,14 +54,35 @@ void main() {
     expect(status.available || status.selected || status.running, isFalse);
   });
 
-  test('a native failure surfaces as a MessageException', () async {
+  test('a failure the host names by code reads in the user\'s language', () async {
     await expectLater(
       const SingBoxAndroidBridge().reload('{}'),
       throwsA(
         isA<MessageException>().having(
           (error) => error.message,
           'message',
-          'sing-box 未运行',
+          'Core is not running',
+        ),
+      ),
+    );
+  });
+
+  test('a sing-box failure keeps sing-box\'s own message', () async {
+    messenger.setMockMethodCallHandler(
+      channel,
+      (_) async => throw PlatformException(
+        code: 'singbox',
+        message: 'decode config: bad',
+      ),
+    );
+
+    await expectLater(
+      const SingBoxAndroidBridge().stop(),
+      throwsA(
+        isA<MessageException>().having(
+          (error) => error.message,
+          'message',
+          'decode config: bad',
         ),
       ),
     );

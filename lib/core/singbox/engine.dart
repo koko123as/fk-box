@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/exception.dart';
 
 import 'android_bridge.dart';
 import 'desktop_runner.dart';
@@ -87,7 +89,7 @@ final class DesktopSingBoxEngine implements SingBoxEngine {
   }
 
   void _onExit(int exitCode) {
-    _listener?.call(false, 'sing-box 意外退出（退出码 $exitCode）');
+    _listener?.call(false, currentAppLocalizations.singBoxExitedTip(exitCode));
   }
 
   @override
@@ -115,17 +117,10 @@ final class DesktopSingBoxEngine implements SingBoxEngine {
     final runner = _runner;
     if (runner == null) return;
     if (!await (await runner).stop()) {
-      throw const SingBoxStopException();
+      throw const SingBoxException(SingBoxError.stopFailed);
     }
   }
 
   @override
   set onRunning(SingBoxRunningListener? listener) => _listener = listener;
-}
-
-final class SingBoxStopException implements Exception {
-  const SingBoxStopException();
-
-  @override
-  String toString() => 'sing-box 未能停止';
 }

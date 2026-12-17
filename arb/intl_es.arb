@@ -910,5 +910,15 @@
   "scriptNotObjectTip": "La función main(config) del script debe devolver un objeto JSON.",
   "scriptNotJsonTip": "El script no devolvió un JSON válido: {detail}",
   "scriptMissingTip": "El script que usa este perfil ya no existe. Elige otro.",
-  "coreStartTimeoutTip": "sing-box no se inició a tiempo: su API de Clash no responde."
+  "coreStartTimeoutTip": "sing-box no se inició a tiempo: su API de Clash no responde.",
+  "singBoxExitedTip": "sing-box se cerró inesperadamente (código de salida {code})",
+  "singBoxStopFailedTip": "No se pudo detener sing-box",
+  "singBoxNoReleaseTip": "No hay una versión oficial de sing-box para esta plataforma",
+  "singBoxChecksumTip": "El sing-box descargado no superó la verificación SHA-256",
+  "singBoxWrongVersionTip": "Se instaló sing-box {installed}, pero se esperaba {version}",
+  "singBoxNoBinaryTip": "El archivo de la versión de sing-box no contiene el binario de sing-box",
+  "singBoxDownloadFailedTip": "No se pudo descargar sing-box: {detail}",
+  "singBoxMissingTip": "Esta versión no incluye el núcleo sing-box",
+  "tailscalePingTimeoutTip": "Se agotó el tiempo del ping de Tailscale",
+  "tailscalePingFailedTip": "Falló el ping de Tailscale"
 }

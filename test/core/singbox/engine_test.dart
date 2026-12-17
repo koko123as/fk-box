@@ -123,7 +123,7 @@ void main() {
       processes.single.exit(1);
       await pumpEventQueue();
 
-      expect(seen, [(false, 'sing-box 意外退出（退出码 1）')]);
+      expect(seen, [(false, 'sing-box exited unexpectedly (exit code 1)')]);
     });
 
     test('stop before any run makes no runner', () async {

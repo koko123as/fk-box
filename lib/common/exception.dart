@@ -7,6 +7,30 @@ final class MessageException implements Exception {
   String toString() => message;
 }
 
+enum SingBoxError {
+  notRunning,
+  stopFailed,
+  noRelease,
+  checksumMismatch,
+  wrongVersion,
+  noBinary,
+  downloadFailed,
+}
+
+/// A sing-box failure that `userFacingErrorMessage` words for the user.
+final class SingBoxException implements Exception {
+  final SingBoxError kind;
+  final String? detail;
+  final String? expected;
+
+  const SingBoxException(this.kind, [this.detail, this.expected]);
+
+  @override
+  String toString() => detail == null
+      ? 'SingBoxException(${kind.name})'
+      : 'SingBoxException(${kind.name}): $detail';
+}
+
 enum ProfileConfigError {
   empty,
   shareLink,
