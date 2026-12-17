@@ -2,7 +2,6 @@
 
 import 'dart:io';
 
-import 'package:mew_box/common/context.dart';
 import 'package:mew_box/common/system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
