@@ -32,7 +32,6 @@ import '../core/desktop/fakes.dart' show FakeProcessLease;
 import '../helpers/app_paths.dart';
 import '../helpers/core_mocks.dart';
 import '../helpers/preferences.dart';
-import '../helpers/test_database_providers.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 

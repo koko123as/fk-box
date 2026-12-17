@@ -395,7 +395,7 @@ void main() {
     final stats = await api.stats();
 
     expect(stats.rss, 4096);
-    expect(stats.connections?.open, 1);
+    expect(stats.connections, 1);
   });
 
   test('the mode switches to a clash_mode of the config', () async {

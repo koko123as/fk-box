@@ -6,7 +6,6 @@ import 'package:clock/clock.dart';
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';

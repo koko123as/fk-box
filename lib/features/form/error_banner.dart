@@ -1,4 +1,3 @@
-import 'package:mew_box/common/common.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/ui/ui.dart';
 import 'package:flutter/widgets.dart';

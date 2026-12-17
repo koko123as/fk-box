@@ -19,7 +19,6 @@ import '../helpers/database.dart';
 /// both halves — the optimistic value and the rollback — are observable.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const profileId = 1;
 
   late db.Database testDatabase;
   late ProviderContainer container;
