@@ -523,9 +523,6 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   @override
-  int? get readySession => null;
-
-  @override
   Future<void> ackUsage(int id) async {
     if (id == _usageBatch) _usageOwed = const [];
   }

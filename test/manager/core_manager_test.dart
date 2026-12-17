@@ -189,7 +189,6 @@ Future<ProviderContainer> _pumpCoreManager(
 
 class _CoreLedger {
   _CoreLedger(MockCoreApi api) {
-    when(() => api.readySession).thenAnswer((_) => session);
     when(() => api.takeUsage()).thenAnswer((_) {
       order.add('take');
       recording = true;
@@ -229,7 +228,6 @@ class _CoreLedger {
     });
   }
 
-  int? session = 1;
   final order = <String>[];
   var recording = false;
   var pending = 0;
@@ -438,14 +436,12 @@ void main() {
     await tester.pump();
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
-    ledger.session = null;
     await tester.pump();
     container
         .read(appSettingProvider.notifier)
         .update((state) => state.copyWith(trafficStatistics: false));
     await tester.pump();
     ledger.pending = 40;
-    ledger.session = 1;
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
     held.complete(const UsageBatch());
@@ -474,7 +470,6 @@ void main() {
     ledger.order.clear();
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
-    ledger.session = null;
     await tester.pump();
     void setSwitch(bool on) => container
         .read(appSettingProvider.notifier)
@@ -484,7 +479,6 @@ void main() {
     setSwitch(true);
     await tester.pump();
     ledger.pending = 40;
-    ledger.session = 1;
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));

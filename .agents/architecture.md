@@ -1574,7 +1574,7 @@ each time it is shown. The switch decides every take, so the stats page, the tim
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
 A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
 reconnect delivers it before it takes anything, and the connect event sends it at once if the switch is still off. A
-collection takes only from the session that was ready when it was accepted. Counts the app has not read yet are lost
+collection runs only while the Core is connected. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
 `UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too; the Android
@@ -2025,8 +2025,7 @@ targets on first use.
 `rust/src/frb_generated.rs`; none of them is edited by hand. A new Rust function is a public function in `rust/src/api/`,
 plus `pub mod <name>;` in `api/mod.rs` and an export from `lib/rust_api.dart` when it starts a new module. `RustLib` is
 the singleton entry point: `RustLib.init()` runs before any call and `RustLib.dispose()` on teardown. It is initialized on
-the main isolate only, so an isolate hands its result back and the main isolate makes the call; `transcodeCharset` returns
-UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolate as well.
+the main isolate only, so an isolate hands its result back and the main isolate makes the call.
 
 `plugins/rust_api/rust/src/` separates the bridge boundary from the code behind it:
 

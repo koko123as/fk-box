@@ -511,7 +511,6 @@ void main() {
       api.applyConfig(options: const CoreOptionsArg(testUrl: '')),
       _failsWith('unsupported'),
     );
-    expect(api.readySession, isNull);
   });
 
   test('usage is what connections moved since the last acked take', () async {

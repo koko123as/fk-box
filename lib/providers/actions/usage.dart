@@ -18,30 +18,23 @@ class UsageAction extends _$UsageAction {
   void build() {}
 
   /// One answer holds only part of what the Core has, and a moving connection never empties it.
-  Future<void> collect() {
-    final session = _readySession;
-    return _enqueue(() => _collect(session: session));
-  }
+  Future<void> collect() => _enqueue(_collect);
 
-  Future<void> collectLast() {
-    final session = _readySession;
-    return _enqueue(
-      () => _takeTwice(session),
-    ).timeout(usageLastTimeout, onTimeout: () {});
-  }
+  Future<void> collectLast() => _enqueue(
+    _takeTwice,
+  ).timeout(usageLastTimeout, onTimeout: () {});
 
-  /// With a session ready as the close is accepted, the two takes are for it and end with it.
+  /// Connected as the close is accepted, the two takes end the recording.
   Future<void> end() {
-    final session = _readySession;
-    if (session == null) {
+    if (ref.read(coreStatusProvider) != CoreStatus.connected) {
       return stop();
     }
     var ran = false;
     return _enqueue(() async {
       ran = true;
       try {
-        await _collect(session: session, closing: true);
-        await _collect(session: session, closing: true);
+        await _collect(closing: true);
+        await _collect(closing: true);
       } finally {
         _stopOwed = true;
         await _deliverStop();
@@ -59,14 +52,10 @@ class UsageAction extends _$UsageAction {
   Future<void> close() => _queue = _queue.then((_) => _closed = true);
 
   /// The first may only answer a batch left over from before.
-  Future<void> _takeTwice(int? session) async {
-    await _collect(session: session);
-    await _collect(session: session);
+  Future<void> _takeTwice() async {
+    await _collect();
+    await _collect();
   }
-
-  int? get _readySession => ref.read(coreStatusProvider) == CoreStatus.connected
-      ? ref.read(coreHandlerProvider).api.readySession
-      : null;
 
   Future<void> _enqueue(Future<void> Function() step) {
     return _queue = _queue.then((_) async {
@@ -86,11 +75,10 @@ class UsageAction extends _$UsageAction {
     });
   }
 
-  Future<void> _collect({int? session, bool closing = false}) async {
+  Future<void> _collect({bool closing = false}) async {
     await _deliverStop();
     final api = ref.read(coreHandlerProvider).api;
-    if (!(closing || ref.read(appSettingProvider).trafficStatistics) ||
-        (session != null && api.readySession != session)) {
+    if (!(closing || ref.read(appSettingProvider).trafficStatistics)) {
       return;
     }
     final batch = await api.takeUsage();
