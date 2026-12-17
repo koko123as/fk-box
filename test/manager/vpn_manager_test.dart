@@ -318,13 +318,14 @@ void main() {
     'a late running-options reply does not re-prompt for an already prompted request',
     (tester) async {
       await pumpVpnManager(tester);
+      updateVpn((state) => state.copyWith(enable: false));
       container
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith(mixedPort: 7500));
       await settle(tester);
-      final mtu1500 = container.read(vpnOptionsProvider).requireValue;
-      final mtu1400 = mtu1500.copyWith(port: 7400);
-      startService(mtu1500);
+      final port7500 = container.read(vpnOptionsProvider).requireValue;
+      final port7400 = port7500.copyWith(port: 7400);
+      startService(port7500);
       await settle(tester);
 
       container
@@ -335,7 +336,7 @@ void main() {
       await outlastTip(tester);
       expect(tip(), findsNothing);
 
-      startService(mtu1400);
+      startService(port7400);
       await settle(tester);
       expect(tip(), findsNothing);
 

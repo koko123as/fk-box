@@ -133,7 +133,17 @@ void main() {
       expect(run.options, _options.copyWith(enable: true));
       expect(
         run.options.effective,
-        isNot(_options.copyWith(enable: true, port: 7891).effective),
+        isNot(
+          _options
+              .copyWith(
+                enable: true,
+                accessControlProps: const AccessControlProps(
+                  enable: true,
+                  rejectList: ['com.example'],
+                ),
+              )
+              .effective,
+        ),
       );
     });
 

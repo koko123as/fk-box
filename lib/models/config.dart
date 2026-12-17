@@ -136,7 +136,6 @@ const _legacyDashboardWidgets = {
   'tunButton': DashboardWidget.networkTakeover,
   'connections': DashboardWidget.connectionStats,
   'requests': DashboardWidget.connectionStats,
-  'dnsQueries': DashboardWidget.connectionStats,
   'trafficUsage': DashboardWidget.networkSpeed,
 };
 

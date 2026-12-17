@@ -684,7 +684,7 @@ void main() {
     expect(find.text('Top hosts'), findsOneWidget);
     final list = tester.getRect(find.byType(ScrollToEndBox));
     final segment = tester.getRect(
-      find.byType(SegmentedControl<RequestsSegment>),
+      find.byType(ConditionFilterRow<TrackerInfo, ConnectionStatus>),
     );
     expect(
       tester.getRect(find.byTooltip('Search')).left,
@@ -1753,7 +1753,11 @@ void main() {
         isFalse,
       );
 
-      await mouse.moveTo(tester.getCenter(find.text('Connections').first));
+      await mouse.moveTo(
+        tester.getCenter(
+          find.byType(ConditionFilterRow<TrackerInfo, ConnectionStatus>),
+        ),
+      );
       await tester.pump();
       expect(targetOf('beta.test'), findsOneWidget);
 
@@ -2034,7 +2038,7 @@ void main() {
         for (final item in tester.widgetList<PopupMenu>(find.byType(PopupMenu)))
           for (final entry in item.items) (entry.label, entry.danger),
       ],
-      [('Close all active connections', true)],
+      [('Close all active connections', true), ('Clear DNS cache', false)],
     );
 
     await tester.tap(inMenu(find.text('Close all active connections')));
@@ -2051,6 +2055,37 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Close'));
     await tester.pumpAndSettle();
     verify(() => core.api.closeConnections()).called(1);
+
+    await teardownView(tester);
+  });
+
+  testWidgets('the menu clears the DNS cache, and a failed clear is no '
+      'more than a banner', (tester) async {
+    final core = coreMocks();
+    var fails = false;
+    when(() => core.api.clearDnsCache()).thenAnswer((_) async {
+      if (fails) throw StateError('rejected');
+    });
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        coreIdleProvider.overrideWithValue(false),
+        profilesProvider.overrideWith(TestProfiles.new),
+        coreHandlerProvider.overrideWithValue(core.controller),
+        connectionBookProvider.overrideWithValue(book),
+      ],
+    );
+    globalState.container = container;
+    seedRequests([_tracker(id: 1, host: 'alpha.test')]);
+
+    await pumpRequests(tester);
+    await openSubMenu(tester, 'Clear DNS cache');
+    verify(() => core.api.clearDnsCache()).called(1);
+
+    fails = true;
+    await openSubMenu(tester, 'Clear DNS cache');
+    verify(() => core.api.clearDnsCache()).called(1);
+    expect(tester.takeException(), isNull);
 
     await teardownView(tester);
   });

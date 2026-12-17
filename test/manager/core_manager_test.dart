@@ -1717,12 +1717,14 @@ void main() {
 
       container
           .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(mixedPort: 7899));
+          .update(
+            (state) => state.copyWith(testUrl: 'https://edit.test/generate_204'),
+          );
       dashboard(2, generalSettings(mode: 'global'));
       await pastDebounce(tester);
 
-      expect(patches.map((patch) => (patch.mode, patch.mixedPort)), [
-        ('global', 7899),
+      expect(patches.map((patch) => (patch.mode, patch.options?.testUrl)), [
+        ('global', 'https://edit.test/generate_204'),
       ]);
 
       await tester.pumpWidget(const SizedBox.shrink());
