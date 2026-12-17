@@ -227,7 +227,7 @@ final class SingBoxClashApi {
           emit(
             text.length < clashOffloadChars
                 ? jsonDecode(text)
-                : await Isolate.run(() => jsonDecode(text)),
+                : await _decodeOff(text),
           );
         } on FormatException catch (error) {
           fail(error);
@@ -285,3 +285,5 @@ final class SingBoxClashApi {
 
   void close() => _client.close(force: true);
 }
+
+Future<Object?> _decodeOff(String text) => Isolate.run(() => jsonDecode(text));

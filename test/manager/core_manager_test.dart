@@ -339,26 +339,24 @@ void main() {
   });
 
   testWidgets('on Android sing-box is sampled every interval while it runs, '
-      'and the service is asked only as the app comes to the screen', (
-    tester,
-  ) async {
-    var collects = 0;
+      'on screen or not, and the service is never asked', (tester) async {
+    final serviceCalls = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       Service().methodChannel,
       (call) async {
-        if (call.method == 'collectUsage') collects++;
-        return call.method == 'listUsage' ? const <String>[] : null;
+        serviceCalls.add(call.method);
+        return null;
       },
     );
     final harness = _harness();
     final api = harness.mocks.api;
     when(() => api.takeUsage()).thenAnswer((_) async => const UsageBatch());
+    when(() => api.stopUsage()).thenAnswer((_) async {});
     final container = await _pumpConnected(
       tester,
       harness,
       overrides: [separateCoreProvider.overrideWithValue(false)],
     );
-    expect(collects, 1);
     verify(() => api.takeUsage()).called(1);
 
     await tester.pump(usageSampleInterval);
@@ -369,7 +367,6 @@ void main() {
     container.read(appVisibleProvider.notifier).shown = false;
     await tester.pump(usageSampleInterval * 2);
     verify(() => api.takeUsage()).called(2);
-    expect(collects, 1);
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
     await tester.pump(usageSampleInterval * 2);
@@ -377,19 +374,20 @@ void main() {
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
     verify(() => api.takeUsage()).called(1);
-    expect(collects, 1);
 
     container.read(appVisibleProvider.notifier).shown = true;
     await tester.pump();
-    expect(collects, 2);
+    verify(() => api.takeUsage()).called(1);
 
     container
         .read(appSettingProvider.notifier)
         .update((state) => state.copyWith(trafficStatistics: false));
     await tester.pump();
+    verify(() => api.stopUsage()).called(1);
     clearInteractions(api);
     await tester.pump(usageSampleInterval * 2);
     verifyNever(() => api.takeUsage());
+    expect(serviceCalls, isNot(contains(matches('Usage'))));
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

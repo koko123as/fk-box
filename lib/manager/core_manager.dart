@@ -132,7 +132,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       _usageTimer = metering
           ? Timer.periodic(usageSampleInterval, (_) => _collectUsage())
           : null;
-      if (metering && android) _collectUsage();
+      if (metering && !on) _collectUsage();
     }
     if (on == _usageOn) {
       return;
