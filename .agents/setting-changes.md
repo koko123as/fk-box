@@ -31,7 +31,9 @@ TUN switch (`Tun.enable`, sent with the app's device name and `autoRoute` on), t
 `delayTestTimeout`). `SetupParams.options` carries the same `CoreOptions`, so a Core holds them from its first config.
 
 On desktop, enabling TUN may need authorization first. When `requestAdmin` gets it newly granted, `updateConfig`
-restarts the Core instead of patching it. On Android the Core skips TUN, so the switch reaches the VPN only through a
+restarts the Core instead of patching it. `SingBoxCoreApi.patchConfig` keeps the TUN switch and the mixed port as
+`localInbounds`; when either changes it has `SingBoxBackend.reinject` rebuild the applied profile with the TUN and
+mixed inbounds desktop adds, which restarts sing-box elevated or as the user as the TUN requires. On Android the Core skips TUN, so the switch reaches the VPN only through a
 restart.
 
 To move a setting onto this path:

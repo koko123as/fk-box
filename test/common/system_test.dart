@@ -128,7 +128,7 @@ void main() {
     });
 
     test('passes a path containing spaces through untouched', () {
-      const path = '/Users/a b/MewBox.app/Contents/MacOS/MewBoxCore';
+      const path = '/Users/a b/MewBox.app/Contents/MacOS/sing-box';
       for (final isMacOS in [true, false]) {
         final arguments = CorePrivilege.statArguments(path, isMacOS: isMacOS);
         expect(arguments.last, path);
@@ -325,16 +325,16 @@ void main() {
     });
 
     test('Linux hands the Core to the requesting user\'s group', () {
-      final shell = CorePrivilege.linuxElevationShell('/opt/MewBox/MewBoxCore');
+      final shell = CorePrivilege.linuxElevationShell('/opt/MewBox/sing-box');
 
       expect(
         shell,
         startsWith(r'group=$(id -g "${PKEXEC_UID:-$SUDO_UID}") && '),
       );
-      expect(shell, contains("[ -f '/opt/MewBox/MewBoxCore' ]"));
-      expect(shell, contains("[ ! -L '/opt/MewBox/MewBoxCore' ]"));
+      expect(shell, contains("[ -f '/opt/MewBox/sing-box' ]"));
+      expect(shell, contains("[ ! -L '/opt/MewBox/sing-box' ]"));
       expect(shell, contains(r'chown -h "root:$group" '));
-      expect(shell, endsWith("chmod 4750 '/opt/MewBox/MewBoxCore'"));
+      expect(shell, endsWith("chmod 4750 '/opt/MewBox/sing-box'"));
     });
 
     test('neither leaves execute to others', () {

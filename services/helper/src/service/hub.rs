@@ -4,12 +4,12 @@
 )))]
 use crate::service::core::{ensure_core_sha256_configured, release_managed_core_on_shutdown};
 use crate::service::core::{
-    hand_over_session, probe_helper_path, start_managed_core, stop_managed_core, watch_output,
-    CoreJob, CoreManager, StartFailure, VerifiedCore, EXPECTED_CORE_SHA256, MANAGED_CORE,
+    probe_helper_path, start_managed_core, stop_managed_core, watch_output, CoreJob, CoreManager,
+    StartFailure, VerifiedCore, EXPECTED_CORE_SHA256, MANAGED_CORE,
 };
 use crate::service::logs::{log_message, snapshot_logs};
 use crate::service::protocol::{
-    is_allowed_core_address, is_allowed_host, is_valid_session_id, parse_ping_query, ErrorDetails,
+    is_allowed_host, is_allowed_run, is_valid_session_id, parse_ping_query, ErrorDetails,
     ErrorResponse, PingParams, StartParams, StartResponse, StopDecision, StopParams, StopResponse,
     MAX_REQUEST_BODY_BYTES, PROTOCOL_VERSION, PROTOCOL_VERSION_HEADER,
 };
@@ -118,7 +118,7 @@ fn start(start_params: StartParams) -> HttpResponse {
         &MANAGED_CORE,
         start_params,
         VerifiedCore::open,
-        |core, address| core.spawn(address),
+        |core, params| core.spawn(&params.config, &params.directory),
     )
 }
 
@@ -126,12 +126,12 @@ fn start_with<V>(
     manager: &std::sync::Mutex<CoreManager>,
     start_params: StartParams,
     verify: impl FnOnce() -> Result<V, Error>,
-    spawn: impl FnOnce(V, &str) -> Result<std::process::Child, Error>,
+    spawn: impl FnOnce(V, &StartParams) -> Result<std::process::Child, Error>,
 ) -> HttpResponse {
-    if !is_allowed_core_address(&start_params.address) {
+    if !is_allowed_run(&start_params.config, &start_params.directory) {
         return error_response(
             "invalidRequest",
-            "invalid Core address",
+            "invalid sing-box config path",
             StatusCode::BAD_REQUEST,
         );
     }
@@ -143,17 +143,16 @@ fn start_with<V>(
         );
     }
     #[cfg(target_os = "linux")]
-    if let Err(error) = super::linux::ensure_owner_socket(&start_params.address) {
+    if let Err(error) = super::linux::ensure_owner_run(&start_params.directory) {
         return error_response("invalidRequest", error.to_string(), StatusCode::BAD_REQUEST);
     }
     let started = start_managed_core(
         manager,
         start_params.session_id.clone(),
         verify,
-        |verified| spawn(verified, &start_params.address),
+        |verified| spawn(verified, &start_params),
         |child| CoreJob::bind(child),
         watch_output,
-        |child| hand_over_session(child, &start_params.session_id),
     );
     match started {
         Ok(pid) => json_response(
@@ -652,12 +651,6 @@ mod tests {
     };
     use std::io;
 
-    #[cfg(not(target_os = "linux"))]
-    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\MewBoxCore_0123456789abcdef0123456789abcdef";
-    #[cfg(target_os = "linux")]
-    const ALLOWED_CORE_ADDRESS: &str =
-        "/run/user/1000/MewBox/0123456789abcdef0123456789abcdef.sock";
-
     async fn response_bytes(response: HttpResponse) -> Bytes {
         response.into_body().collect().await.unwrap().to_bytes()
     }
@@ -806,9 +799,11 @@ mod tests {
 
     #[tokio::test]
     async fn start_rejects_a_caller_supplied_core_argument() {
+        let run = TestRunDirectory::new("extra-field");
         let payload = format!(
-            r#"{{"address":{},"sessionId":"0123456789abcdef0123456789abcdef","path":"attacker.exe"}}"#,
-            serde_json::to_string(ALLOWED_CORE_ADDRESS).unwrap()
+            r#"{{"sessionId":"0123456789abcdef0123456789abcdef","config":{},"directory":{},"path":"attacker.exe"}}"#,
+            serde_json::to_string(&run.config()).unwrap(),
+            serde_json::to_string(&run.directory()).unwrap()
         );
         let response = handle_request(build_request(
             "POST",
@@ -828,13 +823,10 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn launch_releases_the_managed_core_before_rejecting_an_unverified_core() {
         let _state = lock_process_state();
-        let address = TestCoreAddress::new();
+        let run = TestRunDirectory::new("unverified");
         install_core("fedcba9876543210fedcba9876543210", spawn_placeholder_core());
 
-        let response = start(StartParams {
-            address: address.as_str().to_string(),
-            session_id: "0123456789abcdef0123456789abcdef".to_string(),
-        });
+        let response = start(run.params("0123456789abcdef0123456789abcdef"));
 
         assert_eq!(response.status(), StatusCode::CONFLICT);
         assert!(is_idle(&MANAGED_CORE));
@@ -901,134 +893,137 @@ mod tests {
         reset_global_core();
     }
 
-    #[cfg(not(target_os = "linux"))]
-    struct TestCoreAddress(String);
-
-    #[cfg(not(target_os = "linux"))]
-    impl TestCoreAddress {
-        fn new() -> Self {
-            Self(ALLOWED_CORE_ADDRESS.to_string())
-        }
-
-        fn as_str(&self) -> &str {
-            &self.0
-        }
+    /// A `sing-box` directory holding a `config.json`, owned by this user,
+    /// whom the Linux Helper takes as its owner while the fixture lives.
+    struct TestRunDirectory {
+        root: PathBuf,
+        #[cfg(target_os = "linux")]
+        previous_owner: (Option<std::ffi::OsString>, Option<std::ffi::OsString>),
     }
 
-    #[cfg(target_os = "linux")]
-    struct TestCoreAddress {
-        path: PathBuf,
-        _listener: std::os::unix::net::UnixListener,
-        prev_uid: Option<std::ffi::OsString>,
-        prev_gid: Option<std::ffi::OsString>,
-    }
+    impl TestRunDirectory {
+        fn new(name: &str) -> Self {
+            let name = format!("mewbox-helper-{name}-{}", std::process::id());
+            let root = std::env::temp_dir().join(name);
+            let directory = root.join("sing-box");
+            std::fs::create_dir_all(&directory).expect("create sing-box directory");
+            std::fs::write(directory.join("config.json"), b"{}").expect("write config");
+            #[cfg(target_os = "linux")]
+            let previous_owner = {
+                use std::os::unix::fs::PermissionsExt;
 
-    #[cfg(target_os = "linux")]
-    impl TestCoreAddress {
-        fn new() -> Self {
-            use std::os::unix::fs::PermissionsExt;
-
-            // SAFETY: geteuid/getegid have no preconditions.
-            let (uid, gid) = unsafe { (libc::geteuid(), libc::getegid()) };
-            let dir = {
-                let run_dir = PathBuf::from(format!("/run/user/{uid}"));
-                if run_dir.is_dir() {
-                    run_dir.join("MewBox")
-                } else {
-                    PathBuf::from("/tmp/MewBox")
-                }
+                let mode = std::fs::Permissions::from_mode(0o755);
+                std::fs::set_permissions(&directory, mode).expect("set directory mode");
+                // SAFETY: geteuid/getegid have no preconditions.
+                let (uid, gid) = unsafe { (libc::geteuid(), libc::getegid()) };
+                let previous = (
+                    std::env::var_os("MEWBOX_HELPER_OWNER_UID"),
+                    std::env::var_os("MEWBOX_HELPER_OWNER_GID"),
+                );
+                std::env::set_var("MEWBOX_HELPER_OWNER_UID", uid.to_string());
+                std::env::set_var("MEWBOX_HELPER_OWNER_GID", gid.to_string());
+                previous
             };
-            std::fs::create_dir_all(&dir).expect("create Core socket directory");
-            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))
-                .expect("secure Core socket directory");
-            let id = format!("{:032x}", std::process::id());
-            let path = dir.join(format!("{id}.sock"));
-            let _ = std::fs::remove_file(&path);
-            let listener =
-                std::os::unix::net::UnixListener::bind(&path).expect("bind test Core socket");
-            let prev_uid = std::env::var_os("MEWBOX_HELPER_OWNER_UID");
-            let prev_gid = std::env::var_os("MEWBOX_HELPER_OWNER_GID");
-            std::env::set_var("MEWBOX_HELPER_OWNER_UID", uid.to_string());
-            std::env::set_var("MEWBOX_HELPER_OWNER_GID", gid.to_string());
             Self {
-                path,
-                _listener: listener,
-                prev_uid,
-                prev_gid,
+                root,
+                #[cfg(target_os = "linux")]
+                previous_owner,
             }
         }
 
-        fn as_str(&self) -> &str {
-            self.path.to_str().expect("UTF-8 test Core socket path")
+        fn directory(&self) -> String {
+            self.root.join("sing-box").to_str().unwrap().to_string()
+        }
+
+        fn config(&self) -> String {
+            let config = self.root.join("sing-box").join("config.json");
+            config.to_str().unwrap().to_string()
+        }
+
+        fn params(&self, session_id: &str) -> StartParams {
+            StartParams {
+                session_id: session_id.to_string(),
+                config: self.config(),
+                directory: self.directory(),
+            }
         }
     }
 
-    #[cfg(target_os = "linux")]
-    impl Drop for TestCoreAddress {
+    impl Drop for TestRunDirectory {
         fn drop(&mut self) {
-            let _ = std::fs::remove_file(&self.path);
-            match &self.prev_uid {
-                Some(v) => std::env::set_var("MEWBOX_HELPER_OWNER_UID", v),
-                None => std::env::remove_var("MEWBOX_HELPER_OWNER_UID"),
-            }
-            match &self.prev_gid {
-                Some(v) => std::env::set_var("MEWBOX_HELPER_OWNER_GID", v),
-                None => std::env::remove_var("MEWBOX_HELPER_OWNER_GID"),
+            let _ = std::fs::remove_dir_all(&self.root);
+            #[cfg(target_os = "linux")]
+            for (name, value) in [
+                ("MEWBOX_HELPER_OWNER_UID", &self.previous_owner.0),
+                ("MEWBOX_HELPER_OWNER_GID", &self.previous_owner.1),
+            ] {
+                match value {
+                    Some(value) => std::env::set_var(name, value),
+                    None => std::env::remove_var(name),
+                }
             }
         }
     }
 
     #[tokio::test]
     #[allow(clippy::await_holding_lock)]
-    async fn start_with_wires_prepare_core_and_retires_child_on_delivery_failure() {
+    async fn start_with_runs_sing_box_on_the_config_and_owns_it_until_stop() {
         let _state = lock_process_state();
-        let address = TestCoreAddress::new();
+        let run = TestRunDirectory::new("start-with");
         let manager = std::sync::Mutex::new(CoreManager::new());
-        let mut spawned_pid = None;
+        let mut spawned_with = None;
         let response = start_with(
             &manager,
-            StartParams {
-                address: address.as_str().to_string(),
-                session_id: "0123456789abcdef0123456789abcdef".to_string(),
-            },
+            run.params("0123456789abcdef0123456789abcdef"),
             || Ok(()),
-            |(), _| {
-                let child = spawn_running_core();
-                spawned_pid = Some(child.id());
-                Ok(child)
+            |(), params| {
+                spawned_with = Some((params.config.clone(), params.directory.clone()));
+                Ok(spawn_running_core())
             },
         );
 
-        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(response.status(), StatusCode::OK);
         let body: serde_json::Value =
             serde_json::from_slice(&response_bytes(response).await).unwrap();
-        assert_eq!(body["code"], "internalError");
+        assert_eq!(body["sessionId"], "0123456789abcdef0123456789abcdef");
+        assert_eq!(spawned_with, Some((run.config(), run.directory())));
+        assert_eq!(
+            running_session(&manager).as_deref(),
+            Some("0123456789abcdef0123456789abcdef")
+        );
+        assert_eq!(
+            stop_managed_core(&manager, "0123456789abcdef0123456789abcdef").unwrap(),
+            StopDecision::Stop
+        );
         assert!(is_idle(&manager));
+    }
 
-        #[cfg(unix)]
-        {
-            let pid = spawned_pid.expect("child was spawned");
-            let alive = std::process::Command::new("kill")
-                .args(["-0", &pid.to_string()])
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status()
-                .expect("run kill -0")
-                .success();
-            assert!(
-                !alive,
-                "spawned child {pid} should be terminated and reaped"
-            );
-        }
+    #[tokio::test]
+    async fn start_rejects_a_config_outside_the_sing_box_directory() {
+        let run = TestRunDirectory::new("outside");
+        let mut params = run.params("0123456789abcdef0123456789abcdef");
+        params.config = std::env::temp_dir()
+            .join("config.json")
+            .to_str()
+            .unwrap()
+            .to_string();
+        let manager = std::sync::Mutex::new(CoreManager::new());
+
+        let response = start_with(
+            &manager,
+            params,
+            || -> Result<(), Error> { panic!("a rejected path must not reach verification") },
+            |(), _| panic!("a rejected path must not be spawned"),
+        );
+
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        assert!(is_idle(&manager));
     }
 
     #[tokio::test]
     async fn start_rejects_an_invalid_session_before_core_verification() {
-        let payload = serde_json::to_vec(&StartParams {
-            address: ALLOWED_CORE_ADDRESS.to_string(),
-            session_id: "ABCDEF0123456789abcdef0123456789".to_string(),
-        })
-        .unwrap();
+        let run = TestRunDirectory::new("invalid-session");
+        let payload = serde_json::to_vec(&run.params("ABCDEF0123456789abcdef0123456789")).unwrap();
         let response = handle_request(build_request(
             "POST",
             "/start",

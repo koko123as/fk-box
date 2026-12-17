@@ -10,6 +10,12 @@ class Target {
 
   String get triple => rustTriple(os, architecture);
 
+  /// Windows and Linux start the TUN-capable sing-box through the Helper;
+  /// macOS runs it setuid.
+  bool get hasHelper => os == OS.linux || os == OS.windows;
+
+  String get executableExtension => os == OS.windows ? '.exe' : '';
+
   /// CMake's `FLUTTER_TARGET_PLATFORM`; a macOS app holds one slice, so one key serves either.
   String get key =>
       os == OS.macOS ? os.name : '${os.name}-${architecture.name}';

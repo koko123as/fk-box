@@ -129,6 +129,109 @@ void main() {
   });
 
   group('buildSingBoxConfig', () {
+    group('on desktop', () {
+      SingBoxConfig build(
+        String profile, {
+        bool tun = false,
+        int port = 7890,
+      }) => buildSingBoxConfig(
+        profile: profile,
+        injection: SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          cacheFilePath: 'cache.db',
+          elevatedCacheFilePath: 'cache-elevated.db',
+          localInbounds: () => (tun: tun, mixedPort: port),
+        ),
+      );
+
+      List<Object?> inbounds(SingBoxConfig config) =>
+          _decode(config)['inbounds']! as List<Object?>;
+
+      Object? cachePath(SingBoxConfig config) =>
+          ((_decode(config)['experimental']! as Map)['cache_file']!
+              as Map)['path'];
+
+      test('adds a loopback mixed inbound for the system proxy when the '
+          'profile has none', () {
+        final config = build('{}', port: 2080);
+
+        expect(inbounds(config), [
+          {
+            'type': 'mixed',
+            'tag': singBoxMixedTag,
+            'listen': '127.0.0.1',
+            'listen_port': 2080,
+          },
+        ]);
+        expect(cachePath(config), 'cache.db');
+        expect(_decode(config)['route'], isNull);
+      });
+
+      test('keeps the profile\'s own mixed inbound', () {
+        const profile =
+            '{"inbounds": [{"type": "mixed", "tag": "m", "listen_port": 1080}]}';
+
+        expect(inbounds(build(profile)), [
+          {'type': 'mixed', 'tag': 'm', 'listen_port': 1080},
+        ]);
+      });
+
+      test('adds an auto-routed TUN while the TUN switch is on', () {
+        final config = build('{}', tun: true);
+
+        expect(inbounds(config).first, {
+          'type': 'tun',
+          'tag': singBoxTunTag,
+          'address': ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
+          'auto_route': true,
+          'strict_route': true,
+        });
+        expect(inbounds(config), hasLength(2));
+        expect(_decode(config)['route'], {'auto_detect_interface': true});
+        expect(cachePath(config), 'cache-elevated.db');
+      });
+
+      test('keeps the profile\'s TUN and route choice', () {
+        const profile =
+            '{"inbounds": [{"type": "tun", "tag": "t", "stack": "gvisor"}], '
+            '"route": {"auto_detect_interface": false}}';
+        final config = build(profile, tun: true);
+
+        expect(inbounds(config).first, {
+          'type': 'tun',
+          'tag': 't',
+          'stack': 'gvisor',
+        });
+        expect(_decode(config)['route'], {'auto_detect_interface': false});
+      });
+
+      test('adds no TUN while the switch is off', () {
+        expect(
+          inbounds(
+            build('{}'),
+          ).where((inbound) => (inbound! as Map)['type'] == 'tun'),
+          isEmpty,
+        );
+      });
+
+      test('reads the switch at each build', () {
+        var tun = false;
+        final injection = SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          localInbounds: () => (tun: tun, mixedPort: 7890),
+        );
+        String build() =>
+            buildSingBoxConfig(profile: '{}', injection: injection).json;
+
+        final off = build();
+        tun = true;
+
+        expect(build(), isNot(off));
+      });
+    });
+
     test('finds each connection\'s app for traffic statistics unless the '
         'profile decides', () {
       SingBoxConfig build(String profile, {bool findProcess = true}) =>

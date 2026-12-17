@@ -40,10 +40,15 @@ mixin _SetupTunAuthorization on _$SetupAction {
     }
   }
 
+  /// A backend that binds no session, sing-box's, takes the TUN with each
+  /// config it builds, and runs it elevated when the Helper is ready.
   bool _admitsTun(DesktopCoreSession? session) {
     final grant = _tun;
-    if (grant is! TunGrant || session == null) {
+    if (grant is! TunGrant) {
       return false;
+    }
+    if (session == null) {
+      return _core.takesTunWithConfig;
     }
     final fresh = switch (grant.freshAfter) {
       null => true,

@@ -6,6 +6,7 @@ import 'package:mew_box/core/api/dto.dart';
 import 'package:mew_box/core/api/errors.dart';
 import 'package:mew_box/core/service_probe.dart' show acceptIpInfoBody;
 import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/models/clash_config.dart' show defaultMixedPort;
 
 import 'clash_api.dart';
 import 'clash_mapping.dart';
@@ -74,6 +75,10 @@ abstract interface class SingBoxEngineHost {
   Future<void> applyProfile(String? profilePath);
 
   Future<List<IssueInfo>> validateProfile(String profilePath);
+
+  /// Builds the applied profile again with the current [SingBoxCoreApi.localInbounds]
+  /// and runs it if that changed the config.
+  Future<void> reinject();
 }
 
 final class _ProxiesListing extends ProxiesReset {
@@ -114,6 +119,7 @@ final class SingBoxCoreApi implements CoreApi {
   List<MeshStatus> _tailnets = const [];
   int _seq = 0;
   int? _mixedPort;
+  bool _localTun = false;
   ({int up, int down}) _trafficBase = (up: 0, down: 0);
   var _usage = ConnectionUsageMeter();
   var _usageBatch = 0;
@@ -133,6 +139,11 @@ final class SingBoxCoreApi implements CoreApi {
   List<String> get modes => _running?.config.clashModes ?? const [];
 
   bool get isAttached => _running != null;
+
+  /// The TUN and mixed port the last patch asked for, which a desktop build
+  /// adds to the profile.
+  SingBoxLocalInbounds get localInbounds =>
+      (tun: _localTun, mixedPort: _mixedPort ?? defaultMixedPort);
 
   void attach(SingBoxConfig config) {
     _running?.clash.close();
@@ -305,8 +316,11 @@ final class SingBoxCoreApi implements CoreApi {
   /// rules match; the rest takes a new config and a reload.
   @override
   Future<int> patchConfig(ConfigPatch patch, {int? generation}) async {
-    final clash = _clash;
+    final local = localInbounds;
     _mixedPort = patch.mixedPort ?? _mixedPort;
+    _localTun = patch.tun?.enable ?? _localTun;
+    if (localInbounds != local) await host?.reinject();
+    final clash = _clash;
     final mode = patch.mode;
     if (mode != null && modes.isNotEmpty) {
       final target = clashModeOf(mode, modes);

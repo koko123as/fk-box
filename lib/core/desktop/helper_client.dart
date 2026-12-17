@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:mew_box/common/constant.dart';
 import 'package:mew_box/common/print.dart';
+import 'package:mew_box/core/singbox/desktop_runner.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:path/path.dart' as p;
 import 'package:rust_api/rust_api.dart' as rust_api;
@@ -314,14 +315,19 @@ final class HelperClient {
   static const stopTimeout = Duration(seconds: 6);
 
   Future<HelperStartResponse> start({
-    required String address,
     required String sessionId,
+    required String config,
+    required String directory,
   }) async {
     _validateSessionId(sessionId);
     try {
       final response = await _dio.post<Object?>(
         '$baseUrl/start',
-        data: {'address': address, 'sessionId': sessionId},
+        data: {
+          'sessionId': sessionId,
+          'config': config,
+          'directory': directory,
+        },
         options: _options(ResponseType.json, receiveTimeout: startTimeout),
       );
       final data = _responseMap(response, operation: 'start');
@@ -482,3 +488,30 @@ final class HelperClient {
 }
 
 final helperClient = HelperClient();
+
+final class HelperSingBoxElevation implements SingBoxElevation {
+  final HelperClient _client;
+
+  const HelperSingBoxElevation(this._client);
+
+  @override
+  Future<bool> get ready async =>
+      await _client.readiness() == HelperReadiness.ready;
+
+  @override
+  Future<int> start({
+    required String sessionId,
+    required String config,
+    required String directory,
+  }) async {
+    final started = await _client.start(
+      sessionId: sessionId,
+      config: config,
+      directory: directory,
+    );
+    return started.pid;
+  }
+
+  @override
+  Future<void> stop(String sessionId) => _client.stop(sessionId);
+}
