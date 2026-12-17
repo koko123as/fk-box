@@ -483,26 +483,6 @@ final class SingBoxCoreApi implements CoreApi {
     }
   }
 
-  /// Each member of [group] that answered, by name. A urltest group tests with
-  /// its own URL and moves to the fastest; a selector keeps its pick.
-  Future<Map<String, int>> testGroupDelay(
-    String group, {
-    String? url,
-    int? timeout,
-  }) async {
-    final clash = _clash;
-    try {
-      final delays = await clash.groupDelay(
-        group,
-        url: url,
-        timeout: timeout ?? _defaultDelayTimeout,
-      );
-      return delays;
-    } finally {
-      _changedSoon();
-    }
-  }
-
   /// One sample a second, as sing-box sends them, while it runs; totals count
   /// from the last [resetTraffic].
   @override
@@ -628,9 +608,6 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Future<void> clearDnsCache() => _clash.flushDnsCache();
 
-  /// Drops every fake-ip mapping; [clearDnsCache] keeps them.
-  Future<void> flushFakeIp() => _clash.flushFakeIp();
-
   /// sing-box sends what is at [level] or more severe, whatever its config's
   /// `log.level`, and nothing while it is stopped.
   @override
@@ -644,23 +621,6 @@ final class SingBoxCoreApi implements CoreApi {
     await for (final value in clash.watch(['logs'], query: query)) {
       final time = DateTime.now().millisecondsSinceEpoch;
       yield [logEntryOf(clashObject(value), time: time)];
-    }
-  }
-
-  /// The Go heap sing-box holds in bytes, a sample a second while it runs.
-  /// sing-box always sends 0 first, which is left out.
-  Stream<int> watchMemory() => _whileRunning(_memory);
-
-  Stream<int> _memory(SingBoxClashApi clash) async* {
-    var first = true;
-    await for (final value in clash.watch(['memory'])) {
-      final inuse = clashObject(value)['inuse'] as int? ?? 0;
-      if (first && inuse == 0) {
-        first = false;
-        continue;
-      }
-      first = false;
-      yield inuse;
     }
   }
 

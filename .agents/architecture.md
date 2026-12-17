@@ -387,7 +387,7 @@ Streams replace polling where sing-box offers them, and `CoreManager` opens them
   what `ProxiesAction` shows.
 - A delay test is the Clash API's delay endpoint; sing-box reads `timeout` as int16, which caps a single test.
 - `closeConnections` with no ids closes all, which also resets sing-box's network as its Clash API does;
-  `clearDnsCache` and `flushFakeIp` are the Clash API's flush endpoints.
+  `clearDnsCache` is the Clash API's DNS flush endpoint.
 
 Keep arguments, results and event data as structured JSON values rather than pre-encoded JSON strings.
 

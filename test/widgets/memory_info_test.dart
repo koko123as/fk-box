@@ -3299,7 +3299,6 @@ void main() {
           tester.binding.handleAppLifecycleStateChanged(
             AppLifecycleState.paused,
           );
-          expect(history.baseline, isNull);
           now = now.add(Duration(milliseconds: milliseconds));
           tester.binding.handleAppLifecycleStateChanged(
             AppLifecycleState.resumed,
@@ -3319,14 +3318,11 @@ void main() {
         expect(archive.last.bytes, 4 << 20);
         fail = true;
         await resume(100);
-        expect(history.baseline, isNull);
         expect(archive, hasLength(3));
         fail = false;
         await resume(100);
         expect(archive.map((p) => p.gap), [false, false, true, true]);
-        expect(history.baseline.total, 5 << 20);
         now = now.add(const Duration(milliseconds: 1700));
-        expect(history.baseline, isNull);
         await tester.pump(const Duration(seconds: 1));
         await tester.pump();
         expect(archive.last.gap, isTrue);

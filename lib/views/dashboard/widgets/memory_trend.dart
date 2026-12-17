@@ -140,18 +140,6 @@ class _MemoryHistory extends Notifier<_Trend> with WidgetsBindingObserver {
         : !now.isBefore(last.cadence.next(_start, due));
   }
 
-  ({int total, int? coreTotal})? get baseline {
-    final latest = archive.lastOrNull;
-    final now = clock.now();
-    if (_continuity != _Continuity.ready ||
-        latest == null ||
-        !_inWindow(latest.time, now) ||
-        _skipped(now)) {
-      return null;
-    }
-    return (total: latest.bytes, coreTotal: _coreTotal);
-  }
-
   bool _inWindow(DateTime time, DateTime now) =>
       !time.isAfter(now) && now.difference(time) <= _window;
 

@@ -142,15 +142,6 @@ void main() {
     await expectLater(delay, _failsWith('cancelled'));
   });
 
-  test('group delay reads each member that answered', () async {
-    server.json('GET', '/group/auto/delay', {'hk': 80, 'jp': 120});
-
-    final delays = await api.groupDelay('auto', timeout: 3000);
-
-    expect(delays, {'hk': 80, 'jp': 120});
-    expect(server.requests.single.query, {'timeout': '3000'});
-  });
-
   test('connections are closed one by one or all at once', () async {
     server.command('DELETE', '/connections/5b1c');
     server.command('DELETE', '/connections');
@@ -177,17 +168,12 @@ void main() {
     expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Global'});
   });
 
-  test('the DNS cache and the fake-ip store flush separately', () async {
+  test('the DNS cache flushes through its own endpoint', () async {
     server.command('POST', '/cache/dns/flush');
-    server.command('POST', '/cache/fakeip/flush');
 
     await api.flushDnsCache();
-    await api.flushFakeIp();
 
-    expect(server.requests.map((r) => r.path), [
-      '/cache/dns/flush',
-      '/cache/fakeip/flush',
-    ]);
+    expect(server.requests.map((r) => r.path), ['/cache/dns/flush']);
   });
 
   test('watch reads one JSON value per WebSocket message', () async {
