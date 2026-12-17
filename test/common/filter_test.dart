@@ -1,5 +1,4 @@
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/connection/connection.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 

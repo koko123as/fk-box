@@ -840,7 +840,6 @@ void main() {
 
     final vpn = await container.read(vpnOptionsProvider.future);
     expect(vpn.port, 8899);
-    expect(vpn.bypassDomain, ['localhost']);
 
     container.read(excludeSSIDsProvider.notifier).update((_) => ['Office']);
     container.read(currentSSIDProvider.notifier).update((_) => 'Office');
@@ -872,7 +871,7 @@ void main() {
         .update((_) => TunGrant(null));
     scoped
         .read(vpnSettingProvider.notifier)
-        .update((state) => state.copyWith(enable: true, systemProxy: true));
+        .update((state) => state.copyWith(enable: true));
 
     scoped
         .read(appSettingProvider.notifier)

@@ -1,4 +1,3 @@
-import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/core_features.dart';
@@ -6,7 +5,6 @@ import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/widgets/connection_stats.dart';
-import 'package:mew_box/features/features.dart';
 import 'package:mew_box/views/connection/requests.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -59,6 +57,8 @@ void main() {
             destinationPort: '443',
           ),
           chains: const ['Proxy'],
+          rule: 'DOMAIN',
+          rulePayload: 'host-$index.example',
         ),
     ]);
   }
