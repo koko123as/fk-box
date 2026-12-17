@@ -163,39 +163,30 @@ callers must not try to reuse a closed platform implementation.
   holds where the run stands (`TunUnasked`, `TunAsking`, `TunGrant`, `TunDisabled`); it is kept alive, not persisted,
   and only `SetupAction` writes it. A refused authorization (`AuthorizeCode.error`) and a TUN fault from the Core
   (`CoreManager._onEngineStatus`, desktop only) both end in `disableTunThisRun`. The TUN value sent to the Core is
-  the saved setting and `SetupAction._admitsTun(session)` together: a grant, a session the
-  grant holds for (a grant that needed a restart holds only for Cores launched after it, by `launchEpoch`), and, where
-  the Helper grants TUN, a session the Helper runs. Full applies and patches both take the session first and write to
-  that connection only (`generation`, which the native outbox checks as it queues the frame; a replaced one fails
-  `session_superseded` unsent). On desktop, with no session committed, nothing is written:
-  the config waits for a restart in progress, or fails when there is none. Once disabled,
+  the saved setting and `SetupAction._admitsTun()` together, which holds while the run has a `TunGrant`: sing-box
+  takes the TUN with each config it builds, and `SingBoxBackend.reinject` restarts it elevated or as the user as the
+  TUN requires, so a grant needs no fresh Core of its own. Once disabled,
   `requestAdmin` passes without asking again, and the failure banner shows once, when it flips. Turning TUN off and on
   again does not clear it; a restart of the app retries. The copy says TUN is not used this run, never that the
   switch was turned off.
 - `SetupAction.restartCore()`, which `CoreAction.restartCore()` forwards to, coalesces overlapping callers behind one
   worker and one `CoreRestart`; every caller waits for its final result. `CoreAction` takes part only to replace the
   Core (`_relaunch`) and to show a restart that threw as stopped (`_markStopped`). What is pending is one step:
-  nothing, a reapply, or a fresh session; a fresh session outranks a reapply. The lifecycle revision a grant's session
-  must have been launched after is kept in `TunGrant.freshAfter`, not in the step. A close issued while the
-  lifecycle restart runs supersedes it, which ends the worker. Each fresh desktop session restores listeners for
-  the latest running request at preload. A reapply on that session does not open them again.
+  nothing, a reapply, or a fresh Core; a fresh Core outranks a reapply. A close issued while the lifecycle restart
+  runs supersedes it, which ends the worker. Each fresh desktop Core restores listeners for the latest running request
+  at preload. A reapply on that Core does not open them again.
 - A desktop Core being replaced or initialized can refuse listener commands. `_acrossRestart` retries a refused
   command once after the restart ends, provided the request is still current. Commands the restart itself awaits
   bypass this retry. Android resumes by revision and consumes an explicit VPN restart at dispatch.
-- A grant is claimed in the step that publishes it (`requestAdmin`'s `onGrant`). One the committed session cannot use
-  asks the running restart, or a new one, for a fresh session there and then, and the apply or patch returns
-  `_FreshSessionNeeded`, which a caller out of the setup queue waits on and the restart's own apply leaves to the
-  worker. One the restart's own apply makes for a session that can use it is that restart's too. A restart that
-  does not succeed takes back the grants it holds before it reports, and no later one.
+- A grant is claimed in the step that publishes it (`requestAdmin`'s `onGrant`): one a restart asks for before it
+  relaunches, or its own apply makes, belongs to that restart. A restart that does not succeed takes back the grants
+  it holds before it reports, and no later one. A grant an apply or patch outside a restart makes is the run's.
 - An initializing run lives until the one that began it ends it (`_endStart`, rollback included), and bootstrap's
   `initStatus` waits for that. A restart applies the run under way or begins its own, which it ends before it
   reports.
 - When the TUN is on and the Helper grants it (authorized this run, or its service registered: the unit file on
   Linux, the service key on Windows unless it is disabled or marked for deletion), a launch waits for the Helper within
-  `waitForHelperService`'s deadline, which also bounds each probe's read of the Core manifest. The
-  launch asks `SetupAction.helperDemand` once and its session keeps the answer: the grant, or the installed Helper. A
-  session that needed the Helper and runs direct fails the TUN authorization the usual way and runs on without it,
-  unless what it needed the Helper for has changed since.
+  `waitForHelperService`'s deadline, which also bounds each probe's read of the Core manifest.
 - The provider is an orchestration and presentation layer, not a process owner. Platform lifecycle code remains responsible
   for determining whether a Core process/service is actually running.
 

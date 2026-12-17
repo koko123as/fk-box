@@ -14,13 +14,13 @@ build hooks, system proxy, tray, VPN, TUN, or platform-specific desktop/mobile b
 
 - `.agents/rules.md`: Core API Safety and Lifecycle Rules are binding. They carry the Helper and session rules, the
   Android frame channel rules, `BootGuard`, tray, and SSID rules, and every
-  lifecycle invariant (latest intent wins, desktop ownership through a `CoreProcessLease`, terminal `close()`,
+  lifecycle invariant (latest intent wins, desktop process ownership in `SingBoxDesktopRunner`, terminal `close()`,
   optimistic Android commands arbitrated by `ServiceState`, callbacks are not user intent, `goAsync()` finishes once).
 - `.agents/setting-changes.md`: a setting the Core or the Android VPN reads is patched live, re-applied with the
   profile, or left to a restart the user confirms; it says which, and what adding a setting to each path takes.
 - `.agents/architecture.md`: Core Integration, Lifecycle Ownership And Convergence, Core Protocol And Event Delivery,
-  Safe Mode, Build System, and Rust Helper Service describe the current mechanisms, including the Helper protocol,
-  the applied/coalesced/superseded outcomes, and the leftover lease.
+  Safe Mode, Build System, and Rust Helper Service describe the current mechanisms, including the Helper protocol
+  and the applied/coalesced/superseded outcomes.
 
 ## Owners
 
@@ -30,9 +30,9 @@ Every behavior here has one authoritative owner, and a change lands there:
 - Android Core connection: `lib/core/singbox/android_bridge.dart`, `lib/plugins/service.dart`, and Android `ServicePlugin`.
 - Android start/stop intent: `ServiceState`; binding/process-time bookkeeping: `ServiceController`.
 - sing-box lifecycle: `SingBoxBackend` (`lib/core/singbox/backend.dart`) over `SingBoxEngine` (`engine.dart`).
-- Desktop process: `lib/core/singbox/desktop_runner.dart`; the launch's `sessionId` reaches the Core on its
-  standard input only.
-- Desktop launch ownership: `lib/core/desktop/launcher.dart`; Windows and Linux Helper HTTP contract:
+- Desktop process: `lib/core/singbox/desktop_runner.dart`; an elevated run is started and stopped through the Helper
+  under the session ID it was launched with.
+- Windows and Linux Helper HTTP contract:
   `lib/core/desktop/helper_client.dart` and `services/helper/`.
 - Flutter orchestration: `lib/providers/actions/core.dart` and `system.dart`; application exit:
   `SystemExitCoordinator`; UI/event observation: `lib/manager/`.
