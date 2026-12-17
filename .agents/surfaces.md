@@ -101,10 +101,8 @@ Color marks the one item that differs, never the structure around it.
   `primaryContainer` read as a warning under rose seeds in light and as a heavy slab in dark, muddied the translucent
   marks on it, and cut a grouped run in two.
 - **Multi-select** in edit mode: the circle checkbox is the mark; the row stays at its level.
-- **Proxy groups** have two states in URLTest and Fallback: the check badge marks the proxy traffic goes through, in
-  every group type, and a pin badge (`SelectionBadge.preferred`) marks the preferred proxy (mihomo's `fixed`): filled
-  like the check while the group uses it, tonal while the group has fallen back to another proxy, which carries the
-  check.
+- **Proxy groups**: the check badge marks the proxy traffic goes through, in every group type. Only a selector takes
+  a pick; sing-box cannot pin a urltest group's node, so a urltest group carries no preferred mark.
 - **Chosen segment** in a connected button group, a mode switch, or a run of compact choice chips
   (`Card.fillsSelection`): solid `primary` with `onPrimary`, as the dashboard outbound mode does. Only one
   segment per group.

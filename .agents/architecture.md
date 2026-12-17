@@ -2062,8 +2062,8 @@ the main isolate only, so an isolate hands its result back and the main isolate 
   format (the Windows Run value is the bare unquoted path), so an entry an older build registered reads as enabled
   and is removed on disable. `SMAppService` is not tied to a thread, so these are plain worker-pool calls. It also
   registers the `clash` URL schemes under `HKCU\Software\Classes` on Windows, and `readLocalMachineDword` is the
-  synchronous HKLM read behind the Helper port and the Smart App Control state. `readServiceRegistration` reads a
-  service's `Start` and `DeleteFlag` through one open of its key and tells a missing key from one it cannot read. The
+  synchronous HKLM read behind the Helper port and the Smart App Control state. `System.helperServiceInstalled`
+  reads the Helper service's `Start` and `DeleteFlag` through it; a key it cannot read counts as no registration. The
   Linux scheme handler stays in `lib/common/protocol.dart`: it is a desktop file and an `xdg-mime` call, with nothing
   native to replace.
 - `device/` reports the OS major version `System.init` hands to bootstrap: the macOS major version from
@@ -2157,10 +2157,9 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 
 ## Rust Helper Service
 
-`services/helper/` is the privileged helper that started the previous core elevated so TUN worked on Windows and Linux.
-The setup build hook no longer builds or publishes it, and sing-box runs unprivileged as the app's child process (see
-Desktop Lifecycle); the sections below describe the Helper's own code in `services/helper/` and
-`lib/core/desktop/`, which nothing on the sing-box path launches.
+`services/helper/` is the privileged helper that starts sing-box elevated when a config has a TUN inbound, on Windows
+and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
+the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
 
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 
