@@ -12,15 +12,14 @@ import java.net.NetworkInterface
 
 /**
  * Reports the underlying default network to sing-box. Since Android P the default network callback
- * returns the VPN itself, so newer releases ask for the best matching non-restricted network instead.
+ * returns the VPN itself, so newer releases ask for the best matching network that is no VPN.
  */
 internal class DefaultNetworkMonitor(private val connectivity: ConnectivityManager) {
     private val handler by lazy {
         Handler(HandlerThread("network-callback").apply { start() }.looper)
     }
     private val request = NetworkRequest.Builder()
-        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
+        .apply { UNDERLYING_CAPABILITIES.forEach { addCapability(it) } }
         .build()
 
     @Volatile
@@ -54,7 +53,7 @@ internal class DefaultNetworkMonitor(private val connectivity: ConnectivityManag
             register()
             registered = true
         }
-        defaultNetwork = connectivity.activeNetwork
+        defaultNetwork = connectivity.activeNetwork?.takeIf(::underlying)
     }
 
     @Synchronized
@@ -85,6 +84,11 @@ internal class DefaultNetworkMonitor(private val connectivity: ConnectivityManag
         }
     }
 
+    private fun underlying(network: Network): Boolean {
+        val capabilities = connectivity.getNetworkCapabilities(network) ?: return false
+        return UNDERLYING_CAPABILITIES.all { capabilities.hasCapability(it) }
+    }
+
     private fun checkDefaultInterfaceUpdate(network: Network?) {
         val listener = listener ?: return
         if (network == null) {
@@ -100,5 +104,13 @@ internal class DefaultNetworkMonitor(private val connectivity: ConnectivityManag
             }
             Thread.sleep(100)
         }
+    }
+
+    internal companion object {
+        val UNDERLYING_CAPABILITIES = intArrayOf(
+            NetworkCapabilities.NET_CAPABILITY_INTERNET,
+            NetworkCapabilities.NET_CAPABILITY_NOT_VPN,
+            NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED,
+        )
     }
 }
