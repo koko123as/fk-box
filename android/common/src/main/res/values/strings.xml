@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">MewBox</string>
     <string name="service_channel_name">MewBox Service</string>
+    <string name="shortcut_toggle">Toggle MewBox</string>
 </resources>

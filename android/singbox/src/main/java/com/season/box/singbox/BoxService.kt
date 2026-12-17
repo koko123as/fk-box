@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import android.util.Log
+import com.season.box.common.SfaSettings
 import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.Libbox
@@ -31,6 +32,7 @@ class BoxService(
 ) : CommandServerHandler {
     private var server: CommandServer? = null
     private var logs: SingBoxLogs? = null
+    private var traffic: SingBoxTraffic? = null
     private var receiverRegistered = false
 
     @Volatile
@@ -38,6 +40,10 @@ class BoxService(
 
     @Volatile
     var onReloadRequested: (() -> Unit)? = null
+
+    /** The rates sing-box measures while it runs, for a notification that shows them; null once it stops. */
+    @Volatile
+    var onTraffic: ((Long, Long) -> Unit)? = null
 
     /** Each batch of sing-box's own log lines while it runs. */
     @Volatile
@@ -86,6 +92,7 @@ class BoxService(
             throw e
         }
         subscribeLogs()
+        subscribeTraffic()
     }
 
     @Synchronized
@@ -105,6 +112,8 @@ class BoxService(
         unregisterReceiver()
         logs?.disconnect()
         logs = null
+        traffic?.disconnect()
+        traffic = null
         platform.closeTun()
         platform.networkMonitor.stop()
         val current = server ?: return
@@ -144,6 +153,15 @@ class BoxService(
         }
     }
 
+    private fun subscribeTraffic() {
+        traffic?.disconnect()
+        traffic = null
+        if (!SfaSettings.dynamicNotification) return
+        traffic = SingBoxTraffic { up, down -> onTraffic?.invoke(up, down) }.also {
+            runCatching { it.connect() }.onFailure { error -> Log.w(TAG, "subscribe status: ${error.message}") }
+        }
+    }
+
     private fun registerReceiver() {
         if (receiverRegistered) return
         val filter = IntentFilter(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
@@ -175,6 +193,7 @@ class BoxService(
     }
 
     override fun setSystemProxyEnabled(isEnabled: Boolean) {
+        SfaSettings.systemProxyEnabled = isEnabled
         onReloadRequested?.invoke()
     }
 
@@ -193,7 +212,6 @@ class BoxService(
 
     companion object {
         private const val TAG = "sing-box"
-        private const val OOM_MEMORY_LIMIT_MB = 50L
         private var setupDone = false
 
         private fun debuggable(context: Context): Boolean =
@@ -233,9 +251,9 @@ class BoxService(
                     it.crashReportSource = "Application"
                     it.appVersion = versionCode.toString()
                     it.appMarketingVersion = app.versionName.orEmpty()
-                    it.oomKillerEnabled = false
-                    it.oomKillerDisabled = true
-                    it.oomMemoryLimit = OOM_MEMORY_LIMIT_MB * 1024L * 1024L
+                    it.oomKillerEnabled = SfaSettings.oomKillerEnabled
+                    it.oomKillerDisabled = !SfaSettings.oomKillerEnabled
+                    it.oomMemoryLimit = SfaSettings.oomMemoryLimitMb * 1024L * 1024L
                     it.powerReportEnabled = false
                     it.platformMetadata = JSONObject().apply {
                         put("os", "Android " + Build.VERSION.RELEASE)

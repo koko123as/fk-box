@@ -19,6 +19,7 @@ import android.os.Process
 import android.provider.Settings
 import android.system.OsConstants
 import android.util.Log
+import com.season.box.common.SfaSettings
 import io.nekohasekai.libbox.BridgeOptions
 import io.nekohasekai.libbox.BridgeSession
 import io.nekohasekai.libbox.ConnectionOwner
@@ -89,6 +90,7 @@ class LibboxPlatform(
             .setSession(sessionName)
             .setMtu(options.mtu)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) builder.setMetered(false)
+        if (SfaSettings.allowBypass) builder.allowBypass()
 
         options.inet4Address.forEach { builder.addAddress(it.address(), it.prefix()) }
         options.inet6Address.forEach { builder.addAddress(it.address(), it.prefix()) }
@@ -108,14 +110,16 @@ class LibboxPlatform(
 
         if (options.isHTTPProxyEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             systemProxyAvailable = true
-            systemProxyEnabled = true
-            builder.setHttpProxy(
-                ProxyInfo.buildDirectProxy(
-                    options.httpProxyServer,
-                    options.httpProxyServerPort,
-                    options.httpProxyBypassDomain.toList(),
-                ),
-            )
+            systemProxyEnabled = SfaSettings.systemProxyEnabled
+            if (systemProxyEnabled) {
+                builder.setHttpProxy(
+                    ProxyInfo.buildDirectProxy(
+                        options.httpProxyServer,
+                        options.httpProxyServerPort,
+                        options.httpProxyBypassDomain.toList(),
+                    ),
+                )
+            }
         } else {
             systemProxyAvailable = false
             systemProxyEnabled = false

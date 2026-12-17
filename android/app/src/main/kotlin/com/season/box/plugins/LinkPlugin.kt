@@ -1,7 +1,12 @@
 package com.season.box.plugins
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.OpenableColumns
 import com.season.box.common.Components
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -9,6 +14,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
+import java.io.File
 
 class LinkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware,
     PluginRegistry.NewIntentListener, ActivityPluginBinding.OnSaveInstanceStateListener {
@@ -22,7 +28,12 @@ class LinkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware
 
     private var launchIntent: Intent? = null
 
+    private lateinit var context: Context
+
+    private val main = Handler(Looper.getMainLooper())
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, "${Components.PACKAGE_NAME}/link")
         channel.setMethodCallHandler(this)
     }
@@ -90,9 +101,48 @@ class LinkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware
         ) {
             return false
         }
-        val link = intent.dataString ?: return false
-        deliver(link)
+        val data = intent.data ?: return false
+        if (data.scheme == "content" || data.scheme == "file") {
+            Thread({
+                val file = runCatching { copyToCache(data) }.getOrNull()
+                if (file != null) main.post { deliver(Uri.fromFile(file).toString()) }
+            }, "link-file").start()
+            return true
+        }
+        deliver(data.toString())
         return true
+    }
+
+    /** A file another app opens with MewBox, kept where Dart can read it; the name keeps its extension. */
+    private fun copyToCache(uri: Uri): File {
+        val name = displayName(uri)?.replace(UNSAFE_NAME, "_")?.takeIf { it.isNotBlank() } ?: "import"
+        val dir = File(context.cacheDir, IMPORT_DIR).apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val target = File(dir, name)
+        val input = context.contentResolver.openInputStream(uri) ?: error("unable to open $uri")
+        input.use { source ->
+            target.outputStream().use { sink ->
+                val copied = source.copyTo(sink)
+                if (copied > MAX_IMPORT_BYTES) error("$uri is too large to import")
+            }
+        }
+        return target
+    }
+
+    private fun displayName(uri: Uri): String? {
+        if (uri.scheme == "file") return uri.lastPathSegment
+        return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        }.getOrNull() ?: uri.lastPathSegment
+    }
+
+    private companion object {
+        const val IMPORT_DIR = "import"
+        const val MAX_IMPORT_BYTES = 64L * 1024 * 1024
+        val UNSAFE_NAME = Regex("[/\\\\:*?\"<>|]")
     }
 
     private fun deliver(link: String) {

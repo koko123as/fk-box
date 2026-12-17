@@ -4,9 +4,13 @@ import android.app.Service
 import android.content.Context
 import android.util.Log
 import com.season.box.common.R as CommonR
+import com.season.box.common.SfaSettings
+import com.season.box.packages.ManagedPackages
+import com.season.box.service.ServiceConfig
 import com.season.box.service.TunEngine
 import com.season.box.service.TunEngines
 import com.season.box.service.Tunnel
+import com.season.box.service.models.Traffic
 import com.season.box.service.models.VpnOptions
 import com.season.box.singbox.BoxService
 import com.season.box.singbox.LibboxPlatform
@@ -63,6 +67,7 @@ object SingBoxEngine : TunEngine {
                 ?.takeIf { it.isNotBlank() }
         }
         TunEngines.selected = this
+        ManagedPackages.watch(context) { reloadIfRunning() }
     }
 
     /** Null when libbox accepts [config]. */
@@ -88,6 +93,12 @@ object SingBoxEngine : TunEngine {
         report()
     }
 
+    /** Runs the current config again, so options sing-box reads at start take effect now. */
+    fun reloadIfRunning() {
+        val current = synchronized(this) { config.takeIf { attached != null } } ?: return
+        runCatching { reload(current) }.onFailure { Log.w(TAG, "reload: ${it.message}") }
+    }
+
     fun status(): Map<String, Boolean> = singBoxStatus(available = true, selected = selected, running = running)
 
     /**
@@ -100,8 +111,13 @@ object SingBoxEngine : TunEngine {
     private fun forRun(config: String): String = attached?.let { SingBoxRunConfig.of(config, it.options) } ?: config
 
     private fun overrides(options: VpnOptions, ownPackage: String): OverrideOptions {
-        val packages = SingBoxRunConfig.packages(options, ownPackage)
+        val packages = if (options.enable && SfaSettings.perAppManagedMode) {
+            SingBoxRunConfig.Packages(emptyList(), (SfaSettings.perAppManagedList - ownPackage).sorted())
+        } else {
+            SingBoxRunConfig.packages(options, ownPackage)
+        }
         return OverrideOptions().also {
+            it.autoRedirect = SfaSettings.autoRedirect
             if (packages.include.isNotEmpty()) it.includePackage = StringArray(packages.include)
             if (packages.exclude.isNotEmpty()) it.excludePackage = StringArray(packages.exclude)
         }
@@ -141,6 +157,7 @@ object SingBoxEngine : TunEngine {
 
     private fun fail(current: Attached, reason: String?) {
         current.box.stop()
+        ServiceConfig.updateTraffic(null)
         if (attached === current) attached = null
         current.fail(reason)
     }
@@ -148,6 +165,7 @@ object SingBoxEngine : TunEngine {
     /** What sing-box asks of its own service over the command socket, as SFA's `serviceStop` and `serviceReload`. */
     private fun wire(box: BoxService) {
         box.onLog = { lines -> onLog?.invoke(lines) }
+        box.onTraffic = { up, down -> ServiceConfig.updateTraffic(Traffic(up = up, down = down)) }
         box.onStopRequested = {
             Thread {
                 synchronized(this) { attached?.takeIf { it.box === box }?.let { fail(it, null) } }
@@ -173,7 +191,9 @@ object SingBoxEngine : TunEngine {
     }
 
     private fun report() {
-        onStatus?.invoke(status())
+        val status = status()
+        runCatching { SfaSettings.lastRunning = status["running"] == true }
+        onStatus?.invoke(status)
     }
 
     override fun open(service: SystemVpnService, options: VpnOptions, failed: (String?) -> Unit): Tunnel =
@@ -216,6 +236,7 @@ object SingBoxEngine : TunEngine {
     private fun release(own: BoxService) {
         synchronized(this) {
             own.stop()
+            ServiceConfig.updateTraffic(null)
             if (attached?.box !== own) return
             attached = null
         }
