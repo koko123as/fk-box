@@ -19,7 +19,6 @@ void main() {
     File(
       p.join(repository.path, 'pubspec.yaml'),
     ).writeAsStringSync('name: x\n');
-    Directory(p.join(repository.path, 'concord')).createSync();
     packageRoot = Directory(p.join(repository.path, 'plugins', 'setup'))
       ..createSync(recursive: true);
     outputShared = Directory(p.join(repository.path, 'out'))..createSync();
@@ -113,7 +112,7 @@ void main() {
       }
     });
 
-    test('leaves Android to the :core Gradle module', () {
+    test('leaves Android to the libbox module', () {
       final bin = p.join(repository.path, 'ndk', 'prebuilt', 'host', 'bin');
 
       expect(
@@ -134,17 +133,6 @@ void main() {
           buildInput(os: OS.windows, architecture: Architecture.ia32),
         ),
         throwsA(isA<BuildException>()),
-      );
-    });
-
-    test('fails when the Concord workspace is missing', () {
-      Directory(p.join(repository.path, 'concord')).deleteSync();
-
-      expect(
-        () => const CoreBuilder().requestFor(
-          buildInput(os: OS.linux, architecture: Architecture.x64),
-        ),
-        throwsA(isA<InfraError>()),
       );
     });
 
@@ -170,8 +158,8 @@ void main() {
     test(
       'reports read files, listed directories and written directories as dependencies',
       () async {
-        final manifest = p.join(repository.path, 'concord', 'Cargo.toml');
-        final sources = p.join(repository.path, 'concord', 'xtask', 'src');
+        final manifest = p.join(repository.path, '.singbox', 'sing-box');
+        final sources = p.join(repository.path, '.singbox', 'linux-x64');
         final coreDir = p.join(repository.path, 'libclash', 'linux-x64');
         final set = p.join(coreDir, '0123456789abcdef');
         final current = p.join(coreDir, 'current');
@@ -296,7 +284,7 @@ void main() {
       final builder = CoreBuilder(
         build: (_) async => throw const FileSystemException(
           'Cannot open file',
-          'concord/Cargo.toml',
+          '.singbox/linux-x64/sing-box',
         ),
       );
 
@@ -309,7 +297,7 @@ void main() {
           isA<InfraError>().having(
             (error) => error.message,
             'message',
-            contains('concord/Cargo.toml'),
+            contains('.singbox/linux-x64/sing-box'),
           ),
         ),
       );

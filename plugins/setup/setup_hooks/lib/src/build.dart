@@ -1,14 +1,10 @@
-import 'dart:io';
-
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
 import 'artifact_set.dart';
 import 'build_cache.dart';
-import 'dist.dart';
+import 'error.dart';
 import 'fingerprint.dart';
-import 'options.dart';
-import 'rust_builder.dart';
 import 'singbox.dart';
 import 'target.dart';
 
@@ -53,7 +49,6 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
   final stopwatch = Stopwatch()..start();
   final target = request.target;
   final rootDir = request.rootDir;
-  final config = BuildConfig.load(rootDir: rootDir);
   final cache = BuildCache(rootDir: rootDir);
   final harnessInputs = switch (request.harnessDir) {
     null => const <String>[],
@@ -61,51 +56,22 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
   };
 
   return cache.locked(target.key, () async {
-    final dist = await runDist(
-      rootDir: rootDir,
-      config: config,
-      target: target,
-    );
-    final configFile = p.join(rootDir, 'build_config.yaml');
-    final inputs = {
-      ...dist.manifest.files,
-      ...harnessInputs,
-      if (File(configFile).existsSync()) configFile,
-    };
-    final ext = target.executableExtension;
-    final files = {
-      '$coreName$ext': dist.core,
-      dist.manifest.library: dist.library,
-    };
-
-    final coreSha256 = target.hasHelper ? dist.manifest.core.sha256 : null;
-    if (coreSha256 != null) {
-      final helper = await RustBuilder(
-        rootDir: rootDir,
-        config: config,
-        cache: cache,
-        harnessInputs: harnessInputs,
-      ).build(target, coreSha256, dist.manifest.library);
-      files['$helperName$ext'] = helper.path;
-      inputs.addAll(helper.inputs);
+    final files = singBoxFiles(rootDir, target);
+    final stage = singBoxStage(rootDir, target);
+    if (files.isEmpty) {
+      throw BuildException(
+        'No sing-box release is staged in $stage; run '
+        '`bash tool/singbox/fetch.sh <linux|windows|macos> <x64|arm64>` first',
+      );
     }
-
-    final singBox = singBoxFiles(rootDir, target);
-    files.addAll(singBox);
-    inputs.addAll(singBox.values);
-
     final set = await publishSet(
       p.join(rootDir, artifactsDir, target.key),
       files,
-      coreSha256: coreSha256,
     );
     _log.info('Done in ${stopwatch.elapsed}: $set');
     return BuildReport(
-      inputs: inputs.toList()..sort(),
-      inputDirectories: [
-        ...dist.manifest.directories,
-        if (singBox.isNotEmpty) singBoxStage(rootDir, target),
-      ]..sort(),
+      inputs: {...files.values, ...harnessInputs}.toList()..sort(),
+      inputDirectories: [stage],
       outputDirectory: set,
       current: p.join(p.dirname(set), currentName),
     );

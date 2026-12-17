@@ -34,7 +34,6 @@ void main() {
           .length,
       3,
     );
-    expect(_yaml('build_config.yaml')['core_bundle_id'], '$packageName.core');
     final dmg = _yaml('macos/packaging/dmg/make_config.yaml');
     expect(dmg['title'], appName);
     expect(

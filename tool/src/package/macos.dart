@@ -39,9 +39,9 @@ void checkMacosSlice(String binary, String lipoArchs, String slice) {
 /// A global `flutter config` outranks [macosBuildEnvironment].
 Task verifyMacosSlice(PackageContext context) {
   final slice = macosSlice(context.arch);
-  return Task('check that the app and its Core are $slice', () async {
+  return Task('check that the app and its sing-box are $slice', () async {
     final app = macosAppPath(context);
-    for (final name in [p.basenameWithoutExtension(app), coreFileName]) {
+    for (final name in [p.basenameWithoutExtension(app), 'sing-box']) {
       final binary = p.join(app, 'Contents', 'MacOS', name);
       final result = await Process.run('lipo', ['-archs', binary]);
       if (result.exitCode != 0) {

@@ -14,10 +14,6 @@ class Target {
   String get key =>
       os == OS.macOS ? os.name : '${os.name}-${architecture.name}';
 
-  bool get hasHelper => os == OS.linux || os == OS.windows;
-
-  String get executableExtension => os == OS.windows ? '.exe' : '';
-
   @override
   String toString() => '$os/$architecture';
 }

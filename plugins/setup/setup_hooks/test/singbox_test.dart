@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
 import 'package:path/path.dart' as p;
+import 'package:setup_hooks/src/build.dart';
+import 'package:setup_hooks/src/error.dart';
 import 'package:setup_hooks/src/singbox.dart';
 import 'package:setup_hooks/src/target.dart';
 import 'package:test/test.dart';
@@ -35,5 +37,20 @@ void main() {
       'libcronet.dll': p.join(stage.path, 'libcronet.dll'),
       'sing-box.exe': p.join(stage.path, 'sing-box.exe'),
     });
+  });
+
+  test('a build with nothing staged names the fetch script', () {
+    const target = Target(OS.linux, Architecture.x64);
+
+    expect(
+      buildPlatform(BuildRequest(rootDir: root.path, target: target)),
+      throwsA(
+        isA<BuildException>().having(
+          (error) => error.message,
+          'message',
+          contains('tool/singbox/fetch.sh'),
+        ),
+      ),
+    );
   });
 }

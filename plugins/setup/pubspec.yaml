@@ -1,5 +1,5 @@
 name: setup
-description: MewBox Concord core and Rust helper build harness (Dart build hook).
+description: Stages the sing-box release for MewBox desktop builds (Dart build hook).
 version: 0.0.1
 publish_to: none
 
