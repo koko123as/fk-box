@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:mew_box/core/desktop/launcher.dart';
 import 'package:mew_box/core/desktop/model.dart';
 
 final class FakeProcessLease implements CoreProcessLease {
@@ -56,54 +55,5 @@ final class FakeProcessLease implements CoreProcessLease {
       Error.throwWithStackTrace(error, StackTrace.current);
     }
     return stopResult;
-  }
-}
-
-final class FakeLauncher implements CoreProcessLauncher {
-  final FakeProcessLease lease;
-  Completer<void>? startGate;
-  Object? startError;
-  final Completer<void> _started = Completer<void>();
-  int startCount = 0;
-
-  FakeLauncher({required CoreProcessOwner owner, required int pid})
-    : lease = FakeProcessLease(owner: owner, pid: pid);
-
-  FakeLauncher.withLease(this.lease);
-
-  Future<void> get started => _started.future;
-
-  @override
-  Future<CoreProcessLease> start({
-    required String sessionId,
-    required String address,
-  }) async {
-    startCount++;
-    if (!_started.isCompleted) {
-      _started.complete();
-    }
-    await startGate?.future;
-    final error = startError;
-    if (error != null) {
-      Error.throwWithStackTrace(error, StackTrace.current);
-    }
-    return lease;
-  }
-}
-
-final class MutableLauncherResolver implements DesktopCoreLauncherResolver {
-  CoreProcessLauncher launcher;
-  int resolveCount = 0;
-  final List<Object?> helperDemands = [];
-  Completer<void>? resolveGate;
-
-  MutableLauncherResolver(this.launcher);
-
-  @override
-  Future<CoreProcessLauncher> resolve({required Object? helperDemand}) async {
-    resolveCount++;
-    helperDemands.add(helperDemand);
-    await resolveGate?.future;
-    return launcher;
   }
 }

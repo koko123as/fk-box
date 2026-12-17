@@ -130,6 +130,28 @@ class ConnectionsSegmentController {
     }
   }
 
+  Future<void> clearDnsCache(AppLocalizations appLocalizations) async {
+    var cleared = false;
+    try {
+      await _core.api.clearDnsCache();
+      cleared = true;
+    } catch (error) {
+      commonPrint.log(
+        'clearDnsCache error: $error',
+        logLevel: coreFailureLogLevel(error),
+      );
+    }
+    if (!_isMounted()) {
+      return;
+    }
+    dialogs.showBanner(
+      cleared
+          ? appLocalizations.dnsCacheCleared
+          : appLocalizations.clearDnsCacheFailed,
+      level: cleared ? BannerLevel.success : BannerLevel.error,
+    );
+  }
+
   void dispose() {
     throttler.cancel(_refreshTag);
     _requestsSubscription?.close();

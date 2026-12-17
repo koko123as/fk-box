@@ -47,7 +47,6 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
     private var networkWatcher: DefaultNetworkWatcher? = null
 
-    private lateinit var flutterAssets: FlutterPlugin.FlutterAssets
 
     private lateinit var scope: CoroutineScope
 
@@ -219,15 +218,6 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
             "openAppSettings" -> result.success(systemActions.openAppSettings())
             "getLastExitInfo" -> reply(result) { GlobalState.lastExitInfo() }
-            "extractAsset" -> reply(result) {
-                systemActions.extractAsset(
-                    flutterAssets,
-                    requireNotNull(call.argument<String>("asset")),
-                    requireNotNull(call.argument<String>("path")),
-                )
-                true
-            }
-
             "enqueueDownload" -> reply(result) {
                 downloads.enqueue(
                     requireNotNull(call.argument<String>("url")),
@@ -282,7 +272,6 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         channel =
             MethodChannel(flutterPluginBinding.binaryMessenger, "${Components.PACKAGE_NAME}/app")
         channel.setMethodCallHandler(this)
-        flutterAssets = flutterPluginBinding.flutterAssets
         watchPackageChanges(flutterPluginBinding.applicationContext)
         networkWatcher = flutterPluginBinding.applicationContext
             .getSystemService(ConnectivityManager::class.java)

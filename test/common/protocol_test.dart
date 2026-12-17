@@ -22,8 +22,7 @@ void main() {
         'Name=$appName\n'
         'NoDisplay=true\n'
         'Exec="/home/me/Apps/MewBox.AppImage" %u\n'
-        'MimeType=x-scheme-handler/clash;x-scheme-handler/clashmeta;'
-        'x-scheme-handler/mewbox;\n',
+        'MimeType=x-scheme-handler/mewbox;\n',
       );
     });
 
@@ -31,8 +30,6 @@ void main() {
       expect(plan.xdgMimeArguments, [
         'default',
         linuxUrlHandlerDesktopId,
-        'x-scheme-handler/clash',
-        'x-scheme-handler/clashmeta',
         'x-scheme-handler/mewbox',
       ]);
     });

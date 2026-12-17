@@ -415,7 +415,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sendFromPhonePageTitle => 'MewBox로 링크 보내기';
 
   @override
-  String get sendFromPhonePageHint => '구독 링크 또는 프록시 공유 링크';
+  String get sendFromPhonePageHint => '구독 링크';
 
   @override
   String get send => '보내기';
@@ -512,7 +512,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get desc =>
-      'Concord 코어 기반의 멀티 플랫폼 프록시 클라이언트로, 간편하게 사용할 수 있으며 오픈 소스이고 광고가 없습니다.';
+      'sing-box 코어 기반의 멀티 플랫폼 프록시 클라이언트로, 간편하게 사용할 수 있으며 오픈 소스이고 광고가 없습니다.';
 
   @override
   String get startVpn => 'VPN 시작 중…';
@@ -590,9 +590,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get search => '검색';
 
   @override
-  String get allowBypass => '앱의 VPN 우회 허용';
-
-  @override
   String get app => '앱';
 
   @override
@@ -632,12 +629,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String captureRecent(Object count) {
     return '최근 연결 $count개';
   }
-
-  @override
-  String get captureDnsMean => '평균 DNS';
-
-  @override
-  String get captureHitRate => '캐시 적중';
 
   @override
   String get captureHosts => '상위 호스트';
@@ -706,21 +697,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS 확인 실패';
-
-  @override
-  String get dnsNoSuchDomain => '도메인이 존재하지 않음';
-
-  @override
-  String get dnsServerFailure => '업스트림 오류';
-
-  @override
-  String get dnsRefused => '업스트림이 거부함';
-
-  @override
-  String get dnsTimedOut => '쿼리 시간 초과';
-
-  @override
-  String get dnsBlockedByRule => '규칙으로 차단됨';
 
   @override
   String get failureHandshake => '핸드셰이크 실패';
@@ -817,31 +793,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get conditionOr => '또는';
 
   @override
-  String get relatedConnections => '관련 연결';
-
-  @override
   String get upstream => '업스트림';
-
-  @override
-  String get dnsQueryFields => '쿼리';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return '$initiator에서 요청';
-  }
-
-  @override
-  String get dnsConditionTip => '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '현재 쿼리의 $field';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return '쿼리 $count개로 좁혀집니다';
-  }
 
   @override
   String get connectionPath => '경로';
@@ -864,19 +816,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onlyThisApp => '이 앱만 보기';
 
   @override
-  String get onlyThisDomain => '이 도메인만 보기';
-
-  @override
   String get hideThisHost => '이 호스트 숨기기';
 
   @override
   String get copySummary => '요약 복사';
-
-  @override
-  String get copyDomain => '도메인 복사';
-
-  @override
-  String get copyAnswers => '응답 복사';
 
   @override
   String get inbound => '인바운드';
@@ -1044,16 +987,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loopback => 'UWP 루프백 예외';
 
   @override
-  String get providers => '외부 리소스';
-
-  @override
-  String get ruleProviders => '규칙 공급자';
-
-  @override
-  String get ruleSetEmptyTip => '규칙 세트에 사용할 수 있는 항목이 없습니다';
-
-  @override
-  String get ruleSetInvalidTip => '이 파일은 규칙 세트로 읽을 수 없습니다';
+  String get ruleSets => '규칙 세트';
 
   @override
   String get subscriptionInfo => '구독 정보';
@@ -1186,9 +1120,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pacScript => 'PAC 스크립트';
 
   @override
-  String get bypassDomainDesc => '우회 도메인은 시스템 프록시가 켜져 있을 때만 적용됩니다.';
-
-  @override
   String get bypassLocalWindowsOnly => 'Windows 전용: 점이 없는 호스트 이름';
 
   @override
@@ -1211,9 +1142,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get system => '시스템';
-
-  @override
-  String get routeAddress => '라우팅 주소';
 
   @override
   String get interfaceName => '인터페이스 이름';
@@ -1453,7 +1381,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => '구독 링크 또는 프록시 공유 링크가 아닙니다';
+  String get invalidLinkTip => '구독 링크가 아닙니다';
 
   @override
   String numberTip(Object label) {
@@ -1608,9 +1536,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connecting => '연결 중…';
-
-  @override
-  String get dnsHijacking => 'DNS 하이재킹';
 
   @override
   String get coreStatus => '코어 상태';
@@ -1888,12 +1813,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows에서 MewBoxCore.exe 실행을 거부했습니다(오류 $code). Smart App Control이나 AppLocker와 같은 앱 제어 정책이 서명되지 않은 프로그램을 차단합니다. 해당 정책에서 MewBox를 허용하거나 정책을 끈 후 다시 시도하세요.';
+    return 'Windows에서 sing-box.exe 실행을 거부했습니다(오류 $code). Smart App Control이나 AppLocker와 같은 앱 제어 정책이 서명되지 않은 프로그램을 차단합니다. 해당 정책에서 MewBox를 허용하거나 정책을 끈 후 다시 시도하세요.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      '서명되지 않아 Windows Smart App Control이 MewBoxCore.exe를 차단했습니다. Windows 보안 → 앱 및 브라우저 컨트롤 → Smart App Control 설정에서 끔을 선택한 후 MewBox를 다시 시작하세요. Smart App Control은 Windows를 다시 설치하지 않으면 다시 켤 수 없습니다.';
+      '서명되지 않아 Windows Smart App Control이 sing-box.exe를 차단했습니다. Windows 보안 → 앱 및 브라우저 컨트롤 → Smart App Control 설정에서 끔을 선택한 후 MewBox를 다시 시작하세요. Smart App Control은 Windows를 다시 설치하지 않으면 다시 켤 수 없습니다.';
 
   @override
   String get basicInfo => '기본 정보';
@@ -1981,29 +1906,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get minutes => '분';
 
   @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name: 이미 최신 상태입니다';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name: 업데이트됨';
-  }
-
-  @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count초',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => '호환성 변경';
 
   @override
@@ -2079,12 +1981,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noFailedConnections => '실패한 연결이 없습니다';
-
-  @override
-  String get noFailedDnsQueries => '실패한 DNS 쿼리가 없습니다';
-
-  @override
-  String get noCachedDnsQueries => '캐시에서 응답한 DNS 쿼리가 없습니다';
 
   @override
   String get showPassword => '비밀번호 표시';
@@ -2221,22 +2117,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invalidProfileQrcode => '이 QR 코드에는 프로필 링크가 없습니다';
 
   @override
-  String get dnsQueries => 'DNS 쿼리';
-
-  @override
-  String get recordType => '레코드 유형';
-
-  @override
   String get answers => '응답';
 
   @override
-  String get responseCode => '응답 코드';
-
-  @override
   String get error => '오류';
-
-  @override
-  String get initiator => '요청자';
 
   @override
   String get cache => '캐시';
@@ -2246,19 +2130,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get no => '아니요';
-
-  @override
-  String get shareLinksInvalid => '링크에서 읽을 수 있는 프록시가 없습니다';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return '읽을 수 있는 프록시가 없습니다: $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name 외 (프록시 $count개)';
-  }
 
   @override
   String get username => '사용자 이름';
@@ -2314,9 +2185,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get outbound => '아웃바운드';
-
-  @override
-  String get congestionController => 'TCP 혼잡 제어';
 
   @override
   String get routingMark => '라우팅 마크';
@@ -2550,16 +2418,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get required => '필수';
 
   @override
-  String get ageSecretKey => 'age 비밀 키';
-
-  @override
-  String get ageEncryptedProfile => '암호화된 프로필';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      '이 프로필은 age로 암호화되어 있어 복호화하려면 age 비밀 키가 필요합니다';
-
-  @override
   String get currentOutboundDesc => '시작 버튼이 있어 제거할 수 없습니다';
 
   @override
@@ -2695,9 +2553,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get traffic => '트래픽';
-
-  @override
-  String get initiatorShort => '출처';
 
   @override
   String get result => '결과';

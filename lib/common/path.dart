@@ -66,16 +66,12 @@ class AppPath {
     return dirname(currentExecutablePath);
   }
 
-  String get corePath {
-    return join(executableDirPath, '$coreFileName$executableExtension');
-  }
-
   String get helperPath {
     return join(executableDirPath, '$appHelperService$executableExtension');
   }
 
   String get singBoxPath {
-    return join(executableDirPath, 'sing-box$executableExtension');
+    return join(executableDirPath, '$coreFileName$executableExtension');
   }
 
   Future<String> get singBoxDirPath async {
@@ -162,42 +158,6 @@ class AppPath {
 
   static String scriptPathIn(String scriptsDir, String fileName) {
     return join(scriptsDir, '$fileName.js');
-  }
-
-  Future<String> get providerCacheRootPath async {
-    final directory = await homeDirPath;
-    return join(directory, providersDirectoryName);
-  }
-
-  Future<String> get ruleProviderCacheDirPath async {
-    return join(await providerCacheRootPath, rulesProviderDirectoryName);
-  }
-
-  Future<String> getProviderCachePath(String fileName) async {
-    return join(await ruleProviderCacheDirPath, fileName);
-  }
-
-  Future<String> getProvidersRootPath() async {
-    final directory = await profilesPath;
-    return join(directory, providersDirectoryName);
-  }
-
-  Future<String> getProviderDirPath(int profileId, String type) async {
-    final directory = await getProvidersRootPath();
-    return join(directory, profileId.toString(), type);
-  }
-
-  Future<void> ensureProviderDirs(int profileId) async {
-    for (final type in const [
-      proxiesProviderDirectoryName,
-      rulesProviderDirectoryName,
-    ]) {
-      final directory = Directory(await getProviderDirPath(profileId, type));
-      if (await directory.exists()) {
-        continue;
-      }
-      await directory.create(recursive: true);
-    }
   }
 
   Future<String> get tempPath async {

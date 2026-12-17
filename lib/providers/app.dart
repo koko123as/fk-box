@@ -11,7 +11,6 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/app.dart';
 import 'package:mew_box/plugins/app_icon.dart';
 import 'package:mew_box/plugins/service.dart';
-import 'package:mew_box/providers/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -191,75 +190,10 @@ class Requests extends _$Requests with AutoDisposeNotifierMixin {
 }
 
 @Riverpod(keepAlive: true)
-class DnsQueries extends _$DnsQueries with AutoDisposeNotifierMixin {
-  @override
-  FixedList<DnsQuery> build() {
-    return FixedList(maxDnsQueriesLength);
-  }
-
-  void addQueries(Iterable<DnsQuery> values) {
-    if (!ref.mounted) {
-      return;
-    }
-    value = state.appendAll(values);
-  }
-
-  void startOver() {
-    if (!ref.mounted) {
-      return;
-    }
-    value = FixedList(state.maxLength);
-  }
-}
-
-Duration? _noRetry(int retryCount, Object error) => null;
-
-/// The rules the Core routes by, each named as a request names its rule;
-/// listed again once a config is applied or the Core connects, never retried
-/// before that.
-@Riverpod(keepAlive: true, retry: _noRetry)
-Future<RuleTable> activeRules(Ref ref) {
-  ref.listen(coreStatusProvider, (previous, next) {
-    if (next == CoreStatus.connected && previous != CoreStatus.connected) {
-      ref.invalidateSelf();
-    }
-  });
-  return ref.read(coreHandlerProvider).api.getRules();
-}
-
-@Riverpod(keepAlive: true)
-class DnsQueryCount extends _$DnsQueryCount with AutoDisposeNotifierMixin {
-  @override
-  int build() {
-    return 0;
-  }
-}
-
-@Riverpod(keepAlive: true)
 class RequestCount extends _$RequestCount with AutoDisposeNotifierMixin {
   @override
   int build() {
     return 0;
-  }
-}
-
-@Riverpod(keepAlive: true)
-class Providers extends _$Providers with AutoDisposeNotifierMixin {
-  @override
-  List<ExternalProvider> build() {
-    return [];
-  }
-
-  void setProvider(ExternalProvider? provider) {
-    if (provider == null) return;
-    final index = value.indexWhere((item) => item.name == provider.name);
-    if (index == -1) return;
-    final newState = List<ExternalProvider>.from(value)..[index] = provider;
-    value = newState;
-  }
-
-  Future<void> syncProviders() async {
-    value = await ref.read(coreHandlerProvider).api.getExternalProviders();
   }
 }
 
@@ -773,7 +707,6 @@ List<Override> buildAppStateOverrides(AppState appState) {
     groupsProvider.overrideWithBuild((_, _) => appState.groups),
     systemBrightnessProvider.overrideWithBuild((_, _) => appState.brightness),
     runTimeProvider.overrideWithBuild((_, _) => appState.runTime),
-    providersProvider.overrideWithBuild((_, _) => appState.providers),
     localIpProvider.overrideWithBuild((_, _) => appState.localIp),
     requestsProvider.overrideWithBuild((_, _) => appState.requests),
     versionProvider.overrideWithBuild((_, _) => appState.version),

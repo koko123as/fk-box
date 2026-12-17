@@ -69,13 +69,6 @@ void main() {
     },
   );
 
-  test('DNS quality distinguishes zero delay from absent data', () {
-    final dns = FixedList<DnsQuery>(2);
-    expect(dnsQuality(dns).meanMs, isNull);
-    dns.add(DnsQuery(domain: 'a.test', time: _start, type: 'A', cached: true));
-    expect(dnsQuality(dns), (count: 1, meanMs: 0, fraction: 1.0));
-  });
-
   late ProviderContainer container;
   late ValueNotifier<bool> visible;
   setUp(() {
@@ -133,10 +126,6 @@ void main() {
         _entry(2, 'a.test'),
         _entry(3, 'b.test', bytes: 300),
       ]);
-      container.read(dnsQueriesProvider.notifier).addQueries([
-        for (final host in ['a.test', 'b.test'])
-          DnsQuery(time: _start, domain: host, type: 'A'),
-      ]);
       await open(t);
       final a = inPane('a.test'), b = inPane('b.test');
       expect(t.getTopLeft(a).dy, lessThan(t.getTopLeft(b).dy));
@@ -144,7 +133,6 @@ void main() {
       expect(t.getTopLeft(b).dy, lessThan(t.getTopLeft(a).dy));
       for (final (segment, rows, count) in [
         ('Connections', TrackerInfoItem, 3),
-        ('DNS', DnsQueryRow, 2),
       ]) {
         if (segment != 'Connections') await tap(t, find.text(segment).first);
         expect(find.byType(rows), findsNWidgets(count));

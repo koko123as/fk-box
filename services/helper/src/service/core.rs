@@ -283,8 +283,6 @@ impl VerifiedCore {
             .arg(address);
         #[cfg(target_os = "linux")]
         adopt_core_owner(&mut command)?;
-        #[cfg(all(feature = "windows-service", target_os = "windows"))]
-        home_owner::apply_home_owner_sid(&mut command, super::windows::core_owner_sid()?)?;
         spawn_core(&mut command)
     }
 }
@@ -352,27 +350,6 @@ fn adopt_core_owner(command: &mut Command) -> Result<(), Error> {
         });
     }
     Ok(())
-}
-
-/// LocalSystem has no real/effective UID split, so the elevated Windows Core
-/// reads the owning user's SID from this variable when checking home ownership.
-#[cfg(any(all(feature = "windows-service", target_os = "windows"), test))]
-mod home_owner {
-    use std::io::Error;
-    use std::process::Command;
-
-    pub(super) const HOME_OWNER_SID_ENV: &str = "CONCORD_HOME_OWNER_SID";
-
-    pub(super) fn apply_home_owner_sid(
-        command: &mut Command,
-        owner_sid: &str,
-    ) -> Result<(), Error> {
-        if !crate::service::owner::is_valid_owner_sid(owner_sid) {
-            return Err(Error::other("Core owner SID is invalid or disallowed"));
-        }
-        command.env(HOME_OWNER_SID_ENV, owner_sid);
-        Ok(())
-    }
 }
 
 fn core_path() -> Result<PathBuf, Error> {
@@ -571,7 +548,6 @@ pub(super) mod test_support {
 
 #[cfg(test)]
 mod tests {
-    use super::home_owner::{apply_home_owner_sid, HOME_OWNER_SID_ENV};
     use super::test_support::{
         adopt_core, install_core, is_idle, lock_process_state, managed, reset_global_core,
         running_child_is_alive, running_session, spawn_placeholder_core, spawn_running_core,
@@ -1315,79 +1291,5 @@ mod tests {
 
         assert!(hand_over_session(&mut child, "0123456789abcdef0123456789abcdef").is_err());
         child.wait().unwrap();
-    }
-
-    #[test]
-    fn apply_home_owner_sid_passes_owner_sid_to_child_environment() {
-        for owner_sid in [
-            "S-1-5-21-1004336348-1177238915-682003330-1001",
-            "S-1-12-1-1234567890-1234567890-1234567890-1234567890",
-        ] {
-            #[cfg(windows)]
-            let seed_keys = [HOME_OWNER_SID_ENV, "CoNcOrD_HoMe_OwNeR_SiD"];
-            #[cfg(not(windows))]
-            let seed_keys = [HOME_OWNER_SID_ENV];
-
-            for seed_key in seed_keys {
-                #[cfg(windows)]
-                let mut command = {
-                    let mut command = Command::new("cmd");
-                    command.args(["/c", "set CONCORD_HOME_OWNER_SID"]);
-                    command
-                };
-                #[cfg(not(windows))]
-                let mut command = {
-                    let mut command = Command::new("sh");
-                    command.args([
-                        "-c",
-                        r#"printf '%s=%s' CONCORD_HOME_OWNER_SID "$CONCORD_HOME_OWNER_SID""#,
-                    ]);
-                    command
-                };
-                command.env(seed_key, "S-1-5-18");
-                apply_home_owner_sid(&mut command, owner_sid).unwrap();
-
-                let output = command.output().expect("spawn child printing owner SID");
-                assert!(output.status.success(), "child failed: {output:?}");
-                let stdout = String::from_utf8_lossy(&output.stdout);
-                assert_eq!(
-                    stdout.trim().to_ascii_uppercase(),
-                    format!("{HOME_OWNER_SID_ENV}={owner_sid}")
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn apply_home_owner_sid_rejects_empty_malformed_and_service_sids() {
-        for invalid in [
-            "",
-            "alice",
-            "S-1-5",
-            "S-1-5-21-99999999999-1-2-1001",
-            "S-1-5-21-1-2-3",
-            "S-1-5-21-1-2-3-1001-5",
-            "S-1-12-1-1-2-3",
-            "S-1-5-18",
-            "S-1-5-19",
-            "S-1-5-20",
-            "s-1-5-18",
-            "S-1-5-6",
-            "S-1-5-11",
-            "S-1-1-0",
-            "S-1-5-32-544",
-            "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
-            "S-1-5-82-1",
-            "S-1-5-83-1-2",
-            "S-1-5-90-0-1",
-            "S-1-5-96-0-1",
-            "S-1-5-21-1-2-3-1001 ",
-        ] {
-            let mut command = Command::new("true");
-            assert!(
-                apply_home_owner_sid(&mut command, invalid).is_err(),
-                "{invalid:?}"
-            );
-        }
     }
 }

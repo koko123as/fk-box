@@ -56,17 +56,6 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _ageSecretKeyMeta = const VerificationMeta(
-    'ageSecretKey',
-  );
-  @override
-  late final GeneratedColumn<String> ageSecretKey = GeneratedColumn<String>(
-    'age_secret_key',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _lastUpdateDateMeta = const VerificationMeta(
     'lastUpdateDate',
   );
@@ -213,7 +202,6 @@ class $ProfilesTable extends Profiles
     label,
     currentGroupName,
     url,
-    ageSecretKey,
     lastUpdateDate,
     extendType,
     scriptId,
@@ -267,15 +255,6 @@ class $ProfilesTable extends Profiles
       );
     } else if (isInserting) {
       context.missing(_urlMeta);
-    }
-    if (data.containsKey('age_secret_key')) {
-      context.handle(
-        _ageSecretKeyMeta,
-        ageSecretKey.isAcceptableOrUnknown(
-          data['age_secret_key']!,
-          _ageSecretKeyMeta,
-        ),
-      );
     }
     if (data.containsKey('last_update_date')) {
       context.handle(
@@ -374,10 +353,6 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}url'],
       )!,
-      ageSecretKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}age_secret_key'],
-      ),
       lastUpdateDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_update_date'],
@@ -470,7 +445,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
   final String label;
   final String? currentGroupName;
   final String url;
-  final String? ageSecretKey;
   final DateTime? lastUpdateDate;
 
   /// Older builds pick a script or added rules by it; this build runs both.
@@ -494,7 +468,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     required this.label,
     this.currentGroupName,
     required this.url,
-    this.ageSecretKey,
     this.lastUpdateDate,
     required this.extendType,
     this.scriptId,
@@ -521,9 +494,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       map['current_group_name'] = Variable<String>(currentGroupName);
     }
     map['url'] = Variable<String>(url);
-    if (!nullToAbsent || ageSecretKey != null) {
-      map['age_secret_key'] = Variable<String>(ageSecretKey);
-    }
     if (!nullToAbsent || lastUpdateDate != null) {
       map['last_update_date'] = Variable<DateTime>(lastUpdateDate);
     }
@@ -579,9 +549,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ? const Value.absent()
           : Value(currentGroupName),
       url: Value(url),
-      ageSecretKey: ageSecretKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ageSecretKey),
       lastUpdateDate: lastUpdateDate == null && nullToAbsent
           ? const Value.absent()
           : Value(lastUpdateDate),
@@ -625,7 +592,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       label: serializer.fromJson<String>(json['label']),
       currentGroupName: serializer.fromJson<String?>(json['currentGroupName']),
       url: serializer.fromJson<String>(json['url']),
-      ageSecretKey: serializer.fromJson<String?>(json['ageSecretKey']),
       lastUpdateDate: serializer.fromJson<DateTime?>(json['lastUpdateDate']),
       extendType: serializer.fromJson<String>(json['extendType']),
       scriptId: serializer.fromJson<int?>(json['scriptId']),
@@ -660,7 +626,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       'label': serializer.toJson<String>(label),
       'currentGroupName': serializer.toJson<String?>(currentGroupName),
       'url': serializer.toJson<String>(url),
-      'ageSecretKey': serializer.toJson<String?>(ageSecretKey),
       'lastUpdateDate': serializer.toJson<DateTime?>(lastUpdateDate),
       'extendType': serializer.toJson<String>(extendType),
       'scriptId': serializer.toJson<int?>(scriptId),
@@ -687,7 +652,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     String? label,
     Value<String?> currentGroupName = const Value.absent(),
     String? url,
-    Value<String?> ageSecretKey = const Value.absent(),
     Value<DateTime?> lastUpdateDate = const Value.absent(),
     String? extendType,
     Value<int?> scriptId = const Value.absent(),
@@ -709,7 +673,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
         ? currentGroupName.value
         : this.currentGroupName,
     url: url ?? this.url,
-    ageSecretKey: ageSecretKey.present ? ageSecretKey.value : this.ageSecretKey,
     lastUpdateDate: lastUpdateDate.present
         ? lastUpdateDate.value
         : this.lastUpdateDate,
@@ -738,9 +701,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ? data.currentGroupName.value
           : this.currentGroupName,
       url: data.url.present ? data.url.value : this.url,
-      ageSecretKey: data.ageSecretKey.present
-          ? data.ageSecretKey.value
-          : this.ageSecretKey,
       lastUpdateDate: data.lastUpdateDate.present
           ? data.lastUpdateDate.value
           : this.lastUpdateDate,
@@ -783,7 +743,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ..write('label: $label, ')
           ..write('currentGroupName: $currentGroupName, ')
           ..write('url: $url, ')
-          ..write('ageSecretKey: $ageSecretKey, ')
           ..write('lastUpdateDate: $lastUpdateDate, ')
           ..write('extendType: $extendType, ')
           ..write('scriptId: $scriptId, ')
@@ -808,7 +767,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     label,
     currentGroupName,
     url,
-    ageSecretKey,
     lastUpdateDate,
     extendType,
     scriptId,
@@ -832,7 +790,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           other.label == this.label &&
           other.currentGroupName == this.currentGroupName &&
           other.url == this.url &&
-          other.ageSecretKey == this.ageSecretKey &&
           other.lastUpdateDate == this.lastUpdateDate &&
           other.extendType == this.extendType &&
           other.scriptId == this.scriptId &&
@@ -854,7 +811,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
   final Value<String> label;
   final Value<String?> currentGroupName;
   final Value<String> url;
-  final Value<String?> ageSecretKey;
   final Value<DateTime?> lastUpdateDate;
   final Value<String> extendType;
   final Value<int?> scriptId;
@@ -874,7 +830,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     this.label = const Value.absent(),
     this.currentGroupName = const Value.absent(),
     this.url = const Value.absent(),
-    this.ageSecretKey = const Value.absent(),
     this.lastUpdateDate = const Value.absent(),
     this.extendType = const Value.absent(),
     this.scriptId = const Value.absent(),
@@ -895,7 +850,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     required String label,
     this.currentGroupName = const Value.absent(),
     required String url,
-    this.ageSecretKey = const Value.absent(),
     this.lastUpdateDate = const Value.absent(),
     required String extendType,
     this.scriptId = const Value.absent(),
@@ -923,7 +877,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Expression<String>? label,
     Expression<String>? currentGroupName,
     Expression<String>? url,
-    Expression<String>? ageSecretKey,
     Expression<DateTime>? lastUpdateDate,
     Expression<String>? extendType,
     Expression<int>? scriptId,
@@ -944,7 +897,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
       if (label != null) 'label': label,
       if (currentGroupName != null) 'current_group_name': currentGroupName,
       if (url != null) 'url': url,
-      if (ageSecretKey != null) 'age_secret_key': ageSecretKey,
       if (lastUpdateDate != null) 'last_update_date': lastUpdateDate,
       if (extendType != null) 'extend_type': extendType,
       if (scriptId != null) 'script_id': scriptId,
@@ -968,7 +920,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Value<String>? label,
     Value<String?>? currentGroupName,
     Value<String>? url,
-    Value<String?>? ageSecretKey,
     Value<DateTime?>? lastUpdateDate,
     Value<String>? extendType,
     Value<int?>? scriptId,
@@ -989,7 +940,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
       label: label ?? this.label,
       currentGroupName: currentGroupName ?? this.currentGroupName,
       url: url ?? this.url,
-      ageSecretKey: ageSecretKey ?? this.ageSecretKey,
       lastUpdateDate: lastUpdateDate ?? this.lastUpdateDate,
       extendType: extendType ?? this.extendType,
       scriptId: scriptId ?? this.scriptId,
@@ -1026,9 +976,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     }
     if (url.present) {
       map['url'] = Variable<String>(url.value);
-    }
-    if (ageSecretKey.present) {
-      map['age_secret_key'] = Variable<String>(ageSecretKey.value);
     }
     if (lastUpdateDate.present) {
       map['last_update_date'] = Variable<DateTime>(lastUpdateDate.value);
@@ -1092,7 +1039,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
           ..write('label: $label, ')
           ..write('currentGroupName: $currentGroupName, ')
           ..write('url: $url, ')
-          ..write('ageSecretKey: $ageSecretKey, ')
           ..write('lastUpdateDate: $lastUpdateDate, ')
           ..write('extendType: $extendType, ')
           ..write('scriptId: $scriptId, ')
@@ -2375,7 +2321,6 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       required String label,
       Value<String?> currentGroupName,
       required String url,
-      Value<String?> ageSecretKey,
       Value<DateTime?> lastUpdateDate,
       required String extendType,
       Value<int?> scriptId,
@@ -2397,7 +2342,6 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<String> label,
       Value<String?> currentGroupName,
       Value<String> url,
-      Value<String?> ageSecretKey,
       Value<DateTime?> lastUpdateDate,
       Value<String> extendType,
       Value<int?> scriptId,
@@ -2445,11 +2389,6 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get url => $composableBuilder(
     column: $table.url,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ageSecretKey => $composableBuilder(
-    column: $table.ageSecretKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2566,11 +2505,6 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get ageSecretKey => $composableBuilder(
-    column: $table.ageSecretKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get lastUpdateDate => $composableBuilder(
     column: $table.lastUpdateDate,
     builder: (column) => ColumnOrderings(column),
@@ -2662,11 +2596,6 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get url =>
       $composableBuilder(column: $table.url, builder: (column) => column);
-
-  GeneratedColumn<String> get ageSecretKey => $composableBuilder(
-    column: $table.ageSecretKey,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<DateTime> get lastUpdateDate => $composableBuilder(
     column: $table.lastUpdateDate,
@@ -2762,7 +2691,6 @@ class $$ProfilesTableTableManager
                 Value<String> label = const Value.absent(),
                 Value<String?> currentGroupName = const Value.absent(),
                 Value<String> url = const Value.absent(),
-                Value<String?> ageSecretKey = const Value.absent(),
                 Value<DateTime?> lastUpdateDate = const Value.absent(),
                 Value<String> extendType = const Value.absent(),
                 Value<int?> scriptId = const Value.absent(),
@@ -2783,7 +2711,6 @@ class $$ProfilesTableTableManager
                 label: label,
                 currentGroupName: currentGroupName,
                 url: url,
-                ageSecretKey: ageSecretKey,
                 lastUpdateDate: lastUpdateDate,
                 extendType: extendType,
                 scriptId: scriptId,
@@ -2805,7 +2732,6 @@ class $$ProfilesTableTableManager
                 required String label,
                 Value<String?> currentGroupName = const Value.absent(),
                 required String url,
-                Value<String?> ageSecretKey = const Value.absent(),
                 Value<DateTime?> lastUpdateDate = const Value.absent(),
                 required String extendType,
                 Value<int?> scriptId = const Value.absent(),
@@ -2826,7 +2752,6 @@ class $$ProfilesTableTableManager
                 label: label,
                 currentGroupName: currentGroupName,
                 url: url,
-                ageSecretKey: ageSecretKey,
                 lastUpdateDate: lastUpdateDate,
                 extendType: extendType,
                 scriptId: scriptId,

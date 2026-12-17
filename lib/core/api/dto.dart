@@ -296,50 +296,6 @@ class IssueInfo {
 List<IssueInfo> issuesOf(JsonMap json) =>
     _list(json['issues'], IssueInfo.fromJson);
 
-Map<int, String> indexedIssuesOf(JsonMap json) => {
-  for (final item in json['issues'] as List? ?? const [])
-    (item as Map)['index'] as int: item['message'] as String,
-};
-
-@immutable
-class TextOutput {
-  final String? text;
-  final String? file;
-  final int? size;
-
-  const TextOutput({this.text, this.file, this.size});
-
-  factory TextOutput.fromJson(JsonMap json) => TextOutput(
-    text: json['text'] as String?,
-    file: json['file'] as String?,
-    size: json['size'] as int?,
-  );
-}
-
-@immutable
-class OutboundRef {
-  final String name;
-  final String type;
-
-  const OutboundRef({required this.name, required this.type});
-
-  factory OutboundRef.fromJson(JsonMap json) =>
-      OutboundRef(name: json['name'] as String, type: json['type'] as String);
-}
-
-@immutable
-class ProfileOutbounds {
-  final List<OutboundRef> proxies;
-  final List<OutboundRef> proxyGroups;
-
-  const ProfileOutbounds({required this.proxies, required this.proxyGroups});
-
-  factory ProfileOutbounds.fromJson(JsonMap json) => ProfileOutbounds(
-    proxies: _list(json['proxies'], OutboundRef.fromJson),
-    proxyGroups: _list(json['proxyGroups'], OutboundRef.fromJson),
-  );
-}
-
 @immutable
 class NodeInfo {
   final String name;
@@ -454,69 +410,6 @@ class DelayResult {
     name: json['name'] as String,
     url: json['url'] as String,
     value: json['value'] as int,
-  );
-}
-
-@immutable
-class SubscriptionInfoDto {
-  final int upload;
-  final int download;
-  final int total;
-  final int expire;
-
-  const SubscriptionInfoDto({
-    required this.upload,
-    required this.download,
-    required this.total,
-    required this.expire,
-  });
-
-  factory SubscriptionInfoDto.fromJson(JsonMap json) => SubscriptionInfoDto(
-    upload: json['upload'] as int,
-    download: json['download'] as int,
-    total: json['total'] as int,
-    expire: json['expire'] as int,
-  );
-}
-
-enum ProviderKindDto {
-  proxy,
-  rule;
-
-  static ProviderKindDto parse(Object? name) =>
-      _enum(values, name, ProviderKindDto.proxy);
-}
-
-@immutable
-class ProviderInfo {
-  final String name;
-  final ProviderKindDto type;
-  final String vehicleType;
-  final int count;
-  final String path;
-  final int? updatedAt;
-  final SubscriptionInfoDto? subscriptionInfo;
-
-  const ProviderInfo({
-    required this.name,
-    required this.type,
-    required this.vehicleType,
-    required this.count,
-    required this.path,
-    this.updatedAt,
-    this.subscriptionInfo,
-  });
-
-  factory ProviderInfo.fromJson(JsonMap json) => ProviderInfo(
-    name: json['name'] as String,
-    type: ProviderKindDto.parse(json['type']),
-    vehicleType: json['vehicleType'] as String,
-    count: json['count'] as int,
-    path: json['path'] as String,
-    updatedAt: json['updatedAt'] as int?,
-    subscriptionInfo: json['subscriptionInfo'] == null
-        ? null
-        : SubscriptionInfoDto.fromJson(_map(json['subscriptionInfo'])),
   );
 }
 
@@ -672,7 +565,6 @@ class ConnectionInfo {
   final int download;
   final ConnectionFailureDto? failure;
   final ConnectionTimingDto? timing;
-  final List<int> dnsQueries;
 
   const ConnectionInfo({
     required this.id,
@@ -709,7 +601,6 @@ class ConnectionInfo {
     required this.download,
     this.failure,
     this.timing,
-    this.dnsQueries = const [],
   });
 
   factory ConnectionInfo.fromJson(JsonMap json) => ConnectionInfo(
@@ -757,9 +648,6 @@ class ConnectionInfo {
       final timing? => ConnectionTimingDto.fromJson(timing),
       null => null,
     },
-    dnsQueries: [
-      for (final id in json['dnsQueries'] as List? ?? const []) id as int,
-    ],
   );
 }
 
@@ -932,48 +820,5 @@ class LogEntry {
     level: json['level'] as String,
     time: json['time'] as int,
     text: json['text'] as String,
-  );
-}
-
-@immutable
-class DnsEntry {
-  final int? id;
-  final String domain;
-  final String type;
-  final String initiator;
-  final String upstream;
-  final bool cached;
-  final List<String> answers;
-  final String rcode;
-  final String error;
-  final int delay;
-  final int time;
-
-  const DnsEntry({
-    this.id,
-    required this.domain,
-    required this.type,
-    required this.initiator,
-    required this.upstream,
-    required this.cached,
-    required this.answers,
-    required this.rcode,
-    required this.error,
-    required this.delay,
-    required this.time,
-  });
-
-  factory DnsEntry.fromJson(JsonMap json) => DnsEntry(
-    id: json['id'] as int?,
-    domain: json['domain'] as String,
-    type: json['type'] as String,
-    initiator: json['initiator'] as String,
-    upstream: json['upstream'] as String? ?? '',
-    cached: json['cached'] as bool? ?? false,
-    answers: _strings(json['answers']),
-    rcode: json['rcode'] as String? ?? '',
-    error: json['error'] as String? ?? '',
-    delay: json['delay'] as int,
-    time: json['time'] as int,
   );
 }

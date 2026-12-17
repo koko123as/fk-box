@@ -60,23 +60,6 @@ void main() {
   });
 
   test(
-    'an install-config link with a share link delivers it for confirmation',
-    () async {
-      await listen();
-      const share = 'ss://YWVzLTI1Ni1nY206cGFzcw@1.2.3.4:8388#node';
-
-      await emit(
-        'clash://install-config?url=${Uri.encodeQueryComponent(share)}',
-      );
-      await emit(
-        'mewbox://install-config?url=${Uri.encodeQueryComponent('vless://uuid@example.com:443#v')}',
-      );
-
-      expect(received, [share, 'vless://uuid@example.com:443#v']);
-    },
-  );
-
-  test(
     'an install-config link with a non-http or control-char url is ignored',
     () async {
       await listen();
@@ -182,7 +165,7 @@ void main() {
     });
 
     test('unwraps the url of an install-config link for every scheme', () {
-      for (final scheme in ['clash', 'clashmeta', 'mewbox']) {
+      for (final scheme in ['mewbox']) {
         expect(
           profileUrlFromQrCodes([
             '$scheme://install-config?url=https%3A%2F%2Fexample.com%2Fa.yaml',
@@ -204,22 +187,6 @@ void main() {
           'other://install-config?url=https://example.com/a.yaml',
         ]),
         isNull,
-      );
-    });
-
-    test('accepts a proxy share link', () {
-      expect(
-        profileUrlFromQrCodes([
-          'plain text',
-          'vmess://eyJhZGQiOiIxLjIuMy40In0=',
-        ]),
-        'vmess://eyJhZGQiOiIxLjIuMy40In0=',
-      );
-      expect(
-        profileUrlFromQrCodes([
-          'clash://install-config?url=${Uri.encodeQueryComponent('ss://abc@1.2.3.4:443#n')}',
-        ]),
-        'ss://abc@1.2.3.4:443#n',
       );
     });
 

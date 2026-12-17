@@ -13,18 +13,12 @@ import org.junit.Test
 private val options = VpnOptions(
     enable = true,
     port = 7890,
-    ipv6 = false,
-    dnsHijacking = false,
     accessControlProps = AccessControlProps(
         enable = false,
         mode = AccessControlMode.ACCEPT_SELECTED,
         acceptList = emptyList(),
         rejectList = emptyList(),
     ),
-    allowBypass = false,
-    systemProxy = true,
-    bypassDomain = emptyList(),
-    routeAddress = emptyList(),
 )
 
 private class Resources : RunResources {

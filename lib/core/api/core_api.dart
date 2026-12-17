@@ -53,9 +53,6 @@ final class ConfigPatch {
   final String? mode;
   final LogLevel? logLevel;
   final HostSettings? host;
-  final bool? geoAutoUpdate;
-  final int? geoUpdateInterval;
-  final Map<String, String>? geoxUrl;
   final CoreOptionsArg? options;
 
   const ConfigPatch({
@@ -64,9 +61,6 @@ final class ConfigPatch {
     this.mode,
     this.logLevel,
     this.host,
-    this.geoAutoUpdate,
-    this.geoUpdateInterval,
-    this.geoxUrl,
     this.options,
   });
 
@@ -76,9 +70,6 @@ final class ConfigPatch {
     'mode': ?mode,
     'logLevel': ?logLevel?.name,
     ...?host?.toJson(),
-    'geoAutoUpdate': ?geoAutoUpdate,
-    'geoUpdateInterval': ?geoUpdateInterval,
-    if (geoxUrl != null && geoxUrl!.isNotEmpty) 'geoxUrl': geoxUrl,
     'options': ?options?.toJson(),
   };
 
@@ -191,20 +182,6 @@ abstract interface class CoreApi {
 
   Future<List<IssueInfo>> validateConfig(String profilePath);
 
-  Future<TextOutput> decryptConfig(
-    String profilePath,
-    String key, {
-    String? outputFile,
-  });
-
-  Future<ProfileOutbounds> profileOutbounds(String profilePath);
-
-  Future<TextOutput> buildProfile(
-    String profilePath,
-    JsonMap overlay, {
-    String? outputFile,
-  });
-
   Future<void> clearEffect(int profileId);
 
   Stream<ProxyUpdate> watchProxies();
@@ -219,30 +196,6 @@ abstract interface class CoreApi {
     int? timeout,
     Future<void>? abort,
   });
-
-  Future<Map<int, String>> validateProxies(List<JsonMap> proxies);
-
-  Future<Map<int, String>> validateFilters(List<String> filters);
-
-  Future<List<JsonMap>> convertSubscription(String profilePath);
-
-  Future<List<String>> encodeLinks(List<JsonMap> proxies);
-
-  Future<List<List<JsonMap>>> decodeLinks(List<String> lines);
-
-  Future<List<ProviderInfo>> providers();
-
-  Future<ProviderInfo?> provider(String name);
-
-  Future<void> updateProvider(String name);
-
-  Future<void> sideLoadProvider(String name, String data);
-
-  Future<TextOutput> dumpRuleSet(String profilePath, {String? outputFile});
-
-  Future<Object?> ruleList();
-
-  Future<void> updateGeo(String kind);
 
   Stream<TrafficSample> watchTraffic({
     int? intervalMs,
@@ -283,10 +236,6 @@ abstract interface class CoreApi {
   Future<void> clearDnsCache();
 
   Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug});
-
-  /// Each batch with how many queries the Core dropped before it, which a
-  /// paused or slow reader loses past the Core's queue.
-  Stream<({List<DnsEntry> entries, int dropped})> watchDns();
 
   Stream<RouteStampDto> watchRoute();
 

@@ -1298,7 +1298,7 @@ than the frames a load costs. What a transition must not carry is work that repe
   conditions and picked values.
 - The page in the navigation and a sheet over the dashboard each read the setting only as they are built, so where both
   change the same part of a segment, the later change is the one remembered.
-- A condition on the text shown for a connection without a rule (global, or no rule) or on a DNS query's initiator holds
+- A condition on the text shown for a connection without a rule (global, or no rule) holds
   the translated text, so it matches nothing after a language change. The condition block still shows and removes it.
 - Conditions hold host names, app names and paths the user picked or typed, and go into backups with the other settings,
   as rules and bypass domains do.
@@ -1660,7 +1660,6 @@ directives, so consumers continue to import the same public API:
 - `ThemeAction`: theme state updates.
 - `ProxiesAction`: group management and proxy selection.
 - `ProfilesAction`: profile CRUD, auto-update, import.
-- `GeoResourceAction`: geo resource updates and URL configuration.
 - `UpdatingAction`: stale sweep over `UpdatingKeys`.
 
 `UpdatingKeys` in `lib/providers/app.dart` owns every per-entity updating flag; `isUpdatingProvider(key)` is the
@@ -2180,7 +2179,7 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
   `dpkg-deb`, `rpmbuild` and `appimagetool` run: they record modes verbatim, and Ubuntu's per-user default umask
   of 002 would otherwise ship `/opt/MewBox` as 0775, which the installer rejects as group-writable.
 - The rpm spec sets `debug_package` and `__os_install_post` to nil for the same reason: rpmbuild's find-debuginfo and
-  brp-strip rewrite `MewBoxCore`, and a Core whose SHA256 no longer matches the Helper's embedded value is refused at
+  brp-strip rewrite the bundled `sing-box`, and a Core whose SHA256 no longer matches the Helper's embedded value is refused at
   `/start`, which silently degrades every launch to the direct Core.
 - `MewBoxHelperService uninstall` disables the unit, removes it and reloads systemd.
 - The unit carries `Group=` (the owner's primary GID), `RuntimeDirectory=mewbox`, the owner's UID/GID in
@@ -2222,10 +2221,7 @@ older Helper must be reinstalled) uses 32-character lowercase-hex session owners
   Helper passes `sessionId` to it as one line on its standard input, then closes it; it is the Core's IPC token and
   appears in no argument list, environment, or log.
 - `POST /stop` validates `{sessionId}` and only acts on the matching session; another one is HTTP 409
-  `sessionMismatch`, and an empty slot is `notRunning`. When `/start` fails for any reason, `HelperLauncher` sends one
-  best-effort `/stop` and rethrows the failure. The app keeps no record of that session, so only the Helper's slot keeps
-  the next launch from running a second Core there. A direct launch made then is not covered by it: a Core the Helper
-  may still hold was given no configuration, and exits when the app's listener drops it.
+  `sessionMismatch`, and an empty slot is `notRunning`.
 - `GET /logs` exposes the bounded recent Helper/Core stderr buffer with `no-store` caching.
 
 `/start` and `/stop` take at most 4096 bytes and need a `Content-Length` (HTTP 413 and 411 otherwise); `HelperClient`

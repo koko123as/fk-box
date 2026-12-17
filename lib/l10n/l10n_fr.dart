@@ -423,8 +423,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendFromPhonePageTitle => 'Envoyer un lien à MewBox';
 
   @override
-  String get sendFromPhonePageHint =>
-      'Lien d\'abonnement ou lien de partage de proxy';
+  String get sendFromPhonePageHint => 'Lien d\'abonnement';
 
   @override
   String get send => 'Envoyer';
@@ -534,7 +533,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get desc =>
-      'Un client proxy multiplateforme basé sur le cœur Concord, simple d’utilisation, open source et sans publicité.';
+      'Un client proxy multiplateforme basé sur le cœur sing-box, simple d’utilisation, open source et sans publicité.';
 
   @override
   String get startVpn => 'Démarrage du VPN…';
@@ -615,9 +614,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get search => 'Rechercher';
 
   @override
-  String get allowBypass => 'Autoriser les apps à contourner le VPN';
-
-  @override
   String get app => 'App';
 
   @override
@@ -657,12 +653,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String captureRecent(Object count) {
     return 'Dernières connexions ($count)';
   }
-
-  @override
-  String get captureDnsMean => 'DNS moyen';
-
-  @override
-  String get captureHitRate => 'En cache';
 
   @override
   String get captureHosts => 'Hôtes principaux';
@@ -739,21 +729,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get failureDns => 'Échec DNS';
-
-  @override
-  String get dnsNoSuchDomain => 'Le domaine n’existe pas';
-
-  @override
-  String get dnsServerFailure => 'Échec du serveur amont';
-
-  @override
-  String get dnsRefused => 'Refusée par le serveur amont';
-
-  @override
-  String get dnsTimedOut => 'La requête a expiré';
-
-  @override
-  String get dnsBlockedByRule => 'Bloquée par une règle';
 
   @override
   String get failureHandshake => 'Échec de la négociation';
@@ -850,32 +825,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get conditionOr => 'ou';
 
   @override
-  String get relatedConnections => 'Connexions liées';
-
-  @override
   String get upstream => 'Serveur amont';
-
-  @override
-  String get dnsQueryFields => 'Requête';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return 'Demandée par $initiator';
-  }
-
-  @override
-  String get dnsConditionTip =>
-      'Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '$field dans la liste';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return 'Requêtes affichées : $count';
-  }
 
   @override
   String get connectionPath => 'Chemin';
@@ -898,19 +848,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onlyThisApp => 'Cette app seulement';
 
   @override
-  String get onlyThisDomain => 'Ce domaine seulement';
-
-  @override
   String get hideThisHost => 'Masquer cet hôte';
 
   @override
   String get copySummary => 'Copier le résumé';
-
-  @override
-  String get copyDomain => 'Copier le domaine';
-
-  @override
-  String get copyAnswers => 'Copier les réponses';
 
   @override
   String get inbound => 'Entrant';
@@ -1081,18 +1022,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loopback => 'Exemption de bouclage UWP';
 
   @override
-  String get providers => 'Ressources externes';
-
-  @override
-  String get ruleProviders => 'Fournisseurs de règles';
-
-  @override
-  String get ruleSetEmptyTip =>
-      'Le jeu de règles ne contient aucune entrée exploitable';
-
-  @override
-  String get ruleSetInvalidTip =>
-      'Ce fichier est illisible comme jeu de règles';
+  String get ruleSets => 'Ensembles de règles';
 
   @override
   String get subscriptionInfo => 'Infos d’abonnement';
@@ -1227,10 +1157,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pacScript => 'Script PAC';
 
   @override
-  String get bypassDomainDesc =>
-      'Les domaines contournés ne s’appliquent que si le proxy système est activé.';
-
-  @override
   String get bypassLocalWindowsOnly =>
       'Windows uniquement : noms d’hôte sans point';
 
@@ -1254,9 +1180,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get system => 'Système';
-
-  @override
-  String get routeAddress => 'Adresses de route';
 
   @override
   String get interfaceName => 'Nom de l’interface';
@@ -1500,8 +1423,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip =>
-      'Ce n’est ni un lien d’abonnement ni un lien de partage de proxy';
+  String get invalidLinkTip => 'Ce n\'est pas un lien d\'abonnement';
 
   @override
   String numberTip(Object label) {
@@ -1656,9 +1578,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connecting => 'Connexion…';
-
-  @override
-  String get dnsHijacking => 'Détournement DNS';
 
   @override
   String get coreStatus => 'État du cœur';
@@ -1950,12 +1869,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows a refusé d’exécuter MewBoxCore.exe (erreur $code). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez MewBox dans cette stratégie ou désactivez-la, puis réessayez.';
+    return 'Windows a refusé d’exécuter sing-box.exe (erreur $code). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez MewBox dans cette stratégie ou désactivez-la, puis réessayez.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows Smart App Control a bloqué MewBoxCore.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez MewBox. Smart App Control ne peut pas être réactivé sans réinstaller Windows.';
+      'Windows Smart App Control a bloqué sing-box.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez MewBox. Smart App Control ne peut pas être réactivé sans réinstaller Windows.';
 
   @override
   String get basicInfo => 'Infos de base';
@@ -2047,30 +1966,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get minutes => 'minutes';
 
   @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name est déjà à jour';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name mis à jour';
-  }
-
-  @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count secondes',
-      one: '1 seconde',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => 'Changements majeurs';
 
   @override
@@ -2146,12 +2041,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noFailedConnections => 'Aucune connexion échouée';
-
-  @override
-  String get noFailedDnsQueries => 'Aucune requête DNS échouée';
-
-  @override
-  String get noCachedDnsQueries => 'Aucune requête DNS servie par le cache';
 
   @override
   String get showPassword => 'Afficher le mot de passe';
@@ -2291,22 +2180,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce code QR ne contient pas de lien de profil';
 
   @override
-  String get dnsQueries => 'Requêtes DNS';
-
-  @override
-  String get recordType => 'Type d’enregistrement';
-
-  @override
   String get answers => 'Réponses';
 
   @override
-  String get responseCode => 'Code de réponse';
-
-  @override
   String get error => 'Erreur';
-
-  @override
-  String get initiator => 'Initiateur';
 
   @override
   String get cache => 'Cache';
@@ -2316,19 +2193,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get no => 'Non';
-
-  @override
-  String get shareLinksInvalid => 'Aucun proxy n’a pu être lu dans les liens';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return 'Aucun proxy n’a pu être lu dans $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name et autres ($count proxys)';
-  }
 
   @override
   String get username => 'Nom d’utilisateur';
@@ -2384,9 +2248,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get outbound => 'Sortant';
-
-  @override
-  String get congestionController => 'Contrôle de congestion TCP';
 
   @override
   String get routingMark => 'Marque de routage';
@@ -2622,16 +2483,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get required => 'Obligatoire';
 
   @override
-  String get ageSecretKey => 'Clé secrète age';
-
-  @override
-  String get ageEncryptedProfile => 'Profil chiffré';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'Ce profil est chiffré avec age et nécessite une clé secrète age pour être déchiffré';
-
-  @override
   String get currentOutboundDesc =>
       'Contient le bouton de démarrage et ne peut pas être retiré';
 
@@ -2773,9 +2624,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get traffic => 'Trafic';
-
-  @override
-  String get initiatorShort => 'De';
 
   @override
   String get result => 'Résultat';

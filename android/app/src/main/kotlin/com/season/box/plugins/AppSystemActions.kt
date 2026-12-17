@@ -17,9 +17,6 @@ import com.season.box.common.Components
 import com.season.box.common.QuickAction
 import com.season.box.common.quickIntent
 import com.season.box.common.shortcutId
-import io.flutter.embedding.engine.plugins.FlutterPlugin
-import java.io.File
-import java.io.IOException
 
 internal fun parseShortcutLabels(arguments: Any?): Map<QuickAction, String>? {
     val map = arguments as? Map<*, *> ?: return null
@@ -55,17 +52,6 @@ internal class AppSystemActions(
             true
         } catch (_: Exception) {
             false
-        }
-    }
-
-    fun extractAsset(flutterAssets: FlutterPlugin.FlutterAssets, asset: String, path: String) {
-        val partial = File("$path.part")
-        val key = flutterAssets.getAssetFilePathByName(asset)
-        application.assets.open(key).use { input ->
-            partial.outputStream().use { output -> input.copyTo(output, 1 shl 16) }
-        }
-        if (!partial.renameTo(File(path))) {
-            throw IOException("Unable to move $asset to $path")
         }
     }
 

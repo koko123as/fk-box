@@ -421,7 +421,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendFromPhonePageTitle => 'Send a link to MewBox';
 
   @override
-  String get sendFromPhonePageHint => 'Subscription link or proxy share link';
+  String get sendFromPhonePageHint => 'Subscription link';
 
   @override
   String get send => 'Send';
@@ -527,7 +527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desc =>
-      'A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.';
+      'A multi-platform proxy client based on the sing-box core, simple and easy to use, open-source and ad-free.';
 
   @override
   String get startVpn => 'Starting VPN…';
@@ -607,9 +607,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get allowBypass => 'Allow apps to bypass VPN';
-
-  @override
   String get app => 'App';
 
   @override
@@ -649,12 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String captureRecent(Object count) {
     return 'Last $count connections';
   }
-
-  @override
-  String get captureDnsMean => 'Avg. DNS';
-
-  @override
-  String get captureHitRate => 'Hit rate';
 
   @override
   String get captureHosts => 'Top hosts';
@@ -729,21 +720,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS failed';
-
-  @override
-  String get dnsNoSuchDomain => 'No such domain';
-
-  @override
-  String get dnsServerFailure => 'The upstream failed';
-
-  @override
-  String get dnsRefused => 'Refused by the upstream';
-
-  @override
-  String get dnsTimedOut => 'Query timed out';
-
-  @override
-  String get dnsBlockedByRule => 'Blocked by a rule';
 
   @override
   String get failureHandshake => 'Handshake failed';
@@ -840,32 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conditionOr => 'or';
 
   @override
-  String get relatedConnections => 'Related connections';
-
-  @override
   String get upstream => 'Upstream';
-
-  @override
-  String get dnsQueryFields => 'Query';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return 'Asked by $initiator';
-  }
-
-  @override
-  String get dnsConditionTip =>
-      'Conditions on one field match any of them, on different fields all.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '$field in the list';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return 'Queries shown: $count';
-  }
 
   @override
   String get connectionPath => 'Path';
@@ -888,19 +839,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlyThisApp => 'Only this app';
 
   @override
-  String get onlyThisDomain => 'Only this domain';
-
-  @override
   String get hideThisHost => 'Hide this host';
 
   @override
   String get copySummary => 'Copy summary';
-
-  @override
-  String get copyDomain => 'Copy domain';
-
-  @override
-  String get copyAnswers => 'Copy answers';
 
   @override
   String get inbound => 'Inbound';
@@ -1070,16 +1012,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loopback => 'UWP loopback exemption';
 
   @override
-  String get providers => 'External resources';
-
-  @override
-  String get ruleProviders => 'Rule providers';
-
-  @override
-  String get ruleSetEmptyTip => 'The rule set has no usable entries';
-
-  @override
-  String get ruleSetInvalidTip => 'This file cannot be read as a rule set';
+  String get ruleSets => 'Rule sets';
 
   @override
   String get subscriptionInfo => 'Subscription info';
@@ -1214,10 +1147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pacScript => 'PAC script';
 
   @override
-  String get bypassDomainDesc =>
-      'Bypass domains apply only while the system proxy is on.';
-
-  @override
   String get bypassLocalWindowsOnly => 'Windows only: host names without a dot';
 
   @override
@@ -1240,9 +1169,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get system => 'System';
-
-  @override
-  String get routeAddress => 'Route addresses';
 
   @override
   String get interfaceName => 'Interface name';
@@ -1483,7 +1409,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => 'Not a subscription link or a proxy share link';
+  String get invalidLinkTip => 'Not a subscription link';
 
   @override
   String numberTip(Object label) {
@@ -1638,9 +1564,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connecting => 'Connecting…';
-
-  @override
-  String get dnsHijacking => 'DNS hijacking';
 
   @override
   String get coreStatus => 'Core status';
@@ -1930,12 +1853,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows refused to run MewBoxCore.exe (error $code). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.';
+    return 'Windows refused to run sing-box.exe (error $code). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows Smart App Control blocked MewBoxCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.';
+      'Windows Smart App Control blocked sing-box.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.';
 
   @override
   String get basicInfo => 'Basic info';
@@ -2025,30 +1948,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minutes => 'minutes';
 
   @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name is already up to date';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name updated';
-  }
-
-  @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => 'Breaking changes';
 
   @override
@@ -2124,12 +2023,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noFailedConnections => 'No failed connections';
-
-  @override
-  String get noFailedDnsQueries => 'No failed DNS queries';
-
-  @override
-  String get noCachedDnsQueries => 'No DNS queries answered from cache';
 
   @override
   String get showPassword => 'Show password';
@@ -2267,22 +2160,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This QR code doesn\'t contain a profile link';
 
   @override
-  String get dnsQueries => 'DNS queries';
-
-  @override
-  String get recordType => 'Record type';
-
-  @override
   String get answers => 'Answers';
 
   @override
-  String get responseCode => 'Response code';
-
-  @override
   String get error => 'Error';
-
-  @override
-  String get initiator => 'Initiator';
 
   @override
   String get cache => 'Cache';
@@ -2292,19 +2173,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no => 'No';
-
-  @override
-  String get shareLinksInvalid => 'No proxy could be read from the links';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return 'No proxy could be read from $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name and others ($count proxies)';
-  }
 
   @override
   String get username => 'Username';
@@ -2360,9 +2228,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outbound => 'Outbound';
-
-  @override
-  String get congestionController => 'TCP congestion control';
 
   @override
   String get routingMark => 'Routing mark';
@@ -2597,16 +2462,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get required => 'Required';
 
   @override
-  String get ageSecretKey => 'Age secret key';
-
-  @override
-  String get ageEncryptedProfile => 'Encrypted profile';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'This profile is encrypted with age and needs an age secret key to decrypt';
-
-  @override
   String get currentOutboundDesc =>
       'Holds the start button and can\'t be removed';
 
@@ -2748,9 +2603,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get traffic => 'Traffic';
-
-  @override
-  String get initiatorShort => 'From';
 
   @override
   String get result => 'Result';

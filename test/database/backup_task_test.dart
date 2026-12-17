@@ -46,52 +46,19 @@ void main() {
     test('reports only the files whose name is not a live id', () {
       final profiles = makeDir('profiles');
       final scripts = makeDir('scripts');
-      final providers = makeDir('providers');
       writeFile(join(profiles.path, '1.yaml'), 'keep');
       writeFile(join(profiles.path, '2.yaml'), 'drop');
       writeFile(join(scripts.path, '10.js'), 'keep');
       writeFile(join(scripts.path, '20.js'), 'drop');
-      writeFile(join(providers.path, '1', 'proxies', 'abc'), 'keep');
-      writeFile(join(providers.path, '2', 'proxies', 'abc'), 'drop');
 
       final orphans = shakeOrphanFiles(
         profileIds: [1],
         scriptIds: [10],
         profilesDirPath: profiles.path,
-        providersDirPath: providers.path,
         scriptsDirPath: scripts.path,
-        providerCacheDirPath: join(root.path, 'missing'),
       );
 
-      expect(orphans.map(basename), unorderedEquals(['2.yaml', '20.js', '2']));
-      expect(
-        orphans.singleWhere((path) => basename(path) == '2'),
-        join(providers.path, '2'),
-      );
-    });
-
-    test('reports the whole provider directory a dead profile left behind', () {
-      final providers = makeDir('providers');
-      writeFile(join(providers.path, '3', 'proxies', 'abc'), 'drop');
-      writeFile(join(providers.path, '3', 'rules', 'def'), 'drop');
-      writeFile(join(providers.path, 'stray'), 'drop');
-
-      final orphans = shakeOrphanFiles(
-        profileIds: const [],
-        scriptIds: const [],
-        profilesDirPath: join(root.path, 'missing'),
-        providersDirPath: providers.path,
-        scriptsDirPath: join(root.path, 'missing'),
-        providerCacheDirPath: join(root.path, 'missing'),
-      );
-
-      expect(
-        orphans,
-        unorderedEquals([
-          join(providers.path, '3'),
-          join(providers.path, 'stray'),
-        ]),
-      );
+      expect(orphans.map(basename), unorderedEquals(['2.yaml', '20.js']));
     });
 
     test('treats an unparsable file name as an orphan', () {
@@ -102,53 +69,10 @@ void main() {
         profileIds: [1],
         scriptIds: const [],
         profilesDirPath: profiles.path,
-        providersDirPath: join(root.path, 'missing'),
         scriptsDirPath: join(root.path, 'missing'),
-        providerCacheDirPath: join(root.path, 'missing'),
       );
 
       expect(orphans.map(basename), ['stray.yaml']);
-    });
-
-    test('does not descend into the nested providers folder', () {
-      final profiles = makeDir('profiles');
-      final nested = Directory(join(profiles.path, 'providers'))
-        ..createSync(recursive: true);
-      writeFile(join(nested.path, '99.yaml'), 'not scanned here');
-
-      final orphans = shakeOrphanFiles(
-        profileIds: [1],
-        scriptIds: const [],
-        profilesDirPath: profiles.path,
-        providersDirPath: join(root.path, 'missing'),
-        scriptsDirPath: join(root.path, 'missing'),
-        providerCacheDirPath: join(root.path, 'missing'),
-      );
-
-      expect(orphans, isEmpty);
-    });
-
-    test('reports every rule set the provider cache still holds', () {
-      final cache = makeDir('provider_cache');
-      writeFile(join(cache.path, 'rules', 'old'), 'drop');
-      writeFile(join(cache.path, 'rules', 'stale'), 'drop');
-
-      final orphans = shakeOrphanFiles(
-        profileIds: const [],
-        scriptIds: const [],
-        profilesDirPath: join(root.path, 'missing'),
-        providersDirPath: join(root.path, 'missing'),
-        providerCacheDirPath: cache.path,
-        scriptsDirPath: join(root.path, 'missing'),
-      );
-
-      expect(
-        orphans,
-        unorderedEquals([
-          join(cache.path, 'rules', 'old'),
-          join(cache.path, 'rules', 'stale'),
-        ]),
-      );
     });
 
     test('ignores directories that do not exist', () {
@@ -157,9 +81,7 @@ void main() {
           profileIds: const [],
           scriptIds: const [],
           profilesDirPath: join(root.path, 'nope'),
-          providersDirPath: join(root.path, 'nope'),
           scriptsDirPath: join(root.path, 'nope'),
-          providerCacheDirPath: join(root.path, 'missing'),
         ),
         isEmpty,
       );

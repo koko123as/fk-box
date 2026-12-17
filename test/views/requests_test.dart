@@ -26,7 +26,6 @@ import '../helpers/route_cover.dart';
 import '../helpers/detail_tabs.dart';
 import '../helpers/fed_connection_book.dart';
 import '../helpers/glyph_finders.dart';
-import '../helpers/hidden_segments.dart';
 import '../helpers/keep_alive.dart';
 import '../helpers/page_activity.dart';
 import '../helpers/record_lines.dart';
@@ -685,7 +684,7 @@ void main() {
     expect(find.text('Top hosts'), findsOneWidget);
     final list = tester.getRect(find.byType(ScrollToEndBox));
     final segment = tester.getRect(
-      find.byType(SegmentedControl<RequestsSegment>),
+      find.byType(ConditionFilterRow<TrackerInfo, ConnectionStatus>),
     );
     expect(
       tester.getRect(find.byTooltip('Search')).left,
@@ -1754,89 +1753,17 @@ void main() {
         isFalse,
       );
 
-      await mouse.moveTo(tester.getCenter(find.text('Connections').first));
+      await mouse.moveTo(
+        tester.getCenter(
+          find.byType(ConditionFilterRow<TrackerInfo, ConnectionStatus>),
+        ),
+      );
       await tester.pump();
       expect(targetOf('beta.test'), findsOneWidget);
 
       await teardownView(tester);
     },
   );
-
-  testWidgets('the connection counters are held only while the connections '
-      'show', (tester) async {
-    seedRequests([_tracker(id: 1, host: 'alpha.test')]);
-    final demand = container.read(connectionBookProvider).demand;
-
-    await pumpRequests(tester, size: _listSize);
-    expect(demand.wanted, isTrue);
-
-    await tester.tap(find.text('DNS').first);
-    await tester.pump();
-    expect(demand.wanted, isFalse);
-
-    await tester.tap(find.text('Connections').first);
-    await tester.pump();
-    expect(demand.wanted, isTrue);
-
-    await teardownView(tester);
-    expect(demand.wanted, isFalse);
-  });
-
-  testWidgets('a list hidden behind another segment builds nothing as '
-      'connections open, move and close, and shown again takes the rows '
-      'that changed a few a frame', (tester) async {
-    var live = [
-      for (var i = 0; i < 6; i++) _tracker(id: 100 + i, host: 'a$i.test'),
-    ];
-    seedRequests(live);
-    await pumpRequests(tester, size: _listSize, openConnections: () => live);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('DNS').first);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
-    final hiddenBuilds = countHiddenSegmentBuilds();
-    live = [
-      for (final trackerInfo in live.skip(3))
-        trackerInfo.copyWith(download: trackerInfo.download + 2048),
-      _tracker(id: 2, host: 'b.test'),
-    ];
-    addRequest(live.last);
-    for (var second = 0; second < 3; second++) {
-      await tester.pump(const Duration(seconds: 1));
-    }
-    expect(hiddenBuilds(), 0);
-
-    final builtByFrame = <List<int>>[];
-    debugOnRebuildDirtyWidget = (element, _) {
-      if (element.widget case TrackerInfoItem(:final trackerInfo)) {
-        builtByFrame.last.add(trackerInfo.id);
-      }
-    };
-    addTearDown(() => debugOnRebuildDirtyWidget = null);
-    await tester.tap(find.text('Connections').first);
-    for (var frame = 0; frame < 8; frame++) {
-      builtByFrame.add([]);
-      await tester.pump();
-    }
-    debugOnRebuildDirtyWidget = null;
-
-    const closed = {100, 101, 102};
-    expect(builtByFrame.first, contains(2));
-    expect(builtByFrame.first.where(closed.contains), isEmpty);
-    expect(
-      builtByFrame.expand((ids) => ids).where(closed.contains),
-      unorderedEquals(closed),
-    );
-    for (final id in closed) {
-      expect(
-        tester.widget<TrackerInfoItem>(rowOf(id)).trackerInfo.isActive,
-        isFalse,
-      );
-    }
-
-    await teardownView(tester);
-  });
 
   for (final (layout, size) in [
     ('phone list', _listSize),
@@ -2111,7 +2038,7 @@ void main() {
         for (final item in tester.widgetList<PopupMenu>(find.byType(PopupMenu)))
           for (final entry in item.items) (entry.label, entry.danger),
       ],
-      [('Close all active connections', true)],
+      [('Close all active connections', true), ('Clear DNS cache', false)],
     );
 
     await tester.tap(inMenu(find.text('Close all active connections')));
@@ -2132,34 +2059,33 @@ void main() {
     await teardownView(tester);
   });
 
-  testWidgets('the menu greys out closing with no connection open, and the '
-      'DNS queries clear the cache from theirs', (tester) async {
+  testWidgets('the menu clears the DNS cache, and a failed clear is no '
+      'more than a banner', (tester) async {
+    final core = coreMocks();
+    var fails = false;
+    when(() => core.api.clearDnsCache()).thenAnswer((_) async {
+      if (fails) throw StateError('rejected');
+    });
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        coreIdleProvider.overrideWithValue(false),
+        profilesProvider.overrideWith(TestProfiles.new),
+        coreHandlerProvider.overrideWithValue(core.controller),
+        connectionBookProvider.overrideWithValue(book),
+      ],
+    );
+    globalState.container = container;
     seedRequests([_tracker(id: 1, host: 'alpha.test')]);
-    container.read(requestsProvider.notifier).close([1]);
 
     await pumpRequests(tester);
-    await tester.tap(more);
-    await tester.pumpAndSettle();
-    final close = tester
-        .widgetList<PopupMenu>(find.byType(PopupMenu))
-        .expand((menu) => menu.items)
-        .single;
-    expect(close.label, 'Close all active connections');
-    expect(close.onPressed, isNull);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    await openSubMenu(tester, 'Clear DNS cache');
+    verify(() => core.api.clearDnsCache()).called(1);
 
-    await tester.tap(find.text('DNS'));
-    await tester.pumpAndSettle();
-    await tester.tap(more);
-    await tester.pumpAndSettle();
-    expect(
-      [
-        for (final item in tester.widgetList<PopupMenu>(find.byType(PopupMenu)))
-          for (final entry in item.items) entry.label,
-      ],
-      ['Clear DNS cache'],
-    );
+    fails = true;
+    await openSubMenu(tester, 'Clear DNS cache');
+    verify(() => core.api.clearDnsCache()).called(1);
+    expect(tester.takeException(), isNull);
 
     await teardownView(tester);
   });
@@ -2483,61 +2409,6 @@ void main() {
     });
   }
 
-  testWidgets('a ranked list coming back with a search typed elsewhere shows '
-      'the ranking it missed in its first frame', (tester) async {
-    var open = [
-      for (var id = 1; id <= 40; id++)
-        _tracker(id: id, host: 'h$id.test', download: id * 10),
-    ];
-    seedRequests(open);
-    await pumpRequests(tester, size: _listSize, openConnections: () => open);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(
-      find
-          .ancestor(
-            of: find.text('Time'),
-            matching: find.ancestor(
-              of: find.byGlyph(AppGlyphs.picker),
-              matching: find.byType(Card),
-            ),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(PopupMenu),
-        matching: find.text('Total traffic'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('DNS').first);
-    await tester.pumpAndSettle();
-
-    open = [
-      for (final tracker in open)
-        tracker.id <= 3
-            ? tracker.copyWith(download: 10000 - tracker.id)
-            : tracker,
-    ];
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Search'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '.test');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Connections').first);
-    await tester.pump();
-
-    final rows = [
-      for (final row in topDown<TrackerInfoItem>(tester)) row.trackerInfo.id,
-    ];
-    expect(rows.take(4), [1, 2, 3, 40]);
-
-    await teardownView(tester);
-  });
-
   group('a refresh builds only what changed', () {
     final full = [
       for (var index = 0; index < 499; index++) _tracker(id: index),
@@ -2658,87 +2529,6 @@ void main() {
     await teardownView(tester);
   });
 
-  testWidgets('search carries to a segment when shown while each segment keeps '
-      'its own filters and wide-pane selection', (tester) async {
-    seedRequests([
-      _tracker(id: 1, host: 'alpha.test', process: 'curl'),
-      _tracker(id: 2, host: 'beta.test', process: 'chrome'),
-    ]);
-    final dns = container.read(dnsQueriesProvider.notifier);
-    dns.value = FixedList<DnsQuery>(500);
-    dns.addQueries([
-      DnsQuery(
-        domain: 'alpha.test',
-        type: 'A',
-        answers: const ['1.1.1.1'],
-        rcode: 'NOERROR',
-        delay: 10,
-        time: DateTime.utc(2026),
-      ),
-      DnsQuery(
-        domain: 'beta.test',
-        type: 'A',
-        answers: const ['1.1.1.2'],
-        rcode: 'NOERROR',
-        delay: 10,
-        time: DateTime.utc(2026),
-      ),
-    ]);
-
-    await pumpRequests(tester);
-    await tester.tap(targetOf('alpha.test'));
-    await tester.pumpAndSettle();
-    expect(selectedRows(tester), [1]);
-    expect(find.byType(TrackerInfoHeader), findsOneWidget);
-
-    await openMenu(tester, 'alpha.test');
-    await tester.tap(find.text('Only this app'));
-    await tester.pumpAndSettle();
-    expect(inBlock(find.text('Equals curl')), findsOneWidget);
-    expect(targetOf('beta.test'), findsNothing);
-
-    await tester.tap(find.byTooltip('Search'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'alpha');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('DNS').first);
-    await tester.pumpAndSettle();
-    expect(find.byType(ConditionBlock<TrackerInfo>), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(DnsQueryRow),
-        matching: find.text('alpha.test'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byType(DnsQueryRow),
-        matching: find.text('beta.test'),
-      ),
-      findsNothing,
-    );
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(DnsQueryRow),
-        matching: find.text('alpha.test'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(DnsQueryDetailView), findsOneWidget);
-
-    await tester.tap(find.text('Connections').first);
-    await tester.pumpAndSettle();
-    expect(inBlock(find.text('Equals curl')), findsOneWidget);
-    expect(selectedRows(tester), [1]);
-    expect(find.byType(TrackerInfoHeader), findsOneWidget);
-
-    await teardownView(tester);
-  });
-
   testWidgets('live appends while active do not rebuild the page scaffold, '
       'and provider updates after dispose throw nothing', (tester) async {
     final open = _tracker(id: 1, host: 'alpha.test');
@@ -2765,33 +2555,13 @@ void main() {
 
     await teardownView(tester);
     addRequest(_tracker(id: 99, host: 'after-dispose.test'));
-    container.read(dnsQueriesProvider.notifier).addQueries([
-      DnsQuery(
-        domain: 'after-dispose.test',
-        type: 'A',
-        answers: const ['1.1.1.1'],
-        rcode: 'NOERROR',
-        delay: 5,
-        time: DateTime.utc(2026),
-      ),
-    ]);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('connection and DNS updates arriving while a route moves '
-      'both apply once settled', (tester) async {
+  testWidgets('connection updates arriving while a route moves apply once '
+      'settled', (tester) async {
     seedRequests([_tracker(id: 1, host: 'initial.test')]);
-    container.read(dnsQueriesProvider.notifier).addQueries([
-      DnsQuery(
-        domain: 'initial.dns.test',
-        type: 'A',
-        answers: const ['1.1.1.1'],
-        rcode: 'NOERROR',
-        delay: 5,
-        time: DateTime.utc(2026, 1, 1, 0, 0, 1),
-      ),
-    ]);
     await pumpRequests(
       tester,
       size: _listSize,
@@ -2803,16 +2573,6 @@ void main() {
     await tester.pump();
 
     addRequest(_tracker(id: 2, host: 'arrived-in-motion.test'));
-    container.read(dnsQueriesProvider.notifier).addQueries([
-      DnsQuery(
-        domain: 'arrived-dns.test',
-        type: 'A',
-        answers: const ['1.1.1.2'],
-        rcode: 'NOERROR',
-        delay: 6,
-        time: DateTime.utc(2026, 1, 1, 0, 0, 2),
-      ),
-    ]);
     await tester.pump(const Duration(milliseconds: 350));
     expect(targetOf('arrived-in-motion.test'), findsNothing);
 
@@ -2820,16 +2580,6 @@ void main() {
     await tester.pump();
 
     expect(targetOf('arrived-in-motion.test'), findsOneWidget);
-
-    await tester.tap(find.text('DNS').first);
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(DnsQueryRow),
-        matching: find.text('arrived-dns.test'),
-      ),
-      findsOneWidget,
-    );
 
     await teardownView(tester);
   });

@@ -20,7 +20,6 @@ const _size = Size(600, 1000);
 final _connectionsShown = find.byType(
   ConditionFilterRow<TrackerInfo, ConnectionStatus>,
 );
-final _dnsShown = find.byType(ConditionFilterRow<DnsQuery, DnsStatus>);
 
 TrackerInfo _tracker(
   int id,
@@ -102,11 +101,6 @@ void main() {
     await open(tester);
   }
 
-  Future<void> pickSegment(WidgetTester tester, String segment) async {
-    await tester.tap(find.text(segment));
-    await tester.pumpAndSettle();
-  }
-
   ConditionFilterController<T, S> filtersIn<T extends Object, S extends Enum>(
     WidgetTester tester,
   ) => tester
@@ -130,21 +124,6 @@ void main() {
     expect(shownStatusText(tester), 'All 0');
     expect(find.text('Time'), findsOneWidget);
     expect(writes, 0);
-
-    await close(tester);
-  });
-
-  testWidgets('a page reopened shows the segment last picked', (tester) async {
-    await open(tester);
-    await pickSegment(tester, 'DNS');
-    expect(writes, 1);
-
-    await reopen(tester);
-    expect(_dnsShown, findsOneWidget);
-
-    await pickSegment(tester, 'Connections');
-    await reopen(tester);
-    expect(_connectionsShown, findsOneWidget);
 
     await close(tester);
   });
@@ -210,20 +189,6 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a page reopened keeps the DNS status last picked', (
-    tester,
-  ) async {
-    await open(tester);
-    await pickSegment(tester, 'DNS');
-    await pickStatus(tester, 'Cache 0');
-
-    await reopen(tester);
-
-    expect(shownStatusText(tester), 'Cache 0');
-
-    await close(tester);
-  });
-
   testWidgets('a page reopened keeps the connection conditions and picked '
       'values, and their removal', (tester) async {
     seed([
@@ -262,23 +227,6 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a page reopened keeps the DNS conditions', (tester) async {
-    await open(tester);
-    await pickSegment(tester, 'DNS');
-    final condition = RecordCondition(
-      DnsField.domain,
-      'ads.test',
-      match: ConditionMatch.equals,
-    );
-    filtersIn<DnsQuery, DnsStatus>(tester).addCondition(condition);
-
-    await reopen(tester);
-
-    expect(filtersIn<DnsQuery, DnsStatus>(tester).conditions, [condition]);
-
-    await close(tester);
-  });
-
   testWidgets('a card\'s list shows without replacing what was picked, and a '
       'change made on it replaces that part alone', (tester) async {
     const picked = RecordFilterProps(
@@ -288,10 +236,7 @@ void main() {
       facets: [FacetProps(kind: RecordFacetKind.app, value: 'saved')],
     );
     save(
-      const RequestsViewProps(
-        segment: RequestsSegment.dns,
-        filters: {RequestsSegment.connections: picked},
-      ),
+      const RequestsViewProps(filters: {RequestsSegment.connections: picked}),
     );
 
     await open(
@@ -301,7 +246,7 @@ void main() {
     expect(shownStatusText(tester), 'Active 0');
     await pickOrder(tester, 'Time', 'Total traffic');
 
-    expect(saved().segment, RequestsSegment.dns);
+    expect(saved().segment, RequestsSegment.connections);
     expect(savedConnections(), picked.copyWith(order: ConnectionOrder.total));
 
     filtersIn<TrackerInfo, ConnectionStatus>(
@@ -325,23 +270,16 @@ void main() {
   for (final (feed, status) in [
     (DashboardFeed.connections, 'active'),
     (DashboardFeed.requests, 'all'),
-    (DashboardFeed.dns, 'all'),
   ]) {
     testWidgets('the dashboard\'s ${feed.name} open on what they list, by time '
         'and unfiltered', (tester) async {
-      final dns = feed == DashboardFeed.dns;
-      final picked = RequestsViewProps(
-        segment: dns ? RequestsSegment.connections : RequestsSegment.dns,
-        filters: const {
+      const picked = RequestsViewProps(
+        filters: {
           RequestsSegment.connections: RecordFilterProps(
             status: 'failed',
             order: ConnectionOrder.total,
             conditions: [ConditionProps(field: 'host', value: 'saved')],
             facets: [FacetProps(kind: RecordFacetKind.app, value: 'saved')],
-          ),
-          RequestsSegment.dns: RecordFilterProps(
-            status: 'cached',
-            conditions: [ConditionProps(field: 'domain', value: 'saved')],
           ),
         },
       );
@@ -360,11 +298,9 @@ void main() {
       openDashboardFeed(context, feed);
       await tester.pumpAndSettle();
 
-      expect(dns ? _dnsShown : _connectionsShown, findsOneWidget);
+      expect(_connectionsShown, findsOneWidget);
       expect(
-        dns
-            ? filtersIn<DnsQuery, DnsStatus>(tester).props
-            : filtersIn<TrackerInfo, ConnectionStatus>(tester).props,
+        filtersIn<TrackerInfo, ConnectionStatus>(tester).props,
         RecordFilterProps(status: status),
       );
       expect(saved(), picked);

@@ -6,18 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension RequestsEntryExt on RequestsEntry {
-  RequestsSegment get segment => switch (this) {
-    RequestsEntry.activeConnections ||
-    RequestsEntry.recentConnections => RequestsSegment.connections,
-    RequestsEntry.dns => RequestsSegment.dns,
-  };
+  RequestsSegment get segment => RequestsSegment.connections;
 
   RecordFilterProps get filters => switch (this) {
     RequestsEntry.activeConnections => RecordFilterProps(
       status: ConnectionStatus.active.name,
     ),
-    RequestsEntry.recentConnections ||
-    RequestsEntry.dns => const RecordFilterProps(),
+    RequestsEntry.recentConnections => const RecordFilterProps(),
   };
 }
 

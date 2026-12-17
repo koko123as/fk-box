@@ -287,53 +287,6 @@ class ProxiesAction extends _$ProxiesAction {
     ref.read(routeTrackerProvider.notifier).markPicked();
   }
 
-  Future<void> updateProvider(
-    ExternalProvider provider, {
-    bool showLoading = false,
-  }) async {
-    final operation = showLoading
-        ? ref
-              .read(updatingKeysProvider.notifier)
-              .start(provider.updatingKey, scope: UpdatingScope.core)
-        : null;
-    try {
-      await _core.api.updateProvider(provider.name);
-      ref
-          .read(providersProvider.notifier)
-          .setProvider(await _core.api.getExternalProvider(provider.name));
-    } finally {
-      if (operation != null) {
-        ref
-            .read(updatingKeysProvider.notifier)
-            .stop(provider.updatingKey, operation);
-      }
-    }
-  }
-
-  Future<void> sideLoadExternalProvider(
-    ExternalProvider provider,
-    String data, {
-    bool showLoading = false,
-  }) async {
-    final operation = showLoading
-        ? ref
-              .read(updatingKeysProvider.notifier)
-              .start(provider.updatingKey, scope: UpdatingScope.core)
-        : null;
-    try {
-      await _core.api.sideLoadProvider(provider.name, data);
-      ref
-          .read(providersProvider.notifier)
-          .setProvider(await _core.api.getExternalProvider(provider.name));
-    } finally {
-      if (operation != null) {
-        ref
-            .read(updatingKeysProvider.notifier)
-            .stop(provider.updatingKey, operation);
-      }
-    }
-  }
-
   /// A tap on one node does not wait behind the tests already queued.
   Future<void> proxyDelayTest(Proxy proxy, [String? testUrl]) {
     return _runDelayTests([

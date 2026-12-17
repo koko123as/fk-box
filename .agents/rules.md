@@ -220,8 +220,7 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
 
 Some constants in `lib/common/constant.dart` mirror the Core and move with it. `delayTimedOutValue` is the `-1` the Core
 reports for a delay test that ran out of time; any other negative value failed outright. `downloadTimeoutDuration` bounds
-the Core's provider downloads end to end. `shareLinkSchemes` are the schemes share links are read from, less http(s),
-which is a subscription.
+every remote profile download end to end.
 
 ## Lifecycle Rules
 

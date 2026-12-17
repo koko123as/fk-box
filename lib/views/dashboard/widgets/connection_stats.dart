@@ -12,7 +12,7 @@ import 'card.dart';
 import 'connections_table.dart';
 import 'traffic_beat.dart';
 
-/// The counts of the three feeds, each opening its list, for the phone and
+/// The counts of the two feeds, each opening its list, for the phone and
 /// for a desktop page too short for the table.
 class ConnectionStatsCard extends ConsumerStatefulWidget {
   const ConnectionStatsCard({super.key});
@@ -33,7 +33,6 @@ class _ConnectionStatsCardState extends ConsumerState<ConnectionStatsCard>
 
   late var _connections = connectionCount.value;
   late var _requests = ref.read(requestCountProvider);
-  late var _dns = ref.read(dnsQueryCountProvider);
   Timer? _throttle;
 
   @override
@@ -44,12 +43,11 @@ class _ConnectionStatsCardState extends ConsumerState<ConnectionStatsCard>
     super.initState();
     connectionCount.addListener(_connectionsMoved);
     ref.listenManual(requestCountProvider, (_, _) => _eventsCounted());
-    ref.listenManual(dnsQueryCountProvider, (_, _) => _eventsCounted());
   }
 
   void _connectionsMoved() => showOnBeat(_showCounts);
 
-  // Requests and queries move per event, too often to redraw for each.
+  // Requests move per event, too often to redraw for each.
   void _eventsCounted() {
     if (ref.read(runTimeProvider) != null) {
       showOnBeat(_showCounts);
@@ -67,7 +65,6 @@ class _ConnectionStatsCardState extends ConsumerState<ConnectionStatsCard>
     setState(() {
       _connections = connectionCount.value;
       _requests = ref.read(requestCountProvider);
-      _dns = ref.read(dnsQueryCountProvider);
     });
   }
 
@@ -94,7 +91,6 @@ class _ConnectionStatsCardState extends ConsumerState<ConnectionStatsCard>
         children: [
           stat(DashboardFeed.connections, _connections),
           stat(DashboardFeed.requests, _requests),
-          stat(DashboardFeed.dns, _dns),
         ],
       ),
     );

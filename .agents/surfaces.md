@@ -189,7 +189,7 @@ Color marks the one item that differs, never the structure around it.
   the content. The chrome fill alone left the edge to a four-tone step, which read as a smudge rather than a boundary.
 
 Nothing else draws an outline. Rows in a grouped run are separated by the hairline from `prism_ui/lib/list_row_separator.dart`, which divides
-one surface and does not outline it. Record lists, requests, connections, logs, and DNS queries, are not grouped: they
+one surface and does not outline it. Record lists, requests, connections and logs, are not grouped: they
 run to thousands of tall rows, and one card that long reads as a slab rather than a group. A stacked row of three or
 four lines is already its own block, so each is a card of its own, `RecordListItem`: the raised fill at `xl`, 16 dp
 from the edges and 8 dp from the next, as the profile cards sit. Every card takes the same fill, so the warning and

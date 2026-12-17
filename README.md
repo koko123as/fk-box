@@ -75,11 +75,10 @@ AppIndicator and KStatusNotifierItem Support extension.
 
 ## Usage
 
-**Import a profile from a link.** Opening a link in this form imports the subscription into MewBox. The `clashmeta://`
-and `mewbox://` schemes work the same way.
+**Import a profile from a link.** Opening a link in this form imports the sing-box JSON subscription into MewBox.
 
 ```text
-clash://install-config?url=<URL-encoded subscription link>
+mewbox://install-config?url=<URL-encoded subscription link>
 ```
 
 **Automate on Android.** Tasker, MacroDroid and similar apps can start, stop or toggle the proxy by starting an

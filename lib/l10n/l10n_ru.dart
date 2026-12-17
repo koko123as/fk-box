@@ -423,7 +423,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sendFromPhonePageTitle => 'Отправить ссылку в MewBox';
 
   @override
-  String get sendFromPhonePageHint => 'Ссылка на подписку или ссылка на прокси';
+  String get sendFromPhonePageHint => 'Ссылка на подписку';
 
   @override
   String get send => 'Отправить';
@@ -526,7 +526,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get desc =>
-      'Многоплатформенный прокси-клиент на основе ядра Concord: простой и удобный, с открытым исходным кодом и без рекламы.';
+      'Многоплатформенный прокси-клиент на основе ядра sing-box: простой и удобный, с открытым исходным кодом и без рекламы.';
 
   @override
   String get startVpn => 'Запуск VPN…';
@@ -606,9 +606,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get search => 'Поиск';
 
   @override
-  String get allowBypass => 'Разрешить приложениям обходить VPN';
-
-  @override
   String get app => 'Приложение';
 
   @override
@@ -648,12 +645,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String captureRecent(Object count) {
     return 'Подключений: $count';
   }
-
-  @override
-  String get captureDnsMean => 'DNS в среднем';
-
-  @override
-  String get captureHitRate => 'Из кэша';
 
   @override
   String get captureHosts => 'Топ хостов';
@@ -730,21 +721,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get failureDns => 'Ошибка DNS';
-
-  @override
-  String get dnsNoSuchDomain => 'Домен не существует';
-
-  @override
-  String get dnsServerFailure => 'Сбой вышестоящего сервера';
-
-  @override
-  String get dnsRefused => 'Вышестоящий сервер отклонил запрос';
-
-  @override
-  String get dnsTimedOut => 'Время запроса истекло';
-
-  @override
-  String get dnsBlockedByRule => 'Заблокировано правилом';
 
   @override
   String get failureHandshake => 'Ошибка рукопожатия';
@@ -841,32 +817,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conditionOr => 'или';
 
   @override
-  String get relatedConnections => 'Связанные соединения';
-
-  @override
   String get upstream => 'Вышестоящий сервер';
-
-  @override
-  String get dnsQueryFields => 'Запрос';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return 'Запросил: $initiator';
-  }
-
-  @override
-  String get dnsConditionTip =>
-      'Условия по одному полю объединяются через «или», по разным полям — через «и».';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '$field в списке';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return 'Останется запросов: $count';
-  }
 
   @override
   String get connectionPath => 'Маршрут';
@@ -889,19 +840,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onlyThisApp => 'Только это приложение';
 
   @override
-  String get onlyThisDomain => 'Только этот домен';
-
-  @override
   String get hideThisHost => 'Скрыть этот хост';
 
   @override
   String get copySummary => 'Копировать сводку';
-
-  @override
-  String get copyDomain => 'Копировать домен';
-
-  @override
-  String get copyAnswers => 'Копировать ответы';
 
   @override
   String get inbound => 'Входящие';
@@ -1071,16 +1013,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loopback => 'Снятие ограничения loopback для UWP';
 
   @override
-  String get providers => 'Внешние ресурсы';
-
-  @override
-  String get ruleProviders => 'Провайдеры правил';
-
-  @override
-  String get ruleSetEmptyTip => 'В наборе правил нет пригодных записей';
-
-  @override
-  String get ruleSetInvalidTip => 'Этот файл не читается как набор правил';
+  String get ruleSets => 'Наборы правил';
 
   @override
   String get subscriptionInfo => 'Информация о подписке';
@@ -1215,10 +1148,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pacScript => 'Скрипт PAC';
 
   @override
-  String get bypassDomainDesc =>
-      'Исключённые домены действуют только при включённом системном прокси.';
-
-  @override
   String get bypassLocalWindowsOnly => 'Только Windows: имена хостов без точки';
 
   @override
@@ -1241,9 +1170,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get system => 'Система';
-
-  @override
-  String get routeAddress => 'Адреса маршрутов';
 
   @override
   String get interfaceName => 'Имя интерфейса';
@@ -1484,8 +1410,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip =>
-      'Это не ссылка на подписку и не ссылка на прокси';
+  String get invalidLinkTip => 'Это не ссылка на подписку';
 
   @override
   String numberTip(Object label) {
@@ -1640,9 +1565,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connecting => 'Подключение…';
-
-  @override
-  String get dnsHijacking => 'Перехват DNS';
 
   @override
   String get coreStatus => 'Статус ядра';
@@ -1929,12 +1851,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows отказалась запускать MewBoxCore.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите MewBox в этой политике или отключите её и повторите попытку.';
+    return 'Windows отказалась запускать sing-box.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите MewBox в этой политике или отключите её и повторите попытку.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Smart App Control в Windows заблокировал неподписанный MewBoxCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите MewBox. Повторно включить Smart App Control без переустановки Windows нельзя.';
+      'Smart App Control в Windows заблокировал неподписанный sing-box.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите MewBox. Повторно включить Smart App Control без переустановки Windows нельзя.';
 
   @override
   String get basicInfo => 'Основная информация';
@@ -2024,32 +1946,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get minutes => 'минут';
 
   @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name: уже последняя версия';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name: обновлено';
-  }
-
-  @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count секунды',
-      many: '$count секунд',
-      few: '$count секунды',
-      one: '$count секунда',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => 'Важные изменения';
 
   @override
@@ -2125,12 +2021,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noFailedConnections => 'Нет соединений со сбоем';
-
-  @override
-  String get noFailedDnsQueries => 'Нет DNS-запросов со сбоем';
-
-  @override
-  String get noCachedDnsQueries => 'Нет DNS-запросов, отвеченных из кэша';
 
   @override
   String get showPassword => 'Показать пароль';
@@ -2269,22 +2159,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот QR-код не содержит ссылку на профиль';
 
   @override
-  String get dnsQueries => 'DNS-запросы';
-
-  @override
-  String get recordType => 'Тип записи';
-
-  @override
   String get answers => 'Ответы';
 
   @override
-  String get responseCode => 'Код ответа';
-
-  @override
   String get error => 'Ошибка';
-
-  @override
-  String get initiator => 'Инициатор';
 
   @override
   String get cache => 'Кэш';
@@ -2294,19 +2172,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get no => 'Нет';
-
-  @override
-  String get shareLinksInvalid => 'Не удалось прочитать прокси из ссылок';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return 'Не удалось прочитать прокси из $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name и другие ($count прокси)';
-  }
 
   @override
   String get username => 'Имя пользователя';
@@ -2362,9 +2227,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get outbound => 'Исходящие';
-
-  @override
-  String get congestionController => 'Управление перегрузкой TCP';
 
   @override
   String get routingMark => 'Метка маршрутизации';
@@ -2602,16 +2464,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get required => 'Обязательно';
 
   @override
-  String get ageSecretKey => 'Секретный ключ age';
-
-  @override
-  String get ageEncryptedProfile => 'Зашифрованный профиль';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'Профиль зашифрован с помощью age, для расшифровки нужен секретный ключ age';
-
-  @override
   String get currentOutboundDesc => 'Содержит кнопку запуска, удалить нельзя';
 
   @override
@@ -2728,9 +2580,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get traffic => 'Трафик';
-
-  @override
-  String get initiatorShort => 'Источник';
 
   @override
   String get result => 'Результат';

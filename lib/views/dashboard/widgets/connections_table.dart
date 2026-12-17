@@ -183,14 +183,10 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
   var _feed = DashboardFeed.connections;
   List<TrackerInfo> _requests = const [];
   List<TrackerInfo>? _allRequests;
-  List<DnsQuery> _queries = const [];
   Timer? _snapshot;
 
   @override
   bool get pollsConnections => _feed == DashboardFeed.connections;
-
-  @override
-  bool get showsConnectionTraffic => _feed != DashboardFeed.dns;
 
   @override
   void initState() {
@@ -199,10 +195,6 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
     ref.listenManual(
       requestsProvider.select((state) => state.revision),
       (_, _) => _scheduleSnapshot(DashboardFeed.requests),
-    );
-    ref.listenManual(
-      dnsQueriesProvider.select((state) => state.revision),
-      (_, _) => _scheduleSnapshot(DashboardFeed.dns),
     );
   }
 
@@ -227,8 +219,6 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
       case DashboardFeed.requests:
         _requests = ref.read(requestsProvider).recentReversed(_maxFeedRows);
         _allRequests = null;
-      case DashboardFeed.dns:
-        _queries = ref.read(dnsQueriesProvider).list.reversed.toList();
       case DashboardFeed.connections:
         break;
     }
@@ -309,13 +299,6 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
                           builder: (_, count) => _TabCount(count),
                         ),
                       ),
-                      segment(
-                        DashboardFeed.dns,
-                        ThrottledCount(
-                          provider: dnsQueryCountProvider,
-                          builder: (_, count) => _TabCount(count),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -357,13 +340,6 @@ class _ConnectionsTableCardState extends ConsumerState<ConnectionsTableCard>
                 allItems: _allRequestItems,
                 rowHeight: rowHeight,
                 columnsOf: (_) => _requestColumns(context),
-              ),
-              DashboardFeed.dns => _Table<DnsQuery>(
-                key: const ValueKey(DashboardFeed.dns),
-                tableId: 'dashboard.dns',
-                items: _queries,
-                rowHeight: rowHeight,
-                columnsOf: (_) => _dnsColumns(context),
               ),
             },
           ),
@@ -805,98 +781,4 @@ List<RecordColumn<TrackerInfo>> _requestColumns(BuildContext context) {
       descendingFirst: true,
     ),
   ];
-}
-
-List<RecordColumn<DnsQuery>> _dnsColumns(BuildContext context) {
-  final appLocalizations = context.appLocalizations;
-  return [
-    RecordColumn(
-      TableColumn('time', appLocalizations.time, width: 76),
-      cell: (_, query) => _Number(_timeOf(query.time), muted: true),
-      sortKey: (query) => query.time,
-      descendingFirst: true,
-    ),
-    RecordColumn(
-      TableColumn('domain', appLocalizations.domain, flex: 1.3),
-      cell: (context, query) => Text(
-        query.domain,
-        style: AppTextStyle.footnote.of(context, emphasized: true),
-      ),
-      sortKey: (query) => query.domain.toLowerCase(),
-    ),
-    RecordColumn(
-      TableColumn('type', appLocalizations.ipType, width: 60),
-      cell: (_, query) => _Muted(query.type),
-      sortKey: (query) => query.type,
-    ),
-    RecordColumn(
-      TableColumn('initiator', appLocalizations.initiatorShort, width: 52),
-      cell: (_, query) => _Muted(query.initiator?.label ?? '—'),
-      sortKey: (query) => query.initiator?.label ?? '',
-    ),
-    RecordColumn(
-      TableColumn('result', appLocalizations.result, flex: 1),
-      cell: (_, query) => _DnsResult(query),
-      sortKey: (query) => query.summary.toLowerCase(),
-    ),
-    RecordColumn(
-      TableColumn('elapsed', appLocalizations.elapsed, width: 72, end: true),
-      cell: (_, query) => _Number('${query.delay} ms', muted: true),
-      sortKey: (query) => query.delay,
-      descendingFirst: true,
-    ),
-  ];
-}
-
-class _DnsResult extends StatelessWidget {
-  const _DnsResult(this.query);
-
-  final DnsQuery query;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    if (query.error.isNotEmpty) {
-      return Text(query.error, style: TextStyle(color: colorScheme.error));
-    }
-    if (query.hasFailureRcode) {
-      return Text(
-        query.rcode,
-        style: AppTextStyle.footnote
-            .of(context, emphasized: true)
-            .copyWith(color: DashboardColors.of(context).warn),
-      );
-    }
-    final answer = query.answers.firstOrNull ?? '—';
-    return Row(
-      children: [
-        if (query.cached)
-          Container(
-            height: 18,
-            margin: const EdgeInsetsDirectional.only(end: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: ShapeDecoration(
-              color: DashboardColors.of(context).tone,
-              shape: AppShape.full,
-            ),
-            child: Center(
-              child: Text(
-                context.appLocalizations.cache,
-                style: AppTextStyle.caption2
-                    .of(context, emphasized: true)
-                    .copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-            ),
-          ),
-        Flexible(
-          child: Text(
-            answer,
-            style: const TextStyle(
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

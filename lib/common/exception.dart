@@ -7,10 +7,6 @@ final class MessageException implements Exception {
   String toString() => message;
 }
 
-final class AgeSecretKeyRequiredException implements Exception {
-  const AgeSecretKeyRequiredException();
-}
-
 /// [reason] is DownloadManager's COLUMN_REASON, null without a download.
 final class SystemDownloadException implements Exception {
   final int? reason;

@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:mew_box/common/constant.dart';
 import 'package:mew_box/common/path.dart';
-import 'package:mew_box/common/yaml.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart';
@@ -20,14 +18,6 @@ Future<T> _decodeJSON<T>(String content) async {
   return json.decode(content);
 }
 
-Future<String> encodeYamlTask<T>(T data) async {
-  return compute<T, String>(_encodeYaml, data);
-}
-
-Future<String> _encodeYaml<T>(T content) async {
-  return yaml.encode(content);
-}
-
 /// Throws [FormatException] when the file is not UTF-8.
 Future<String?> readTextFileTask(String path) {
   return compute(_readTextFile, path);
@@ -41,15 +31,39 @@ String? _readTextFile(String path) {
   return utf8.decode(file.readAsBytesSync());
 }
 
-typedef ConfigCounts = ({int groups, int proxies, int rules});
+typedef ConfigCounts = ({int groups, int proxies, int rules, int ruleSets});
 
-/// Counts what the Core was handed, not what the profile file declares.
+const singBoxGroupTypes = {'selector', 'urltest'};
+
+const _plainOutboundTypes = {'direct', 'block', 'dns'};
+
+/// Counts a sing-box config: groups are selector and urltest outbounds,
+/// proxies the other outbounds but direct, block and dns, plus endpoints.
 ConfigCounts configCountsOf(Map<Object?, Object?> config) {
-  int lengthOf(Object? value) => value is List ? value.length : 0;
+  var groups = 0;
+  var proxies = 0;
+  for (final key in const ['outbounds', 'endpoints']) {
+    final entries = config[key];
+    if (entries is! List) {
+      continue;
+    }
+    for (final entry in entries) {
+      final type = entry is Map ? entry['type'] : null;
+      if (singBoxGroupTypes.contains(type)) {
+        groups++;
+      } else if (type is String && !_plainOutboundTypes.contains(type)) {
+        proxies++;
+      }
+    }
+  }
+  final route = config['route'];
+  int lengthOf(String key) =>
+      route is Map && route[key] is List ? (route[key] as List).length : 0;
   return (
-    groups: lengthOf(config['proxy-groups']),
-    proxies: lengthOf(config['proxies']),
-    rules: lengthOf(config['rules']),
+    groups: groups,
+    proxies: proxies,
+    rules: lengthOf('rules'),
+    ruleSets: lengthOf('rule_set'),
   );
 }
 
@@ -73,8 +87,6 @@ Future<List<String>> _shakingProfileTask(
     profileIds: data.args.profileIds,
     scriptIds: data.args.scriptIds,
     profilesDirPath: await appPath.profilesPath,
-    providersDirPath: await appPath.getProvidersRootPath(),
-    providerCacheDirPath: await appPath.providerCacheRootPath,
     scriptsDirPath: await appPath.scriptsDirPath,
   );
 }
@@ -84,23 +96,15 @@ List<String> shakeOrphanFiles({
   required Iterable<int> profileIds,
   required Iterable<int> scriptIds,
   required String profilesDirPath,
-  required String providersDirPath,
-  required String providerCacheDirPath,
   required String scriptsDirPath,
 }) {
   final List<String> targets = [];
-  void scanDirectory(
-    Directory dir,
-    bool Function(String baseName) isLive, {
-    bool includeDirectories = false,
-  }) {
+  void scanDirectory(Directory dir, bool Function(String baseName) isLive) {
     if (!dir.existsSync()) return;
     final entities = dir.listSync(recursive: false, followLinks: false);
 
     for (final entity in entities) {
-      final selected =
-          entity is File || (includeDirectories && entity is Directory);
-      if (!selected) {
+      if (entity is! File) {
         continue;
       }
       if (!isLive(basenameWithoutExtension(entity.path))) {
@@ -113,16 +117,6 @@ List<String> shakeOrphanFiles({
       (baseName) => ids.contains(int.tryParse(baseName));
 
   scanDirectory(Directory(profilesDirPath), isLiveId(profileIds));
-  scanDirectory(
-    Directory(providersDirPath),
-    isLiveId(profileIds),
-    includeDirectories: true,
-  );
-  // Rule sets are no longer the app's, so whatever older builds cached goes.
-  scanDirectory(
-    Directory(join(providerCacheDirPath, rulesProviderDirectoryName)),
-    (_) => false,
-  );
   scanDirectory(Directory(scriptsDirPath), isLiveId(scriptIds));
   return targets;
 }

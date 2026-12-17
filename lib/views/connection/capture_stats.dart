@@ -1,25 +1,6 @@
-import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/models.dart';
 
 const captureWindow = 100;
-
-typedef CaptureQuality = ({int count, int? meanMs, double? fraction});
-
-CaptureQuality dnsQuality(FixedList<DnsQuery> queries) {
-  var cached = 0;
-  var time = 0;
-  final count = queries.length;
-  for (var i = 0; i < count; i++) {
-    final query = queries[i];
-    if (query.cached) cached++;
-    time += query.delay;
-  }
-  return (
-    count: count,
-    meanMs: count == 0 ? null : (time / count).round(),
-    fraction: count == 0 ? null : cached / count,
-  );
-}
 
 String captureMillisText(int milliseconds) {
   if (milliseconds < 1000) {

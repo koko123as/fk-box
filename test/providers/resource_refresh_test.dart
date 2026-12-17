@@ -165,7 +165,6 @@ void main() {
     for (final entry in ['single', 'all', 'auto']) {
       test('F2169 $entry repairs a non-UTF-8 script', () async {
         await file.writeAsBytes([0xff]);
-        when(() => mocks.api.updateGeo(any())).thenAnswer((_) async {});
         switch (entry) {
           case 'single':
             await action.updateScript(b);
@@ -461,7 +460,6 @@ void main() {
               ? const [IssueInfo(message: 'bad')]
               : const [],
         );
-        when(() => mocks.api.convertSubscription(any())).thenThrow(Exception());
         final edited = remote.copyWith(autoUpdate: false);
         await during(batch(), () async {
           final saving = action.saveContent(
@@ -614,7 +612,6 @@ void main() {
       test(
         'F2141 $entry refresh cannot overwrite restored icons at the same time',
         () async {
-          when(() => mocks.api.updateGeo(any())).thenAnswer((_) async {});
           final resources = container.read(resourcesActionProvider.notifier);
           blocked = 'u';
           final work = switch (entry) {

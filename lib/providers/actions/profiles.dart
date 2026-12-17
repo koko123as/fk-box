@@ -4,8 +4,7 @@ part of '../action.dart';
 class ProfilesAction extends _$ProfilesAction {
   CoreController get _core => ref.read(coreHandlerProvider);
 
-  Future<String?> _validateProfile(String path, String key) =>
-      _core.validateProfile(path, key);
+  Future<String?> _validateProfile(String path) => _core.validateConfig(path);
 
   @override
   void build() {}
@@ -180,10 +179,9 @@ class ProfilesAction extends _$ProfilesAction {
     ref.read(currentPageLabelProvider.notifier).toProfiles();
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,
-      () => _withAgeSecretKey(
-        Profile.normal(label: platformFile.name),
-        (profile) => profile.saveFile(bytes, validate: _validateProfile),
-      ),
+      () => Profile.normal(
+        label: platformFile.name,
+      ).saveFile(bytes, validate: _validateProfile),
       title: currentAppLocalizations.addProfile,
     );
     if (profile != null) {
@@ -206,23 +204,11 @@ class ProfilesAction extends _$ProfilesAction {
     ref.read(currentPageLabelProvider.notifier).value = PageLabel.profiles;
   }
 
-  Future<void> addProfileFromLink(
-    String link, {
-    String? label,
-    String ageSecretKey = '',
-  }) async {
+  Future<void> addProfileFromLink(String link, {String? label}) async {
     _showProfiles();
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,
-      () => link.isShareLink
-          ? _fromShareLinks(Profile.normal(label: label), [link])
-          : _withAgeSecretKey(
-              Profile.normal(
-                label: label,
-                url: link,
-              ).copyWith(ageSecretKey: ageSecretKey),
-              _download,
-            ),
+      () => _download(Profile.normal(label: label, url: link)),
       title: currentAppLocalizations.addProfile,
     );
     if (profile != null) {
@@ -230,27 +216,12 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
-  /// Ids are taken up front so the list keeps the order of [links]; the share
-  /// links among them make up one profile, in the place of the first.
+  /// Ids are taken up front so the list keeps the order of [links].
   Future<void> addProfilesFromLinks(List<String> links) async {
     _showProfiles();
-    final shareLinks = [
-      for (final link in links)
-        if (link.isShareLink) link,
-    ];
     await globalState.batchRun(
-      [
-        for (final link in links)
-          if (!link.isShareLink)
-            (profile: Profile.normal(url: link), shareLinks: const <String>[])
-          else if (link == shareLinks.first)
-            (profile: Profile.normal(), shareLinks: shareLinks),
-      ],
-      (item) async => putProfile(
-        await (item.shareLinks.isEmpty
-            ? _download(item.profile)
-            : _fromShareLinks(item.profile, item.shareLinks)),
-      ),
+      [for (final link in links) Profile.normal(url: link)],
+      (profile) async => putProfile(await _download(profile)),
       concurrency: maxConcurrentImports,
       tag: LoadingTag.profiles,
     );
@@ -258,52 +229,6 @@ class ProfilesAction extends _$ProfilesAction {
 
   Future<Profile> _download(Profile profile) =>
       profile.update(validate: _validateProfile);
-
-  Future<Profile> _withAgeSecretKey(
-    Profile profile,
-    Future<Profile> Function(Profile profile) save,
-  ) async {
-    try {
-      return await save(profile);
-    } on AgeSecretKeyRequiredException {
-      final key = (await dialogs.showAgeSecretKeyInput())?.trim();
-      if (key == null || key.isEmpty) {
-        rethrow;
-      }
-      return save(profile.copyWith(ageSecretKey: key));
-    }
-  }
-
-  Future<Profile> _fromShareLinks(Profile profile, List<String> links) async {
-    final appLocalizations = currentAppLocalizations;
-    final decoded = await _core.decodeShareLinks(links);
-    final taken = {..._reservedProxyNames};
-    final proxies = <Map<String, dynamic>>[];
-    for (final (index, definitions) in decoded.indexed) {
-      if (definitions.isEmpty) {
-        throw MessageException(
-          links.length == 1
-              ? appLocalizations.shareLinksInvalid
-              : appLocalizations.shareLinkUnreadable(links[index]),
-        );
-      }
-      for (final definition in definitions) {
-        final name = _freeProxyName(_linkProxyName(definition), taken);
-        proxies.add({...definition, 'name': name});
-      }
-    }
-    final first = proxies.first['name'] as String;
-    final label = proxies.length == 1
-        ? first
-        : appLocalizations.proxiesProfileLabel(first, proxies.length);
-    final config = await encodeYamlTask({'proxies': proxies});
-    return profile
-        .copyWith(label: profile.label.takeFirstValid([label]))
-        .saveFile(
-          utf8.encode(config),
-          validate: (path, _) => _core.validateConfig(path),
-        );
-  }
 
   Future<void> addProfileFormQrCode() async {
     final url = await globalState.safeRun(picker.pickerConfigQRCode);
@@ -327,34 +252,4 @@ class ProfilesAction extends _$ProfilesAction {
       );
     }
   }
-}
-
-/// Names the core registers before any proxy is parsed.
-const _reservedProxyNames = {
-  'DIRECT',
-  'REJECT',
-  'REJECT-DROP',
-  'COMPATIBLE',
-  'PASS',
-  'PASS-RULE',
-  'GLOBAL',
-};
-
-// mihomo names the links without a fragment "", -01, -02 and so on.
-final _unnamedLinkPattern = RegExp(r'^(-\d+)?$');
-
-String _linkProxyName(Map<String, dynamic> definition) {
-  final name = definition['name']?.toString().trim() ?? '';
-  if (!_unnamedLinkPattern.hasMatch(name)) {
-    return name;
-  }
-  return definition['server']?.toString() ?? definition['type'].toString();
-}
-
-String _freeProxyName(String base, Set<String> taken) {
-  var name = base;
-  for (var index = 1; !taken.add(name); index++) {
-    name = '$base-${index.toString().padLeft(2, '0')}';
-  }
-  return name;
 }

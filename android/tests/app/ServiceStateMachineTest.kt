@@ -54,18 +54,12 @@ import kotlin.io.path.createTempDirectory
 private fun vpnOptions(enable: Boolean = true) = VpnOptions(
     enable = enable,
     port = 7890,
-    ipv6 = false,
-    dnsHijacking = false,
     accessControlProps = AccessControlProps(
         enable = false,
         mode = AccessControlMode.ACCEPT_SELECTED,
         acceptList = emptyList(),
         rejectList = emptyList(),
     ),
-    allowBypass = false,
-    systemProxy = true,
-    bypassDomain = emptyList(),
-    routeAddress = emptyList(),
 )
 
 private fun configuredState(enable: Boolean = true) = SharedState(
@@ -1174,12 +1168,12 @@ class ServiceStateMachineTest {
             var second: Deferred<Unit>? = null
             host.service.beforeStart = {
                 host.service.beforeStart = null
-                second = machine.requestStart(vpnOptions().copy(mtu = 1400))
+                second = machine.requestStart(vpnOptions().copy(port = 1400))
             }
 
-            machine.requestStart(vpnOptions().copy(mtu = 1500)).await()
+            machine.requestStart(vpnOptions().copy(port = 1500)).await()
             requireNotNull(second).await()
-            assertEquals(1400, machine.changes.value!!.actual?.options?.mtu)
+            assertEquals(1400, machine.changes.value!!.actual?.options?.port)
             testScheduler.runCurrent()
 
             assertEquals(2L, host.runtime?.run?.serial)
@@ -1213,16 +1207,16 @@ class ServiceStateMachineTest {
         var second: Deferred<Unit>? = null
         host.system.beforeConnect = {
             host.system.beforeConnect = null
-            second = machine.requestStart(vpnOptions().copy(mtu = 1400))
+            second = machine.requestStart(vpnOptions().copy(port = 1400))
         }
 
-        machine.requestStart(vpnOptions().copy(mtu = 1500)).await()
+        machine.requestStart(vpnOptions().copy(port = 1500)).await()
         requireNotNull(second).await()
-        assertEquals(1400, machine.changes.value!!.actual?.options?.mtu)
+        assertEquals(1400, machine.changes.value!!.actual?.options?.port)
         testScheduler.runCurrent()
 
         assertEquals(2L, host.runtime?.run?.serial)
-        assertEquals(1400, host.service.lastOptions?.mtu)
+        assertEquals(1400, host.service.lastOptions?.port)
         with(host.service) { assertEquals(listOf(1, 0, 0), listOf(attached, discarded, detached)) }
         assertEquals(0, host.stoppedNotifications)
     }
@@ -1743,18 +1737,18 @@ class ServiceStateMachineTest {
             host.app = app
             val machine = host.machine
             val channel = host.commands
-            machine.sync(configuredState().copy(vpnOptions = vpnOptions().copy(mtu = 1500)))
+            machine.sync(configuredState().copy(vpnOptions = vpnOptions().copy(port = 1500)))
             machine.claimStart(channel, 1)
 
             val run = machine.finish(channel, 1, deliver = true)
-            machine.sync(configuredState().copy(vpnOptions = vpnOptions().copy(mtu = 1400)))
+            machine.sync(configuredState().copy(vpnOptions = vpnOptions().copy(port = 1400)))
             testScheduler.runCurrent()
             requireNotNull(app.held).settle(true)
 
             run.await()
-            assertEquals(1500, machine.changes.value!!.actual?.options?.mtu)
-            assertEquals(1500, host.service.lastOptions?.mtu)
-            assertEquals(1500, host.runtime?.options?.mtu)
+            assertEquals(1500, machine.changes.value!!.actual?.options?.port)
+            assertEquals(1500, host.service.lastOptions?.port)
+            assertEquals(1500, host.runtime?.options?.port)
         }
 
     @Test
@@ -2128,12 +2122,12 @@ class ServiceStateMachineTest {
             val host = FakeHost(backgroundScope)
             val machine = host.machine
             machine.sync(configuredState())
-            machine.requestStart(vpnOptions().copy(mtu = 1500)).await()
+            machine.requestStart(vpnOptions().copy(port = 1500)).await()
             val started = requireNotNull(machine.changes.value!!.actual)
-            machine.requestStart(vpnOptions().copy(mtu = 1400)).await()
+            machine.requestStart(vpnOptions().copy(port = 1400)).await()
             val adopted = machine.changes.value!!.actual
 
-            assertEquals(1500, adopted?.options?.mtu)
+            assertEquals(1500, adopted?.options?.port)
             assertEquals(started.startedAt, adopted?.startedAt)
             assertEquals(1, host.startCalls)
         }
@@ -2143,14 +2137,14 @@ class ServiceStateMachineTest {
         val host = FakeHost(backgroundScope)
         val machine = host.machine
         machine.sync(configuredState())
-        machine.requestStart(vpnOptions().copy(mtu = 1500)).await()
+        machine.requestStart(vpnOptions().copy(port = 1500)).await()
 
-        assertTrue(machine.requestRestart(vpnOptions().copy(mtu = 1400)).await())
+        assertTrue(machine.requestRestart(vpnOptions().copy(port = 1400)).await())
         val restarted = requireNotNull(machine.changes.value!!.actual)
 
-        assertEquals(1400, restarted.options.mtu)
+        assertEquals(1400, restarted.options.port)
         assertEquals(restarted.startedAt, machine.awaitRunTime())
-        assertEquals(1400, host.runtime?.options?.mtu)
+        assertEquals(1400, host.runtime?.options?.port)
     }
 
     @Test
@@ -2334,7 +2328,7 @@ class ServiceStateMachineTest {
             testScheduler.runCurrent()
             assertTrue(wire.snapshot()["wanted"].asBoolean)
             assertFalse(wire.snapshot().has("actual"))
-            val options = vpnOptions().copy(mtu = 1400)
+            val options = vpnOptions().copy(port = 1400)
             wire.command("start", 1, options = options).await()
             testScheduler.runCurrent()
             val started = wire.snapshot()
@@ -2702,8 +2696,8 @@ class ServiceStateMachineTest {
                 wire.command("claim", 4).await()
                 wire.command("start", 2, options = vpnOptions()).await()
                 assertNull(wire.command("restart", 4, options = vpnOptions()).await())
-                wire.command("start", 4, options = vpnOptions(false).copy(mtu = 1400)).await()
-                assertEquals(vpnOptions(false).copy(mtu = 1400), host.runtime?.options)
+                wire.command("start", 4, options = vpnOptions(false).copy(port = 1400)).await()
+                assertEquals(vpnOptions(false).copy(port = 1400), host.runtime?.options)
                 assertEquals(if (running) 2 else 1, host.system.listenerStarts)
                 main.drain()
                 assertTrue(wire.outbound.isEmpty())
@@ -3192,7 +3186,7 @@ class ServiceStateMachineTest {
                 host.machine.handleBootCompleted()
                 wire.command("resume", 3, 2).await()
             }
-            val options = vpnOptions(vpn).copy(mtu = 1404)
+            val options = vpnOptions(vpn).copy(port = 1404)
             wire.command("start", if (paused) 3 else 1, options = options).await()
             assertEquals(0, host.setupCalls)
             assertEquals(0, app.notifications)
@@ -3297,7 +3291,7 @@ class ServiceStateMachineTest {
             val host = FakeHost(CoroutineScope(backgroundScope.coroutineContext + jobs))
             val wire = wire(host)
             wire.command("claim", 1).await()
-            val options = vpnOptions().copy(mtu = 1400)
+            val options = vpnOptions().copy(port = 1400)
             val receipt = wire.command(action, 1, options = options)
             testScheduler.runCurrent()
             assertFalse(receipt.isCompleted)
@@ -3329,7 +3323,7 @@ class ServiceStateMachineTest {
             assertFalse(old.isCompleted)
             assertTrue(host.machine.changes.value!!.settled)
             wire.command("claim", 2).await()
-            val options = vpnOptions(false).copy(mtu = 1400)
+            val options = vpnOptions(false).copy(port = 1400)
             val next = wire.command("start", 2, options = options)
             testScheduler.runCurrent()
             val live = requireNotNull(host.runtime)
@@ -3352,7 +3346,7 @@ class ServiceStateMachineTest {
         wire.command("claim", 1).await()
         wire.command("start", 1, options = vpnOptions()).await()
         val old = requireNotNull(host.runtime).run
-        val options = vpnOptions().copy(mtu = 1400)
+        val options = vpnOptions().copy(port = 1400)
         wire.call("syncState", Gson().toJson(configuredState().copy(vpnOptions = options))).await()
         val args = mapOf<String, Any>("expected" to 1, "revision" to 2,
             "generation" to old.generation, "serial" to old.serial)

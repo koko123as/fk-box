@@ -113,9 +113,6 @@ const appIconExtent = 52.0;
 
 const renderThrottleDuration = Duration(milliseconds: 300);
 const defaultUpdateDuration = Duration(days: 1);
-const MMDB = 'GEOIP.metadb';
-const ASN = 'ASN.mmdb';
-const GEOSITE = 'GEOSITE.dat';
 
 final double kHeaderHeight = getWindowHeaderHeight(
   isDesktop: system.isDesktop,
@@ -123,9 +120,6 @@ final double kHeaderHeight = getWindowHeaderHeight(
 );
 const profilesDirectoryName = 'profiles';
 const coreTempDirectoryName = 'temp';
-const providersDirectoryName = 'providers';
-const proxiesProviderDirectoryName = 'proxies';
-const rulesProviderDirectoryName = 'rules';
 
 const localhost = '127.0.0.1';
 const configKey = 'config';
@@ -137,25 +131,6 @@ const repository = 'koko123as/fk-box';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
-
-const shareLinkSchemes = {
-  'hysteria',
-  'hysteria2',
-  'hy2',
-  'hysteria2+realm',
-  'hy2+realm',
-  'tuic',
-  'trojan',
-  'vless',
-  'vmess',
-  'ss',
-  'ssr',
-  'socks',
-  'socks5',
-  'socks5h',
-  'anytls',
-  'mierus',
-};
 
 const stringListEquality = ListEquality<String>();
 const intListEquality = ListEquality<int>();
@@ -175,9 +150,7 @@ const defaultPrimaryColor = 0xFFF04D13;
 
 const maxLogsLength = 1024;
 const maxRequestsLength = 2000;
-const maxDnsQueriesLength = 1024;
 const pausedMaxLogsLength = maxLogsLength * 2;
-const pausedMaxDnsQueriesLength = maxDnsQueriesLength * 2;
 
 const trafficSampleLength = 30;
 

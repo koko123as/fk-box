@@ -16,13 +16,8 @@ sealed class UrlSubmission {
 final class NamedUrl extends UrlSubmission {
   final String label;
   final String url;
-  final String ageSecretKey;
 
-  const NamedUrl({
-    required this.label,
-    required this.url,
-    required this.ageSecretKey,
-  });
+  const NamedUrl({required this.label, required this.url});
 }
 
 final class UrlBatch extends UrlSubmission {
@@ -60,7 +55,6 @@ Future<UrlSubmission?> showNamedUrlsForm(
   FormFieldValidator<String>? labelValidator,
   FormFieldValidator<String>? urlValidator,
   Set<String> existingUrls = const {},
-  bool withAgeSecretKey = false,
 }) {
   return showFormSheet<UrlSubmission>(
     context: context,
@@ -72,7 +66,6 @@ Future<UrlSubmission?> showNamedUrlsForm(
       urlValidator: urlValidator,
       batch: true,
       existingUrls: existingUrls,
-      withAgeSecretKey: withAgeSecretKey,
     ),
   );
 }
@@ -90,7 +83,6 @@ class NamedUrlForm extends StatefulWidget {
   final FormFieldValidator<String>? urlValidator;
   final bool batch;
   final Set<String> existingUrls;
-  final bool withAgeSecretKey;
 
   const NamedUrlForm({
     super.key,
@@ -103,7 +95,6 @@ class NamedUrlForm extends StatefulWidget {
     this.urlValidator,
     this.batch = false,
     this.existingUrls = const {},
-    this.withAgeSecretKey = false,
   });
 
   @override
@@ -112,10 +103,8 @@ class NamedUrlForm extends StatefulWidget {
 
 class _NamedUrlFormState extends State<NamedUrlForm> {
   final _urlFocusNode = FocusNode();
-  final _ageSecretKeyFocusNode = FocusNode();
   late final TextEditingController _labelController;
   late final TextEditingController _urlController;
-  final _ageSecretKeyController = TextEditingController();
   final _batchController = TextEditingController();
   bool _isBatch = false;
   bool _attempted = false;
@@ -147,10 +136,8 @@ class _NamedUrlFormState extends State<NamedUrlForm> {
   @override
   void dispose() {
     _urlFocusNode.dispose();
-    _ageSecretKeyFocusNode.dispose();
     _labelController.dispose();
     _urlController.dispose();
-    _ageSecretKeyController.dispose();
     _batchController.dispose();
     super.dispose();
   }
@@ -238,7 +225,6 @@ class _NamedUrlFormState extends State<NamedUrlForm> {
       NamedUrl(
         label: _labelController.text.trim(),
         url: _urlController.text.trim(),
-        ageSecretKey: _ageSecretKeyController.text.trim(),
       ),
     );
   }
@@ -309,33 +295,14 @@ class _NamedUrlFormState extends State<NamedUrlForm> {
             autofocus: true,
             hintText: appLocalizations.required,
             keyboardType: TextInputType.url,
-            textInputAction: widget.withAgeSecretKey
-                ? TextInputAction.next
-                : TextInputAction.done,
+            textInputAction: TextInputAction.done,
             autocorrect: false,
             enableIMEPersonalizedLearning: false,
             inputFormatters: TextInputLimits.limit(TextInputLimits.url),
             onChanged: _handleChanged,
-            onFieldSubmitted: (_) {
-              if (widget.withAgeSecretKey) {
-                _ageSecretKeyFocusNode.requestFocus();
-              } else {
-                _handleSubmit();
-              }
-            },
+            onFieldSubmitted: (_) => _handleSubmit(),
           ),
         ),
-        if (widget.withAgeSecretKey)
-          FormRow(
-            title: appLocalizations.ageSecretKey,
-            trailing: FormRowSecretTextField(
-              controller: _ageSecretKeyController,
-              focusNode: _ageSecretKeyFocusNode,
-              hintText: appLocalizations.optional,
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _handleSubmit(),
-            ),
-          ),
       ],
     );
   }

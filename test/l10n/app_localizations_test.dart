@@ -12,8 +12,7 @@ void main() {
       expect(appLocalizations.dashboard, isNotEmpty);
       expect(appLocalizations.proxies, isNotEmpty);
       expect(appLocalizations.settings, isNotEmpty);
-      expect(appLocalizations.secondsCount(30), contains('30'));
-      expect(appLocalizations.geoUpdated('geoip'), contains('geoip'));
+      expect(appLocalizations.emptyTip('geoip'), contains('geoip'));
     }
   });
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
@@ -74,9 +75,6 @@ void main() {
     setUp(() async {
       home = Directory.systemTemp.createTempSync('controller_init_test');
       await useAppPaths(home);
-      for (final name in [MMDB, GEOSITE]) {
-        File('${home.path}/$name').writeAsStringSync('geo');
-      }
     });
 
     tearDown(() => home.deleteSync(recursive: true));
@@ -126,101 +124,6 @@ void main() {
       when(() => api.validateConfig('/path')).thenAnswer((_) async => const []);
 
       expect(await controller.validateConfig('/path'), isNull);
-    });
-
-    group('validateProfile', () {
-      late Directory dir;
-      late String path;
-
-      setUp(() {
-        dir = Directory.systemTemp.createTempSync('validate_profile_test');
-        path = '${dir.path}/profile.yaml';
-        when(() => api.validateConfig(path)).thenAnswer((_) async => const []);
-      });
-
-      tearDown(() => dir.deleteSync(recursive: true));
-
-      test('decrypts an age-encrypted config in place', () async {
-        File(
-          path,
-        ).writeAsStringSync('-----BEGIN AGE ENCRYPTED FILE-----\nYWdl\n');
-        when(
-          () => api.decryptConfig(path, 'AGE-SECRET-KEY-1A'),
-        ).thenAnswer((_) async => const TextOutput(text: 'proxies: []'));
-
-        expect(
-          await controller.validateProfile(path, 'AGE-SECRET-KEY-1A'),
-          isNull,
-        );
-        expect(File(path).readAsStringSync(), 'proxies: []');
-      });
-
-      test('asks for a key an encrypted config lacks', () async {
-        File(
-          path,
-        ).writeAsStringSync('-----BEGIN AGE ENCRYPTED FILE-----\nYWdl\n');
-
-        await expectLater(
-          controller.validateProfile(path),
-          throwsA(isA<AgeSecretKeyRequiredException>()),
-        );
-        verifyNever(() => api.decryptConfig(any(), any()));
-      });
-
-      test('leaves a plain config as it is', () async {
-        File(path).writeAsStringSync('proxies: []');
-
-        expect(
-          await controller.validateProfile(path, 'AGE-SECRET-KEY-1A'),
-          isNull,
-        );
-        verifyNever(() => api.decryptConfig(any(), any()));
-        verifyNever(() => api.convertSubscription(any()));
-        expect(File(path).readAsStringSync(), 'proxies: []');
-      });
-
-      group('a config the Core rejects', () {
-        setUp(() {
-          File(path).writeAsStringSync('vmess://abc');
-          var rewritten = false;
-          when(() => api.validateConfig(path)).thenAnswer(
-            (_) async => rewritten
-                ? const []
-                : const [IssueInfo(message: 'not a config')],
-          );
-          when(() => api.convertSubscription(path)).thenAnswer((_) async {
-            rewritten = true;
-            return [
-              {'name': 'a', 'type': 'ss'},
-            ];
-          });
-        });
-
-        test('is rewritten from the share links it holds', () async {
-          expect(await controller.validateProfile(path), isNull);
-
-          expect(File(path).readAsStringSync(), contains('proxies'));
-          expect(File(path).readAsStringSync(), contains('name: "a"'));
-        });
-
-        test('keeps its first issue when it holds no proxies', () async {
-          when(
-            () => api.convertSubscription(path),
-          ).thenAnswer((_) async => const []);
-
-          expect(await controller.validateProfile(path), 'not a config');
-          expect(File(path).readAsStringSync(), 'vmess://abc');
-        });
-
-        test('keeps its first issue when conversion fails', () async {
-          when(() => api.convertSubscription(path)).thenThrow(
-            const CoreMethodException(code: 'rejected', message: 'no'),
-          );
-
-          expect(await controller.validateProfile(path), 'not a config');
-          expect(File(path).readAsStringSync(), 'vmess://abc');
-        });
-      });
     });
 
     test('validateConfigWithData validates a temporary copy', () async {
@@ -512,74 +415,6 @@ void main() {
     });
   });
 
-  group('lists the Core is not asked for when empty', () {
-    test('validateProxies', () async {
-      expect(await controller.validateProxies(const []), isEmpty);
-      verifyNever(() => api.validateProxies(any()));
-    });
-
-    test('validateFilters', () async {
-      expect(await controller.validateFilters(const []), isEmpty);
-      verifyNever(() => api.validateFilters(any()));
-    });
-
-    test('encodeShareLinks', () async {
-      expect(await controller.encodeShareLinks(const []), isEmpty);
-      verifyNever(() => api.encodeLinks(any()));
-    });
-
-    test('decodeShareLinks', () async {
-      expect(await controller.decodeShareLinks(const []), isEmpty);
-      verifyNever(() => api.decodeLinks(any()));
-    });
-  });
-
-  group('lists the Core is asked for', () {
-    test('validateProxies returns the issues by index', () async {
-      final proxies = [
-        {'name': 'a'},
-      ];
-      when(
-        () => api.validateProxies(proxies),
-      ).thenAnswer((_) async => {0: 'missing type'});
-
-      expect(await controller.validateProxies(proxies), {0: 'missing type'});
-    });
-
-    test('validateFilters returns the issues by index', () async {
-      when(
-        () => api.validateFilters(['(']),
-      ).thenAnswer((_) async => {0: 'bad regex'});
-
-      expect(await controller.validateFilters(['(']), {0: 'bad regex'});
-    });
-
-    test('encodeShareLinks returns the links', () async {
-      final proxies = [
-        {'name': 'a'},
-      ];
-      when(() => api.encodeLinks(proxies)).thenAnswer((_) async => ['ss://a']);
-
-      expect(await controller.encodeShareLinks(proxies), ['ss://a']);
-    });
-
-    test('decodeShareLinks returns the proxies of each line', () async {
-      when(() => api.decodeLinks(['ss://a'])).thenAnswer(
-        (_) async => [
-          [
-            {'name': 'a'},
-          ],
-        ],
-      );
-
-      expect(await controller.decodeShareLinks(['ss://a']), [
-        [
-          {'name': 'a'},
-        ],
-      ]);
-    });
-  });
-
   group('profile queries', () {
     late Directory home;
 
@@ -592,82 +427,41 @@ void main() {
 
     Future<String> profilePath(int id) => appPath.getProfilePath('$id');
 
-    test('getProfileOutbounds lists names and types', () async {
-      final path = await profilePath(7);
-      when(() => api.profileOutbounds(path)).thenAnswer(
-        (_) async => const ProfileOutbounds(
-          proxies: [OutboundRef(name: 'a', type: 'ss')],
-          proxyGroups: [OutboundRef(name: 'G', type: 'select')],
-        ),
-      );
+    test('getProfileOutbounds lists the outbounds of the JSON', () async {
+      File(await profilePath(7))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          jsonEncode({
+            'outbounds': [
+              {'type': 'selector', 'tag': 'G'},
+              {'type': 'shadowsocks', 'tag': 'a'},
+            ],
+            'endpoints': [
+              {'type': 'wireguard', 'tag': 'wg'},
+            ],
+          }),
+        );
 
       expect(await controller.getProfileOutbounds(7), {
         'proxies': [
-          {'name': 'a', 'type': 'ss'},
+          {'name': 'a', 'type': 'shadowsocks'},
+          {'name': 'wg', 'type': 'wireguard'},
         ],
         'proxy-groups': [
-          {'name': 'G', 'type': 'select'},
+          {'name': 'G', 'type': 'selector'},
         ],
       });
     });
 
-    test('buildProfile returns the text the Core built', () async {
-      const base = SetupBase(path: '/p.yaml', overlay: {'mode': 'global'});
-      when(
-        () => api.buildProfile('/p.yaml', {'mode': 'global'}),
-      ).thenAnswer((_) async => const TextOutput(text: 'mode: global'));
-
-      expect(await controller.buildProfile(base), 'mode: global');
-    });
-
-    test('buildProfile is empty when the Core returns no text', () async {
-      when(
-        () => api.buildProfile(any(), any()),
-      ).thenAnswer((_) async => const TextOutput());
-
-      expect(
-        await controller.buildProfile(
-          const SetupBase(path: '/p.yaml', overlay: {}),
-        ),
-        isEmpty,
-      );
+    test('getProfileOutbounds is empty without a readable profile', () async {
+      expect(await controller.getProfileOutbounds(8), {
+        'proxies': <Map<String, String>>[],
+        'proxy-groups': <Map<String, String>>[],
+      });
     });
   });
 
   group('model views of the API', () {
-    test('getExternalProviders maps the providers', () async {
-      when(() => api.providers()).thenAnswer(
-        (_) async => const [
-          ProviderInfo(
-            name: 'provider1',
-            type: ProviderKindDto.proxy,
-            vehicleType: 'HTTP',
-            count: 5,
-            path: 'p.yaml',
-          ),
-        ],
-      );
-
-      final result = await api.getExternalProviders();
-
-      expect(result.length, 1);
-      expect(result.first.name, 'provider1');
-      expect(result.first.type, 'Proxy');
-      expect(result.first.count, 5);
-    });
-
-    test('getExternalProviders handles an empty list', () async {
-      when(() => api.providers()).thenAnswer((_) async => const []);
-
-      expect(await api.getExternalProviders(), isEmpty);
-    });
-
-    test('getExternalProvider returns null when missing', () async {
-      when(() => api.provider(any())).thenAnswer((_) async => null);
-
-      expect(await api.getExternalProvider('test'), isNull);
-    });
-
     test('getMemoryStats reads the resident size', () async {
       when(
         () => api.stats(),

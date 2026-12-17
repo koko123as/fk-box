@@ -187,18 +187,6 @@ class _SetupConfigApplier {
       await File(configFilePath).writeAsStringAtomically(yamlString);
     }
     final profileId = profile?.id;
-    if (profileId != null) {
-      // A Core that ran elevated may have left these root-owned; it
-      // reclaims them once it runs elevated again, so the config goes on.
-      try {
-        await appPath.ensureProviderDirs(profileId);
-      } on FileSystemException catch (error) {
-        commonPrint.log(
-          'provider directories unavailable: ${compactError(error)}',
-          logLevel: LogLevel.warning,
-        );
-      }
-    }
     final sync = _ref.read(coreStateSyncProvider);
     var outcome = ApplyOutcome.failed;
     sync.applyStarted();
@@ -219,7 +207,6 @@ class _SetupConfigApplier {
       }
       outcome = ApplyOutcome.rejected;
       await loadConfigWarnings();
-      _ref.invalidate(activeRulesProvider);
       recordConfig(const AppliedFallback());
       await globalState.safeRun(() => onUpdated?.call());
       throw MessageException(error.message);
@@ -261,7 +248,6 @@ class _SetupConfigApplier {
   }) async {
     await loadConfigWarnings();
     recordConfig(applied);
-    _ref.invalidate(activeRulesProvider);
     if (applied case AppliedRunning(:final md5)) {
       await preferences.saveAppliedConfigMark(AppliedConfigMark.valid(md5));
     }

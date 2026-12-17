@@ -414,7 +414,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendFromPhonePageTitle => '把链接发送到 MewBox';
 
   @override
-  String get sendFromPhonePageHint => '订阅链接或代理分享链接';
+  String get sendFromPhonePageHint => '订阅链接';
 
   @override
   String get send => '发送';
@@ -510,7 +510,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabAnimation => '选项卡动画';
 
   @override
-  String get desc => '基于 Concord 内核的多平台代理客户端，简单易用，开源无广告。';
+  String get desc => '基于 sing-box 内核的多平台代理客户端，简单易用，开源无广告。';
 
   @override
   String get startVpn => '正在启动VPN…';
@@ -588,9 +588,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get search => '搜索';
 
   @override
-  String get allowBypass => '允许应用绕过VPN';
-
-  @override
   String get app => '应用';
 
   @override
@@ -630,12 +627,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String captureRecent(Object count) {
     return '最近 $count 条连接';
   }
-
-  @override
-  String get captureDnsMean => 'DNS 均时';
-
-  @override
-  String get captureHitRate => '缓存命中';
 
   @override
   String get captureHosts => '热点主机';
@@ -704,21 +695,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS 解析失败';
-
-  @override
-  String get dnsNoSuchDomain => '域名不存在';
-
-  @override
-  String get dnsServerFailure => '上游出错';
-
-  @override
-  String get dnsRefused => '上游拒绝了查询';
-
-  @override
-  String get dnsTimedOut => '查询超时';
-
-  @override
-  String get dnsBlockedByRule => '被规则拦截';
 
   @override
   String get failureHandshake => '握手失败';
@@ -815,31 +791,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conditionOr => '或';
 
   @override
-  String get relatedConnections => '相关的连接';
-
-  @override
   String get upstream => '上游';
-
-  @override
-  String get dnsQueryFields => '查询';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return '$initiator发起';
-  }
-
-  @override
-  String get dnsConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '当前查询里的$field';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return '将筛出 $count 次查询';
-  }
 
   @override
   String get connectionPath => '链路';
@@ -862,19 +814,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onlyThisApp => '只看此应用';
 
   @override
-  String get onlyThisDomain => '只看此域名';
-
-  @override
   String get hideThisHost => '隐藏此主机';
 
   @override
   String get copySummary => '复制摘要';
-
-  @override
-  String get copyDomain => '复制域名';
-
-  @override
-  String get copyAnswers => '复制应答';
 
   @override
   String get inbound => '入站';
@@ -1042,16 +985,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loopback => 'UWP 回环解锁';
 
   @override
-  String get providers => '外部资源';
-
-  @override
-  String get ruleProviders => '规则集';
-
-  @override
-  String get ruleSetEmptyTip => '规则集中没有可用的条目';
-
-  @override
-  String get ruleSetInvalidTip => '无法将该文件读作规则集';
+  String get ruleSets => '规则集';
 
   @override
   String get subscriptionInfo => '订阅信息';
@@ -1184,9 +1118,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pacScript => 'PAC 脚本';
 
   @override
-  String get bypassDomainDesc => '排除域名仅在系统代理启用时生效。';
-
-  @override
   String get bypassLocalWindowsOnly => '仅 Windows：不带点的内网主机名';
 
   @override
@@ -1209,9 +1140,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get system => '系统';
-
-  @override
-  String get routeAddress => '路由地址';
 
   @override
   String get interfaceName => '网卡名称';
@@ -1449,7 +1377,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => '不是有效的订阅链接或代理分享链接';
+  String get invalidLinkTip => '不是订阅链接';
 
   @override
   String numberTip(Object label) {
@@ -1604,9 +1532,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connecting => '连接中…';
-
-  @override
-  String get dnsHijacking => 'DNS劫持';
 
   @override
   String get coreStatus => '核心状态';
@@ -1824,12 +1749,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows 拒绝运行 MewBoxCore.exe（错误 $code）。智能应用控制、AppLocker 等应用控制策略会拦截未签名程序，请在该策略中放行 MewBox 或关闭策略后重试。';
+    return 'Windows 拒绝运行 sing-box.exe（错误 $code）。智能应用控制、AppLocker 等应用控制策略会拦截未签名程序，请在该策略中放行 MewBox 或关闭策略后重试。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows 智能应用控制拦截了未签名的 MewBoxCore.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 MewBox。智能应用控制关闭后无法再开启，除非重装 Windows。';
+      'Windows 智能应用控制拦截了未签名的 sing-box.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 MewBox。智能应用控制关闭后无法再开启，除非重装 Windows。';
 
   @override
   String get basicInfo => '基础信息';
@@ -1917,24 +1842,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get minutes => '分钟';
 
   @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name 已是最新版本';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name 已更新';
-  }
-
-  @override
-  String secondsCount(num count) {
-    return '$count 秒';
-  }
-
-  @override
   String get changelogBreaking => '重大变更';
 
   @override
@@ -2010,12 +1917,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noFailedConnections => '暂无失败的连接';
-
-  @override
-  String get noFailedDnsQueries => '暂无失败的DNS查询';
-
-  @override
-  String get noCachedDnsQueries => '暂无命中缓存的DNS查询';
 
   @override
   String get showPassword => '显示密码';
@@ -2151,22 +2052,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invalidProfileQrcode => '该二维码不包含配置文件链接';
 
   @override
-  String get dnsQueries => 'DNS查询';
-
-  @override
-  String get recordType => '记录类型';
-
-  @override
   String get answers => '应答';
 
   @override
-  String get responseCode => '响应码';
-
-  @override
   String get error => '错误';
-
-  @override
-  String get initiator => '发起方';
 
   @override
   String get cache => '缓存';
@@ -2176,19 +2065,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get no => '否';
-
-  @override
-  String get shareLinksInvalid => '无法从链接中读取代理';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return '无法从 $link 中读取代理';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name 等 $count 个代理';
-  }
 
   @override
   String get username => '用户名';
@@ -2243,9 +2119,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get outbound => '出站';
-
-  @override
-  String get congestionController => 'TCP 拥塞控制';
 
   @override
   String get routingMark => '路由标记';
@@ -2473,15 +2346,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get required => '必填';
 
   @override
-  String get ageSecretKey => 'age 私钥';
-
-  @override
-  String get ageEncryptedProfile => '配置已加密';
-
-  @override
-  String get ageSecretKeyRequiredTip => '该配置已用 age 加密，需要 age 私钥才能解密';
-
-  @override
   String get currentOutboundDesc => '含启动键，不可移除';
 
   @override
@@ -2597,9 +2461,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get traffic => '流量';
-
-  @override
-  String get initiatorShort => '发起';
 
   @override
   String get result => '结果';

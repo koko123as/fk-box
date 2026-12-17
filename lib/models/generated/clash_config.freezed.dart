@@ -835,7 +835,7 @@ as String?,
 /// @nodoc
 mixin _$PatchClashConfig {
 
-@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) int get mixedPort; Mode get mode;@JsonKey(name: 'log-level') LogLevel get logLevel;@JsonKey(fromJson: Tun.safeFormJson) Tun get tun;@JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson) Map<GeoResource, String> get geoXUrl;@JsonKey(name: 'global-ua') String? get globalUa;@JsonKey(name: 'geo-auto-update') bool get geoAutoUpdate;@JsonKey(name: 'geo-update-interval') int get geoUpdateInterval;@JsonKey(name: 'test-url') String get testUrl;
+@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) int get mixedPort; Mode get mode;@JsonKey(name: 'log-level') LogLevel get logLevel;@JsonKey(fromJson: Tun.safeFormJson) Tun get tun;@JsonKey(name: 'global-ua') String? get globalUa;@JsonKey(name: 'resource-auto-update') bool get resourceAutoUpdate;@JsonKey(name: 'resource-update-interval') int get resourceUpdateInterval;@JsonKey(name: 'test-url') String get testUrl;
 /// Create a copy of PatchClashConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -849,20 +849,20 @@ $PatchClashConfigCopyWith<PatchClashConfig> get copyWith => _$PatchClashConfigCo
 @override
 bool operator ==(Object other) {
   final _this = this as PatchClashConfig;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PatchClashConfig&&(identical(other.mixedPort, _this.mixedPort) || other.mixedPort == _this.mixedPort)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.logLevel, _this.logLevel) || other.logLevel == _this.logLevel)&&(identical(other.tun, _this.tun) || other.tun == _this.tun)&&const DeepCollectionEquality().equals(other.geoXUrl, _this.geoXUrl)&&(identical(other.globalUa, _this.globalUa) || other.globalUa == _this.globalUa)&&(identical(other.geoAutoUpdate, _this.geoAutoUpdate) || other.geoAutoUpdate == _this.geoAutoUpdate)&&(identical(other.geoUpdateInterval, _this.geoUpdateInterval) || other.geoUpdateInterval == _this.geoUpdateInterval)&&(identical(other.testUrl, _this.testUrl) || other.testUrl == _this.testUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PatchClashConfig&&(identical(other.mixedPort, _this.mixedPort) || other.mixedPort == _this.mixedPort)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.logLevel, _this.logLevel) || other.logLevel == _this.logLevel)&&(identical(other.tun, _this.tun) || other.tun == _this.tun)&&(identical(other.globalUa, _this.globalUa) || other.globalUa == _this.globalUa)&&(identical(other.resourceAutoUpdate, _this.resourceAutoUpdate) || other.resourceAutoUpdate == _this.resourceAutoUpdate)&&(identical(other.resourceUpdateInterval, _this.resourceUpdateInterval) || other.resourceUpdateInterval == _this.resourceUpdateInterval)&&(identical(other.testUrl, _this.testUrl) || other.testUrl == _this.testUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PatchClashConfig;
-  return Object.hash(runtimeType,_this.mixedPort,_this.mode,_this.logLevel,_this.tun,const DeepCollectionEquality().hash(_this.geoXUrl),_this.globalUa,_this.geoAutoUpdate,_this.geoUpdateInterval,_this.testUrl);
+  return Object.hash(runtimeType,_this.mixedPort,_this.mode,_this.logLevel,_this.tun,_this.globalUa,_this.resourceAutoUpdate,_this.resourceUpdateInterval,_this.testUrl);
 }
 
 @override
 String toString() {
   final _this = this as PatchClashConfig;
-  return 'PatchClashConfig(mixedPort: ${_this.mixedPort}, mode: ${_this.mode}, logLevel: ${_this.logLevel}, tun: ${_this.tun}, geoXUrl: ${_this.geoXUrl}, globalUa: ${_this.globalUa}, geoAutoUpdate: ${_this.geoAutoUpdate}, geoUpdateInterval: ${_this.geoUpdateInterval}, testUrl: ${_this.testUrl})';
+  return 'PatchClashConfig(mixedPort: ${_this.mixedPort}, mode: ${_this.mode}, logLevel: ${_this.logLevel}, tun: ${_this.tun}, globalUa: ${_this.globalUa}, resourceAutoUpdate: ${_this.resourceAutoUpdate}, resourceUpdateInterval: ${_this.resourceUpdateInterval}, testUrl: ${_this.testUrl})';
 }
 
 
@@ -873,7 +873,7 @@ abstract mixin class $PatchClashConfigCopyWith<$Res>  {
   factory $PatchClashConfigCopyWith(PatchClashConfig value, $Res Function(PatchClashConfig) _then) = _$PatchClashConfigCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) int mixedPort, Mode mode,@JsonKey(name: 'log-level') LogLevel logLevel,@JsonKey(fromJson: Tun.safeFormJson) Tun tun,@JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson) Map<GeoResource, String> geoXUrl,@JsonKey(name: 'global-ua') String? globalUa,@JsonKey(name: 'geo-auto-update') bool geoAutoUpdate,@JsonKey(name: 'geo-update-interval') int geoUpdateInterval,@JsonKey(name: 'test-url') String testUrl
+@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) int mixedPort, Mode mode,@JsonKey(name: 'log-level') LogLevel logLevel,@JsonKey(fromJson: Tun.safeFormJson) Tun tun,@JsonKey(name: 'global-ua') String? globalUa,@JsonKey(name: 'resource-auto-update') bool resourceAutoUpdate,@JsonKey(name: 'resource-update-interval') int resourceUpdateInterval,@JsonKey(name: 'test-url') String testUrl
 });
 
 
@@ -890,16 +890,15 @@ class _$PatchClashConfigCopyWithImpl<$Res>
 
 /// Create a copy of PatchClashConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mixedPort = null,Object? mode = null,Object? logLevel = null,Object? tun = null,Object? geoXUrl = null,Object? globalUa = freezed,Object? geoAutoUpdate = null,Object? geoUpdateInterval = null,Object? testUrl = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mixedPort = null,Object? mode = null,Object? logLevel = null,Object? tun = null,Object? globalUa = freezed,Object? resourceAutoUpdate = null,Object? resourceUpdateInterval = null,Object? testUrl = null,}) {
   return _then(PatchClashConfig(
 mixedPort: null == mixedPort ? _self.mixedPort : mixedPort // ignore: cast_nullable_to_non_nullable
 as int,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as Mode,logLevel: null == logLevel ? _self.logLevel : logLevel // ignore: cast_nullable_to_non_nullable
 as LogLevel,tun: null == tun ? _self.tun : tun // ignore: cast_nullable_to_non_nullable
-as Tun,geoXUrl: null == geoXUrl ? _self.geoXUrl : geoXUrl // ignore: cast_nullable_to_non_nullable
-as Map<GeoResource, String>,globalUa: freezed == globalUa ? _self.globalUa : globalUa // ignore: cast_nullable_to_non_nullable
-as String?,geoAutoUpdate: null == geoAutoUpdate ? _self.geoAutoUpdate : geoAutoUpdate // ignore: cast_nullable_to_non_nullable
-as bool,geoUpdateInterval: null == geoUpdateInterval ? _self.geoUpdateInterval : geoUpdateInterval // ignore: cast_nullable_to_non_nullable
+as Tun,globalUa: freezed == globalUa ? _self.globalUa : globalUa // ignore: cast_nullable_to_non_nullable
+as String?,resourceAutoUpdate: null == resourceAutoUpdate ? _self.resourceAutoUpdate : resourceAutoUpdate // ignore: cast_nullable_to_non_nullable
+as bool,resourceUpdateInterval: null == resourceUpdateInterval ? _self.resourceUpdateInterval : resourceUpdateInterval // ignore: cast_nullable_to_non_nullable
 as int,testUrl: null == testUrl ? _self.testUrl : testUrl // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -995,10 +994,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)  int mixedPort,  Mode mode, @JsonKey(name: 'log-level')  LogLevel logLevel, @JsonKey(fromJson: Tun.safeFormJson)  Tun tun, @JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson)  Map<GeoResource, String> geoXUrl, @JsonKey(name: 'global-ua')  String? globalUa, @JsonKey(name: 'geo-auto-update')  bool geoAutoUpdate, @JsonKey(name: 'geo-update-interval')  int geoUpdateInterval, @JsonKey(name: 'test-url')  String testUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)  int mixedPort,  Mode mode, @JsonKey(name: 'log-level')  LogLevel logLevel, @JsonKey(fromJson: Tun.safeFormJson)  Tun tun, @JsonKey(name: 'global-ua')  String? globalUa, @JsonKey(name: 'resource-auto-update')  bool resourceAutoUpdate, @JsonKey(name: 'resource-update-interval')  int resourceUpdateInterval, @JsonKey(name: 'test-url')  String testUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PatchClashConfig() when $default != null:
-return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.geoXUrl,_that.globalUa,_that.geoAutoUpdate,_that.geoUpdateInterval,_that.testUrl);case _:
+return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.globalUa,_that.resourceAutoUpdate,_that.resourceUpdateInterval,_that.testUrl);case _:
   return orElse();
 
 }
@@ -1016,10 +1015,10 @@ return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.geoXUr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)  int mixedPort,  Mode mode, @JsonKey(name: 'log-level')  LogLevel logLevel, @JsonKey(fromJson: Tun.safeFormJson)  Tun tun, @JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson)  Map<GeoResource, String> geoXUrl, @JsonKey(name: 'global-ua')  String? globalUa, @JsonKey(name: 'geo-auto-update')  bool geoAutoUpdate, @JsonKey(name: 'geo-update-interval')  int geoUpdateInterval, @JsonKey(name: 'test-url')  String testUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)  int mixedPort,  Mode mode, @JsonKey(name: 'log-level')  LogLevel logLevel, @JsonKey(fromJson: Tun.safeFormJson)  Tun tun, @JsonKey(name: 'global-ua')  String? globalUa, @JsonKey(name: 'resource-auto-update')  bool resourceAutoUpdate, @JsonKey(name: 'resource-update-interval')  int resourceUpdateInterval, @JsonKey(name: 'test-url')  String testUrl)  $default,) {final _that = this;
 switch (_that) {
 case _PatchClashConfig():
-return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.geoXUrl,_that.globalUa,_that.geoAutoUpdate,_that.geoUpdateInterval,_that.testUrl);case _:
+return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.globalUa,_that.resourceAutoUpdate,_that.resourceUpdateInterval,_that.testUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1036,10 +1035,10 @@ return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.geoXUr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)  int mixedPort,  Mode mode, @JsonKey(name: 'log-level')  LogLevel logLevel, @JsonKey(fromJson: Tun.safeFormJson)  Tun tun, @JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson)  Map<GeoResource, String> geoXUrl, @JsonKey(name: 'global-ua')  String? globalUa, @JsonKey(name: 'geo-auto-update')  bool geoAutoUpdate, @JsonKey(name: 'geo-update-interval')  int geoUpdateInterval, @JsonKey(name: 'test-url')  String testUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson)  int mixedPort,  Mode mode, @JsonKey(name: 'log-level')  LogLevel logLevel, @JsonKey(fromJson: Tun.safeFormJson)  Tun tun, @JsonKey(name: 'global-ua')  String? globalUa, @JsonKey(name: 'resource-auto-update')  bool resourceAutoUpdate, @JsonKey(name: 'resource-update-interval')  int resourceUpdateInterval, @JsonKey(name: 'test-url')  String testUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _PatchClashConfig() when $default != null:
-return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.geoXUrl,_that.globalUa,_that.geoAutoUpdate,_that.geoUpdateInterval,_that.testUrl);case _:
+return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.globalUa,_that.resourceAutoUpdate,_that.resourceUpdateInterval,_that.testUrl);case _:
   return null;
 
 }
@@ -1051,23 +1050,16 @@ return $default(_that.mixedPort,_that.mode,_that.logLevel,_that.tun,_that.geoXUr
 @JsonSerializable()
 
 class _PatchClashConfig implements PatchClashConfig {
-  const _PatchClashConfig({@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) this.mixedPort = defaultMixedPort, this.mode = Mode.rule, @JsonKey(name: 'log-level') this.logLevel = LogLevel.error, @JsonKey(fromJson: Tun.safeFormJson) this.tun = defaultTun, @JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson)  Map<GeoResource, String> geoXUrl = defaultGeoXUrl, @JsonKey(name: 'global-ua') this.globalUa, @JsonKey(name: 'geo-auto-update') this.geoAutoUpdate = true, @JsonKey(name: 'geo-update-interval') this.geoUpdateInterval = 24, @JsonKey(name: 'test-url') this.testUrl = defaultTestUrl}): _geoXUrl = geoXUrl;
+  const _PatchClashConfig({@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) this.mixedPort = defaultMixedPort, this.mode = Mode.rule, @JsonKey(name: 'log-level') this.logLevel = LogLevel.error, @JsonKey(fromJson: Tun.safeFormJson) this.tun = defaultTun, @JsonKey(name: 'global-ua') this.globalUa, @JsonKey(name: 'resource-auto-update') this.resourceAutoUpdate = true, @JsonKey(name: 'resource-update-interval') this.resourceUpdateInterval = 24, @JsonKey(name: 'test-url') this.testUrl = defaultTestUrl});
   factory _PatchClashConfig.fromJson(Map<String, dynamic> json) => _$PatchClashConfigFromJson(json);
 
 @override@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) final  int mixedPort;
 @override@JsonKey() final  Mode mode;
 @override@JsonKey(name: 'log-level') final  LogLevel logLevel;
 @override@JsonKey(fromJson: Tun.safeFormJson) final  Tun tun;
- final  Map<GeoResource, String> _geoXUrl;
-@override@JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson) Map<GeoResource, String> get geoXUrl {
-  if (_geoXUrl is EqualUnmodifiableMapView) return _geoXUrl;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_geoXUrl);
-}
-
 @override@JsonKey(name: 'global-ua') final  String? globalUa;
-@override@JsonKey(name: 'geo-auto-update') final  bool geoAutoUpdate;
-@override@JsonKey(name: 'geo-update-interval') final  int geoUpdateInterval;
+@override@JsonKey(name: 'resource-auto-update') final  bool resourceAutoUpdate;
+@override@JsonKey(name: 'resource-update-interval') final  int resourceUpdateInterval;
 @override@JsonKey(name: 'test-url') final  String testUrl;
 
 /// Create a copy of PatchClashConfig
@@ -1083,18 +1075,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PatchClashConfig&&(identical(other.mixedPort, mixedPort) || other.mixedPort == mixedPort)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.logLevel, logLevel) || other.logLevel == logLevel)&&(identical(other.tun, tun) || other.tun == tun)&&const DeepCollectionEquality().equals(other.geoXUrl, _geoXUrl)&&(identical(other.globalUa, globalUa) || other.globalUa == globalUa)&&(identical(other.geoAutoUpdate, geoAutoUpdate) || other.geoAutoUpdate == geoAutoUpdate)&&(identical(other.geoUpdateInterval, geoUpdateInterval) || other.geoUpdateInterval == geoUpdateInterval)&&(identical(other.testUrl, testUrl) || other.testUrl == testUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PatchClashConfig&&(identical(other.mixedPort, mixedPort) || other.mixedPort == mixedPort)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.logLevel, logLevel) || other.logLevel == logLevel)&&(identical(other.tun, tun) || other.tun == tun)&&(identical(other.globalUa, globalUa) || other.globalUa == globalUa)&&(identical(other.resourceAutoUpdate, resourceAutoUpdate) || other.resourceAutoUpdate == resourceAutoUpdate)&&(identical(other.resourceUpdateInterval, resourceUpdateInterval) || other.resourceUpdateInterval == resourceUpdateInterval)&&(identical(other.testUrl, testUrl) || other.testUrl == testUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mixedPort,mode,logLevel,tun,const DeepCollectionEquality().hash(_geoXUrl),globalUa,geoAutoUpdate,geoUpdateInterval,testUrl);
+    return Object.hash(runtimeType,mixedPort,mode,logLevel,tun,globalUa,resourceAutoUpdate,resourceUpdateInterval,testUrl);
 }
 
 @override
 String toString() {
-    return 'PatchClashConfig(mixedPort: $mixedPort, mode: $mode, logLevel: $logLevel, tun: $tun, geoXUrl: $geoXUrl, globalUa: $globalUa, geoAutoUpdate: $geoAutoUpdate, geoUpdateInterval: $geoUpdateInterval, testUrl: $testUrl)';
+    return 'PatchClashConfig(mixedPort: $mixedPort, mode: $mode, logLevel: $logLevel, tun: $tun, globalUa: $globalUa, resourceAutoUpdate: $resourceAutoUpdate, resourceUpdateInterval: $resourceUpdateInterval, testUrl: $testUrl)';
 }
 
 
@@ -1105,7 +1097,7 @@ abstract mixin class _$PatchClashConfigCopyWith<$Res> implements $PatchClashConf
   factory _$PatchClashConfigCopyWith(_PatchClashConfig value, $Res Function(_PatchClashConfig) _then) = __$PatchClashConfigCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) int mixedPort, Mode mode,@JsonKey(name: 'log-level') LogLevel logLevel,@JsonKey(fromJson: Tun.safeFormJson) Tun tun,@JsonKey(name: 'geox-url', fromJson: _geoXUrlFromJson, toJson: _geoXUrlToJson) Map<GeoResource, String> geoXUrl,@JsonKey(name: 'global-ua') String? globalUa,@JsonKey(name: 'geo-auto-update') bool geoAutoUpdate,@JsonKey(name: 'geo-update-interval') int geoUpdateInterval,@JsonKey(name: 'test-url') String testUrl
+@JsonKey(name: 'mixed-port', fromJson: _mixedPortFromJson) int mixedPort, Mode mode,@JsonKey(name: 'log-level') LogLevel logLevel,@JsonKey(fromJson: Tun.safeFormJson) Tun tun,@JsonKey(name: 'global-ua') String? globalUa,@JsonKey(name: 'resource-auto-update') bool resourceAutoUpdate,@JsonKey(name: 'resource-update-interval') int resourceUpdateInterval,@JsonKey(name: 'test-url') String testUrl
 });
 
 
@@ -1122,16 +1114,15 @@ class __$PatchClashConfigCopyWithImpl<$Res>
 
 /// Create a copy of PatchClashConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mixedPort = null,Object? mode = null,Object? logLevel = null,Object? tun = null,Object? geoXUrl = null,Object? globalUa = freezed,Object? geoAutoUpdate = null,Object? geoUpdateInterval = null,Object? testUrl = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mixedPort = null,Object? mode = null,Object? logLevel = null,Object? tun = null,Object? globalUa = freezed,Object? resourceAutoUpdate = null,Object? resourceUpdateInterval = null,Object? testUrl = null,}) {
   return _then(_PatchClashConfig(
 mixedPort: null == mixedPort ? _self.mixedPort : mixedPort // ignore: cast_nullable_to_non_nullable
 as int,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as Mode,logLevel: null == logLevel ? _self.logLevel : logLevel // ignore: cast_nullable_to_non_nullable
 as LogLevel,tun: null == tun ? _self.tun : tun // ignore: cast_nullable_to_non_nullable
-as Tun,geoXUrl: null == geoXUrl ? _self._geoXUrl : geoXUrl // ignore: cast_nullable_to_non_nullable
-as Map<GeoResource, String>,globalUa: freezed == globalUa ? _self.globalUa : globalUa // ignore: cast_nullable_to_non_nullable
-as String?,geoAutoUpdate: null == geoAutoUpdate ? _self.geoAutoUpdate : geoAutoUpdate // ignore: cast_nullable_to_non_nullable
-as bool,geoUpdateInterval: null == geoUpdateInterval ? _self.geoUpdateInterval : geoUpdateInterval // ignore: cast_nullable_to_non_nullable
+as Tun,globalUa: freezed == globalUa ? _self.globalUa : globalUa // ignore: cast_nullable_to_non_nullable
+as String?,resourceAutoUpdate: null == resourceAutoUpdate ? _self.resourceAutoUpdate : resourceAutoUpdate // ignore: cast_nullable_to_non_nullable
+as bool,resourceUpdateInterval: null == resourceUpdateInterval ? _self.resourceUpdateInterval : resourceUpdateInterval // ignore: cast_nullable_to_non_nullable
 as int,testUrl: null == testUrl ? _self.testUrl : testUrl // ignore: cast_nullable_to_non_nullable
 as String,
   ));

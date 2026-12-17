@@ -158,12 +158,15 @@ class TestSetupAction extends SetupAction {
 const defaultVpnOptions = VpnOptions(
   enable: true,
   port: 7890,
-  ipv6: false,
-  dnsHijacking: false,
   accessControlProps: AccessControlProps(),
-  allowBypass: false,
-  systemProxy: false,
-  bypassDomain: [],
+);
+
+/// Two app lists the tunnel reads, told apart from the default and each other.
+const _accessX = AccessControlProps(enable: true);
+const _accessY = AccessControlProps(
+  enable: true,
+  mode: AccessControlMode.acceptSelected,
+  acceptList: ['a.app'],
 );
 
 class _AdoptingListener with ServiceListener {
@@ -1294,7 +1297,11 @@ void main() {
     VpnRestartTarget clickTarget() {
       final current = container.read(androidServiceViewProvider).last;
       if (wanted.effective == current?.actual?.options.effective) {
-        wanted = wanted.copyWith(ipv6: !wanted.ipv6);
+        wanted = wanted.copyWith(
+          accessControlProps: wanted.accessControlProps.copyWith(
+            enable: !wanted.accessControlProps.enable,
+          ),
+        );
         container.invalidate(vpnOptionsProvider);
       }
       return (
@@ -2467,7 +2474,7 @@ void main() {
     test('an Android one asks for nothing on desktop and keeps its VPN '
         'settings', () async {
       const vpnProps = VpnProps(
-        dnsHijacking: true,
+        enable: false,
         accessControlProps: AccessControlProps(
           enable: true,
           acceptList: ['com.example.app'],
@@ -2809,7 +2816,6 @@ void main() {
         });
         api = MockCoreApi();
         when(() => api.resetTraffic()).thenAnswer((_) async {});
-        when(() => api.providers()).thenAnswer((_) async => const []);
         when(() => api.lastWarnings()).thenAnswer((_) async => const []);
         when(() => _applied(api)).thenAnswer((_) {
           if (!applying.isCompleted) applying.complete();
@@ -2962,7 +2968,9 @@ void main() {
           final id = scoped.read(androidServiceViewProvider).last!.run!;
           final applyingCore = preload ? setup.restartCore() : null;
           if (preload) await building.future;
-          final x = await changeTarget(defaultVpnOptions.copyWith(ipv6: true));
+          final x = await changeTarget(
+            defaultVpnOptions.copyWith(accessControlProps: _accessX),
+          );
           held = 'refused take';
           receipt = Completer();
           final taking = setup.takeServiceStart();
@@ -2971,7 +2979,7 @@ void main() {
           final clicked = setup.restartVpn((id: id, options: x));
           await pumpEventQueue();
           final y = await changeTarget(
-            defaultVpnOptions.copyWith(allowBypass: true),
+            defaultVpnOptions.copyWith(accessControlProps: _accessY),
           );
           expect(y, isNot(x));
           receipt!.complete(null);
@@ -2999,9 +3007,9 @@ void main() {
             await setup.setRunning(true);
             final id = scoped.read(androidServiceViewProvider).last!.run!;
             final x = await changeTarget(
-              defaultVpnOptions.copyWith(ipv6: true),
+              defaultVpnOptions.copyWith(accessControlProps: _accessX),
             );
-            final y = defaultVpnOptions.copyWith(allowBypass: true);
+            final y = defaultVpnOptions.copyWith(accessControlProps: _accessY);
             final preparing = setup.restartCore();
             await building.future;
             await setup.restartVpn((id: id, options: x));
@@ -3035,11 +3043,13 @@ void main() {
             final applyingCore = setup.restartCore();
             await building.future;
             final x = await changeTarget(
-              defaultVpnOptions.copyWith(ipv6: true),
+              defaultVpnOptions.copyWith(accessControlProps: _accessX),
             );
             await setup.restartVpn((id: id, options: x));
             if (change == 'options') {
-              await changeTarget(defaultVpnOptions.copyWith(allowBypass: true));
+              await changeTarget(
+                defaultVpnOptions.copyWith(accessControlProps: _accessY),
+              );
             }
             build.complete(nullProfileSetupState);
             apply.complete(const []);
@@ -3064,7 +3074,9 @@ void main() {
         await pumpEventQueue();
         final attempt = setup.restartVpn((
           id: old,
-          options: defaultVpnOptions.copyWith(ipv6: true).effective,
+          options: defaultVpnOptions
+              .copyWith(accessControlProps: _accessX)
+              .effective,
         ));
         await pumpEventQueue();
         expect(names(), ['claim', 'start', 'take']);
@@ -3160,7 +3172,9 @@ void main() {
           await setup.setRunning(true);
           await setup.restartVpn((
             id: scoped.read(androidServiceViewProvider).last!.run!,
-            options: await changeTarget(defaultVpnOptions.copyWith(ipv6: true)),
+            options: await changeTarget(
+              defaultVpnOptions.copyWith(accessControlProps: _accessX),
+            ),
           ));
           expect(names(), ['claim', 'start', 'restart']);
           final result = setup.restartCore();
@@ -3179,7 +3193,9 @@ void main() {
         await setup.setRunning(true);
         await setup.restartVpn((
           id: scoped.read(androidServiceViewProvider).last!.run!,
-          options: await changeTarget(defaultVpnOptions.copyWith(ipv6: true)),
+          options: await changeTarget(
+            defaultVpnOptions.copyWith(accessControlProps: _accessX),
+          ),
         ));
         network('Office');
         await Future<void>.delayed(const Duration(milliseconds: 650));
@@ -3202,7 +3218,9 @@ void main() {
         await building.future;
         await setup.restartVpn((
           id: scoped.read(androidServiceViewProvider).last!.run!,
-          options: await changeTarget(defaultVpnOptions.copyWith(ipv6: true)),
+          options: await changeTarget(
+            defaultVpnOptions.copyWith(accessControlProps: _accessX),
+          ),
         ));
         expect(names(), ['claim', 'start']);
         build.complete(nullProfileSetupState);
@@ -3815,40 +3833,6 @@ void main() {
         );
       });
     }
-
-    test(
-      'provider directories it cannot create leave the config applied',
-      () async {
-        final profile = Profile.normal(label: 'p', url: 'http://127.0.0.1:9/');
-        final providersRoot = File(await appPath.getProvidersRootPath());
-        final earlierRoot = Directory(providersRoot.path);
-        if (await earlierRoot.exists()) {
-          await earlierRoot.delete(recursive: true);
-        }
-        await providersRoot.parent.create(recursive: true);
-        await providersRoot.writeAsString('');
-        addTearDown(() => providersRoot.delete());
-        final mocks = coreMocks();
-        when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
-        final scoped = ProviderContainer(
-          overrides: [
-            profilesProvider.overrideWith(() => TestProfiles([profile])),
-            currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-            setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
-            coreHandlerProvider.overrideWithValue(mocks.controller),
-            setupActionProvider.overrideWith(SetupAction.new),
-          ],
-        );
-        addTearDown(scoped.dispose);
-
-        final succeeded = await scoped
-            .read(setupActionProvider.notifier)
-            .applyProfile(force: true);
-
-        expect(succeeded, isTrue);
-        verify(() => _applied(mocks.api)).called(1);
-      },
-    );
 
     test('a resume that finds the config already applied still hands the '
         'Core the host credential', () async {
@@ -4468,10 +4452,6 @@ void main() {
           atApply.add(loading());
           return const [];
         });
-        when(() => api.profileOutbounds(any())).thenAnswer(
-          (_) async => const ProfileOutbounds(proxies: [], proxyGroups: []),
-        );
-        when(() => api.providers()).thenAnswer((_) async => const []);
         scoped = ProviderContainer(
           overrides: [
             profilesProvider.overrideWith(() => TestProfiles([profile])),
@@ -4847,7 +4827,6 @@ void main() {
           final scoped = scopedWith(setupAction, coreAction: coreAction);
           scoped.read(initProvider.notifier).value = true;
           when(() => api.resetTraffic()).thenAnswer((_) async {});
-          when(() => api.providers()).thenAnswer((_) async => const []);
           scoped.listen(vpnOptionsProvider, (_, _) {});
           await scoped.read(vpnOptionsProvider.future);
           setupAction.resumeOnRestart();
@@ -5362,7 +5341,6 @@ void main() {
         final restart = scoped.read(coreActionProvider.notifier).restartCore();
         await preparing.future;
         await scoped.read(vpnOptionsProvider.future);
-        when(() => api.providers()).thenAnswer((_) async => const []);
         expect(scoped.read(coreStatusProvider), CoreStatus.connected);
         expect(scoped.read(isStartProvider), isTrue);
         final early = setup.setRunning(true);
@@ -5658,7 +5636,6 @@ void main() {
         final mocks = coreMocks();
         api = mocks.api;
         watches = [];
-        when(() => api.providers()).thenAnswer((_) async => []);
         when(() => _applied(api)).thenAnswer((_) async => const []);
         registerFallbackValue(const ConfigPatch());
         when(

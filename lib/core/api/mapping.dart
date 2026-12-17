@@ -11,13 +11,10 @@ import 'package:mew_box/models/models.dart'
         CoreCapabilities,
         CoreMemoryStats,
         Delay,
-        DnsQuery,
-        ExternalProvider,
         Group,
         Log,
         Metadata,
         Proxy,
-        SubscriptionInfo,
         TrackerInfo,
         Traffic;
 import 'package:freezed_annotation/freezed_annotation.dart'
@@ -64,22 +61,6 @@ Log logOf(LogEntry entry) => Log(
   dateTime: DateTime.fromMillisecondsSinceEpoch(entry.time).showFull,
 );
 
-DnsQuery dnsQueryOf(DnsEntry entry) => DnsQuery(
-  id: entry.id,
-  domain: entry.domain,
-  type: entry.type,
-  initiator: DnsQueryInitiator.values
-      .where((value) => value.name == entry.initiator)
-      .firstOrNull,
-  upstream: entry.upstream,
-  cached: entry.cached,
-  answers: entry.answers,
-  rcode: entry.rcode,
-  error: entry.error,
-  delay: entry.delay,
-  time: DateTime.fromMillisecondsSinceEpoch(entry.time),
-);
-
 String _dnsModeName(DnsMode mode) => switch (mode) {
   DnsMode.fakeIp => 'fake-ip',
   DnsMode.redirHost => 'redir-host',
@@ -117,7 +98,6 @@ TrackerInfo trackerOf(ConnectionInfo info) => TrackerInfo(
   rule: info.rule,
   rulePayload: info.rulePayload,
   ruleIndex: info.ruleIndex,
-  dnsQueries: info.dnsQueries,
   failure: switch (info.failure) {
     final failure? => ConnectionFailure(
       kind:
@@ -149,24 +129,6 @@ ConnectionEnd connectionEndOf(ConnectionEndDto end) => ConnectionEnd(
       ConnectionEndReason.error,
   endedAt: DateTime.fromMillisecondsSinceEpoch(end.endedAt),
   message: end.message,
-);
-
-ExternalProvider providerOf(ProviderInfo info) => ExternalProvider(
-  name: info.name,
-  type: info.type == ProviderKindDto.rule ? 'Rule' : 'Proxy',
-  path: info.path,
-  count: info.count,
-  subscriptionInfo: switch (info.subscriptionInfo) {
-    final subscription? => SubscriptionInfo(
-      upload: subscription.upload,
-      download: subscription.download,
-      total: subscription.total,
-      expire: subscription.expire,
-    ),
-    null => null,
-  },
-  vehicleType: info.vehicleType,
-  updateAt: DateTime.fromMillisecondsSinceEpoch(info.updatedAt ?? 0),
 );
 
 models.RouteSnapshot routeSnapshotOf(RouteStampDto stamp) =>
@@ -227,9 +189,6 @@ ConfigPatch configPatchOf(
   mode: config.mode.name,
   logLevel: config.logLevel,
   host: HostSettings(hostCredential: hostCredential),
-  geoAutoUpdate: config.geoAutoUpdate,
-  geoUpdateInterval: config.geoUpdateInterval,
-  geoxUrl: config.geoXUrl.raw,
   options: coreOptionsArgOf(options),
 );
 

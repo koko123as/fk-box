@@ -12,20 +12,6 @@ extension ModelApi on CoreApi {
   Future<CoreMemoryStats> getMemoryStats({StatsView? view}) async =>
       memoryOf(await stats(view: view));
 
-  Future<List<ExternalProvider>> getExternalProviders() async => [
-    for (final info in await providers()) providerOf(info),
-  ];
-
-  Future<ExternalProvider?> getExternalProvider(String name) async {
-    final info = await provider(name);
-    return info == null ? null : providerOf(info);
-  }
-
-  Future<String> dumpRules(String profilePath) async =>
-      (await dumpRuleSet(profilePath)).text ?? '';
-
-  Future<RuleTable> getRules() async => RuleTable.fromJson(await ruleList());
-
   Future<OutboundIpResult> probeOutboundIp(
     OutboundIpParams params, {
     Duration? guard,

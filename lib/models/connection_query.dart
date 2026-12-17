@@ -1,5 +1,4 @@
 import 'package:mew_box/common/app_localizations.dart';
-import 'package:mew_box/common/l10n_labels.dart';
 import 'package:mew_box/common/search.dart';
 import 'package:flutter/foundation.dart';
 
@@ -48,32 +47,6 @@ enum ConnectionField implements RecordField<TrackerInfo> {
       ConnectionField.ip => [metadata.destinationIP, metadata.sourceIP],
     };
   }
-}
-
-enum DnsField implements RecordField<DnsQuery> {
-  domain,
-  type,
-  initiator,
-  upstream;
-
-  @override
-  String get label {
-    final appLocalizations = currentAppLocalizations;
-    return switch (this) {
-      DnsField.domain => appLocalizations.domain,
-      DnsField.type => appLocalizations.recordType,
-      DnsField.initiator => appLocalizations.initiator,
-      DnsField.upstream => appLocalizations.upstream,
-    };
-  }
-
-  @override
-  Iterable<String> valuesOf(DnsQuery dnsQuery) => switch (this) {
-    DnsField.domain => [dnsQuery.domain],
-    DnsField.type => [dnsQuery.type],
-    DnsField.initiator => [dnsQuery.initiator?.label ?? ''],
-    DnsField.upstream => [dnsQuery.upstream],
-  };
 }
 
 /// How a condition's value meets a field's: inside it, or as all of it.

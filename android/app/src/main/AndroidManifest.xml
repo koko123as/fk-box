@@ -73,8 +73,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="clash" />
-                <data android:scheme="clashmeta" />
                 <data android:scheme="mewbox" />
 
                 <data android:host="install-config" />

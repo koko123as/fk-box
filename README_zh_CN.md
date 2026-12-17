@@ -69,10 +69,10 @@ brew install --cask mewbox
 
 ## 使用
 
-**通过链接导入配置。** 打开下面格式的链接，即可把订阅导入 MewBox。`clashmeta://` 和 `mewbox://` 开头的链接同样可用。
+**通过链接导入配置。** 打开下面格式的链接，即可把 sing-box JSON 订阅导入 MewBox。
 
 ```text
-clash://install-config?url=<经过 URL 编码的订阅链接>
+mewbox://install-config?url=<经过 URL 编码的订阅链接>
 ```
 
 **Android 自动化。** Tasker、MacroDroid 等应用可以用下面的 Action 启动 Activity，从而启动、停止或切换代理：

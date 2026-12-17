@@ -761,12 +761,7 @@ void main() {
                     const VpnOptions(
                       enable: true,
                       port: 7890,
-                      ipv6: false,
-                      dnsHijacking: false,
                       accessControlProps: AccessControlProps(),
-                      allowBypass: false,
-                      systemProxy: false,
-                      bypassDomain: [],
                     ),
                   ),
                 ),
@@ -932,7 +927,7 @@ void main() {
   testWidgets('leaves updating resources out', (tester) async {
     container.read(updatingKeysProvider.notifier)
       ..start(_profile.updatingKey)
-      ..start(GeoResource.GEOSITE.updatingKey);
+      ..start('icon_set_1');
     await pumpButton(tester);
 
     expect(find.byTooltip('Live status'), findsNothing);

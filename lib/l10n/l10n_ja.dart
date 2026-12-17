@@ -416,7 +416,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sendFromPhonePageTitle => 'MewBox にリンクを送信';
 
   @override
-  String get sendFromPhonePageHint => 'サブスクリプションリンクまたはプロキシ共有リンク';
+  String get sendFromPhonePageHint => 'サブスクリプションリンク';
 
   @override
   String get send => '送信';
@@ -513,7 +513,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get desc =>
-      'Concord コアベースのマルチプラットフォーム対応プロキシクライアント。シンプルで使いやすく、オープンソースで広告もありません。';
+      'sing-box コアベースのマルチプラットフォーム対応プロキシクライアント。シンプルで使いやすく、オープンソースで広告もありません。';
 
   @override
   String get startVpn => 'VPNを起動しています…';
@@ -591,9 +591,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get search => '検索';
 
   @override
-  String get allowBypass => 'アプリによるVPNバイパスを許可';
-
-  @override
   String get app => 'アプリ';
 
   @override
@@ -633,12 +630,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String captureRecent(Object count) {
     return '直近の接続 $count 件';
   }
-
-  @override
-  String get captureDnsMean => 'DNS 平均';
-
-  @override
-  String get captureHitRate => 'キャッシュ命中';
 
   @override
   String get captureHosts => '上位ホスト';
@@ -707,21 +698,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS 解決に失敗';
-
-  @override
-  String get dnsNoSuchDomain => 'ドメインが存在しません';
-
-  @override
-  String get dnsServerFailure => 'アップストリームのエラー';
-
-  @override
-  String get dnsRefused => 'アップストリームが拒否しました';
-
-  @override
-  String get dnsTimedOut => 'クエリがタイムアウトしました';
-
-  @override
-  String get dnsBlockedByRule => 'ルールでブロックされました';
 
   @override
   String get failureHandshake => 'ハンドシェイクに失敗';
@@ -818,31 +794,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conditionOr => 'または';
 
   @override
-  String get relatedConnections => '関連する接続';
-
-  @override
   String get upstream => 'アップストリーム';
-
-  @override
-  String get dnsQueryFields => 'クエリ';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return '$initiatorから問い合わせ';
-  }
-
-  @override
-  String get dnsConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '現在のクエリの$field';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return '$count 件のクエリに絞り込みます';
-  }
 
   @override
   String get connectionPath => '経路';
@@ -865,19 +817,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onlyThisApp => 'このアプリのみ表示';
 
   @override
-  String get onlyThisDomain => 'このドメインのみ表示';
-
-  @override
   String get hideThisHost => 'このホストを非表示';
 
   @override
   String get copySummary => '概要をコピー';
-
-  @override
-  String get copyDomain => 'ドメインをコピー';
-
-  @override
-  String get copyAnswers => '応答をコピー';
 
   @override
   String get inbound => 'インバウンド';
@@ -1045,16 +988,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loopback => 'UWP ループバック解除';
 
   @override
-  String get providers => '外部リソース';
-
-  @override
-  String get ruleProviders => 'ルールプロバイダー';
-
-  @override
-  String get ruleSetEmptyTip => 'ルールセットに使用できるエントリがありません';
-
-  @override
-  String get ruleSetInvalidTip => 'このファイルはルールセットとして読み込めません';
+  String get ruleSets => 'ルールセット';
 
   @override
   String get subscriptionInfo => 'サブスクリプション情報';
@@ -1188,9 +1122,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pacScript => 'PACスクリプト';
 
   @override
-  String get bypassDomainDesc => '除外ドメインはシステムプロキシが有効な場合のみ適用されます。';
-
-  @override
   String get bypassLocalWindowsOnly => 'Windows のみ：ドットを含まないホスト名';
 
   @override
@@ -1213,9 +1144,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get system => 'システム';
-
-  @override
-  String get routeAddress => 'ルートアドレス';
 
   @override
   String get interfaceName => 'インターフェース名';
@@ -1454,7 +1382,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => 'サブスクリプションリンクまたはプロキシの共有リンクではありません';
+  String get invalidLinkTip => 'サブスクリプションリンクではありません';
 
   @override
   String numberTip(Object label) {
@@ -1609,9 +1537,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connecting => '接続中…';
-
-  @override
-  String get dnsHijacking => 'DNSハイジャック';
 
   @override
   String get coreStatus => 'コアの状態';
@@ -1835,12 +1760,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows が MewBoxCore.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで MewBox を許可するか、ポリシーを無効にしてから再試行してください。';
+    return 'Windows が sing-box.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで MewBox を許可するか、ポリシーを無効にしてから再試行してください。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows のスマート アプリ コントロールが、署名されていない MewBoxCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、MewBox を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
+      'Windows のスマート アプリ コントロールが、署名されていない sing-box.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、MewBox を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
 
   @override
   String get basicInfo => '基本情報';
@@ -1929,24 +1854,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get minutes => '分';
 
   @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name はすでに最新です';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name を更新しました';
-  }
-
-  @override
-  String secondsCount(num count) {
-    return '$count 秒';
-  }
-
-  @override
   String get changelogBreaking => '破壊的変更';
 
   @override
@@ -2022,12 +1929,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noFailedConnections => '失敗した接続はありません';
-
-  @override
-  String get noFailedDnsQueries => '失敗したDNSクエリはありません';
-
-  @override
-  String get noCachedDnsQueries => 'キャッシュから応答したDNSクエリはありません';
 
   @override
   String get showPassword => 'パスワードを表示';
@@ -2164,22 +2065,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get invalidProfileQrcode => 'このQRコードにはプロファイルのリンクが含まれていません';
 
   @override
-  String get dnsQueries => 'DNSクエリ';
-
-  @override
-  String get recordType => 'レコードタイプ';
-
-  @override
   String get answers => '応答';
 
   @override
-  String get responseCode => '応答コード';
-
-  @override
   String get error => 'エラー';
-
-  @override
-  String get initiator => '発信元';
 
   @override
   String get cache => 'キャッシュ';
@@ -2189,19 +2078,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get no => 'いいえ';
-
-  @override
-  String get shareLinksInvalid => 'リンクからプロキシを読み取れませんでした';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return '$link からプロキシを読み取れませんでした';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name など$count件のプロキシ';
-  }
 
   @override
   String get username => 'ユーザー名';
@@ -2257,9 +2133,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get outbound => 'アウトバウンド';
-
-  @override
-  String get congestionController => 'TCP 輻輳制御';
 
   @override
   String get routingMark => 'ルーティングマーク';
@@ -2488,16 +2361,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get required => '必須';
 
   @override
-  String get ageSecretKey => 'age 秘密鍵';
-
-  @override
-  String get ageEncryptedProfile => '暗号化されたプロファイル';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'このプロファイルは age で暗号化されており、復号には age 秘密鍵が必要です';
-
-  @override
   String get currentOutboundDesc => '起動ボタンがあるため削除できません';
 
   @override
@@ -2613,9 +2476,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get traffic => '通信量';
-
-  @override
-  String get initiatorShort => '発信元';
 
   @override
   String get result => '結果';

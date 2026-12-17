@@ -13,13 +13,11 @@ import 'capture_hosts.dart';
 import 'capture_overview.dart';
 import 'requests_connections.dart';
 import 'requests_detail_pane.dart';
-import 'requests_dns.dart';
 import 'requests_memory.dart';
 
-/// Every connection of this run, open or closed, newest first, and in a
-/// segment of their own the DNS queries. The log the Core's events keep is
-/// shown as it changes; polling the open connections adds their speeds and
-/// settles what the events missed.
+/// Every connection of this run, open or closed, newest first. The log the
+/// Core's events keep is shown as it changes; polling the open connections
+/// adds their speeds and settles what the events missed.
 class RequestsView extends ConsumerStatefulWidget {
   final ScrollController? scrollController;
 
@@ -39,10 +37,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         RouteMotionHoldMixin<RequestsView>,
         ConnectionCountersMixin<RequestsView> {
   late final ConnectionsSegmentController _connections;
-  late final DnsSegmentController _dns;
 
   var _query = '';
-  late var _segment =
+  late final _segment =
       widget.entry?.segment ??
       ref.read(appSettingProvider).requestsView.segment;
 
@@ -68,14 +65,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
           updateWhenRouteSettled(update, key: RequestsSegment.connections),
       onSelectionGone: _closeSheet,
     );
-    _dns = DnsSegmentController(
-      ref: ref,
-      entry: widget.entry,
-      isMounted: () => mounted,
-      isShowing: () => isPageActive && _segment == RequestsSegment.dns,
-      updateWhenRouteSettled: (update) =>
-          updateWhenRouteSettled(update, key: RequestsSegment.dns),
-    );
   }
 
   @override
@@ -86,7 +75,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       }
     }
     _connections.dispose();
-    _dns.dispose();
     super.dispose();
   }
 
@@ -101,21 +89,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     _connections.poll();
   }
 
-  void _setSegment(RequestsSegment segment) {
-    if (segment == _segment) {
-      return;
-    }
-    setState(() => _segment = segment);
-    syncConnectionCounters();
-    _catchUpShown();
-    _searchShown();
-  }
-
-  void _pickSegment(RequestsSegment segment) {
-    _setSegment(segment);
-    rememberRequestsView(ref, (view) => view.copyWith(segment: segment));
-  }
-
   @override
   void didActivatePage() => updateWhenRouteSettled(_catchUpShown);
 
@@ -123,14 +96,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     switch (_segment) {
       case RequestsSegment.connections:
         _connections.catchUpIfBehind();
-      case RequestsSegment.dns:
-        _dns.catchUpIfBehind();
     }
-  }
-
-  void _openConnection(TrackerInfo trackerInfo) {
-    _setSegment(RequestsSegment.connections);
-    _connections.selectId(trackerInfo.id);
   }
 
   void _search(String query) {
@@ -143,18 +109,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     switch (_segment) {
       case RequestsSegment.connections:
         _connections.search(_query);
-      case RequestsSegment.dns:
-        _dns.search(_query);
-    }
-  }
-
-  void _selectDns(DnsQuery dnsQuery) {
-    if (ViewScope.isMobileOf(context, listen: false)) {
-      showDnsQueryDetail(context, dnsQuery);
-      return;
-    }
-    if (_dns.select(dnsQuery, split: _split)) {
-      _showSelected();
     }
   }
 
@@ -173,7 +127,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   /// The selection of the segment shown, which closing the sheet drops.
   Future<void> _openSheet() async {
     final segment = _segment;
-    final dnsQuery = _dns.selected.value;
     await showNestedSheet<void>(
       context,
       builder: (context) {
@@ -183,7 +136,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
           menuActions: _connections.menuActions,
           selected: _connections.selected,
           rows: _connections.rows,
-          dnsQuery: dnsQuery,
           detailTitle: connectionDetailTitle(context),
         );
       },
@@ -198,14 +150,10 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     if (kept != RequestsSegment.connections) {
       _connections.clearSelection();
     }
-    if (kept != RequestsSegment.dns) {
-      _dns.clearSelection();
-    }
   }
 
   bool get _hasSelection => switch (_segment) {
     RequestsSegment.connections => _connections.selected.value != null,
-    RequestsSegment.dns => _dns.selected.value != null,
   };
 
   void _closeSheet() {
@@ -227,11 +175,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                 ? () => _connections.closeActiveConnections(appLocalizations)
                 : null,
           ),
-        ],
-        RequestsSegment.dns => [
           PopupMenuItem(
             label: appLocalizations.clearDnsCache,
-            onPressed: () => _dns.clearCache(appLocalizations),
+            onPressed: () => _connections.clearDnsCache(appLocalizations),
           ),
         ],
       },
@@ -307,14 +253,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         controller: _connections,
         scrollController: scrollController,
       ),
-      RequestsSegment.dns => DnsQueryList(
-        feed: _dns.feed,
-        filters: _dns.filters,
-        scrollController: scrollController,
-        selected: _dns.selected,
-        onSelect: _selectDns,
-        onFollow: _dns.follow,
-      ),
     };
   }
 
@@ -349,9 +287,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
           );
     final header = _RequestsHeader(
       segment: _segment,
-      onChanged: _pickSegment,
       connectionsFilters: _connections.filters,
-      dnsFilters: _dns.filters,
     );
     return Scaffold(
       title: PageLabel.requests.label,
@@ -366,7 +302,6 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                 segment: _segment,
                 selected: _connections.selected,
                 rows: _connections.rows,
-                dnsSelected: _dns.selected,
                 detailTitle: connectionDetailTitle(context),
                 top: _headerTop,
                 overview: CaptureOverview(
@@ -375,13 +310,8 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                       _connections.filters,
                       ConnectionField.host,
                     ),
-                    RequestsSegment.dns => HostFilter<DnsQuery>(
-                      _dns.filters,
-                      DnsField.domain,
-                    ),
                   },
                 ),
-                onOpenConnection: _openConnection,
               ),
             )
           : list,
@@ -391,15 +321,11 @@ class _RequestsViewState extends ConsumerState<RequestsView>
 
 class _RequestsHeader extends StatelessWidget {
   final RequestsSegment segment;
-  final ValueChanged<RequestsSegment> onChanged;
   final ConnectionFilterController connectionsFilters;
-  final DnsFilterController dnsFilters;
 
   const _RequestsHeader({
     required this.segment,
-    required this.onChanged,
     required this.connectionsFilters,
-    required this.dnsFilters,
   });
 
   @override
@@ -410,29 +336,12 @@ class _RequestsHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.listInsets.margin,
-            ),
-            child: SegmentedControl<RequestsSegment>(
-              segments: [
-                (
-                  RequestsSegment.connections,
-                  context.appLocalizations.connections,
-                ),
-                (RequestsSegment.dns, 'DNS'),
-              ],
-              value: segment,
-              onChanged: onChanged,
-            ),
-          ),
           switch (segment) {
             RequestsSegment.connections => ConditionFilterRow(
               controller: connectionsFilters,
               order: (context) =>
                   connectionOrderButton(context, connectionsFilters),
             ),
-            RequestsSegment.dns => ConditionFilterRow(controller: dnsFilters),
           },
         ],
       ),

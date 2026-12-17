@@ -5,7 +5,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'common.dart';
 import 'connection_log.dart';
-import 'core.dart';
 
 part 'generated/app.freezed.dart';
 
@@ -47,7 +46,6 @@ abstract class AppState with _$AppState {
     @Default([]) List<Group> groups,
     required Brightness brightness,
     int? runTime,
-    @Default([]) List<ExternalProvider> providers,
     String? localIp,
     required ConnectionLog requests,
     required int version,

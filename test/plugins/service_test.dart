@@ -10,12 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _options = VpnOptions(
   enable: false,
   port: 7890,
-  ipv6: false,
-  dnsHijacking: false,
   accessControlProps: AccessControlProps(),
-  allowBypass: false,
-  systemProxy: false,
-  bypassDomain: [],
 );
 
 class _RecordingStopListener with ServiceListener {
@@ -132,55 +127,25 @@ void main() {
       expect(calls[2].arguments, {'revision': 7});
     });
 
-    test('Android installs the route sets sent by Flutter', () async {
-      final sent = <String, Object?>{};
-      mockChannel((_) async => null);
-      const all = ['0.0.0.0/0', '::/0'];
-      for (final (name, routes, ipv6) in [
-        ('all', all, true),
-        ('ipv4', all, false),
-        ('excluded', const <String>[], true),
-        ('private', const <String>[], true),
-        ('ipv6', const ['::/0'], true),
-      ]) {
-        final options = _options.copyWith(
-          enable: true,
-          ipv6: ipv6,
-          routeAddress: routes,
-        );
-        await Service().syncState(
-          SharedState(
-            setupParams: const SetupParams(
-              selectedMap: {},
-              options: CoreOptions(testUrl: ''),
-            ),
-            stopTip: '',
-            startTip: '',
-            currentProfileName: '',
-            stopText: '',
-            onlyStatisticsProxy: false,
-            vpnOptions: options,
-          ),
-        );
-        sent[name] = json.decode(calls.last.arguments as String)['vpnOptions'];
-      }
-      final fixture = File('test/fixtures/vpn_routes.json');
-      if (autoUpdateGoldenFiles) {
-        await fixture.writeAsString(json.encode(sent));
-      }
-      expect(sent, json.decode(await fixture.readAsString()));
+    test('an adopted run reports the options Android started with', () async {
+      final reply = await File('test/fixtures/vpn_run.json').readAsString();
+      final run = observed(jsonDecode(reply) as Map<String, dynamic>);
+      expect(run.options, _options.copyWith(enable: true));
+      expect(
+        run.options.effective,
+        isNot(
+          _options
+              .copyWith(
+                enable: true,
+                accessControlProps: const AccessControlProps(
+                  enable: true,
+                  rejectList: ['com.example'],
+                ),
+              )
+              .effective,
+        ),
+      );
     });
-
-    test(
-      'adopting a legacy run reports full routes instead of the requested empty set',
-      () async {
-        final reply = await File('test/fixtures/vpn_run.json').readAsString();
-        final requested = _options.copyWith(enable: true, ipv6: true);
-        final run = observed(jsonDecode(reply) as Map<String, dynamic>);
-        expect(run.options.effective.routeAddress, ['0.0.0.0/0', '::/0']);
-        expect(run.options.effective, isNot(requested.effective));
-      },
-    );
 
     test('a restart requires the owning claim and the observed run', () async {
       for (final accepted in [true, false]) {

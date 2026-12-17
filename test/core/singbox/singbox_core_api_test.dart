@@ -452,7 +452,7 @@ void main() {
     expect(await api.proxyDefinition('nope'), isNull);
   });
 
-  test('what only Concord offers fails as unsupported', () async {
+  test('what sing-box does not offer fails as unsupported', () async {
     api.attach(config());
 
     await expectLater(
@@ -460,7 +460,6 @@ void main() {
       _failsWith('unsupported'),
     );
     await expectLater(api.takeUsage(), _failsWith('unsupported'));
-    expect(await api.providers(), isEmpty);
     expect(api.readySession, isNull);
   });
 }

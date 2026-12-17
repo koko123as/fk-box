@@ -67,8 +67,6 @@ class _Entries {
   final changes = Queue<(int, ConnectionChange)>();
 
   var changesFrom = 0;
-  var changeCount = 0;
-  ({int dnsQueryId, int changeCount, List<int> ids})? resolved;
 }
 
 /// The connections of this run in the order they opened: every open one, and
@@ -153,35 +151,6 @@ class ConnectionLog {
   /// When every connection the log no longer knows had closed by.
   DateTime? get forgottenBy => _entries.trimmed.values.firstOrNull?.closedAt;
 
-  /// The connections DNS query [dnsQueryId] resolved for, newest first.
-  List<int> resolvedBy(int dnsQueryId) {
-    final entries = _entries;
-    final last = entries.resolved;
-    if (last != null &&
-        last.dnsQueryId == dnsQueryId &&
-        last.changeCount == entries.changeCount) {
-      return last.ids;
-    }
-    final found = List<int>.unmodifiable(
-      [
-        for (final entry in entries.byId.values)
-          if (entry.info.dnsQueries.contains(dnsQueryId)) entry.info.id,
-      ].reversed,
-    );
-    final ids =
-        last != null &&
-            last.dnsQueryId == dnsQueryId &&
-            const ListEquality<int>().equals(last.ids, found)
-        ? last.ids
-        : found;
-    entries.resolved = (
-      dnsQueryId: dnsQueryId,
-      changeCount: entries.changeCount,
-      ids: ids,
-    );
-    return ids;
-  }
-
   /// Orders connections that opened at the same instant.
   int? seqOf(int id) => _entries.byId[id]?.seq;
 
@@ -223,7 +192,6 @@ class ConnectionLog {
       ConnectionLog._(closedCapacity, _entries, revision + 1);
 
   void _record(ConnectionChangeKind kind, int id) {
-    _entries.changeCount++;
     final changes = _entries.changes;
     changes.add((revision + 1, (kind: kind, id: id)));
     while (changes.length > _changesKept) {
@@ -237,8 +205,7 @@ class ConnectionLog {
     var changed = false;
     var late = false;
     for (final trackerInfo in trackerInfos) {
-      if (byId[trackerInfo.id] case final entry?) {
-        changed = _takeQueries(entry, trackerInfo.dnsQueries) || changed;
+      if (byId.containsKey(trackerInfo.id)) {
         continue;
       }
       late = _appendWasLate(trackerInfo) || late;
@@ -252,17 +219,6 @@ class ConnectionLog {
     }
     _trim();
     return _next();
-  }
-
-  /// Only the opening event names a connection's DNS queries, and a snapshot
-  /// can reach the log first.
-  bool _takeQueries(_Entry entry, List<int> queries) {
-    if (queries.isEmpty || entry.info.dnsQueries.isNotEmpty) {
-      return false;
-    }
-    _replace(entry, _infoOf(entry).copyWith(dnsQueries: queries));
-    _record(ConnectionChangeKind.changed, entry.info.id);
-    return true;
   }
 
   ConnectionLog updateTraffic(Map<int, RequestTraffic> traffic) {
@@ -422,7 +378,7 @@ class ConnectionLog {
       moved = true;
     }
     final known = _infoOf(entry);
-    final next = _keepingKnown(snapshot, known);
+    final next = snapshot;
     if (next == known) {
       return moved;
     }
@@ -430,13 +386,6 @@ class ConnectionLog {
     _record(ConnectionChangeKind.changed, next.id);
     return true;
   }
-
-  /// A poll without DNS queries, as a dev Core's always is, keeps those its
-  /// opening event named.
-  static TrackerInfo _keepingKnown(TrackerInfo next, TrackerInfo known) =>
-      next.dnsQueries.isEmpty && known.dnsQueries.isNotEmpty
-      ? next.copyWith(dnsQueries: known.dnsQueries)
-      : next;
 
   bool _close(int id, DateTime at, [ConnectionEnd? end]) {
     final entry = _entries.byId[id];

@@ -58,7 +58,6 @@ CoreMocks coreMocks() {
 
 void stubSilentFeeds(MockCoreApi api) {
   registerFallbackValue(LogLevel.info);
-  when(() => api.watchDns()).thenAnswer((_) => const Stream.empty());
   when(
     () => api.watchEvents(
       delays: any(named: 'delays'),

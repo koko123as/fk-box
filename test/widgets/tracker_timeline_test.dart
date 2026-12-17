@@ -1,4 +1,3 @@
-import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/features.dart';
 import 'package:mew_box/l10n/l10n.dart';
@@ -7,7 +6,6 @@ import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,7 +20,6 @@ TrackerInfo _tracker({
   List<String> chains = const ['DIRECT'],
   DnsMode? dnsMode,
   int? ruleIndex,
-  List<int> dnsQueries = const [],
   ConnectionTiming? timing,
   ConnectionFailure? failure,
   ConnectionEnd? end,
@@ -42,7 +39,6 @@ TrackerInfo _tracker({
     rule: 'DOMAIN-SUFFIX',
     rulePayload: 'example.com',
     ruleIndex: ruleIndex,
-    dnsQueries: dnsQueries,
     timing: timing,
     failure: failure,
     end: end,
@@ -168,7 +164,6 @@ void main() {
     final events = trackerTimelineEvents(
       lookupAppLocalizations(const Locale('en')),
       _tracker(),
-      dnsQueries: const [],
       pickedBy: null,
       delay: null,
       ruleIndex: null,
@@ -223,43 +218,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a query linked by id shows as a DNS row', (tester) async {
-    final linked = DnsQuery(
-      id: 7,
-      domain: 'example.com',
-      type: 'A',
-      cached: true,
-      answers: const ['1.2.3.4'],
-      delay: 12,
-      time: _accepted,
-    );
-    final other = DnsQuery(
-      id: 8,
-      domain: 'other.test',
-      type: 'A',
-      time: _accepted,
-    );
-    await pumpTimeline(
-      tester,
-      _tracker(dnsQueries: const [7]),
-      overrides: [
-        dnsQueriesProvider.overrideWithValue(
-          FixedList<DnsQuery>(10, list: [other, linked]),
-        ),
-      ],
-    );
-
-    expect(kinds(tester), ['DNS', 'Rule', 'Connection', 'Status']);
-    expect(find.text('A → 1.2.3.4'), findsOneWidget);
-    expect(find.textContaining('12 ms'), findsOneWidget);
-    expect(find.textContaining('Cache'), findsOneWidget);
-    expect(find.textContaining('other.test'), findsNothing);
-
-    await unmount(tester);
-  });
-
-  testWidgets('a fake-ip connection without linked queries shows its '
-      'mapping as the DNS row', (tester) async {
+  testWidgets('a fake-ip connection shows its mapping as the DNS row', (
+    tester,
+  ) async {
     await pumpTimeline(tester, _tracker(dnsMode: DnsMode.fakeIp));
 
     expect(kinds(tester), ['DNS', 'Rule', 'Connection', 'Status']);
@@ -268,9 +229,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a connection without queries or a DNS mode has no DNS row', (
-    tester,
-  ) async {
+  testWidgets('a connection without a DNS mode has no DNS row', (tester) async {
     await pumpTimeline(tester, _tracker());
 
     expect(kinds(tester), isNot(contains('DNS')));
@@ -278,65 +237,19 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('the rule row names where the rule stands in the rules in '
-      'force, and no place once a reload puts another rule there', (
+  testWidgets('the rule row names the place the connection gives', (
     tester,
   ) async {
-    var rules = RuleTable.of(const [
-      (type: 'DOMAIN', payload: 'a.test'),
-      (type: 'DOMAIN-SUFFIX', payload: 'example.com'),
-    ]);
-    await pumpTimeline(
-      tester,
-      _tracker(ruleIndex: 1),
-      overrides: [activeRulesProvider.overrideWith((_) async => rules)],
-    );
-    await tester.pump();
+    await pumpTimeline(tester, _tracker(ruleIndex: 1));
 
     expect(findRecordLine('Rule [#2] [→ DIRECT]'), findsOneWidget);
-
-    rules = RuleTable.of(const [
-      (type: 'DOMAIN-SUFFIX', payload: 'example.com'),
-      (type: 'DOMAIN', payload: 'a.test'),
-    ]);
-    ProviderScope.containerOf(
-      tester.element(find.byType(TrackerTimeline)),
-    ).invalidate(activeRulesProvider);
-    await tester.pump();
-    await tester.pump();
-
-    expect(findRecordLine('Rule [→ DIRECT]'), findsOneWidget);
 
     await unmount(tester);
   });
 
-  testWidgets('a rule place past the end of the rules in force, or with no '
-      'rules listed, is not shown', (tester) async {
-    await pumpTimeline(
-      tester,
-      _tracker(ruleIndex: 5),
-      overrides: [
-        activeRulesProvider.overrideWith(
-          (_) async => RuleTable.of(const [
-            (type: 'DOMAIN-SUFFIX', payload: 'example.com'),
-          ]),
-        ),
-      ],
-    );
-    await tester.pump();
-    expect(findRecordLine('Rule [→ DIRECT]'), findsOneWidget);
-    await unmount(tester);
+  testWidgets('a connection without a rule place names none', (tester) async {
+    await pumpTimeline(tester, _tracker());
 
-    await pumpTimeline(
-      tester,
-      _tracker(ruleIndex: 0),
-      overrides: [
-        activeRulesProvider.overrideWith(
-          (_) => Future<RuleTable>.error(StateError('stopped')),
-        ),
-      ],
-    );
-    await tester.pump();
     expect(findRecordLine('Rule [→ DIRECT]'), findsOneWidget);
 
     await unmount(tester);

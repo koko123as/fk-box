@@ -3,15 +3,11 @@ import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
-import 'package:mew_box/core/singbox/backend.dart';
+import 'package:mew_box/core/singbox/clash_mapping.dart';
 import 'package:mew_box/core/singbox/platform.dart';
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/plugins/app.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:flutter/services.dart';
-import 'package:path/path.dart';
 
 /// The lifecycle of the Core and its [api], with the few operations that
 /// compose several calls or turn app models into API arguments.
@@ -35,76 +31,11 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     await system.grantHomeDirAccess(homePath);
   }
 
-  static Future<void> initGeo() async {
-    final homePath = await appPath.homeDirPath;
-    const geoFileNameList = [MMDB, GEOSITE];
-    try {
-      for (final geoFileName in geoFileNameList) {
-        final geoFile = File(join(homePath, geoFileName));
-        final isExists = await geoFile.exists();
-        if (isExists) {
-          continue;
-        }
-        final asset = 'assets/data/$geoFileName';
-        // rootBundle inflates the asset on the platform thread, which Android
-        // shares with the UI: the files stall frames for over 100 ms.
-        if (app case final app?) {
-          await app.extractAsset(asset, geoFile.path);
-          continue;
-        }
-        final data = await rootBundle.load(asset);
-        final List<int> bytes = data.buffer.asUint8List();
-        await geoFile.writeAsBytes(bytes, flush: true);
-      }
-    } catch (e) {
-      commonPrint.log(
-        'Failed to initialize geo data: $e',
-        logLevel: LogLevel.error,
-      );
-      rethrow;
-    }
-  }
-
   Service? get androidService => _backend.androidService;
-
-  /// sing-box runs the profile's own JSON, not a config Concord builds.
-  bool get isSingBox => _backend is SingBoxBackend;
 
   Future<void> init(int version) async {
     await ensureHomeDir();
-    await initGeo();
     await api.init(home: await appPath.homeDirPath, sdkInt: version);
-  }
-
-  /// An age-encrypted config is rewritten in place into its plaintext, and a
-  /// share-link list into a config of its proxies.
-  Future<String?> validateProfile(
-    String path, [
-    String ageSecretKey = '',
-  ]) async {
-    final file = File(path);
-    if (await file.isAgeEncrypted) {
-      if (ageSecretKey.isEmpty) {
-        throw const AgeSecretKeyRequiredException();
-      }
-      final plain = await api.decryptConfig(path, ageSecretKey);
-      await file.safeWriteAsString(plain.text ?? '');
-    }
-    final issue = await _firstIssue(path);
-    if (issue == null) {
-      return null;
-    }
-    final List<Map<String, dynamic>> proxies;
-    try {
-      proxies = await api.convertSubscription(path);
-    } on Exception {
-      return issue;
-    }
-    if (proxies.isEmpty) {
-      return issue;
-    }
-    await file.safeWriteAsString(await encodeYamlTask({'proxies': proxies}));
-    return _firstIssue(path);
   }
 
   Future<String?> _firstIssue(String path) async {
@@ -113,36 +44,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   }
 
   Future<String?> validateConfig(String path) => _firstIssue(path);
-
-  Future<Map<int, String>> validateProxies(List<Map<String, dynamic>> proxies) {
-    if (proxies.isEmpty) {
-      return Future.value(const {});
-    }
-    return api.validateProxies(proxies);
-  }
-
-  Future<Map<int, String>> validateFilters(List<String> filters) {
-    if (filters.isEmpty) {
-      return Future.value(const {});
-    }
-    return api.validateFilters(filters);
-  }
-
-  Future<List<String>> encodeShareLinks(List<Map<String, dynamic>> proxies) {
-    if (proxies.isEmpty) {
-      return Future.value(const []);
-    }
-    return api.encodeLinks(proxies);
-  }
-
-  Future<List<List<Map<String, dynamic>>>> decodeShareLinks(
-    List<String> lines,
-  ) {
-    if (lines.isEmpty) {
-      return Future.value(const []);
-    }
-    return api.decodeLinks(lines);
-  }
 
   Future<String?> validateConfigWithData(List<int> data) async {
     final path = await appPath.coreTempFilePath;
@@ -202,25 +103,20 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   Future<int> updateConfig(ConfigPatch patch, {int? generation}) =>
       api.patchConfig(patch, generation: generation);
 
+  /// The outbounds and endpoints of the profile's JSON by tag and type, its
+  /// selector and urltest outbounds as groups.
   Future<Map<String, dynamic>> getProfileOutbounds(int id) async {
-    final outbounds = await api.profileOutbounds(
+    final source = await readTextFileTask(
       await appPath.getProfilePath(id.toString()),
     );
-    return {
-      'proxies': [
-        for (final item in outbounds.proxies)
-          {'name': item.name, 'type': item.type},
-      ],
-      'proxy-groups': [
-        for (final item in outbounds.proxyGroups)
-          {'name': item.name, 'type': item.type},
-      ],
-    };
-  }
-
-  Future<String> buildProfile(SetupBase base) async {
-    final built = await api.buildProfile(base.path, base.overlay);
-    return built.text ?? '';
+    final outbounds = outboundsOf(decodeSingBoxConfig(source ?? ''));
+    List<Map<String, String>> refs(bool groups) => [
+      for (final MapEntry(key: name, value: outbound) in outbounds.entries)
+        if (outbound['type'] case final String type
+            when singBoxGroupTypes.contains(type) == groups)
+          {'name': name, 'type': type},
+    ];
+    return {'proxies': refs(false), 'proxy-groups': refs(true)};
   }
 }
 

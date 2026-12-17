@@ -1,18 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:mew_box/common/fixed.dart';
-import 'package:mew_box/core/controller.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
-import 'package:mew_box/providers/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
-
-import '../helpers/core_mocks.dart';
 
 void main() {
   late ProviderContainer container;
@@ -23,46 +18,6 @@ void main() {
 
   tearDown(() {
     container.dispose();
-  });
-
-  test('the rules in force are listed again each time the Core connects, '
-      'and kept while it is away', () async {
-    final mocks = coreMocks();
-    var calls = 0;
-    when(mocks.api.ruleList).thenAnswer((_) async {
-      calls++;
-      return calls == 1
-          ? throw StateError('stopped')
-          : {
-              'rules': [
-                {'type': 'MATCH', 'payload': '', 'target': 'DIRECT'},
-              ],
-            };
-    });
-    final container = ProviderContainer(
-      overrides: [
-        coreHandlerProvider.overrideWithValue(
-          CoreController.scoped(mocks.backend),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.listen(activeRulesProvider, (_, _) {}, onError: (_, _) {});
-    final status = container.read(coreStatusProvider.notifier);
-
-    await expectLater(
-      container.read(activeRulesProvider.future),
-      throwsStateError,
-    );
-    status.value = CoreStatus.connecting;
-    status.value = CoreStatus.connected;
-    final rules = await container.read(activeRulesProvider.future);
-    expect(rules.holds(0, type: 'MATCH', payload: ''), isTrue);
-
-    status.value = CoreStatus.disconnected;
-    await Future<void>.delayed(Duration.zero);
-    expect(container.read(activeRulesProvider).value, same(rules));
-    expect(calls, 2);
   });
 
   group('Packages provider', () {
@@ -81,42 +36,6 @@ void main() {
       container.read(packagesProvider.notifier).update((_) => [pkg]);
       expect(container.read(packagesProvider).length, 1);
       expect(container.read(packagesProvider).first.packageName, 'test.app');
-    });
-  });
-
-  group('Providers provider', () {
-    test('setProvider replaces provider with matching name', () {
-      final oldProvider = ExternalProvider(
-        name: 'Proxy',
-        type: 'Proxy',
-        count: 1,
-        vehicleType: 'HTTP',
-        updateAt: DateTime(2026),
-      );
-      final newProvider = oldProvider.copyWith(count: 2);
-      container.read(providersProvider.notifier).update((_) => [oldProvider]);
-
-      container.read(providersProvider.notifier).setProvider(newProvider);
-
-      expect(container.read(providersProvider).single.count, 2);
-    });
-
-    test('setProvider ignores null and missing provider names', () {
-      final provider = ExternalProvider(
-        name: 'Proxy',
-        type: 'Proxy',
-        count: 1,
-        vehicleType: 'HTTP',
-        updateAt: DateTime(2026),
-      );
-      container.read(providersProvider.notifier).update((_) => [provider]);
-
-      container.read(providersProvider.notifier).setProvider(null);
-      container
-          .read(providersProvider.notifier)
-          .setProvider(provider.copyWith(name: 'Other', count: 9));
-
-      expect(container.read(providersProvider).single, provider);
     });
   });
 
@@ -586,14 +505,14 @@ void main() {
     test('a core disconnect only discards the core scope', () {
       final notifier = container.read(updatingKeysProvider.notifier);
       container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
-      notifier.start('geo_resource_MMDB', scope: UpdatingScope.core);
+      notifier.start('script_1', scope: UpdatingScope.core);
       notifier.start('provider_geo', scope: UpdatingScope.core);
       notifier.start('profile_1');
 
       container.read(coreStatusProvider.notifier).value =
           CoreStatus.disconnected;
 
-      expect(container.read(isUpdatingProvider('geo_resource_MMDB')), isFalse);
+      expect(container.read(isUpdatingProvider('script_1')), isFalse);
       expect(container.read(isUpdatingProvider('provider_geo')), isFalse);
       expect(container.read(isUpdatingProvider('profile_1')), isTrue);
     });

@@ -419,7 +419,7 @@ void main() {
     });
 
     test('text beyond Latin-1 announces UTF-8 through an ECI header', () {
-      const text = 'clash://install-config?name=配置';
+      const text = 'mewbox://install-config?name=配置';
       final decoded = _Decoded.of(QrMatrix.encode(text)!);
       expect(decoded.payload.eci, 26);
       expect(decoded.payload.text, text);

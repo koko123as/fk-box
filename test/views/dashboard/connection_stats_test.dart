@@ -125,20 +125,18 @@ void main() {
     await teardownCard(tester);
   });
 
-  testWidgets('the request and DNS counts follow on the throttled cadence', (
+  testWidgets('the request count follows on the throttled cadence', (
     tester,
   ) async {
     await pumpCard(tester);
 
     container.read(requestCountProvider.notifier).value = 1284;
-    container.read(dnsQueryCountProvider.notifier).value = 42;
     await tester.pump();
 
     expect(find.text('1,284'), findsNothing);
     await tester.pump(const Duration(milliseconds: 301));
 
     expect(find.text('1,284'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
 
     await teardownCard(tester);
   });
@@ -151,14 +149,12 @@ void main() {
     expect(find.text('7'), findsOneWidget);
 
     container.read(requestCountProvider.notifier).value = 1284;
-    container.read(dnsQueryCountProvider.notifier).value = 42;
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('1,284'), findsNothing);
   }
 
   void expectHeldCountsShown() {
     expect(find.text('1,284'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
   }
 
   testWidgets('while running, the counts after the first wait for the next '
@@ -221,7 +217,6 @@ void main() {
     for (final (label, list) in [
       ('Live connections', ConditionFilterRow<TrackerInfo, ConnectionStatus>),
       ('Recent requests', ConditionFilterRow<TrackerInfo, ConnectionStatus>),
-      ('DNS queries', ConditionFilterRow<DnsQuery, DnsStatus>),
     ]) {
       await tester.tap(_stat(label));
       await tester.pumpAndSettle();

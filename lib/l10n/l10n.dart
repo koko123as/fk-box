@@ -900,7 +900,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendFromPhonePageHint.
   ///
   /// In en, this message translates to:
-  /// **'Subscription link or proxy share link'**
+  /// **'Subscription link'**
   String get sendFromPhonePageHint;
 
   /// No description provided for @send.
@@ -1080,7 +1080,7 @@ abstract class AppLocalizations {
   /// No description provided for @desc.
   ///
   /// In en, this message translates to:
-  /// **'A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.'**
+  /// **'A multi-platform proxy client based on the sing-box core, simple and easy to use, open-source and ad-free.'**
   String get desc;
 
   /// No description provided for @startVpn.
@@ -1233,12 +1233,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
-  /// No description provided for @allowBypass.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow apps to bypass VPN'**
-  String get allowBypass;
-
   /// No description provided for @app.
   ///
   /// In en, this message translates to:
@@ -1316,18 +1310,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last {count} connections'**
   String captureRecent(Object count);
-
-  /// No description provided for @captureDnsMean.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg. DNS'**
-  String get captureDnsMean;
-
-  /// No description provided for @captureHitRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Hit rate'**
-  String get captureHitRate;
 
   /// No description provided for @captureHosts.
   ///
@@ -1460,36 +1442,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DNS failed'**
   String get failureDns;
-
-  /// No description provided for @dnsNoSuchDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'No such domain'**
-  String get dnsNoSuchDomain;
-
-  /// No description provided for @dnsServerFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'The upstream failed'**
-  String get dnsServerFailure;
-
-  /// No description provided for @dnsRefused.
-  ///
-  /// In en, this message translates to:
-  /// **'Refused by the upstream'**
-  String get dnsRefused;
-
-  /// No description provided for @dnsTimedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Query timed out'**
-  String get dnsTimedOut;
-
-  /// No description provided for @dnsBlockedByRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked by a rule'**
-  String get dnsBlockedByRule;
 
   /// No description provided for @failureHandshake.
   ///
@@ -1665,47 +1617,11 @@ abstract class AppLocalizations {
   /// **'or'**
   String get conditionOr;
 
-  /// No description provided for @relatedConnections.
-  ///
-  /// In en, this message translates to:
-  /// **'Related connections'**
-  String get relatedConnections;
-
   /// No description provided for @upstream.
   ///
   /// In en, this message translates to:
   /// **'Upstream'**
   String get upstream;
-
-  /// No description provided for @dnsQueryFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Query'**
-  String get dnsQueryFields;
-
-  /// No description provided for @dnsQueryAskedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Asked by {initiator}'**
-  String dnsQueryAskedBy(String initiator);
-
-  /// No description provided for @dnsConditionTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Conditions on one field match any of them, on different fields all.'**
-  String get dnsConditionTip;
-
-  /// No description provided for @dnsConditionValuesIn.
-  ///
-  /// In en, this message translates to:
-  /// **'{field} in the list'**
-  String dnsConditionValuesIn(String field);
-
-  /// No description provided for @dnsConditionShows.
-  ///
-  /// In en, this message translates to:
-  /// **'Queries shown: {count}'**
-  String dnsConditionShows(String count);
 
   /// No description provided for @connectionPath.
   ///
@@ -1743,12 +1659,6 @@ abstract class AppLocalizations {
   /// **'Only this app'**
   String get onlyThisApp;
 
-  /// No description provided for @onlyThisDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Only this domain'**
-  String get onlyThisDomain;
-
   /// No description provided for @hideThisHost.
   ///
   /// In en, this message translates to:
@@ -1760,18 +1670,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy summary'**
   String get copySummary;
-
-  /// No description provided for @copyDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy domain'**
-  String get copyDomain;
-
-  /// No description provided for @copyAnswers.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy answers'**
-  String get copyAnswers;
 
   /// No description provided for @inbound.
   ///
@@ -2103,29 +2001,11 @@ abstract class AppLocalizations {
   /// **'UWP loopback exemption'**
   String get loopback;
 
-  /// No description provided for @providers.
+  /// No description provided for @ruleSets.
   ///
   /// In en, this message translates to:
-  /// **'External resources'**
-  String get providers;
-
-  /// No description provided for @ruleProviders.
-  ///
-  /// In en, this message translates to:
-  /// **'Rule providers'**
-  String get ruleProviders;
-
-  /// No description provided for @ruleSetEmptyTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The rule set has no usable entries'**
-  String get ruleSetEmptyTip;
-
-  /// No description provided for @ruleSetInvalidTip.
-  ///
-  /// In en, this message translates to:
-  /// **'This file cannot be read as a rule set'**
-  String get ruleSetInvalidTip;
+  /// **'Rule sets'**
+  String get ruleSets;
 
   /// No description provided for @subscriptionInfo.
   ///
@@ -2379,12 +2259,6 @@ abstract class AppLocalizations {
   /// **'PAC script'**
   String get pacScript;
 
-  /// No description provided for @bypassDomainDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Bypass domains apply only while the system proxy is on.'**
-  String get bypassDomainDesc;
-
   /// No description provided for @bypassLocalWindowsOnly.
   ///
   /// In en, this message translates to:
@@ -2432,12 +2306,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get system;
-
-  /// No description provided for @routeAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Route addresses'**
-  String get routeAddress;
 
   /// No description provided for @interfaceName.
   ///
@@ -2892,7 +2760,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidLinkTip.
   ///
   /// In en, this message translates to:
-  /// **'Not a subscription link or a proxy share link'**
+  /// **'Not a subscription link'**
   String get invalidLinkTip;
 
   /// No description provided for @numberTip.
@@ -3158,12 +3026,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connecting…'**
   String get connecting;
-
-  /// No description provided for @dnsHijacking.
-  ///
-  /// In en, this message translates to:
-  /// **'DNS hijacking'**
-  String get dnsHijacking;
 
   /// No description provided for @coreStatus.
   ///
@@ -3522,13 +3384,13 @@ abstract class AppLocalizations {
   /// No description provided for @coreBlockedByPolicyTip.
   ///
   /// In en, this message translates to:
-  /// **'Windows refused to run MewBoxCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.'**
+  /// **'Windows refused to run sing-box.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.'**
   String coreBlockedByPolicyTip(Object code);
 
   /// No description provided for @coreBlockedBySmartAppControlTip.
   ///
   /// In en, this message translates to:
-  /// **'Windows Smart App Control blocked MewBoxCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.'**
+  /// **'Windows Smart App Control blocked sing-box.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.'**
   String get coreBlockedBySmartAppControlTip;
 
   /// No description provided for @basicInfo.
@@ -3693,30 +3555,6 @@ abstract class AppLocalizations {
   /// **'minutes'**
   String get minutes;
 
-  /// No description provided for @geoResources.
-  ///
-  /// In en, this message translates to:
-  /// **'Geo'**
-  String get geoResources;
-
-  /// No description provided for @geoSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is already up to date'**
-  String geoSkipped(Object name);
-
-  /// No description provided for @geoUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} updated'**
-  String geoUpdated(Object name);
-
-  /// No description provided for @secondsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
-  String secondsCount(num count);
-
   /// No description provided for @changelogBreaking.
   ///
   /// In en, this message translates to:
@@ -3866,18 +3704,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No failed connections'**
   String get noFailedConnections;
-
-  /// No description provided for @noFailedDnsQueries.
-  ///
-  /// In en, this message translates to:
-  /// **'No failed DNS queries'**
-  String get noFailedDnsQueries;
-
-  /// No description provided for @noCachedDnsQueries.
-  ///
-  /// In en, this message translates to:
-  /// **'No DNS queries answered from cache'**
-  String get noCachedDnsQueries;
 
   /// No description provided for @showPassword.
   ///
@@ -4137,41 +3963,17 @@ abstract class AppLocalizations {
   /// **'This QR code doesn\'t contain a profile link'**
   String get invalidProfileQrcode;
 
-  /// No description provided for @dnsQueries.
-  ///
-  /// In en, this message translates to:
-  /// **'DNS queries'**
-  String get dnsQueries;
-
-  /// No description provided for @recordType.
-  ///
-  /// In en, this message translates to:
-  /// **'Record type'**
-  String get recordType;
-
   /// No description provided for @answers.
   ///
   /// In en, this message translates to:
   /// **'Answers'**
   String get answers;
 
-  /// No description provided for @responseCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Response code'**
-  String get responseCode;
-
   /// No description provided for @error.
   ///
   /// In en, this message translates to:
   /// **'Error'**
   String get error;
-
-  /// No description provided for @initiator.
-  ///
-  /// In en, this message translates to:
-  /// **'Initiator'**
-  String get initiator;
 
   /// No description provided for @cache.
   ///
@@ -4190,24 +3992,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get no;
-
-  /// No description provided for @shareLinksInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'No proxy could be read from the links'**
-  String get shareLinksInvalid;
-
-  /// No description provided for @shareLinkUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'No proxy could be read from {link}'**
-  String shareLinkUnreadable(Object link);
-
-  /// No description provided for @proxiesProfileLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} and others ({count} proxies)'**
-  String proxiesProfileLabel(Object name, Object count);
 
   /// No description provided for @username.
   ///
@@ -4316,12 +4100,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outbound'**
   String get outbound;
-
-  /// No description provided for @congestionController.
-  ///
-  /// In en, this message translates to:
-  /// **'TCP congestion control'**
-  String get congestionController;
 
   /// No description provided for @routingMark.
   ///
@@ -4755,24 +4533,6 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get required;
 
-  /// No description provided for @ageSecretKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Age secret key'**
-  String get ageSecretKey;
-
-  /// No description provided for @ageEncryptedProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted profile'**
-  String get ageEncryptedProfile;
-
-  /// No description provided for @ageSecretKeyRequiredTip.
-  ///
-  /// In en, this message translates to:
-  /// **'This profile is encrypted with age and needs an age secret key to decrypt'**
-  String get ageSecretKeyRequiredTip;
-
   /// No description provided for @currentOutboundDesc.
   ///
   /// In en, this message translates to:
@@ -4970,12 +4730,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Traffic'**
   String get traffic;
-
-  /// No description provided for @initiatorShort.
-  ///
-  /// In en, this message translates to:
-  /// **'From'**
-  String get initiatorShort;
 
   /// No description provided for @result.
   ///

@@ -4,8 +4,7 @@
 file-exempt lib/core/api/dto.dart
 file-exempt lib/enum/enum.dart
 file-exempt lib/ui/icons/app_glyphs.dart
-file-lines lib/models/common.dart 974
-file-lines lib/views/dashboard/widgets/connections_table.dart 902
+file-lines lib/models/common.dart 897
 fn-lines lib/pages/error.dart::_InitErrorScreenState.build 128
 fn-lines lib/ui/list_item.dart::ListItem.build 127
 fn-lines lib/views/dashboard/dashboard.dart::_DesktopDashboard.build 126

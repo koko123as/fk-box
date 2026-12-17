@@ -18,16 +18,10 @@ import 'package:prism_ui/prism_ui.dart';
 class _RecordingProfilesAction extends ProfilesAction {
   final batches = <List<String>>[];
   final singles = <String>[];
-  final ageSecretKeys = <String>[];
 
   @override
-  Future<void> addProfileFromLink(
-    String link, {
-    String? label,
-    String ageSecretKey = '',
-  }) async {
+  Future<void> addProfileFromLink(String link, {String? label}) async {
     singles.add(link);
-    ageSecretKeys.add(ageSecretKey);
   }
 
   @override
@@ -171,7 +165,7 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('the link import takes no share link or age key', (tester) async {
+  testWidgets('the link import takes no share link', (tester) async {
     final action = _RecordingProfilesAction();
     final container = _containerFor(tester, profilesAction: action);
 
@@ -180,7 +174,6 @@ void main() {
     final l10n = currentAppLocalizations;
     await tester.tap(find.text(l10n.link));
     await tester.pumpAndSettle();
-    expect(_field(l10n.ageSecretKey), findsNothing);
     await tester.enterText(
       _field(l10n.link),
       'trojan://pass@example.com:443#HK',
