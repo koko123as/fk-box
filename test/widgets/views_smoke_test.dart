@@ -1,6 +1,5 @@
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
@@ -29,11 +28,6 @@ import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 import '../helpers/host_scaffold.dart';
 import 'package:prism_ui/prism_ui.dart';
-
-Finder _portField(String label) => find.descendant(
-  of: find.widgetWithText(FormRow, label),
-  matching: find.byType(TextFormField),
-);
 
 void main() {
   final cases = <String, Widget>{
@@ -284,7 +278,7 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('the port form refuses an emptied port', (tester) async {
+  testWidgets('the mixed port refuses an emptied port', (tester) async {
     tester.view.physicalSize = const Size(1000, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -308,19 +302,16 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Port').first);
+    await tester.tap(find.text('Mixed port'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(_portField('SOCKS port'), '');
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), null);
     expect(container.read(patchClashConfigProvider), before);
-    expect(_portField('SOCKS port'), findsOneWidget);
-    expect(find.text('SOCKS port cannot be empty'), findsOneWidget);
+    expect(find.text('Mixed port must be a number'), findsOneWidget);
   });
 
   testWidgets('proxies renders populated tab and list layouts', (tester) async {

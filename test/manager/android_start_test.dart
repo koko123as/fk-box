@@ -51,6 +51,8 @@ void main() {
       ),
     );
     await tester.pump();
+    // The resolved VPN options change the shared state once; let its save run.
+    await tester.pump(const Duration(seconds: 1));
     return tester.state(find.byType(AndroidManager)) as ServiceListener;
   }
 
