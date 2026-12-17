@@ -200,13 +200,15 @@ void main() {
       );
 
       expect(ping.latency, const Duration(milliseconds: 4));
-      expect(calls.map((call) => (call.method, call.arguments)), [
-        ('tailscaleExitNode', {'endpoint': 'ts', 'peer': 'r1'}),
-        (
-          'tailscalePing',
-          {'endpoint': 'ts', 'address': '100.64.0.2', 'timeoutMs': 2000},
-        ),
+      expect(calls.map((call) => call.method), [
+        'tailscaleExitNode',
+        'tailscalePing',
       ]);
+      expect(calls[0].arguments, equals({'endpoint': 'ts', 'peer': 'r1'}));
+      expect(
+        calls[1].arguments,
+        equals({'endpoint': 'ts', 'address': '100.64.0.2', 'timeoutMs': 2000}),
+      );
       await expectLater(
         bridge.logout('ts'),
         throwsA(
