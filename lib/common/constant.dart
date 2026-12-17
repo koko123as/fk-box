@@ -76,7 +76,8 @@ const downloadTimeoutDuration = Duration(seconds: 20);
 /// A healthy source answers within a second; past this the outbound is down.
 const outboundIpTimeoutDuration = Duration(seconds: 6);
 
-/// Each test in flight holds one of the 200 requests the Core admits at once.
+/// sing-box takes any number of delay requests at once; this bounds how many
+/// probes dial out together.
 const maxConcurrentDelayTests = 32;
 const maxConcurrentImports = 4;
 const maxConcurrentIconLoads = 8;

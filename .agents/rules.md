@@ -185,8 +185,8 @@ how important it feels.
   that.
 - **A fact that is true only at one call site, and is not visible from that call site, is the one thing a comment does
   better than a test or a document.** Its value is being in the reader's line of sight at the moment of the edit.
-  `lib/common/constant.dart` carries one: the delay-test concurrency cap is bound to the Core's own cap, and
-  whoever changes that number must see the constraint on the same screen. This is the case a
+  `lib/core/singbox/singbox_core_api.dart` carries one: `singBoxMaxDelayTimeout` is bound to sing-box reading the
+  delay `timeout` as an int16, and whoever changes that number must see the constraint on the same screen. This is the case a
   comment is for; the bar is that no test and no `.agents/` entry could hold the fact instead.
 
 Both failure directions are real. Moving a local constraint into `.agents/` hides it from the person editing the line;
@@ -202,14 +202,14 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
   `helperProtocolVersion` moves with `PROTOCOL_VERSION`.
 - Delay-test progress lives in `pendingDelayTestsProvider`, never as a sentinel value in `DelayDataSource`, so a result
   and the state of a test cannot overwrite each other and no card spins on after the Core restarts. A test owns its
-  key until its `delay.test` call settles, which the call's guard bounds, so nothing depends on a reply arriving; core
+  key until its delay request settles, which the `timeout` it sends bounds (sing-box answers 504 once it passes); core
   status leaving `connected` cancels every test queued or in flight.
 - Every delay test goes through the one window `ProxiesAction` holds, `maxConcurrentDelayTests` wide across groups,
   test URLs and requests; only a tap on a single node starts beside it. A node already queued or in flight under the
-  same URL is awaited, not sent again. Cancelling aborts the calls in flight, which sends `$/cancel`, so the Core drops
-  their probes and no reply to them lands; a `delay` event the Core had already sent still can. A Core that cannot be
-  reached cancels the whole window, but a call past its guard drops only its own node, since a health-check timeout the
-  config declares may outlast the guard.
+  same URL is awaited, not sent again. Cancelling aborts the HTTP requests in flight, so no reply to them lands;
+  sing-box still runs each probe to its own timeout, since `getProxyDelay` (`experimental/clashapi/proxies.go`) tests
+  on a background context, and keeps the result in its URL test history. A Core that cannot be reached cancels the
+  whole window; any other failure drops only its own node.
 
 ### Core Constants
 
