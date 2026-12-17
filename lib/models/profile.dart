@@ -75,11 +75,7 @@ abstract class Profile with _$Profile {
     @Default({}) Map<String, String> selectedMap,
     @Default({}) Set<String> unfoldSet,
     int? scriptId,
-    @Default({}) Map<String, String> exitTargets,
     int? order,
-    @Default(ProfileOverrides())
-    @JsonKey(fromJson: ProfileOverrides.safeFromJson)
-    ProfileOverrides overrides,
   }) = _Profile;
 
   factory Profile.fromJson(Map<String, Object?> json) =>
@@ -119,8 +115,6 @@ extension ProfileExtension on Profile {
   String get realLabel => label.takeFirstValid([defaultLabel]);
 
   String get defaultLabel => url.webUri?.host ?? id.toString();
-
-  String get fileName => '$id.yaml';
 
   String get exportFileName {
     final label = realLabel;

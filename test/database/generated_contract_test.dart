@@ -14,10 +14,7 @@ void main() {
       currentGroupName: 'Select',
       url: 'https://example.com/profile.yaml',
       lastUpdateDate: date,
-      extendType: 'script',
       scriptId: 2,
-      matchTarget: 'Proxy',
-      exitTargets: const {'MATCH': 'Proxy'},
       autoUpdateDurationMillis: 3600000,
       subscriptionInfo: const SubscriptionInfo(
         upload: 1,
@@ -29,11 +26,10 @@ void main() {
       selectedMap: const {'Select': 'DIRECT'},
       unfoldSet: const {'Select'},
       order: 3,
-      overrides: const ProfileOverrides(tailscaleDialerProxy: 'exit'),
     );
 
-    expect(profile.toColumns(true), hasLength(18));
-    expect(profile.toCompanion(true).toColumns(true), hasLength(18));
+    expect(profile.toColumns(true), hasLength(13));
+    expect(profile.toCompanion(true).toColumns(true), hasLength(13));
     expect(RawProfile.fromJson(profile.toJson()).toJson(), profile.toJson());
     expect(profile.copyWith(label: 'Next').label, 'Next');
     expect(
@@ -57,27 +53,25 @@ void main() {
       type: ProfileType.file,
       label: 'Empty',
       url: '',
-      extendType: 'standard',
       autoUpdateDurationMillis: 0,
       autoUpdate: false,
       selectedMap: {},
       unfoldSet: {},
     );
-    expect(emptyProfile.toColumns(true), hasLength(10));
-    expect(emptyProfile.toColumns(false), hasLength(18));
-    expect(emptyProfile.toCompanion(true).toColumns(true), hasLength(10));
+    expect(emptyProfile.toColumns(true), hasLength(8));
+    expect(emptyProfile.toColumns(false), hasLength(13));
+    expect(emptyProfile.toCompanion(true).toColumns(true), hasLength(8));
 
     final insertedProfile = ProfilesCompanion.insert(
       type: ProfileType.file,
       label: 'Inserted',
       url: 'url',
-      extendType: 'script',
       autoUpdateDurationMillis: 60,
       autoUpdate: true,
       selectedMap: const {},
       unfoldSet: const {},
     ).copyWith(id: const Value(8), order: const Value(1));
-    expect(insertedProfile.toColumns(true), hasLength(10));
+    expect(insertedProfile.toColumns(true), hasLength(9));
     expect(insertedProfile.toString(), contains('Inserted'));
     expect(
       ProfilesCompanion.custom(
@@ -87,18 +81,15 @@ void main() {
         currentGroupName: const Variable('group'),
         url: const Variable('url'),
         lastUpdateDate: Variable(date),
-        extendType: const Variable('standard'),
         scriptId: const Variable(2),
-        matchTarget: const Variable('Proxy'),
         autoUpdateDurationMillis: const Variable(60),
         subscriptionInfo: const Variable('{}'),
         autoUpdate: const Variable(true),
         selectedMap: const Variable('{}'),
         unfoldSet: const Variable('[]'),
         order: const Variable(1),
-        overrides: const Variable('{}'),
       ).toColumns(false),
-      hasLength(16),
+      hasLength(13),
     );
 
     final script = RawScript(id: 2, label: 'Script', lastUpdateTime: date);

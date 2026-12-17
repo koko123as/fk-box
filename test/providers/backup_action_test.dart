@@ -152,9 +152,9 @@ void main() {
     const script =
         "INSERT INTO scripts (id, label, last_update_time) VALUES (3, 'Good', 1)";
     const broken =
-        'INSERT INTO profiles (id, type, label, url, extend_type, '
+        'INSERT INTO profiles (id, type, label, url, '
         'auto_update_duration_millis, auto_update, selected_map, unfold_set) '
-        "VALUES (2, 'future', 'Future', '', 'standard', 0, 1, '{}', '[]')";
+        "VALUES (2, 'future', 'Future', '', 0, 1, '{}', '[]')";
 
     for (final strategy in RestoreStrategy.values) {
       for (final (name, sql) in <(String, List<String>?)>[

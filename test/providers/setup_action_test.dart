@@ -321,7 +321,6 @@ Future<void> _writeProfileFile(int id) async {
 
 Future<List<WarningInfo>> _applied(MockCoreApi api) => api.applyConfig(
   profilePath: any(named: 'profilePath'),
-  overlay: any(named: 'overlay'),
   selection: any(named: 'selection'),
   options: any(named: 'options'),
   host: any(named: 'host'),
@@ -2784,7 +2783,6 @@ void main() {
       profileId: null,
       profileLastUpdateDate: null,
       profileType: ProfileType.file,
-      overrides: ProfileOverrides(),
     );
 
     group('Android preparation', () {
@@ -5138,7 +5136,6 @@ void main() {
         final applied = verify(
           () => api.applyConfig(
             profilePath: any(named: 'profilePath'),
-            overlay: any(named: 'overlay'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
             host: any(named: 'host'),
@@ -5553,7 +5550,6 @@ void main() {
         final generations = verify(
           () => api.applyConfig(
             profilePath: any(named: 'profilePath'),
-            overlay: any(named: 'overlay'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
             host: any(named: 'host'),

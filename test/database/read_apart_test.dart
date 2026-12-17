@@ -77,14 +77,14 @@ void main() {
     },
   );
 
-  test('readApart maps profiles with JSON overrides on file DB', () async {
+  test('readApart maps profiles with JSON columns on file DB', () async {
     final dir = await Directory.systemTemp.createTemp('mewbox_profiles_apart_');
     addTearDown(() => dir.delete(recursive: true));
     final file = File('${dir.path}/test.sqlite');
     final db = Database.onFile(file);
     addTearDown(db.close);
 
-    const overrides = ProfileOverrides(tailscaleDialerProxy: 'exit');
+    const info = SubscriptionInfo(upload: 1, download: 2, total: 3, expire: 4);
     await db.profiles.put(
       const Profile(
         id: 7,
@@ -92,14 +92,16 @@ void main() {
         type: ProfileType.url,
         url: 'https://example.com/sub',
         autoUpdateDuration: Duration.zero,
-        overrides: overrides,
+        subscriptionInfo: info,
+        selectedMap: {'Proxy': 'exit'},
       ).toCompanion(),
     );
 
     final loaded = (await db.readApart(_readProfiles)).single;
     expect(loaded.id, 7);
     expect(loaded.type, ProfileType.url);
-    expect(loaded.overrides, overrides);
+    expect(loaded.subscriptionInfo, info);
+    expect(loaded.selectedMap, {'Proxy': 'exit'});
   });
 
   test('watchApart drops a read that a later change overtook', () async {

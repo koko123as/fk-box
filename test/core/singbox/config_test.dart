@@ -108,6 +108,16 @@ void main() {
 
       expect(merged['dns'], dns);
     });
+
+    test('drops nulls inside an object the base did not have', () {
+      final merged = mergeSingBoxJson({}, {
+        'a': {'b': null, 'c': 1},
+      });
+
+      expect(merged, {
+        'a': {'c': 1},
+      });
+    });
   });
 
   group('findClashModes', () {
@@ -356,12 +366,16 @@ void main() {
       expect(kept.keys, everyElement(isIn(_cacheFileFields)));
     });
 
-    test('the app wins over the profile and the override', () {
-      final config = buildSingBoxConfig(
+    test('the app wins over the profile and the override', () async {
+      final merged = await scriptSingBoxProfile(
         profile: '''
 {"experimental": {"clash_api": {"external_controller": "0.0.0.0:9090",
   "secret": "profile", "default_mode": "Rule"}}}''',
         override: '{"experimental": {"clash_api": {"secret": "override"}}}',
+        runScript: handleEvaluate,
+      );
+      final config = buildSingBoxConfig(
+        profile: merged.json,
         injection: _injection,
       );
 
@@ -375,10 +389,14 @@ void main() {
       });
     });
 
-    test('applies the override onto the profile', () {
-      final config = buildSingBoxConfig(
+    test('applies the override onto the profile', () async {
+      final merged = await scriptSingBoxProfile(
         profile: '{"route": {"final": "direct", "rules": [{"a": 1}]}}',
         override: '{"route": {"rules": [{"clash_mode": "Global"}]}}',
+        runScript: handleEvaluate,
+      );
+      final config = buildSingBoxConfig(
+        profile: merged.json,
         injection: _injection,
       );
 
@@ -392,30 +410,34 @@ void main() {
       expect(config.hasModeSwitch, isTrue);
     });
 
-    test('ignores a blank override', () {
-      final config = buildSingBoxConfig(
+    test('ignores a blank override', () async {
+      final merged = await scriptSingBoxProfile(
         profile: '{}',
         override: ' ',
+        runScript: handleEvaluate,
+      );
+      final config = buildSingBoxConfig(
+        profile: merged.json,
         injection: _injection,
       );
 
       expect(config.hasModeSwitch, isFalse);
     });
 
-    test('rejects an override that is not a JSON object', () {
-      expect(
-        () => buildSingBoxConfig(
+    test('rejects an override that is not a JSON object', () async {
+      await expectLater(
+        scriptSingBoxProfile(
           profile: '{}',
           override: '[1]',
-          injection: _injection,
+          runScript: handleEvaluate,
         ),
         throwsA(_kind(ProfileConfigError.overrideNotObject)),
       );
-      expect(
-        () => buildSingBoxConfig(
+      await expectLater(
+        scriptSingBoxProfile(
           profile: '{}',
           override: '{',
-          injection: _injection,
+          runScript: handleEvaluate,
         ),
         throwsA(_kind(ProfileConfigError.overrideNotJson, isNotEmpty)),
       );
@@ -492,7 +514,7 @@ void main() {
     });
   });
 
-  group('mergeSingBoxProfile', () {
+  group('scriptSingBoxProfile without a script', () {
     const profile = {
       'log': {'level': 'warn', 'timestamp': true},
       'outbounds': [
@@ -519,16 +541,20 @@ void main() {
       },
     };
 
-    test('keeps the profile and counts what it holds', () {
-      final merged = mergeSingBoxProfile(profile: jsonEncode(profile));
+    test('keeps the profile and counts what it holds', () async {
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        runScript: handleEvaluate,
+      );
 
       expect(jsonDecode(merged.json), profile);
       expect(merged.counts, (groups: 2, proxies: 1, rules: 2, ruleSets: 0));
     });
 
-    test('merges objects and replaces arrays from the override', () {
-      final merged = mergeSingBoxProfile(
+    test('merges objects and replaces arrays from the override', () async {
+      final merged = await scriptSingBoxProfile(
         profile: jsonEncode(profile),
+        runScript: handleEvaluate,
         override: jsonEncode({
           'log': {'level': 'debug'},
           'route': {
@@ -550,18 +576,23 @@ void main() {
       expect(merged.counts.rules, 1);
     });
 
-    test('a blank override changes nothing', () {
-      final merged = mergeSingBoxProfile(
+    test('a blank override changes nothing', () async {
+      final merged = await scriptSingBoxProfile(
         profile: jsonEncode(profile),
         override: '  ',
+        runScript: handleEvaluate,
       );
 
       expect(jsonDecode(merged.json), profile);
     });
 
-    test('rejects an override that is not a JSON object', () {
-      expect(
-        () => mergeSingBoxProfile(profile: '{}', override: '[1]'),
+    test('rejects an override that is not a JSON object', () async {
+      await expectLater(
+        scriptSingBoxProfile(
+          profile: '{}',
+          override: '[1]',
+          runScript: handleEvaluate,
+        ),
         throwsA(_kind(ProfileConfigError.overrideNotObject)),
       );
       expect(
@@ -570,9 +601,12 @@ void main() {
       );
     });
 
-    test('rejects a Clash profile', () {
-      expect(
-        () => mergeSingBoxProfile(profile: '{"proxy-groups": []}'),
+    test('rejects a Clash profile', () async {
+      await expectLater(
+        scriptSingBoxProfile(
+          profile: '{"proxy-groups": []}',
+          runScript: handleEvaluate,
+        ),
         throwsA(_kind(ProfileConfigError.clash)),
       );
     });

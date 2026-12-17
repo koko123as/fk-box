@@ -79,7 +79,6 @@
   "ru": "Русский",
   "zhCN": "Упрощённый китайский",
   "theme": "Тема",
-  "extend": "Расширение",
   "runtimeConfig": "Конфигурация выполнения",
   "tun": "TUN",
   "tailscale": "Tailscale",

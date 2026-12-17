@@ -300,7 +300,6 @@ void main() {
           profileId: null,
           profileLastUpdateDate: null,
           profileType: ProfileType.file,
-          overrides: ProfileOverrides(),
         ),
         ConfigInputs(patchConfig: PatchClashConfig()),
         SetupParams(

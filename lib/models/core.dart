@@ -9,7 +9,6 @@ part 'generated/core.g.dart';
 @freezed
 abstract class SetupParams with _$SetupParams {
   const factory SetupParams({
-    @JsonKey(includeToJson: false, includeFromJson: false) SetupBase? base,
     @JsonKey(name: 'selection') required Map<String, String> selectedMap,
     required CoreOptions options,
 
@@ -31,14 +30,6 @@ abstract class CoreOptions with _$CoreOptions {
 
   factory CoreOptions.fromJson(Map<String, Object?> json) =>
       _$CoreOptionsFromJson(json);
-}
-
-@freezed
-abstract class SetupBase with _$SetupBase {
-  const factory SetupBase({
-    required String path,
-    required Map<String, dynamic> overlay,
-  }) = _SetupBase;
 }
 
 @freezed

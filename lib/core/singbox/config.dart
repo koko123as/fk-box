@@ -159,13 +159,9 @@ List<String> findClashModes(Map<String, Object?> config) {
 
 SingBoxConfig buildSingBoxConfig({
   required String profile,
-  String? override,
   required SingBoxInjection injection,
 }) {
   var config = parseSingBoxProfile(profile);
-  if (override != null && override.trim().isNotEmpty) {
-    config = mergeSingBoxJson(config, parseSingBoxOverride(override));
-  }
   final controller = '127.0.0.1:${injection.clashApiPort}';
   final local = injection.localInbounds?.call();
   if (local != null) {
@@ -216,16 +212,10 @@ typedef SingBoxScriptRunner =
       Map<String, Object?> config,
     );
 
-/// The profile with its override merged on, as a run takes it, and what it
-/// holds.
-SingBoxProfile mergeSingBoxProfile({
-  required String profile,
-  String? override,
-}) => _profileOf(_mergedConfig(profile, override));
-
-/// [mergeSingBoxProfile], then the profile's [script] given the merged config,
-/// whose returned object is what the run takes. The app's own entries are
-/// written over that afterwards, so a script cannot move the controller.
+/// The profile with its override merged on, then the profile's [script]
+/// given the merged config, whose returned object is what the run takes. The
+/// app's own entries are written over that afterwards, so a script cannot move
+/// the controller.
 Future<SingBoxProfile> scriptSingBoxProfile({
   required String profile,
   String? override,

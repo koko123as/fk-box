@@ -78,7 +78,6 @@ void main() {
 
       expect(fileProfile.type, ProfileType.file);
       expect(fileProfile.realLabel, '7');
-      expect(fileProfile.fileName, '7.yaml');
       expect(fileProfile.updatingKey, 'profile_7');
 
       expect(urlProfile.type, ProfileType.url);

@@ -322,7 +322,6 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Future<List<WarningInfo>> applyConfig({
     String? profilePath,
-    JsonMap? overlay,
     Map<String, String> selection = const {},
     required CoreOptionsArg options,
     JsonMap? host,

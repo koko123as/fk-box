@@ -648,22 +648,15 @@ class SetupAction extends _$SetupAction
     }
   }
 
-  /// With a base, [BuiltProfile.yaml] is only the overlay the Core applies.
-  Future<BuiltProfile> getProfile({
-    required SetupState setupState,
-    required ConfigInputs inputs,
-  }) {
+  Future<BuiltProfile> getProfile({required SetupState setupState}) {
     return _profileBuilder.build(setupState: setupState);
   }
 
   Future<String> getProfileWithId(int profileId) async {
     try {
       final setupState = await ref.read(setupStateProvider(profileId).future);
-      final res = await getProfile(
-        setupState: setupState,
-        inputs: ref.read(configInputsProvider),
-      );
-      return res.yaml;
+      final res = await getProfile(setupState: setupState);
+      return res.json;
     } catch (e) {
       dialogs.showBanner(
         userFacingErrorMessage(e, currentAppLocalizations),

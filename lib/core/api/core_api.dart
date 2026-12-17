@@ -170,7 +170,6 @@ abstract interface class CoreApi {
   /// With [generation], the apply is for that connection only.
   Future<List<WarningInfo>> applyConfig({
     String? profilePath,
-    JsonMap? overlay,
     Map<String, String> selection = const {},
     required CoreOptionsArg options,
     JsonMap? host,

@@ -387,30 +387,6 @@ String? validateProfileName(AppLocalizations appLocalizations, String? value) {
   return null;
 }
 
-Future<void> renameProfile(
-  BuildContext context,
-  WidgetRef ref,
-  Profile profile, {
-  bool selectAll = false,
-}) async {
-  final appLocalizations = context.appLocalizations;
-  final profilesAction = ref.read(profilesActionProvider.notifier);
-  final label = await dialogs.showCommonDialog<String>(
-    child: InputDialog(
-      title: appLocalizations.rename,
-      labelText: appLocalizations.name,
-      value: profile.label,
-      selectAll: selectAll,
-      inputFormatters: TextInputLimits.limit(TextInputLimits.name),
-      validator: (value) => validateProfileName(appLocalizations, value),
-    ),
-  );
-  if (label == null || label == profile.label) {
-    return;
-  }
-  profilesAction.putProfile(profile.copyWith(label: label));
-}
-
 class _ProfileNameField extends StatelessWidget {
   const _ProfileNameField({
     required this.controller,

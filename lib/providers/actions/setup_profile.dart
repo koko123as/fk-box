@@ -1,12 +1,6 @@
 part of '../action.dart';
 
-typedef BuiltProfile = ({
-  String? via,
-  String yaml,
-  String md5,
-  ConfigCounts counts,
-  SetupBase? base,
-});
+typedef BuiltProfile = ({String json, String md5, ConfigCounts counts});
 
 /// sing-box runs the profile's own JSON with its override merged on and its
 /// script, when it has one, run over that.
@@ -16,13 +10,7 @@ class _SetupProfileBuilder {
   Future<BuiltProfile> build({required SetupState setupState}) async {
     final profileId = setupState.profileId;
     if (profileId == null) {
-      return (
-        yaml: '',
-        via: null,
-        md5: ''.toMd5(),
-        counts: configCountsOf(const {}),
-        base: null,
-      );
+      return (json: '', md5: ''.toMd5(), counts: configCountsOf(const {}));
     }
     final profile = File(await appPath.getProfilePath('$profileId'));
     final override = File(await appPath.getSingBoxOverridePath(profileId));
@@ -33,11 +21,9 @@ class _SetupProfileBuilder {
       runScript: handleEvaluate,
     );
     return (
-      yaml: merged.json,
-      via: null,
+      json: merged.json,
       md5: merged.json.toMd5(),
       counts: merged.counts,
-      base: null,
     );
   }
 

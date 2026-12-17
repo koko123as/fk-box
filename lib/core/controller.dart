@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
-import 'package:mew_box/core/singbox/clash_mapping.dart';
 import 'package:mew_box/core/singbox/platform.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/service.dart';
@@ -67,10 +66,7 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     void Function()? onApplied,
     int? generation,
   }) async {
-    final base = params.base;
     final apply = api.applyConfig(
-      profilePath: base?.path,
-      overlay: base?.overlay,
       selection: params.selectedMap,
       options: coreOptionsArgOf(params.options),
       host: params.host,
@@ -102,22 +98,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
 
   Future<int> updateConfig(ConfigPatch patch, {int? generation}) =>
       api.patchConfig(patch, generation: generation);
-
-  /// The outbounds and endpoints of the profile's JSON by tag and type, its
-  /// selector and urltest outbounds as groups.
-  Future<Map<String, dynamic>> getProfileOutbounds(int id) async {
-    final source = await readTextFileTask(
-      await appPath.getProfilePath(id.toString()),
-    );
-    final outbounds = outboundsOf(decodeSingBoxConfig(source ?? ''));
-    List<Map<String, String>> refs(bool groups) => [
-      for (final MapEntry(key: name, value: outbound) in outbounds.entries)
-        if (outbound['type'] case final String type
-            when singBoxGroupTypes.contains(type) == groups)
-          {'name': name, 'type': type},
-    ];
-    return {'proxies': refs(false), 'proxy-groups': refs(true)};
-  }
 }
 
 final coreController = CoreController();
