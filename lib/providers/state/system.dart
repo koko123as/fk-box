@@ -41,9 +41,7 @@ CoreOptions coreOptions(Ref ref) {
 
 @riverpod
 ConfigInputs configInputs(Ref ref) {
-  return ConfigInputs(
-    patchConfig: ref.watch(patchClashConfigProvider),
-  );
+  return ConfigInputs(patchConfig: ref.watch(patchClashConfigProvider));
 }
 
 @riverpod

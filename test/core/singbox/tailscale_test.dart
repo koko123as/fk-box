@@ -154,7 +154,10 @@ void main() {
         profile:
             '{"endpoints":[{"type":"tailscale","tag":"home"}],'
             '"outbounds":[{"type":"direct","tag":"direct"}]}',
-        injection: const SingBoxInjection(clashApiPort: 9090, clashApiSecret: 's'),
+        injection: const SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 's',
+        ),
       );
       expect(config.tailscaleEndpoints, ['home']);
     });
@@ -262,28 +265,31 @@ void main() {
       );
     });
 
-    test('keeps the last status of each endpoint and forwards commands', () async {
-      final host = _Host();
-      final api = SingBoxCoreApi()..tailnet = host;
-      final first = api.watchTailnets().first;
-      host.updates.add(meshStatusesOf([_endpoint]));
-      await first;
+    test(
+      'keeps the last status of each endpoint and forwards commands',
+      () async {
+        final host = _Host();
+        final api = SingBoxCoreApi()..tailnet = host;
+        final first = api.watchTailnets().first;
+        host.updates.add(meshStatusesOf([_endpoint]));
+        await first;
 
-      expect((await api.tailnetStatus('ts')).exitNode, 'r1');
-      expect(api.tailnetStatus('other'), _failsWith('core_unavailable'));
-      await api.setExitNode('ts', '');
-      await api.logoutTailnet('ts');
-      final ping = await api.pingPeer(
-        'ts',
-        '100.64.0.2',
-        timeout: const Duration(seconds: 5),
-      );
-      expect(ping.path, MeshPath.direct);
-      expect(host.calls, ['exit ts ', 'logout ts', 'ping ts 100.64.0.2 5']);
+        expect((await api.tailnetStatus('ts')).exitNode, 'r1');
+        expect(api.tailnetStatus('other'), _failsWith('core_unavailable'));
+        await api.setExitNode('ts', '');
+        await api.logoutTailnet('ts');
+        final ping = await api.pingPeer(
+          'ts',
+          '100.64.0.2',
+          timeout: const Duration(seconds: 5),
+        );
+        expect(ping.path, MeshPath.direct);
+        expect(host.calls, ['exit ts ', 'logout ts', 'ping ts 100.64.0.2 5']);
 
-      api.detach();
-      expect(api.tailnetStatus('ts'), _failsWith('core_unavailable'));
-      await host.updates.close();
-    });
+        api.detach();
+        expect(api.tailnetStatus('ts'), _failsWith('core_unavailable'));
+        await host.updates.close();
+      },
+    );
   });
 }

@@ -1,19 +1,8 @@
 part of 'dto.dart';
 
-enum MeshState {
-  starting,
-  needsLogin,
-  needsApproval,
-  running,
-  stopped,
-  failed,
-}
+enum MeshState { starting, needsLogin, needsApproval, running, stopped, failed }
 
-enum MeshPath {
-  direct,
-  relay,
-  peer,
-}
+enum MeshPath { direct, relay, peer }
 
 @immutable
 class MeshPeer {
@@ -48,7 +37,6 @@ class MeshPeer {
     this.rx = 0,
     this.tx = 0,
   });
-
 }
 
 sealed class MeshLogin {
@@ -102,7 +90,6 @@ class MeshStatus {
     this.peers = const [],
   });
 
-
   String get loginUrl => switch (login) {
     MeshLoginReady(:final url) => url,
     _ => '',
@@ -132,5 +119,4 @@ class MeshPingResult {
     required this.path,
     this.via = '',
   });
-
 }

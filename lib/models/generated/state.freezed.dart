@@ -5067,7 +5067,7 @@ $VpnOptionsCopyWith<$Res>? get vpnOptions {
 /// @nodoc
 mixin _$ConfigInputs {
 
- PatchClashConfig get patchConfig; Tailscale get tailscale;
+ PatchClashConfig get patchConfig;
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5079,20 +5079,20 @@ $ConfigInputsCopyWith<ConfigInputs> get copyWith => _$ConfigInputsCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as ConfigInputs;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfigInputs&&(identical(other.patchConfig, _this.patchConfig) || other.patchConfig == _this.patchConfig)&&(identical(other.tailscale, _this.tailscale) || other.tailscale == _this.tailscale));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfigInputs&&(identical(other.patchConfig, _this.patchConfig) || other.patchConfig == _this.patchConfig));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ConfigInputs;
-  return Object.hash(runtimeType,_this.patchConfig,_this.tailscale);
+  return Object.hash(runtimeType,_this.patchConfig);
 }
 
 @override
 String toString() {
   final _this = this as ConfigInputs;
-  return 'ConfigInputs(patchConfig: ${_this.patchConfig}, tailscale: ${_this.tailscale})';
+  return 'ConfigInputs(patchConfig: ${_this.patchConfig})';
 }
 
 
@@ -5103,11 +5103,11 @@ abstract mixin class $ConfigInputsCopyWith<$Res>  {
   factory $ConfigInputsCopyWith(ConfigInputs value, $Res Function(ConfigInputs) _then) = _$ConfigInputsCopyWithImpl;
 @useResult
 $Res call({
- PatchClashConfig patchConfig, Tailscale tailscale
+ PatchClashConfig patchConfig
 });
 
 
-$PatchClashConfigCopyWith<$Res> get patchConfig;$TailscaleCopyWith<$Res> get tailscale;
+$PatchClashConfigCopyWith<$Res> get patchConfig;
 
 }
 /// @nodoc
@@ -5120,11 +5120,10 @@ class _$ConfigInputsCopyWithImpl<$Res>
 
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? patchConfig = null,Object? tailscale = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? patchConfig = null,}) {
   return _then(ConfigInputs(
 patchConfig: null == patchConfig ? _self.patchConfig : patchConfig // ignore: cast_nullable_to_non_nullable
-as PatchClashConfig,tailscale: null == tailscale ? _self.tailscale : tailscale // ignore: cast_nullable_to_non_nullable
-as Tailscale,
+as PatchClashConfig,
   ));
 }
 /// Create a copy of ConfigInputs
@@ -5135,15 +5134,6 @@ $PatchClashConfigCopyWith<$Res> get patchConfig {
   
   return $PatchClashConfigCopyWith<$Res>(_self.patchConfig, (value) {
     return _then(_self.copyWith(patchConfig: value));
-  });
-}/// Create a copy of ConfigInputs
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TailscaleCopyWith<$Res> get tailscale {
-  
-  return $TailscaleCopyWith<$Res>(_self.tailscale, (value) {
-    return _then(_self.copyWith(tailscale: value));
   });
 }
 }
@@ -5227,10 +5217,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig,  Tailscale tailscale)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConfigInputs() when $default != null:
-return $default(_that.patchConfig,_that.tailscale);case _:
+return $default(_that.patchConfig);case _:
   return orElse();
 
 }
@@ -5248,10 +5238,10 @@ return $default(_that.patchConfig,_that.tailscale);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig,  Tailscale tailscale)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig)  $default,) {final _that = this;
 switch (_that) {
 case _ConfigInputs():
-return $default(_that.patchConfig,_that.tailscale);case _:
+return $default(_that.patchConfig);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -5268,10 +5258,10 @@ return $default(_that.patchConfig,_that.tailscale);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PatchClashConfig patchConfig,  Tailscale tailscale)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PatchClashConfig patchConfig)?  $default,) {final _that = this;
 switch (_that) {
 case _ConfigInputs() when $default != null:
-return $default(_that.patchConfig,_that.tailscale);case _:
+return $default(_that.patchConfig);case _:
   return null;
 
 }
@@ -5283,11 +5273,10 @@ return $default(_that.patchConfig,_that.tailscale);case _:
 
 
 class _ConfigInputs implements ConfigInputs {
-  const _ConfigInputs({required this.patchConfig, required this.tailscale});
+  const _ConfigInputs({required this.patchConfig});
   
 
 @override final  PatchClashConfig patchConfig;
-@override final  Tailscale tailscale;
 
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
@@ -5299,18 +5288,18 @@ _$ConfigInputsCopyWith<_ConfigInputs> get copyWith => __$ConfigInputsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConfigInputs&&(identical(other.patchConfig, patchConfig) || other.patchConfig == patchConfig)&&(identical(other.tailscale, tailscale) || other.tailscale == tailscale));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConfigInputs&&(identical(other.patchConfig, patchConfig) || other.patchConfig == patchConfig));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,patchConfig,tailscale);
+    return Object.hash(runtimeType,patchConfig);
 }
 
 @override
 String toString() {
-    return 'ConfigInputs(patchConfig: $patchConfig, tailscale: $tailscale)';
+    return 'ConfigInputs(patchConfig: $patchConfig)';
 }
 
 
@@ -5321,11 +5310,11 @@ abstract mixin class _$ConfigInputsCopyWith<$Res> implements $ConfigInputsCopyWi
   factory _$ConfigInputsCopyWith(_ConfigInputs value, $Res Function(_ConfigInputs) _then) = __$ConfigInputsCopyWithImpl;
 @override @useResult
 $Res call({
- PatchClashConfig patchConfig, Tailscale tailscale
+ PatchClashConfig patchConfig
 });
 
 
-@override $PatchClashConfigCopyWith<$Res> get patchConfig;@override $TailscaleCopyWith<$Res> get tailscale;
+@override $PatchClashConfigCopyWith<$Res> get patchConfig;
 
 }
 /// @nodoc
@@ -5338,11 +5327,10 @@ class __$ConfigInputsCopyWithImpl<$Res>
 
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? patchConfig = null,Object? tailscale = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? patchConfig = null,}) {
   return _then(_ConfigInputs(
 patchConfig: null == patchConfig ? _self.patchConfig : patchConfig // ignore: cast_nullable_to_non_nullable
-as PatchClashConfig,tailscale: null == tailscale ? _self.tailscale : tailscale // ignore: cast_nullable_to_non_nullable
-as Tailscale,
+as PatchClashConfig,
   ));
 }
 
@@ -5354,15 +5342,6 @@ $PatchClashConfigCopyWith<$Res> get patchConfig {
   
   return $PatchClashConfigCopyWith<$Res>(_self.patchConfig, (value) {
     return _then(_self.copyWith(patchConfig: value));
-  });
-}/// Create a copy of ConfigInputs
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TailscaleCopyWith<$Res> get tailscale {
-  
-  return $TailscaleCopyWith<$Res>(_self.tailscale, (value) {
-    return _then(_self.copyWith(tailscale: value));
   });
 }
 }

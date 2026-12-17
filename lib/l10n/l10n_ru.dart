@@ -2291,9 +2291,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get clearText => 'Очистить';
-
-  @override
   String get clientPrivateKey => 'Закрытый ключ клиента';
 
   @override
@@ -2889,20 +2886,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get meshNetworks => 'Mesh-сеть';
 
   @override
-  String get enableTailscale => 'Включить Tailscale';
-
-  @override
-  String get tailnetProxy => 'Вышестоящий прокси';
-
-  @override
-  String tailnetProxyNote(Object name) {
-    return 'Tailscale использует этот прокси для собственных подключений. Настройка действует только для профиля «$name». У каждого профиля своя настройка.';
-  }
-
-  @override
-  String get tailnetProxyNoProfile => 'Выберите профиль для настройки прокси.';
-
-  @override
   String get tailnetSettings => 'Настройки Tailscale';
 
   @override
@@ -2912,17 +2895,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tailnetThisDevice => 'Это устройство';
 
   @override
-  String get tailnetEnableHint =>
-      'Включите Tailscale для подключения к устройствам вашей сети.';
+  String get tailnetEnableHint => 'В текущем профиле нет эндпоинта tailscale.';
 
   @override
   String get tailnetWaiting => 'Ожидание запуска службы';
 
   @override
   String get tailnetLoginFailed => 'Не удалось войти';
-
-  @override
-  String get tailnetNewLink => 'Получить новую ссылку';
 
   @override
   String get tailnetStartHint =>
@@ -2971,52 +2950,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String tailnetSavedExit(Object name) {
-    return 'Сохранённый выход — $name';
-  }
-
-  @override
-  String get tailnetCheckExit =>
-      'Проверьте текущий выходной узел и повторите попытку.';
-
-  @override
-  String get tailnetRouting => 'Маршрутизация';
-
-  @override
-  String get tailnetOfficial => 'Tailscale';
-
-  @override
-  String get tailnetBrowser => 'Вход через браузер';
-
-  @override
-  String get tailnetChange => 'Изменить настройки Tailscale?';
-
-  @override
-  String get tailnetTurnOff => 'Выключить Tailscale?';
-
-  @override
-  String get tailnetReconnect => 'Изменить и переподключиться';
-
-  @override
-  String get tailnetReconnectTip =>
-      'Tailscale отключится и подключится заново.';
-
-  @override
-  String get tailnetMayInterrupt =>
-      'Текущее подключение Tailscale может прерваться.';
-
-  @override
-  String get tailnetJoinAgain =>
-      'Tailscale начнёт подключение заново. Может потребоваться повторный вход или одобрение.';
-
-  @override
-  String get tailnetStopTip =>
-      'Активное подключение Tailscale завершится. Устройство не будет подключаться автоматически.';
-
-  @override
-  String get tailnetSignInAgain => 'Может потребоваться повторный вход.';
-
-  @override
   String get tailnetSend => 'Отправлено';
 
   @override
@@ -3038,17 +2971,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tailnetFailed => 'Ошибка';
 
   @override
-  String get meshTunOffNote =>
-      'Без TUN эта сеть доступна только приложениям, использующим прокси.';
-
-  @override
   String get signIn => 'Войти';
 
   @override
   String get exitNode => 'Выходной узел';
-
-  @override
-  String get acceptSubnetRoutes => 'Принимать маршруты подсетей';
 
   @override
   String get meshDevices => 'Устройства';
@@ -3069,32 +2995,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlServer => 'Сервер управления';
 
   @override
-  String get authKey => 'Ключ авторизации';
-
-  @override
-  String optionalUsesNamed(Object name) {
-    return 'Необязательно: иначе $name';
-  }
-
-  @override
-  String get optionalUsesOfficialControl => 'Необязательно: иначе Tailscale';
-
-  @override
-  String get ephemeralDevice => 'Временное устройство';
-
-  @override
-  String get exitNodeLanAccess => 'Доступ к локальной сети при выходном узле';
-
-  @override
   String get signOut => 'Выйти';
 
   @override
   String get signOutTailscaleTip =>
       'Устройство покинет tailnet до следующего входа.';
-
-  @override
-  String get signOutAuthKeyTip =>
-      'Текущий узел на этом устройстве больше не будет автоматически использовать этот ключ авторизации.';
 
   @override
   String onlineDevices(Object count) {

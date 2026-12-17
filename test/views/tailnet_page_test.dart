@@ -26,7 +26,10 @@ const _running = MeshStatus(
   state: MeshState.running,
   name: 'example.net',
   own: MeshPeer(id: 'me', name: 'phone', addrs: ['100.64.0.1']),
-  peers: [_router, MeshPeer(id: 'p2', name: 'laptop', os: 'macOS')],
+  peers: [
+    _router,
+    MeshPeer(id: 'p2', name: 'laptop', os: 'macOS'),
+  ],
 );
 
 void main() {
@@ -37,9 +40,7 @@ void main() {
     core = coreMocks();
     updates = StreamController.broadcast();
     when(() => core.api.watchTailnets()).thenAnswer((_) => updates.stream);
-    when(
-      () => core.api.tailnetStatus(any()),
-    ).thenAnswer((_) async => _running);
+    when(() => core.api.tailnetStatus(any())).thenAnswer((_) async => _running);
     when(() => core.api.setExitNode(any(), any())).thenAnswer((_) async {});
     when(() => core.api.logoutTailnet(any())).thenAnswer((_) async {});
   });

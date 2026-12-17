@@ -540,7 +540,7 @@ final class ConfigInputsProvider
   }
 }
 
-String _$configInputsHash() => r'5c016fd4112dda0c46a8508e81351a89e5ec8b75';
+String _$configInputsHash() => r'425c13938c80b28dcbd4a2c6ada4db4855f3f965';
 
 @ProviderFor(setupPatch)
 final setupPatchProvider = SetupPatchProvider._();
@@ -2564,81 +2564,6 @@ final class ProfileFamily extends $Family
 
   @override
   String toString() => r'profileProvider';
-}
-
-@ProviderFor(tailnetTargets)
-final tailnetTargetsProvider = TailnetTargetsFamily._();
-
-final class TailnetTargetsProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<TailnetProxies>,
-          TailnetProxies,
-          FutureOr<TailnetProxies>
-        >
-    with $FutureModifier<TailnetProxies>, $FutureProvider<TailnetProxies> {
-  TailnetTargetsProvider._({
-    required TailnetTargetsFamily super.from,
-    required int super.argument,
-  }) : super(
-         retry: _noRetry,
-         name: r'tailnetTargetsProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$tailnetTargetsHash();
-
-  @override
-  String toString() {
-    return r'tailnetTargetsProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $FutureProviderElement<TailnetProxies> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<TailnetProxies> create(Ref ref) {
-    final argument = this.argument as int;
-    return tailnetTargets(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is TailnetTargetsProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$tailnetTargetsHash() => r'1d3dec88e87c86cec818e7779a36d30b52416bf7';
-
-final class TailnetTargetsFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<TailnetProxies>, int> {
-  TailnetTargetsFamily._()
-    : super(
-        retry: _noRetry,
-        name: r'tailnetTargetsProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  TailnetTargetsProvider call(int id) =>
-      TailnetTargetsProvider._(argument: id, from: this);
-
-  @override
-  String toString() => r'tailnetTargetsProvider';
 }
 
 /// What the user set over the profile: the app's overrides.

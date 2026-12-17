@@ -184,9 +184,8 @@ abstract class SharedState with _$SharedState {
 /// Everything the profile build takes from the settings.
 @freezed
 abstract class ConfigInputs with _$ConfigInputs {
-  const factory ConfigInputs({
-    required PatchClashConfig patchConfig,
-  }) = _ConfigInputs;
+  const factory ConfigInputs({required PatchClashConfig patchConfig}) =
+      _ConfigInputs;
 }
 
 @freezed

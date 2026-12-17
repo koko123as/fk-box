@@ -102,10 +102,7 @@ class _SignOutSection extends ConsumerWidget {
       return;
     }
     try {
-      await ref
-          .read(coreHandlerProvider)
-          .api
-          .logoutTailnet(status.endpoint);
+      await ref.read(coreHandlerProvider).api.logoutTailnet(status.endpoint);
     } catch (error) {
       dialogs.showBanner(compactError(error), level: BannerLevel.error);
     }
