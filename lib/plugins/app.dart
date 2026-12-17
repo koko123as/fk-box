@@ -236,10 +236,6 @@ class App extends AppIconSource {
     return methodChannel.invokeMethod<bool>('openAppSettings');
   }
 
-  Future<bool> hasRootAccess() async {
-    return await methodChannel.invokeMethod<bool>('hasRootAccess') ?? false;
-  }
-
   Future<AppExitInfo?> getLastExitInfo() async {
     try {
       final raw = await methodChannel

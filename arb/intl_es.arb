@@ -731,7 +731,6 @@
   "required": "Obligatorio",
   "currentOutboundDesc": "Contiene el botón de inicio y no se puede quitar",
   "running": "En ejecución",
-  "root": "Root",
   "notRunning": "Detenido",
   "trafficPeak": "Pico: {value}",
   "trafficTotal": "Total: {value}",

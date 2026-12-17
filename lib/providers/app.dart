@@ -28,15 +28,6 @@ AppIconSource? packageIconSource(Ref ref) => app ?? DesktopAppIconSource();
 @Riverpod(keepAlive: true)
 String hostCredential(Ref ref) => '';
 
-/// Android: su is there and granted MewBox's last request.
-@Riverpod(keepAlive: true)
-Future<bool> rootAccess(Ref ref) async {
-  if (!system.isAndroid || app == null) {
-    return false;
-  }
-  return app!.hasRootAccess();
-}
-
 /// Written by `SetupAction` alone. Never saved, so the next launch tries TUN
 /// again.
 @Riverpod(keepAlive: true)

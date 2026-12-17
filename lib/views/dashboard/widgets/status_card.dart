@@ -13,7 +13,6 @@ import 'current_outbound_toggle.dart';
 import 'run_status.dart';
 import 'status_backdrop.dart';
 import 'status_metrics.dart';
-import 'su_access_glow.dart';
 
 typedef _Button = ({double size, double slot, double end});
 
@@ -77,7 +76,6 @@ class StatusCard extends ConsumerWidget {
         running;
     final metrics = statusMetricsOf(density);
     final button = _buttonOf(style, density);
-    final shape = AppShape.all(dashboardCardRadius(density));
     final header = StatusCardHeader(running: running, suspended: suspended);
     final content = Stack(
       children: [
@@ -136,16 +134,9 @@ class StatusCard extends ConsumerWidget {
         ),
       ],
     );
-    if (!suAccessGlowShown) {
-      return DashboardCard(
-        padding: EdgeInsets.zero,
-        semanticLabel: context.appLocalizations.status,
-        child: content,
-      );
-    }
-    return SuAccessGlow(
-      granted: ref.watch(rootAccessProvider).value ?? false,
-      shape: shape,
+    return DashboardCard(
+      padding: EdgeInsets.zero,
+      semanticLabel: context.appLocalizations.status,
       child: content,
     );
   }

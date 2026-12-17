@@ -731,7 +731,6 @@
   "required": "Обязательно",
   "currentOutboundDesc": "Содержит кнопку запуска, удалить нельзя",
   "running": "Работает",
-  "root": "Root",
   "notRunning": "Не запущено",
   "trafficPeak": "Пик {value}",
   "trafficTotal": "Всего {value}",

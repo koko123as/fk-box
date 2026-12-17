@@ -731,7 +731,6 @@
   "required": "Obligatoire",
   "currentOutboundDesc": "Contient le bouton de démarrage et ne peut pas être retiré",
   "running": "En cours d’exécution",
-  "root": "Root",
   "notRunning": "À l’arrêt",
   "trafficPeak": "Pic {value}",
   "trafficTotal": "Total {value}",

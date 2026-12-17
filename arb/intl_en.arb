@@ -789,7 +789,6 @@
   "required": "Required",
   "currentOutboundDesc": "Holds the start button and can't be removed",
   "running": "Running",
-  "root": "Root",
   "notRunning": "Not running",
   "trafficPeak": "Peak {value}",
   "trafficTotal": "Total {value}",

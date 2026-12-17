@@ -731,7 +731,6 @@
   "required": "必填",
   "currentOutboundDesc": "含启动键，不可移除",
   "running": "运行中",
-  "root": "Root",
   "notRunning": "未运行",
   "trafficPeak": "峰值 {value}",
   "trafficTotal": "累计 {value}",

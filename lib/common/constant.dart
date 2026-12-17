@@ -13,10 +13,6 @@ import 'system.dart';
 /// Subscription servers match it in the User-Agent.
 const appName = 'MewBox';
 
-/// The status card's glow while su is granted stays off until the card shows
-/// something that needs root again.
-const suAccessGlowShown = false;
-
 const appHelperService = 'MewBoxHelperService';
 const coreManifestName = 'manifest.json';
 const browserUa =

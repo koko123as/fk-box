@@ -129,9 +129,6 @@ Color marks the one item that differs, never the structure around it.
   near `errorContainer`: green otherwise keeps about 60 at tone 90 and fills the wash with a vivid slab.
   A thin line drawn on a wash takes the text tone, `success` or `error`: a vivid fill stays near 3:1 on its own wash,
   enough for a disc and too little for a 2 dp line.
-- **Root access** on the dashboard's status card: a soft ring of hues around the card while su is granted
-  (`SuAccessGlow`), with no chip; its fill stays at its level, and a screen reader gets the state from the card's
-  label. `suAccessGlowShown` keeps it off for now, so the card stays plain.
 - **Destructive** action in an alert: `ColorScheme.destructive`, iOS 27's systemRed in both modes, not `error`. A
   menu's `danger` item still takes `error`.
 - **Data series** on one chart: the first is primary, the second primary at 45% over the card

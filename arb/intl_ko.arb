@@ -731,7 +731,6 @@
   "required": "필수",
   "currentOutboundDesc": "시작 버튼이 있어 제거할 수 없습니다",
   "running": "실행 중",
-  "root": "Root",
   "notRunning": "실행 중 아님",
   "trafficPeak": "최고 {value}",
   "trafficTotal": "합계 {value}",

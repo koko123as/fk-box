@@ -731,7 +731,6 @@
   "required": "必須",
   "currentOutboundDesc": "起動ボタンがあるため削除できません",
   "running": "実行中",
-  "root": "Root",
   "notRunning": "停止中",
   "trafficPeak": "ピーク {value}",
   "trafficTotal": "累計 {value}",
