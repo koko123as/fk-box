@@ -590,9 +590,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get search => '검색';
 
   @override
-  String get allowBypass => '앱의 VPN 우회 허용';
-
-  @override
   String get app => '앱';
 
   @override
@@ -632,12 +629,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String captureRecent(Object count) {
     return '최근 연결 $count개';
   }
-
-  @override
-  String get captureDnsMean => '평균 DNS';
-
-  @override
-  String get captureHitRate => '캐시 적중';
 
   @override
   String get captureHosts => '상위 호스트';
@@ -706,21 +697,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS 확인 실패';
-
-  @override
-  String get dnsNoSuchDomain => '도메인이 존재하지 않음';
-
-  @override
-  String get dnsServerFailure => '업스트림 오류';
-
-  @override
-  String get dnsRefused => '업스트림이 거부함';
-
-  @override
-  String get dnsTimedOut => '쿼리 시간 초과';
-
-  @override
-  String get dnsBlockedByRule => '규칙으로 차단됨';
 
   @override
   String get failureHandshake => '핸드셰이크 실패';
@@ -817,31 +793,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get conditionOr => '또는';
 
   @override
-  String get relatedConnections => '관련 연결';
-
-  @override
   String get upstream => '업스트림';
-
-  @override
-  String get dnsQueryFields => '쿼리';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return '$initiator에서 요청';
-  }
-
-  @override
-  String get dnsConditionTip => '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '현재 쿼리의 $field';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return '쿼리 $count개로 좁혀집니다';
-  }
 
   @override
   String get connectionPath => '경로';
@@ -864,19 +816,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onlyThisApp => '이 앱만 보기';
 
   @override
-  String get onlyThisDomain => '이 도메인만 보기';
-
-  @override
   String get hideThisHost => '이 호스트 숨기기';
 
   @override
   String get copySummary => '요약 복사';
-
-  @override
-  String get copyDomain => '도메인 복사';
-
-  @override
-  String get copyAnswers => '응답 복사';
 
   @override
   String get inbound => '인바운드';
@@ -1177,9 +1120,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pacScript => 'PAC 스크립트';
 
   @override
-  String get bypassDomainDesc => '우회 도메인은 시스템 프록시가 켜져 있을 때만 적용됩니다.';
-
-  @override
   String get bypassLocalWindowsOnly => 'Windows 전용: 점이 없는 호스트 이름';
 
   @override
@@ -1202,9 +1142,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get system => '시스템';
-
-  @override
-  String get routeAddress => '라우팅 주소';
 
   @override
   String get interfaceName => '인터페이스 이름';
@@ -1601,9 +1538,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get connecting => '연결 중…';
 
   @override
-  String get dnsHijacking => 'DNS 하이재킹';
-
-  @override
   String get coreStatus => '코어 상태';
 
   @override
@@ -1972,16 +1906,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get minutes => '분';
 
   @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count초',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => '호환성 변경';
 
   @override
@@ -2057,12 +1981,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noFailedConnections => '실패한 연결이 없습니다';
-
-  @override
-  String get noFailedDnsQueries => '실패한 DNS 쿼리가 없습니다';
-
-  @override
-  String get noCachedDnsQueries => '캐시에서 응답한 DNS 쿼리가 없습니다';
 
   @override
   String get showPassword => '비밀번호 표시';
@@ -2199,22 +2117,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invalidProfileQrcode => '이 QR 코드에는 프로필 링크가 없습니다';
 
   @override
-  String get dnsQueries => 'DNS 쿼리';
-
-  @override
-  String get recordType => '레코드 유형';
-
-  @override
   String get answers => '응답';
 
   @override
-  String get responseCode => '응답 코드';
-
-  @override
   String get error => '오류';
-
-  @override
-  String get initiator => '요청자';
 
   @override
   String get cache => '캐시';
@@ -2279,9 +2185,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get outbound => '아웃바운드';
-
-  @override
-  String get congestionController => 'TCP 혼잡 제어';
 
   @override
   String get routingMark => '라우팅 마크';
@@ -2650,9 +2553,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get traffic => '트래픽';
-
-  @override
-  String get initiatorShort => '출처';
 
   @override
   String get result => '결과';

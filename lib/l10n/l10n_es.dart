@@ -614,9 +614,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get search => 'Buscar';
 
   @override
-  String get allowBypass => 'Permitir que las apps eludan la VPN';
-
-  @override
   String get app => 'App';
 
   @override
@@ -656,12 +653,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String captureRecent(Object count) {
     return 'Últimas conexiones ($count)';
   }
-
-  @override
-  String get captureDnsMean => 'Media DNS';
-
-  @override
-  String get captureHitRate => 'En caché';
 
   @override
   String get captureHosts => 'Hosts principales';
@@ -738,21 +729,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get failureDns => 'Error de DNS';
-
-  @override
-  String get dnsNoSuchDomain => 'El dominio no existe';
-
-  @override
-  String get dnsServerFailure => 'Fallo del servidor ascendente';
-
-  @override
-  String get dnsRefused => 'Rechazada por el servidor ascendente';
-
-  @override
-  String get dnsTimedOut => 'La consulta agotó el tiempo';
-
-  @override
-  String get dnsBlockedByRule => 'Bloqueada por una regla';
 
   @override
   String get failureHandshake => 'Error de negociación';
@@ -849,32 +825,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conditionOr => 'o';
 
   @override
-  String get relatedConnections => 'Conexiones relacionadas';
-
-  @override
   String get upstream => 'Servidor ascendente';
-
-  @override
-  String get dnsQueryFields => 'Consulta';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return 'Solicitada por $initiator';
-  }
-
-  @override
-  String get dnsConditionTip =>
-      'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '$field en la lista';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return 'Consultas mostradas: $count';
-  }
 
   @override
   String get connectionPath => 'Ruta';
@@ -897,19 +848,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onlyThisApp => 'Solo esta app';
 
   @override
-  String get onlyThisDomain => 'Solo este dominio';
-
-  @override
   String get hideThisHost => 'Ocultar este host';
 
   @override
   String get copySummary => 'Copiar resumen';
-
-  @override
-  String get copyDomain => 'Copiar dominio';
-
-  @override
-  String get copyAnswers => 'Copiar respuestas';
 
   @override
   String get inbound => 'Entrada';
@@ -1215,10 +1157,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pacScript => 'Script PAC';
 
   @override
-  String get bypassDomainDesc =>
-      'Los dominios excluidos solo se aplican mientras el proxy del sistema esté activado.';
-
-  @override
   String get bypassLocalWindowsOnly =>
       'Solo Windows: nombres de host sin punto';
 
@@ -1242,9 +1180,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get system => 'Sistema';
-
-  @override
-  String get routeAddress => 'Direcciones de ruta';
 
   @override
   String get interfaceName => 'Nombre de interfaz';
@@ -1645,9 +1580,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connecting => 'Conectando…';
 
   @override
-  String get dnsHijacking => 'Secuestro de DNS';
-
-  @override
   String get coreStatus => 'Estado del núcleo';
 
   @override
@@ -2032,17 +1964,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get minutes => 'minutos';
 
   @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count segundos',
-      one: '1 segundo',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => 'Cambios incompatibles';
 
   @override
@@ -2118,13 +2039,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noFailedConnections => 'No hay conexiones fallidas';
-
-  @override
-  String get noFailedDnsQueries => 'No hay consultas DNS fallidas';
-
-  @override
-  String get noCachedDnsQueries =>
-      'No hay consultas DNS respondidas desde la caché';
 
   @override
   String get showPassword => 'Mostrar contraseña';
@@ -2263,22 +2177,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este código QR no contiene un enlace de perfil';
 
   @override
-  String get dnsQueries => 'Consultas DNS';
-
-  @override
-  String get recordType => 'Tipo de registro';
-
-  @override
   String get answers => 'Respuestas';
 
   @override
-  String get responseCode => 'Código de respuesta';
-
-  @override
   String get error => 'Error';
-
-  @override
-  String get initiator => 'Origen de la solicitud';
 
   @override
   String get cache => 'Caché';
@@ -2343,9 +2245,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get outbound => 'Salida';
-
-  @override
-  String get congestionController => 'Control de congestión TCP';
 
   @override
   String get routingMark => 'Marca de enrutamiento';
@@ -2722,9 +2621,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get traffic => 'Tráfico';
-
-  @override
-  String get initiatorShort => 'De';
 
   @override
   String get result => 'Resultado';

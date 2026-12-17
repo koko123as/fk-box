@@ -372,10 +372,7 @@ void main() {
         enable: true,
         mode: AccessControlMode.acceptSelected,
       );
-      const props = VpnProps(
-        enable: false,
-        accessControlProps: accessControl,
-      );
+      const props = VpnProps(enable: false, accessControlProps: accessControl);
       final restored = roundTrip(() => props.toJson(), VpnProps.fromJson);
       expect(restored, props);
     });

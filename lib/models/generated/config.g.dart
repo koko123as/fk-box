@@ -344,10 +344,6 @@ Map<String, dynamic> _$WindowPropsToJson(_WindowProps instance) =>
 
 _VpnProps _$VpnPropsFromJson(Map<String, dynamic> json) => _VpnProps(
   enable: json['enable'] as bool? ?? true,
-  systemProxy: json['systemProxy'] as bool? ?? true,
-  ipv6: json['ipv6'] as bool? ?? false,
-  allowBypass: json['allowBypass'] as bool? ?? true,
-  dnsHijacking: json['dnsHijacking'] as bool? ?? false,
   accessControlProps: json['accessControlProps'] == null
       ? defaultAccessControlProps
       : AccessControlProps.fromJson(
@@ -357,10 +353,6 @@ _VpnProps _$VpnPropsFromJson(Map<String, dynamic> json) => _VpnProps(
 
 Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
   'enable': instance.enable,
-  'systemProxy': instance.systemProxy,
-  'ipv6': instance.ipv6,
-  'allowBypass': instance.allowBypass,
-  'dnsHijacking': instance.dnsHijacking,
   'accessControlProps': instance.accessControlProps,
 };
 

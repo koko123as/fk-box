@@ -1233,12 +1233,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
-  /// No description provided for @allowBypass.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow apps to bypass VPN'**
-  String get allowBypass;
-
   /// No description provided for @app.
   ///
   /// In en, this message translates to:
@@ -1316,18 +1310,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last {count} connections'**
   String captureRecent(Object count);
-
-  /// No description provided for @captureDnsMean.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg. DNS'**
-  String get captureDnsMean;
-
-  /// No description provided for @captureHitRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Hit rate'**
-  String get captureHitRate;
 
   /// No description provided for @captureHosts.
   ///
@@ -1460,36 +1442,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DNS failed'**
   String get failureDns;
-
-  /// No description provided for @dnsNoSuchDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'No such domain'**
-  String get dnsNoSuchDomain;
-
-  /// No description provided for @dnsServerFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'The upstream failed'**
-  String get dnsServerFailure;
-
-  /// No description provided for @dnsRefused.
-  ///
-  /// In en, this message translates to:
-  /// **'Refused by the upstream'**
-  String get dnsRefused;
-
-  /// No description provided for @dnsTimedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Query timed out'**
-  String get dnsTimedOut;
-
-  /// No description provided for @dnsBlockedByRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked by a rule'**
-  String get dnsBlockedByRule;
 
   /// No description provided for @failureHandshake.
   ///
@@ -1665,47 +1617,11 @@ abstract class AppLocalizations {
   /// **'or'**
   String get conditionOr;
 
-  /// No description provided for @relatedConnections.
-  ///
-  /// In en, this message translates to:
-  /// **'Related connections'**
-  String get relatedConnections;
-
   /// No description provided for @upstream.
   ///
   /// In en, this message translates to:
   /// **'Upstream'**
   String get upstream;
-
-  /// No description provided for @dnsQueryFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Query'**
-  String get dnsQueryFields;
-
-  /// No description provided for @dnsQueryAskedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Asked by {initiator}'**
-  String dnsQueryAskedBy(String initiator);
-
-  /// No description provided for @dnsConditionTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Conditions on one field match any of them, on different fields all.'**
-  String get dnsConditionTip;
-
-  /// No description provided for @dnsConditionValuesIn.
-  ///
-  /// In en, this message translates to:
-  /// **'{field} in the list'**
-  String dnsConditionValuesIn(String field);
-
-  /// No description provided for @dnsConditionShows.
-  ///
-  /// In en, this message translates to:
-  /// **'Queries shown: {count}'**
-  String dnsConditionShows(String count);
 
   /// No description provided for @connectionPath.
   ///
@@ -1743,12 +1659,6 @@ abstract class AppLocalizations {
   /// **'Only this app'**
   String get onlyThisApp;
 
-  /// No description provided for @onlyThisDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Only this domain'**
-  String get onlyThisDomain;
-
   /// No description provided for @hideThisHost.
   ///
   /// In en, this message translates to:
@@ -1760,18 +1670,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy summary'**
   String get copySummary;
-
-  /// No description provided for @copyDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy domain'**
-  String get copyDomain;
-
-  /// No description provided for @copyAnswers.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy answers'**
-  String get copyAnswers;
 
   /// No description provided for @inbound.
   ///
@@ -2361,12 +2259,6 @@ abstract class AppLocalizations {
   /// **'PAC script'**
   String get pacScript;
 
-  /// No description provided for @bypassDomainDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Bypass domains apply only while the system proxy is on.'**
-  String get bypassDomainDesc;
-
   /// No description provided for @bypassLocalWindowsOnly.
   ///
   /// In en, this message translates to:
@@ -2414,12 +2306,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get system;
-
-  /// No description provided for @routeAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Route addresses'**
-  String get routeAddress;
 
   /// No description provided for @interfaceName.
   ///
@@ -3141,12 +3027,6 @@ abstract class AppLocalizations {
   /// **'Connecting…'**
   String get connecting;
 
-  /// No description provided for @dnsHijacking.
-  ///
-  /// In en, this message translates to:
-  /// **'DNS hijacking'**
-  String get dnsHijacking;
-
   /// No description provided for @coreStatus.
   ///
   /// In en, this message translates to:
@@ -3675,12 +3555,6 @@ abstract class AppLocalizations {
   /// **'minutes'**
   String get minutes;
 
-  /// No description provided for @secondsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
-  String secondsCount(num count);
-
   /// No description provided for @changelogBreaking.
   ///
   /// In en, this message translates to:
@@ -3830,18 +3704,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No failed connections'**
   String get noFailedConnections;
-
-  /// No description provided for @noFailedDnsQueries.
-  ///
-  /// In en, this message translates to:
-  /// **'No failed DNS queries'**
-  String get noFailedDnsQueries;
-
-  /// No description provided for @noCachedDnsQueries.
-  ///
-  /// In en, this message translates to:
-  /// **'No DNS queries answered from cache'**
-  String get noCachedDnsQueries;
 
   /// No description provided for @showPassword.
   ///
@@ -4101,41 +3963,17 @@ abstract class AppLocalizations {
   /// **'This QR code doesn\'t contain a profile link'**
   String get invalidProfileQrcode;
 
-  /// No description provided for @dnsQueries.
-  ///
-  /// In en, this message translates to:
-  /// **'DNS queries'**
-  String get dnsQueries;
-
-  /// No description provided for @recordType.
-  ///
-  /// In en, this message translates to:
-  /// **'Record type'**
-  String get recordType;
-
   /// No description provided for @answers.
   ///
   /// In en, this message translates to:
   /// **'Answers'**
   String get answers;
 
-  /// No description provided for @responseCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Response code'**
-  String get responseCode;
-
   /// No description provided for @error.
   ///
   /// In en, this message translates to:
   /// **'Error'**
   String get error;
-
-  /// No description provided for @initiator.
-  ///
-  /// In en, this message translates to:
-  /// **'Initiator'**
-  String get initiator;
 
   /// No description provided for @cache.
   ///
@@ -4262,12 +4100,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outbound'**
   String get outbound;
-
-  /// No description provided for @congestionController.
-  ///
-  /// In en, this message translates to:
-  /// **'TCP congestion control'**
-  String get congestionController;
 
   /// No description provided for @routingMark.
   ///
@@ -4898,12 +4730,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Traffic'**
   String get traffic;
-
-  /// No description provided for @initiatorShort.
-  ///
-  /// In en, this message translates to:
-  /// **'From'**
-  String get initiatorShort;
 
   /// No description provided for @result.
   ///

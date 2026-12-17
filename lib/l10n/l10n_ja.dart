@@ -591,9 +591,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get search => '検索';
 
   @override
-  String get allowBypass => 'アプリによるVPNバイパスを許可';
-
-  @override
   String get app => 'アプリ';
 
   @override
@@ -633,12 +630,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String captureRecent(Object count) {
     return '直近の接続 $count 件';
   }
-
-  @override
-  String get captureDnsMean => 'DNS 平均';
-
-  @override
-  String get captureHitRate => 'キャッシュ命中';
 
   @override
   String get captureHosts => '上位ホスト';
@@ -707,21 +698,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS 解決に失敗';
-
-  @override
-  String get dnsNoSuchDomain => 'ドメインが存在しません';
-
-  @override
-  String get dnsServerFailure => 'アップストリームのエラー';
-
-  @override
-  String get dnsRefused => 'アップストリームが拒否しました';
-
-  @override
-  String get dnsTimedOut => 'クエリがタイムアウトしました';
-
-  @override
-  String get dnsBlockedByRule => 'ルールでブロックされました';
 
   @override
   String get failureHandshake => 'ハンドシェイクに失敗';
@@ -818,31 +794,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conditionOr => 'または';
 
   @override
-  String get relatedConnections => '関連する接続';
-
-  @override
   String get upstream => 'アップストリーム';
-
-  @override
-  String get dnsQueryFields => 'クエリ';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return '$initiatorから問い合わせ';
-  }
-
-  @override
-  String get dnsConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '現在のクエリの$field';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return '$count 件のクエリに絞り込みます';
-  }
 
   @override
   String get connectionPath => '経路';
@@ -865,19 +817,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onlyThisApp => 'このアプリのみ表示';
 
   @override
-  String get onlyThisDomain => 'このドメインのみ表示';
-
-  @override
   String get hideThisHost => 'このホストを非表示';
 
   @override
   String get copySummary => '概要をコピー';
-
-  @override
-  String get copyDomain => 'ドメインをコピー';
-
-  @override
-  String get copyAnswers => '応答をコピー';
 
   @override
   String get inbound => 'インバウンド';
@@ -1179,9 +1122,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pacScript => 'PACスクリプト';
 
   @override
-  String get bypassDomainDesc => '除外ドメインはシステムプロキシが有効な場合のみ適用されます。';
-
-  @override
   String get bypassLocalWindowsOnly => 'Windows のみ：ドットを含まないホスト名';
 
   @override
@@ -1204,9 +1144,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get system => 'システム';
-
-  @override
-  String get routeAddress => 'ルートアドレス';
 
   @override
   String get interfaceName => 'インターフェース名';
@@ -1602,9 +1539,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connecting => '接続中…';
 
   @override
-  String get dnsHijacking => 'DNSハイジャック';
-
-  @override
   String get coreStatus => 'コアの状態';
 
   @override
@@ -1920,11 +1854,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get minutes => '分';
 
   @override
-  String secondsCount(num count) {
-    return '$count 秒';
-  }
-
-  @override
   String get changelogBreaking => '破壊的変更';
 
   @override
@@ -2000,12 +1929,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noFailedConnections => '失敗した接続はありません';
-
-  @override
-  String get noFailedDnsQueries => '失敗したDNSクエリはありません';
-
-  @override
-  String get noCachedDnsQueries => 'キャッシュから応答したDNSクエリはありません';
 
   @override
   String get showPassword => 'パスワードを表示';
@@ -2142,22 +2065,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get invalidProfileQrcode => 'このQRコードにはプロファイルのリンクが含まれていません';
 
   @override
-  String get dnsQueries => 'DNSクエリ';
-
-  @override
-  String get recordType => 'レコードタイプ';
-
-  @override
   String get answers => '応答';
 
   @override
-  String get responseCode => '応答コード';
-
-  @override
   String get error => 'エラー';
-
-  @override
-  String get initiator => '発信元';
 
   @override
   String get cache => 'キャッシュ';
@@ -2222,9 +2133,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get outbound => 'アウトバウンド';
-
-  @override
-  String get congestionController => 'TCP 輻輳制御';
 
   @override
   String get routingMark => 'ルーティングマーク';
@@ -2568,9 +2476,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get traffic => '通信量';
-
-  @override
-  String get initiatorShort => '発信元';
 
   @override
   String get result => '結果';

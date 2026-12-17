@@ -36,36 +36,16 @@ Map<String, dynamic> _$CoreOptionsToJson(_CoreOptions instance) =>
 _VpnOptions _$VpnOptionsFromJson(Map<String, dynamic> json) => _VpnOptions(
   enable: json['enable'] as bool,
   port: (json['port'] as num).toInt(),
-  ipv6: json['ipv6'] as bool,
-  dnsHijacking: json['dnsHijacking'] as bool,
   accessControlProps: AccessControlProps.fromJson(
     json['accessControlProps'] as Map<String, dynamic>,
   ),
-  allowBypass: json['allowBypass'] as bool,
-  systemProxy: json['systemProxy'] as bool,
-  bypassDomain: (json['bypassDomain'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
-  routeAddress:
-      (json['routes'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
-  mtu: (json['mtu'] as num?)?.toInt() ?? 0,
-  congestionController: json['congestionController'] as String? ?? '',
 );
 
 Map<String, dynamic> _$VpnOptionsToJson(_VpnOptions instance) =>
     <String, dynamic>{
       'enable': instance.enable,
       'port': instance.port,
-      'ipv6': instance.ipv6,
-      'dnsHijacking': instance.dnsHijacking,
       'accessControlProps': instance.accessControlProps,
-      'allowBypass': instance.allowBypass,
-      'systemProxy': instance.systemProxy,
-      'bypassDomain': instance.bypassDomain,
-      'routes': instance.routeAddress,
-      'mtu': instance.mtu,
-      'congestionController': instance.congestionController,
     };
 
 _Delay _$DelayFromJson(Map<String, dynamic> json) => _Delay(

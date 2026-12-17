@@ -607,9 +607,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get allowBypass => 'Allow apps to bypass VPN';
-
-  @override
   String get app => 'App';
 
   @override
@@ -649,12 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String captureRecent(Object count) {
     return 'Last $count connections';
   }
-
-  @override
-  String get captureDnsMean => 'Avg. DNS';
-
-  @override
-  String get captureHitRate => 'Hit rate';
 
   @override
   String get captureHosts => 'Top hosts';
@@ -729,21 +720,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failureDns => 'DNS failed';
-
-  @override
-  String get dnsNoSuchDomain => 'No such domain';
-
-  @override
-  String get dnsServerFailure => 'The upstream failed';
-
-  @override
-  String get dnsRefused => 'Refused by the upstream';
-
-  @override
-  String get dnsTimedOut => 'Query timed out';
-
-  @override
-  String get dnsBlockedByRule => 'Blocked by a rule';
 
   @override
   String get failureHandshake => 'Handshake failed';
@@ -840,32 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conditionOr => 'or';
 
   @override
-  String get relatedConnections => 'Related connections';
-
-  @override
   String get upstream => 'Upstream';
-
-  @override
-  String get dnsQueryFields => 'Query';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return 'Asked by $initiator';
-  }
-
-  @override
-  String get dnsConditionTip =>
-      'Conditions on one field match any of them, on different fields all.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '$field in the list';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return 'Queries shown: $count';
-  }
 
   @override
   String get connectionPath => 'Path';
@@ -888,19 +839,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlyThisApp => 'Only this app';
 
   @override
-  String get onlyThisDomain => 'Only this domain';
-
-  @override
   String get hideThisHost => 'Hide this host';
 
   @override
   String get copySummary => 'Copy summary';
-
-  @override
-  String get copyDomain => 'Copy domain';
-
-  @override
-  String get copyAnswers => 'Copy answers';
 
   @override
   String get inbound => 'Inbound';
@@ -1205,10 +1147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pacScript => 'PAC script';
 
   @override
-  String get bypassDomainDesc =>
-      'Bypass domains apply only while the system proxy is on.';
-
-  @override
   String get bypassLocalWindowsOnly => 'Windows only: host names without a dot';
 
   @override
@@ -1231,9 +1169,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get system => 'System';
-
-  @override
-  String get routeAddress => 'Route addresses';
 
   @override
   String get interfaceName => 'Interface name';
@@ -1631,9 +1566,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connecting => 'Connecting…';
 
   @override
-  String get dnsHijacking => 'DNS hijacking';
-
-  @override
   String get coreStatus => 'Core status';
 
   @override
@@ -2016,17 +1948,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minutes => 'minutes';
 
   @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => 'Breaking changes';
 
   @override
@@ -2102,12 +2023,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noFailedConnections => 'No failed connections';
-
-  @override
-  String get noFailedDnsQueries => 'No failed DNS queries';
-
-  @override
-  String get noCachedDnsQueries => 'No DNS queries answered from cache';
 
   @override
   String get showPassword => 'Show password';
@@ -2245,22 +2160,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This QR code doesn\'t contain a profile link';
 
   @override
-  String get dnsQueries => 'DNS queries';
-
-  @override
-  String get recordType => 'Record type';
-
-  @override
   String get answers => 'Answers';
 
   @override
-  String get responseCode => 'Response code';
-
-  @override
   String get error => 'Error';
-
-  @override
-  String get initiator => 'Initiator';
 
   @override
   String get cache => 'Cache';
@@ -2325,9 +2228,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outbound => 'Outbound';
-
-  @override
-  String get congestionController => 'TCP congestion control';
 
   @override
   String get routingMark => 'Routing mark';
@@ -2703,9 +2603,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get traffic => 'Traffic';
-
-  @override
-  String get initiatorShort => 'From';
 
   @override
   String get result => 'Result';

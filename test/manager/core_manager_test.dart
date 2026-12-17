@@ -619,9 +619,7 @@ void main() {
   });
 
   testWidgets('a Core connected again starts the requests over, so the ids '
-      'it numbers from 1 again meet no earlier ones', (
-    tester,
-  ) async {
+      'it numbers from 1 again meet no earlier ones', (tester) async {
     final harness = _harness();
     final container = await _pumpConnected(tester, harness);
     harness.feeds.connections.add(
@@ -1723,10 +1721,9 @@ void main() {
       dashboard(2, generalSettings(mode: 'global'));
       await pastDebounce(tester);
 
-      expect(
-        patches.map((patch) => (patch.mode, patch.mixedPort)),
-        [('global', 7899)],
-      );
+      expect(patches.map((patch) => (patch.mode, patch.mixedPort)), [
+        ('global', 7899),
+      ]);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });

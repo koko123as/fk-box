@@ -606,9 +606,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get search => 'Поиск';
 
   @override
-  String get allowBypass => 'Разрешить приложениям обходить VPN';
-
-  @override
   String get app => 'Приложение';
 
   @override
@@ -648,12 +645,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String captureRecent(Object count) {
     return 'Подключений: $count';
   }
-
-  @override
-  String get captureDnsMean => 'DNS в среднем';
-
-  @override
-  String get captureHitRate => 'Из кэша';
 
   @override
   String get captureHosts => 'Топ хостов';
@@ -730,21 +721,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get failureDns => 'Ошибка DNS';
-
-  @override
-  String get dnsNoSuchDomain => 'Домен не существует';
-
-  @override
-  String get dnsServerFailure => 'Сбой вышестоящего сервера';
-
-  @override
-  String get dnsRefused => 'Вышестоящий сервер отклонил запрос';
-
-  @override
-  String get dnsTimedOut => 'Время запроса истекло';
-
-  @override
-  String get dnsBlockedByRule => 'Заблокировано правилом';
 
   @override
   String get failureHandshake => 'Ошибка рукопожатия';
@@ -841,32 +817,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conditionOr => 'или';
 
   @override
-  String get relatedConnections => 'Связанные соединения';
-
-  @override
   String get upstream => 'Вышестоящий сервер';
-
-  @override
-  String get dnsQueryFields => 'Запрос';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return 'Запросил: $initiator';
-  }
-
-  @override
-  String get dnsConditionTip =>
-      'Условия по одному полю объединяются через «или», по разным полям — через «и».';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '$field в списке';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return 'Останется запросов: $count';
-  }
 
   @override
   String get connectionPath => 'Маршрут';
@@ -889,19 +840,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onlyThisApp => 'Только это приложение';
 
   @override
-  String get onlyThisDomain => 'Только этот домен';
-
-  @override
   String get hideThisHost => 'Скрыть этот хост';
 
   @override
   String get copySummary => 'Копировать сводку';
-
-  @override
-  String get copyDomain => 'Копировать домен';
-
-  @override
-  String get copyAnswers => 'Копировать ответы';
 
   @override
   String get inbound => 'Входящие';
@@ -1206,10 +1148,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pacScript => 'Скрипт PAC';
 
   @override
-  String get bypassDomainDesc =>
-      'Исключённые домены действуют только при включённом системном прокси.';
-
-  @override
   String get bypassLocalWindowsOnly => 'Только Windows: имена хостов без точки';
 
   @override
@@ -1232,9 +1170,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get system => 'Система';
-
-  @override
-  String get routeAddress => 'Адреса маршрутов';
 
   @override
   String get interfaceName => 'Имя интерфейса';
@@ -1632,9 +1567,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get connecting => 'Подключение…';
 
   @override
-  String get dnsHijacking => 'Перехват DNS';
-
-  @override
   String get coreStatus => 'Статус ядра';
 
   @override
@@ -2014,19 +1946,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get minutes => 'минут';
 
   @override
-  String secondsCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count секунды',
-      many: '$count секунд',
-      few: '$count секунды',
-      one: '$count секунда',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get changelogBreaking => 'Важные изменения';
 
   @override
@@ -2102,12 +2021,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noFailedConnections => 'Нет соединений со сбоем';
-
-  @override
-  String get noFailedDnsQueries => 'Нет DNS-запросов со сбоем';
-
-  @override
-  String get noCachedDnsQueries => 'Нет DNS-запросов, отвеченных из кэша';
 
   @override
   String get showPassword => 'Показать пароль';
@@ -2246,22 +2159,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот QR-код не содержит ссылку на профиль';
 
   @override
-  String get dnsQueries => 'DNS-запросы';
-
-  @override
-  String get recordType => 'Тип записи';
-
-  @override
   String get answers => 'Ответы';
 
   @override
-  String get responseCode => 'Код ответа';
-
-  @override
   String get error => 'Ошибка';
-
-  @override
-  String get initiator => 'Инициатор';
 
   @override
   String get cache => 'Кэш';
@@ -2326,9 +2227,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get outbound => 'Исходящие';
-
-  @override
-  String get congestionController => 'Управление перегрузкой TCP';
 
   @override
   String get routingMark => 'Метка маршрутизации';
@@ -2682,9 +2580,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get traffic => 'Трафик';
-
-  @override
-  String get initiatorShort => 'Источник';
 
   @override
   String get result => 'Результат';

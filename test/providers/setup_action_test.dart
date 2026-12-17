@@ -2968,7 +2968,9 @@ void main() {
           final id = scoped.read(androidServiceViewProvider).last!.run!;
           final applyingCore = preload ? setup.restartCore() : null;
           if (preload) await building.future;
-          final x = await changeTarget(defaultVpnOptions.copyWith(accessControlProps: _accessX));
+          final x = await changeTarget(
+            defaultVpnOptions.copyWith(accessControlProps: _accessX),
+          );
           held = 'refused take';
           receipt = Completer();
           final taking = setup.takeServiceStart();
@@ -3045,7 +3047,9 @@ void main() {
             );
             await setup.restartVpn((id: id, options: x));
             if (change == 'options') {
-              await changeTarget(defaultVpnOptions.copyWith(accessControlProps: _accessY));
+              await changeTarget(
+                defaultVpnOptions.copyWith(accessControlProps: _accessY),
+              );
             }
             build.complete(nullProfileSetupState);
             apply.complete(const []);
@@ -3070,7 +3074,9 @@ void main() {
         await pumpEventQueue();
         final attempt = setup.restartVpn((
           id: old,
-          options: defaultVpnOptions.copyWith(accessControlProps: _accessX).effective,
+          options: defaultVpnOptions
+              .copyWith(accessControlProps: _accessX)
+              .effective,
         ));
         await pumpEventQueue();
         expect(names(), ['claim', 'start', 'take']);
@@ -3166,7 +3172,9 @@ void main() {
           await setup.setRunning(true);
           await setup.restartVpn((
             id: scoped.read(androidServiceViewProvider).last!.run!,
-            options: await changeTarget(defaultVpnOptions.copyWith(accessControlProps: _accessX)),
+            options: await changeTarget(
+              defaultVpnOptions.copyWith(accessControlProps: _accessX),
+            ),
           ));
           expect(names(), ['claim', 'start', 'restart']);
           final result = setup.restartCore();
@@ -3185,7 +3193,9 @@ void main() {
         await setup.setRunning(true);
         await setup.restartVpn((
           id: scoped.read(androidServiceViewProvider).last!.run!,
-          options: await changeTarget(defaultVpnOptions.copyWith(accessControlProps: _accessX)),
+          options: await changeTarget(
+            defaultVpnOptions.copyWith(accessControlProps: _accessX),
+          ),
         ));
         network('Office');
         await Future<void>.delayed(const Duration(milliseconds: 650));
@@ -3208,7 +3218,9 @@ void main() {
         await building.future;
         await setup.restartVpn((
           id: scoped.read(androidServiceViewProvider).last!.run!,
-          options: await changeTarget(defaultVpnOptions.copyWith(accessControlProps: _accessX)),
+          options: await changeTarget(
+            defaultVpnOptions.copyWith(accessControlProps: _accessX),
+          ),
         ));
         expect(names(), ['claim', 'start']);
         build.complete(nullProfileSetupState);
