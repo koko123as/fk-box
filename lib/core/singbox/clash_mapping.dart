@@ -54,6 +54,13 @@ int? mixedPortOf(JsonMap config) {
   return null;
 }
 
+/// Whether [config] takes proxy clients itself, which keeps the Android
+/// service from adding a mixed inbound to a run without the VPN.
+bool hasProxyInbound(JsonMap config) => [
+  for (final inbound in config['inbounds'] as List? ?? const [])
+    if (inbound is Map) inbound['type'],
+].any(const {'mixed', 'http', 'socks'}.contains);
+
 /// The `url` each urltest outbound tests with.
 Map<String, String> testUrlsOf(Map<String, JsonMap> outbounds) => {
   for (final MapEntry(key: tag, value: outbound) in outbounds.entries)

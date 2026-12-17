@@ -4,9 +4,11 @@ import 'dart:math';
 import 'package:mew_box/core/api/core_api.dart';
 import 'package:mew_box/core/api/dto.dart';
 import 'package:mew_box/core/api/errors.dart';
-import 'package:mew_box/core/service_probe.dart' show acceptIpInfoBody;
+import 'package:mew_box/core/service_probe.dart'
+    show acceptIpInfoBody, probeErrorUnsupported;
 import 'package:mew_box/enum/enum.dart';
-import 'package:mew_box/models/clash_config.dart' show defaultMixedPort;
+import 'package:mew_box/models/clash_config.dart'
+    show defaultMixedPort, isUsableMixedPort;
 
 import 'clash_api.dart';
 import 'clash_mapping.dart';
@@ -15,6 +17,8 @@ import 'probe.dart';
 import 'run_feed.dart';
 import 'tailscale.dart';
 import 'usage_meter.dart';
+
+part 'proxy_listing.dart';
 
 typedef SingBoxClashApiFactory =
     SingBoxClashApi Function(String controller, String secret);
@@ -28,11 +32,11 @@ const singBoxMaxDelayTimeout = 32767;
 const _defaultDelayTimeout = 5000;
 
 CoreMethodException _unsupported(String what) =>
-    CoreMethodException(code: 'unsupported', message: 'sing-box 内核不支持$what');
+    CoreMethodException(code: 'unsupported', message: 'sing-box cannot $what');
 
 const _notRunning = CoreMethodException(
   code: 'core_unavailable',
-  message: 'sing-box 未运行',
+  message: 'sing-box is not running',
 );
 
 final class _Running {
@@ -41,6 +45,7 @@ final class _Running {
   final Map<String, JsonMap> outbounds;
   final Map<String, String> testUrls;
   final int? mixedPort;
+  final bool proxyInbound;
 
   factory _Running(SingBoxConfig config, SingBoxClashApi clash) {
     final json = decodeSingBoxConfig(config.json);
@@ -51,6 +56,7 @@ final class _Running {
       outbounds,
       testUrlsOf(outbounds),
       mixedPortOf(json),
+      hasProxyInbound(json),
     );
   }
 
@@ -60,6 +66,7 @@ final class _Running {
     this.outbounds,
     this.testUrls,
     this.mixedPort,
+    this.proxyInbound,
   );
 }
 
@@ -81,13 +88,6 @@ abstract interface class SingBoxEngineHost {
   Future<void> reinject();
 }
 
-final class _ProxiesListing extends ProxiesReset {
-  @override
-  final ProxyGroupsDto groups;
-
-  const _ProxiesListing(this.groups);
-}
-
 /// [CoreApi] over sing-box's Clash API. It reaches sing-box once [attach]
 /// hands it the controller and secret the config pipeline injected; until
 /// then, and after [detach], a call fails as a Core out of reach and a feed
@@ -100,7 +100,8 @@ final class SingBoxCoreApi implements CoreApi {
   final Duration proxyPollInterval;
 
   final _engine = StreamController<EngineStatus>.broadcast();
-  final _proxiesChanged = StreamController<void>.broadcast();
+  final _listings = StreamController<ProxyGroupsDto>.broadcast();
+  final _delays = StreamController<List<CoreEventDto>>.broadcast();
   final _ids = ConnectionIds();
   final _routeMoved = StreamController<void>.broadcast();
   final ProbeFetch _fetch;
@@ -109,6 +110,16 @@ final class SingBoxCoreApi implements CoreApi {
   int _epoch = 0;
   int _routeVersion = 0;
   String? _routeKey;
+  Future<void> _settled = Future<void>.value();
+  Map<String, String> _selection = const {};
+  Map<String, String> _picked = const {};
+  final _delayTimes = <String, String>{};
+  String? _mode;
+  int _watchers = 0;
+  Timer? _poll;
+  Timer? _soon;
+  Future<void>? _reading;
+  var _readAgain = false;
 
   /// Set by the backend that runs sing-box; with none, what needs it fails as
   /// unsupported.
@@ -116,10 +127,14 @@ final class SingBoxCoreApi implements CoreApi {
 
   /// libbox's CommandClient on Android; with none, Tailscale is unsupported.
   SingBoxTailnetHost? tailnet;
+
+  /// An Android run's proxy port without the VPN, null while the VPN runs.
+  int? Function()? serviceProxyPort;
   List<MeshStatus> _tailnets = const [];
   int _seq = 0;
   int? _mixedPort;
   bool _localTun = false;
+  bool _allowLan = false;
   ({int up, int down}) _trafficBase = (up: 0, down: 0);
   var _usage = ConnectionUsageMeter();
   var _usageBatch = 0;
@@ -140,21 +155,26 @@ final class SingBoxCoreApi implements CoreApi {
 
   bool get isAttached => _running != null;
 
-  /// The TUN and mixed port the last patch asked for, which a desktop build
-  /// adds to the profile.
-  SingBoxLocalInbounds get localInbounds =>
-      (tun: _localTun, mixedPort: _mixedPort ?? defaultMixedPort);
+  /// What the last patch asks a desktop build to add to the profile.
+  SingBoxLocalInbounds get localInbounds => (
+    tun: _localTun,
+    mixedPort: _mixedPort ?? defaultMixedPort,
+    allowLan: _allowLan,
+  );
 
   void attach(SingBoxConfig config) {
     _running?.clash.close();
-    _running = _Running(
+    final running = _running = _Running(
       config,
       _clashApiFactory(config.clashApiController, config.clashApiSecret),
     );
     _trafficBase = (up: 0, down: 0);
+    _picked = const {};
+    _delayTimes.clear();
     _moveEpoch();
+    _settled = _settle(running);
     _engine.add(_status);
-    _proxiesChanged.add(null);
+    _changed();
   }
 
   void detach() {
@@ -163,13 +183,16 @@ final class SingBoxCoreApi implements CoreApi {
     _tailnets = const [];
     _moveEpoch();
     _engine.add(_status);
-    _proxiesChanged.add(null);
+    _changed();
   }
 
   Future<void> dispose() async {
     detach();
+    _poll?.cancel();
+    _soon?.cancel();
     await _engine.close();
-    await _proxiesChanged.close();
+    await _listings.close();
+    await _delays.close();
     await _routeMoved.close();
   }
 
@@ -211,10 +234,6 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Future<void> init({required String home, int? sdkInt}) async {}
 
-  /// The Go runtime returns memory on its own.
-  @override
-  Future<void> releaseMemory() async {}
-
   @override
   Future<CoreStats> stats({StatsView? view}) async {
     final snapshot = await _clash.connections();
@@ -241,7 +260,7 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<WarningInfo>> lastWarnings() async => const [];
 
   @override
-  Future<void> debugCrash() async => throw _unsupported('调试崩溃');
+  Future<void> debugCrash() async => throw _unsupported('crash for debugging');
 
   @override
   Future<EngineStatus> engineStatus() async => _status;
@@ -254,7 +273,7 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<MeshStatus> tailnetStatus(String endpoint) async {
-    _tailnetHost('Tailscale 状态');
+    _tailnetHost('report Tailscale status');
     return _tailnets.where((s) => s.endpoint == endpoint).firstOrNull ??
         (throw _notRunning);
   }
@@ -262,24 +281,26 @@ final class SingBoxCoreApi implements CoreApi {
   @override
   Stream<List<MeshStatus>> watchTailnets() {
     final host = tailnet;
-    if (host == null) return Stream.error(_unsupported('Tailscale 状态'));
+    if (host == null) {
+      return Stream.error(_unsupported('report Tailscale status'));
+    }
     return host.watch().map((statuses) => _tailnets = statuses);
   }
 
   @override
   Future<void> setExitNode(String endpoint, String peer) async =>
-      _tailnetHost('Tailscale 出口节点').setExitNode(endpoint, peer);
+      _tailnetHost('set a Tailscale exit node').setExitNode(endpoint, peer);
 
   @override
   Future<void> logoutTailnet(String endpoint) async =>
-      _tailnetHost('Tailscale 登出').logout(endpoint);
+      _tailnetHost('log out of Tailscale').logout(endpoint);
 
   @override
   Future<MeshPingResult> pingPeer(
     String endpoint,
     String addr, {
     required Duration timeout,
-  }) async => _tailnetHost('Tailscale ping').ping(endpoint, addr, timeout);
+  }) async => _tailnetHost('ping over Tailscale').ping(endpoint, addr, timeout);
 
   SingBoxTailnetHost _tailnetHost(String what) =>
       tailnet ?? (throw _unsupported(what));
@@ -287,16 +308,16 @@ final class SingBoxCoreApi implements CoreApi {
   /// sing-box runs through the Android bridge or the desktop runner.
   @override
   Future<void> startEngine() async {
-    await _host('启动').startEngine();
+    await _host('start').startEngine();
   }
 
   @override
   Future<void> stopEngine() async {
-    await _host('停止').stopEngine();
+    await _host('stop').stopEngine();
   }
 
   SingBoxEngineHost _host(String what) =>
-      host ?? (throw _unsupported('经 Clash API $what'));
+      host ?? (throw _unsupported('$what over the Clash API'));
 
   @override
   Future<List<WarningInfo>> applyConfig({
@@ -307,8 +328,11 @@ final class SingBoxCoreApi implements CoreApi {
     JsonMap? host,
     int? generation,
   }) async {
-    await _host('应用配置').applyProfile(profilePath);
+    final apply = _host('apply a profile');
+    _selection = Map.of(selection);
+    await apply.applyProfile(profilePath);
     _moveRoute();
+    await _settled;
     return const [];
   }
 
@@ -319,45 +343,57 @@ final class SingBoxCoreApi implements CoreApi {
     final local = localInbounds;
     _mixedPort = patch.mixedPort ?? _mixedPort;
     _localTun = patch.tun?.enable ?? _localTun;
-    if (localInbounds != local) await host?.reinject();
-    final clash = _clash;
+    _allowLan = patch.allowLan ?? _allowLan;
     final mode = patch.mode;
-    if (mode != null && modes.isNotEmpty) {
-      final target = clashModeOf(mode, modes);
-      if (target == null) {
-        throw CoreMethodException(
-          code: 'invalid_params',
-          message: '当前 sing-box 配置没有 $mode 模式（clash_mode）',
-        );
-      }
-      final current = (await clash.configs())['mode'] as String? ?? '';
-      if (current != target) {
-        await clash.setMode(target);
-        _moveRoute();
-        return ++_seq;
-      }
+    if (mode != null && _running != null) await _settled;
+    final asked = mode != null && _mode != null && mode != _mode;
+    final previous = _mode;
+    _mode = mode ?? _mode;
+    if (localInbounds != local) await host?.reinject();
+    final running = _running;
+    if (mode == null || running == null || running.config.clashModes.isEmpty) {
+      return _seq;
     }
-    return _seq;
+    final target = clashModeOf(mode, running.config.clashModes);
+    if (target == null) {
+      if (!asked) return _seq;
+      _mode = previous;
+      throw CoreMethodException(
+        code: 'invalid_params',
+        message: 'no clash_mode $mode in the sing-box config',
+        details: {'clashMode': mode},
+      );
+    }
+    final current = (await running.clash.configs())['mode'] as String? ?? '';
+    if (current == target) return _seq;
+    await running.clash.setMode(target);
+    _moveRoute();
+    return ++_seq;
   }
 
+  /// An unnamed mode reads as rule; asking for it again is not an error.
   @override
   Future<GeneralStateDto> general() async {
-    final clash = _clash;
-    final mixedPort = _running?.mixedPort ?? _mixedPort;
+    final running = _running ?? (throw _notRunning);
+    await _settled;
+    final mixedPort = running.mixedPort ?? _mixedPort;
     if (mixedPort == null) {
       throw const CoreMethodException(
         code: 'conflict',
-        message: 'sing-box 配置没有 mixed 入站',
+        message: 'the sing-box config has no mixed inbound',
       );
     }
-    final configs = await clash.configs();
-    final proxies = await clash.proxies();
+    final configs = await running.clash.configs();
+    final proxies = await running.clash.proxies();
     final mode = (configs['mode'] as String? ?? '').toLowerCase();
-    final known = Mode.values.asNameMap().containsKey(mode);
+    final general = Mode.values.asNameMap().containsKey(mode)
+        ? mode
+        : Mode.rule.name;
+    _mode = general;
     return GeneralStateDto(
       seq: _seq,
       general: GeneralSettings(
-        mode: known ? mode : Mode.rule.name,
+        mode: general,
         logLevel: logLevelNameOf(configs['log-level'] as String? ?? ''),
         mixedPort: mixedPort,
       ),
@@ -367,59 +403,32 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<List<IssueInfo>> validateConfig(String profilePath) async =>
-      _host('校验配置').validateProfile(profilePath);
+      _host('validate a profile').validateProfile(profilePath);
 
   /// sing-box keeps nothing per profile beyond its cache file.
   @override
   Future<void> clearEffect(int profileId) async {}
 
-  Future<ProxyGroupsDto> _listing() async {
-    final running = _running ?? (throw _notRunning);
-    return proxyGroupsOf(
-      await running.clash.proxies(),
-      testUrls: running.testUrls,
-    );
-  }
-
-  /// The listing whole on listening, then again each time it differs, read
-  /// after a pick, a delay test, an attach and every [proxyPollInterval]. It
-  /// is empty while sing-box is stopped.
+  /// The whole listing on listening, then each change; empty while stopped.
   @override
   Stream<ProxyUpdate> watchProxies() {
     late final StreamController<ProxyUpdate> controller;
-    StreamSubscription<void>? changes;
-    Timer? timer;
+    StreamSubscription<ProxyGroupsDto>? listings;
     String? last;
-    var reading = false;
-
-    Future<void> read() async {
-      if (reading) return;
-      reading = true;
-      try {
-        final groups = _running == null
-            ? const ProxyGroupsDto()
-            : await _listing();
-        final key = _listingKey(groups);
-        if (key != last && !controller.isClosed) {
-          last = key;
-          controller.add(_ProxiesListing(groups));
-        }
-      } on CoreMethodException catch (error) {
-        if (!controller.isClosed) controller.addError(error);
-      } finally {
-        reading = false;
-      }
-    }
-
     controller = StreamController<ProxyUpdate>(
       onListen: () {
-        changes = _proxiesChanged.stream.listen((_) => read());
-        timer = Timer.periodic(proxyPollInterval, (_) => read());
-        unawaited(read());
+        listings = _listings.stream.listen((groups) {
+          final key = _listingKey(groups);
+          if (key == last) return;
+          last = key;
+          controller.add(_ProxiesListing(groups));
+        }, onError: controller.addError);
+        _watch();
+        unawaited(_refresh());
       },
       onCancel: () async {
-        timer?.cancel();
-        await changes?.cancel();
+        _unwatch();
+        await listings?.cancel();
         await controller.close();
       },
     );
@@ -428,11 +437,13 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<SelectResult> selectProxy(String group, String proxy) async {
-    final clash = _clash;
-    final before = await clash.proxies();
-    await clash.select(group, proxy);
-    _proxiesChanged.add(null);
-    final changed = before[group]?['now'] != proxy;
+    final running = _running ?? (throw _notRunning);
+    await _settled;
+    await running.clash.select(group, proxy);
+    _selection = {..._selection, group: proxy};
+    final changed = _picked[group] != proxy;
+    _picked = {..._picked, group: proxy};
+    _changed();
     if (changed) _moveRoute();
     return (changed: changed, seq: changed ? ++_seq : _seq);
   }
@@ -464,17 +475,17 @@ final class SingBoxCoreApi implements CoreApi {
         timeout: limit,
         abort: abort,
       );
-      return DelayResult(name: proxy, url: target, value: delay);
+      return DelayResult(name: proxy, url: url ?? target, value: delay);
     } on CoreMethodException catch (error) {
       if (error.code == 'timeout') {
-        return DelayResult(name: proxy, url: target, value: -1);
+        return DelayResult(name: proxy, url: url ?? target, value: -1);
       }
       if (error.code == 'unavailable') {
-        return DelayResult(name: proxy, url: target, value: -2);
+        return DelayResult(name: proxy, url: url ?? target, value: -2);
       }
       rethrow;
     } finally {
-      _proxiesChanged.add(null);
+      _changedSoon();
     }
   }
 
@@ -494,7 +505,7 @@ final class SingBoxCoreApi implements CoreApi {
       );
       return delays;
     } finally {
-      _proxiesChanged.add(null);
+      _changedSoon();
     }
   }
 
@@ -666,7 +677,6 @@ final class SingBoxCoreApi implements CoreApi {
   Stream<RouteStampDto> watchRoute() {
     late final StreamController<RouteStampDto> controller;
     StreamSubscription<void>? moves;
-    Timer? timer;
     void emit() {
       if (!controller.isClosed) controller.add(_stamp);
     }
@@ -674,12 +684,12 @@ final class SingBoxCoreApi implements CoreApi {
     controller = StreamController<RouteStampDto>(
       onListen: () {
         moves = _routeMoved.stream.listen((_) => emit());
-        timer = Timer.periodic(proxyPollInterval, (_) => _readRoute());
+        _watch();
         emit();
-        unawaited(_readRoute());
+        unawaited(_refresh());
       },
       onCancel: () async {
-        timer?.cancel();
+        _unwatch();
         await moves?.cancel();
         await controller.close();
       },
@@ -687,28 +697,12 @@ final class SingBoxCoreApi implements CoreApi {
     return controller.stream;
   }
 
-  Future<void> _readRoute() async {
-    final running = _running;
-    if (running == null) return;
-    try {
-      final key = routeKeyOf(await running.clash.proxies());
-      if (!identical(running, _running)) return;
-      final last = _routeKey;
-      _routeKey = key;
-      if (last != null && last != key) {
-        _routeVersion++;
-        _routeMoved.add(null);
-      }
-    } on CoreMethodException {
-      return;
-    }
-  }
-
+  /// Delays are only those urltest groups measure on their own.
   @override
   Stream<List<CoreEventDto>> watchEvents({
     bool delays = false,
     bool state = false,
-  }) => _silent();
+  }) => delays ? _delays.stream : _silent();
 
   /// sing-box cannot pin one request to a node: only the routed lookup (an
   /// empty [proxy]) and DIRECT are answered.
@@ -726,7 +720,7 @@ final class SingBoxCoreApi implements CoreApi {
         body: '',
         delay: 0,
         chains: const [],
-        error: 'unsupported',
+        error: probeErrorUnsupported,
         stamp: _stamp,
       );
     }
@@ -745,7 +739,9 @@ final class SingBoxCoreApi implements CoreApi {
     required int timeout,
     Duration? guard,
   }) async {
-    final route = _probeRoute(proxy) ?? (throw _unsupported('按节点检测服务'));
+    final route =
+        _probeRoute(proxy) ??
+        (throw _unsupported('check services through one node'));
     return probeServices(
       route,
       names,
@@ -759,7 +755,9 @@ final class SingBoxCoreApi implements CoreApi {
     if (proxy.isNotEmpty && !direct) return null;
     return ProbeRoute(
       fetch: _fetch,
-      proxyPort: direct ? null : running.mixedPort,
+      proxyPort: direct
+          ? null
+          : running.mixedPort ?? _serviceMixedPort(running),
       stamp: _stamp,
       chainsOf: direct
           ? null
@@ -770,12 +768,6 @@ final class SingBoxCoreApi implements CoreApi {
 
 /// A stream for what sing-box never reports: it stays open and quiet.
 Stream<T> _silent<T>() => Stream<T>.multi((_) {});
-
-String _listingKey(ProxyGroupsDto groups) => [
-  for (final group in groups.groups)
-    [group.name, group.type, '${group.now}', ...?group.all].join('\u0001'),
-  for (final node in groups.nodes) '${node.name}\u0001${node.type}',
-].join('\u0000');
 
 /// The one sing-box Clash API client the app reaches sing-box through.
 final singBoxCoreApi = SingBoxCoreApi();

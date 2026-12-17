@@ -8,9 +8,11 @@ class CoreGeneralAction extends _$CoreGeneralAction {
 
   void adopt(GeneralSettings general) {
     final setup = ref.read(setupActionProvider.notifier);
-    if (Mode.values.asNameMap()[general.mode] case final mode?
-        when mode != ref.read(patchClashConfigProvider).mode) {
-      setup.changeMode(mode);
+    if (Mode.values.asNameMap()[general.mode] case final mode?) {
+      setup.modeHeld(mode);
+      if (mode != ref.read(patchClashConfigProvider).mode) {
+        setup.changeMode(mode);
+      }
     }
     final mixedPort = general.mixedPort;
     final refusedPort = !isUsableMixedPort(mixedPort);

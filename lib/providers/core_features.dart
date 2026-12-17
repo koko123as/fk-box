@@ -19,9 +19,10 @@ List<Mode> outboundModesOf(List<String> clashModes) => [
     if (clashModes.any((name) => name.toLowerCase() == mode.name)) mode,
 ];
 
-/// The modes the mode switch offers; none hides it.
+/// The modes the mode switch offers; none hides it, as does a single one.
 final outboundModesProvider = Provider<List<Mode>>((ref) {
-  return outboundModesOf(ref.watch(clashModesProvider));
+  final modes = outboundModesOf(ref.watch(clashModesProvider));
+  return modes.length > 1 ? modes : const [];
 });
 
 /// Whether the core is stopped: the pages that show what it runs are then

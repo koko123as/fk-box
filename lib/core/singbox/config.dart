@@ -10,8 +10,8 @@ import 'tailscale.dart';
 const singBoxTunTag = 'tun-in';
 const singBoxMixedTag = 'mewbox-mixed-in';
 
-/// The TUN switch and the system proxy's port a desktop build adds inbounds for.
-typedef SingBoxLocalInbounds = ({bool tun, int mixedPort});
+/// The TUN, mixed port and LAN access a desktop build adds inbounds for.
+typedef SingBoxLocalInbounds = ({bool tun, int mixedPort, bool allowLan});
 
 const _clashKeys = {
   'proxies',
@@ -76,7 +76,7 @@ final class SingBoxConfig {
     this.tailscaleEndpoints = const [],
   });
 
-  bool get hasModeSwitch => clashModes.isNotEmpty;
+  bool get hasModeSwitch => clashModes.length > 1;
 }
 
 Map<String, Object?> parseSingBoxProfile(String source) {
@@ -123,6 +123,8 @@ Map<String, Object?> mergeSingBoxJson(
   return merged;
 }
 
+const _builtInClashModes = ['Rule', 'Global', 'Direct'];
+
 List<String> findClashModes(Map<String, Object?> config) {
   final modes = <String>{};
   void visit(Object? rules) {
@@ -139,7 +141,17 @@ List<String> findClashModes(Map<String, Object?> config) {
     final value = config[section];
     if (value is Map) visit(value['rules']);
   }
-  return modes.toList()..sort();
+  final ordered = [
+    ...modes.where((mode) => !_builtInClashModes.contains(mode)).toList()
+      ..sort(),
+    ..._builtInClashModes.where(modes.contains),
+  ];
+  final defaultMode = switch (config['experimental']) {
+    {'clash_api': {'default_mode': final String mode}} when mode.isNotEmpty =>
+      mode,
+    _ => 'Rule',
+  };
+  return [if (!ordered.contains(defaultMode)) defaultMode, ...ordered];
 }
 
 SingBoxConfig buildSingBoxConfig({
@@ -276,7 +288,7 @@ List<Object?> _withLocalInbounds(Object? inbounds, SingBoxLocalInbounds local) {
     list.add({
       'type': 'mixed',
       'tag': singBoxMixedTag,
-      'listen': '127.0.0.1',
+      'listen': local.allowLan ? '0.0.0.0' : '127.0.0.1',
       'listen_port': local.mixedPort,
     });
   }

@@ -1,4 +1,5 @@
 import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/singbox/config.dart' show findClashModes;
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
@@ -126,6 +127,42 @@ void main() {
     for (final mode in Mode.values) {
       expect(find.text(mode.label), findsNothing);
     }
+  });
+
+  testWidgets('rules naming only Direct and Global still offer Rule, '
+      'sing-box\'s default mode, and switch back to it', (tester) async {
+    useModes(
+      findClashModes({
+        'route': {
+          'rules': [
+            {'clash_mode': 'Direct', 'outbound': 'direct'},
+            {'clash_mode': 'Global', 'outbound': 'proxy'},
+          ],
+        },
+      }),
+    );
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(mode: Mode.global));
+    await pump(tester, const OutboundModeCard());
+
+    for (final mode in Mode.values) {
+      expect(find.text(mode.label), findsOneWidget);
+    }
+    await tester.tap(buttonOf(Mode.rule));
+    await tester.pumpAndSettle();
+
+    expect(container.read(patchClashConfigProvider).mode, Mode.rule);
+  });
+
+  testWidgets('a profile with a single mode has nothing to switch to', (
+    tester,
+  ) async {
+    useModes(const ['Rule']);
+    await pump(tester, const OutboundModeCard());
+
+    expect(tester.getSize(find.byType(OutboundModeCard)).height, 0);
+    expect(find.text(Mode.rule.label), findsNothing);
   });
 
   testWidgets('tapping a mode selects it and turns it into the pill', (

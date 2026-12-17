@@ -50,6 +50,7 @@ final class HostSettings {
 final class ConfigPatch {
   final TunPatchArg? tun;
   final int? mixedPort;
+  final bool? allowLan;
   final String? mode;
   final LogLevel? logLevel;
   final HostSettings? host;
@@ -58,6 +59,7 @@ final class ConfigPatch {
   const ConfigPatch({
     this.tun,
     this.mixedPort,
+    this.allowLan,
     this.mode,
     this.logLevel,
     this.host,
@@ -67,6 +69,7 @@ final class ConfigPatch {
   JsonMap toJson() => {
     'tun': ?tun?.toJson(),
     'mixedPort': ?mixedPort,
+    'allowLan': ?allowLan,
     'mode': ?mode,
     'logLevel': ?logLevel?.name,
     ...?host?.toJson(),
@@ -127,8 +130,6 @@ typedef SelectResult = ({bool changed, int seq});
 /// the Core stops producing for it.
 abstract interface class CoreApi {
   Future<void> init({required String home, int? sdkInt});
-
-  Future<void> releaseMemory();
 
   Future<CoreStats> stats({StatsView? view});
 

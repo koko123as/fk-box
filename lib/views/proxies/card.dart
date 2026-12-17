@@ -8,22 +8,18 @@ import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Only a selector takes a pick: sing-box has no way to pin a urltest
+/// group's node.
 void selectGroupProxy(
   WidgetRef ref, {
   required String groupName,
   required GroupType groupType,
   required String proxyName,
 }) {
-  final isComputedSelected = groupType.isComputedSelected;
-  if (isComputedSelected || groupType == GroupType.Selector) {
-    final currentProxyName = ref.read(proxyNameProvider(groupName));
-    final nextProxyName = switch (isComputedSelected) {
-      true => currentProxyName == proxyName ? '' : proxyName,
-      false => proxyName,
-    };
+  if (groupType == GroupType.Selector) {
     ref
         .read(proxiesActionProvider.notifier)
-        .changeProxyDebounce(groupName, nextProxyName);
+        .changeProxyDebounce(groupName, proxyName);
     return;
   }
   dialogs.showBanner(
@@ -87,7 +83,6 @@ class ProxyCard extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref, {
     required bool inUse,
-    required bool pinned,
   }) {
     final appLocalizations = context.appLocalizations;
     return [
@@ -96,13 +91,6 @@ class ProxyCard extends ConsumerWidget {
           glyph: AppGlyphs.checkCircle,
           label: appLocalizations.select,
           checked: inUse,
-          onPressed: () => _handleSelect(ref),
-        )
-      else if (groupType.isComputedSelected)
-        PopupMenuItem(
-          glyph: AppGlyphs.pin,
-          label: appLocalizations.preferred,
-          checked: pinned,
           onPressed: () => _handleSelect(ref),
         ),
     ];
@@ -159,13 +147,8 @@ class ProxyCard extends ConsumerWidget {
             groupName,
           ).select((name) => name == proxy.name),
         );
-        final pinned =
-            groupType.isComputedSelected &&
-            ref.watch(
-              proxyNameProvider(groupName).select((name) => name == proxy.name),
-            );
         return ContextMenuRegion(
-          menuItems: _menuItems(context, ref, inUse: inUse, pinned: pinned),
+          menuItems: _menuItems(context, ref, inUse: inUse),
           child: Card(
             radius: AppCorner.lg,
             enterActionsOnRight: true,
@@ -182,10 +165,7 @@ class ProxyCard extends ConsumerWidget {
                   spacing: 4,
                   children: [
                     Expanded(child: proxyNameText),
-                    if (pinned)
-                      SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                    else if (inUse)
-                      const SelectionBadge(),
+                    if (inUse) const SelectionBadge(),
                   ],
                 ),
                 const SizedBox(height: 8),

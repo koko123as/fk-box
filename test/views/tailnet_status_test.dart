@@ -196,6 +196,51 @@ void main() {
     verifyNever(() => core.api.tailnetStatus(any()));
   });
 
+  testWidgets('growing peer totals never animate the trail: sing-box '
+      'refreshes them only with a status change', (tester) async {
+    await pump(tester, const Size(1080, 800), _connected);
+    var rx = _router.rx;
+    when(() => core.api.tailnetStatus(any())).thenAnswer((_) async {
+      rx += 1024;
+      return MeshStatus(
+        state: MeshState.running,
+        name: _connected.name,
+        own: _connected.own,
+        peers: [
+          MeshPeer(
+            id: _router.id,
+            name: _router.name,
+            online: true,
+            exitOption: true,
+            addrs: _router.addrs,
+            rx: rx,
+            tx: _router.tx,
+          ),
+          _connected.peers.last,
+        ],
+      );
+    });
+    Finder animating() => find.byWidgetPredicate(
+      (widget) =>
+          widget.runtimeType.toString() == '_Trail' &&
+          (widget as dynamic).animate == true,
+    );
+
+    for (var beat = 0; beat < 2; beat++) {
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+    }
+
+    verify(() => core.api.tailnetStatus(any())).called(3);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString() == '_Trail',
+      ),
+      findsWidgets,
+    );
+    expect(animating(), findsNothing);
+  });
+
   testWidgets('a failed first sample on resume cannot retain the old figures', (
     tester,
   ) async {

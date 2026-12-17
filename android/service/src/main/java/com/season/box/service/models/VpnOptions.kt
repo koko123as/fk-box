@@ -14,4 +14,5 @@ data class VpnOptions(
     val enable: Boolean,
     val port: Int,
     val accessControlProps: AccessControlProps,
+    val allowLan: Boolean = false,
 )

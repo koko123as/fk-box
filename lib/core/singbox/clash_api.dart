@@ -37,7 +37,7 @@ CoreMethodException clashApiError(int status, String body) {
 
 CoreMethodException _unreachable(Object error) => CoreMethodException(
   code: 'core_unavailable',
-  message: 'sing-box Clash API 无法连接：$error',
+  message: 'cannot reach the sing-box Clash API: $error',
 );
 
 /// sing-box's Clash API (`experimental.clash_api`) at the loopback address and

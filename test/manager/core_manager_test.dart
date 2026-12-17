@@ -1116,6 +1116,26 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('the groups feed, which sing-box answers by polling, closes '
+      'while the app is out of sight and opens again on return', (
+    tester,
+  ) async {
+    final harness = _harness();
+    final container = await _pumpConnected(tester, harness);
+    expect(harness.feeds.proxies.hasListener, isTrue);
+
+    container.read(appVisibleProvider.notifier).value = false;
+    await tester.pump();
+    expect(harness.feeds.proxies.hasListener, isFalse);
+
+    container.read(appVisibleProvider.notifier).value = true;
+    await tester.pump();
+    expect(harness.feeds.proxies.hasListener, isTrue);
+    verify(() => harness.mocks.api.watchProxies()).called(2);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('the connection feed is not read while the app is out of '
       'sight and catches up on return', (tester) async {
     final harness = _harness();

@@ -63,12 +63,16 @@ class ProbeAnswer<V> {
     this.coreEpoch,
     this.routeVersion,
     this.timedOut = false,
+    this.unanswerable = false,
   });
 
   final V? value;
   final int? coreEpoch;
   final int? routeVersion;
   final bool timedOut;
+
+  /// A failure no later ask can change, shown at once and never retried.
+  final bool unanswerable;
 }
 
 /// Keeps one answer per target and only ever shows one that still describes
@@ -340,7 +344,13 @@ mixin RoutedProbe<K, V>
     } else {
       _staleUnder.remove(target);
       final settled = _settledEntry(answer.value, stamp);
-      _show(target, settled, entries, timedOut: answer.timedOut);
+      _show(
+        target,
+        settled,
+        entries,
+        timedOut: answer.timedOut,
+        unanswerable: answer.unanswerable,
+      );
     }
     for (final MapEntry(key: other, value: answer) in answers.entries) {
       final value = answer.value;
@@ -385,9 +395,10 @@ mixin RoutedProbe<K, V>
     ProbeEntry<V> entry,
     Map<K, ProbeEntry<V>> entries, {
     bool timedOut = false,
+    bool unanswerable = false,
   }) {
     _retries.remove(target)?.cancel();
-    if (entry.phase != ProbePhase.failed) {
+    if (entry.phase != ProbePhase.failed || unanswerable) {
       _failures.remove(target);
       entries[target] = entry;
       return;

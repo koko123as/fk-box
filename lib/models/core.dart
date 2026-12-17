@@ -46,6 +46,7 @@ abstract class VpnOptions with _$VpnOptions {
   const factory VpnOptions({
     required bool enable,
     required int port,
+    @Default(false) bool allowLan,
     required AccessControlProps accessControlProps,
   }) = _VpnOptions;
 
@@ -55,12 +56,13 @@ abstract class VpnOptions with _$VpnOptions {
 
 extension VpnOptionsExt on VpnOptions {
   /// Only what Android reads: a TUN run takes the app lists, a proxy-only run
-  /// the mixed port.
+  /// the mixed port and whether it takes the LAN.
   VpnOptions get effective {
     if (!enable) {
       return VpnOptions(
         enable: false,
         port: port,
+        allowLan: allowLan,
         accessControlProps: const AccessControlProps(),
       );
     }

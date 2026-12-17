@@ -67,7 +67,8 @@ enum GroupType {
 
   const GroupType(this.value);
 
-  static GroupType parse(String type) {
+  /// Null for a type the app has no group for.
+  static GroupType? parse(String type) {
     return switch (type.toLowerCase()) {
       'url-test' || 'urltest' => URLTest,
       'select' || 'selector' => Selector,
@@ -75,9 +76,12 @@ enum GroupType {
       'load-balance' || 'loadbalance' => LoadBalance,
       'relay' => Relay,
       'smart' => Smart,
-      String() => throw UnimplementedError(),
+      _ => null,
     };
   }
+
+  static GroupType fromJson(String type) =>
+      parse(type) ?? (throw FormatException('Unknown group type', type));
 }
 
 extension GroupTypeExtension on GroupType {

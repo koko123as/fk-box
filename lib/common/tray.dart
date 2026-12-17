@@ -304,13 +304,14 @@ class AppTray implements TrayPort {
             proxies.any((proxy) => proxy.name == selectedName)
         ? selectedName
         : null;
+    // sing-box answers 400 to a pick in any group but a selector.
+    final selectable = group.type == GroupType.Selector;
     TrayMenuCheckbox proxyItem(String name) => TrayMenuCheckbox(
       label: name,
       checked: selectedName == name,
       detail: _delayText(delays[name]),
-      onSelected: () {
-        onSelected(name);
-      },
+      enabled: selectable,
+      onSelected: selectable ? () => onSelected(name) : null,
     );
     return TrayMenuSubmenu(
       label: group.name,

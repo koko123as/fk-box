@@ -11,8 +11,8 @@ import com.season.box.service.models.VpnOptions
 /**
  * The config one sing-box run takes from the one Dart sent, as that run's [VpnOptions] set it. With the
  * VPN on, the TUN takes only, or spares, the apps access control lists, as the VPN service's own TUN did; with it
- * off, sing-box runs as a proxy alone: no TUN, and a mixed inbound on the proxy port if the config has
- * no proxy inbound of its own.
+ * off, sing-box runs as a proxy alone: no TUN, and a mixed inbound on the proxy port, open to the LAN when
+ * asked, if the config has no proxy inbound of its own.
  */
 internal object SingBoxRunConfig {
     private val gson = GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create()
@@ -27,7 +27,7 @@ internal object SingBoxRunConfig {
         val inbounds = root.get("inbounds")?.takeIf { it.isJsonArray }?.asJsonArray ?: JsonArray()
         root.add(
             "inbounds",
-            if (options.enable) withTun(inbounds, options, ownPackage) else proxyOnly(inbounds, options.port),
+            if (options.enable) withTun(inbounds, options, ownPackage) else proxyOnly(inbounds, options),
         )
         return gson.toJson(root)
     }
@@ -76,7 +76,8 @@ internal object SingBoxRunConfig {
         return tun
     }
 
-    private fun proxyOnly(inbounds: JsonArray, port: Int): JsonArray {
+    private fun proxyOnly(inbounds: JsonArray, options: VpnOptions): JsonArray {
+        val port = options.port
         val result = JsonArray()
         for (inbound in inbounds) {
             if (inbound.typeOf() != "tun") result.add(inbound)
@@ -86,7 +87,7 @@ internal object SingBoxRunConfig {
                 JsonObject().apply {
                     addProperty("type", "mixed")
                     addProperty("tag", MIXED_TAG)
-                    addProperty("listen", "127.0.0.1")
+                    addProperty("listen", if (options.allowLan) "0.0.0.0" else "127.0.0.1")
                     addProperty("listen_port", if (port in 1..65535) port else DEFAULT_PORT)
                 },
             )

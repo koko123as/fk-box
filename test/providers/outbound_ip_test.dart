@@ -1,3 +1,4 @@
+import 'package:mew_box/common/constant.dart';
 import 'package:mew_box/core/service_probe.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/providers/core.dart';
@@ -136,6 +137,24 @@ void main() {
     probe.refresh([routedOutbound]);
     await pumpEventQueue();
 
+    verifyOutboundIp(mocks.api).called(1);
+  });
+
+  testWidgets('a node sing-box cannot look up is asked once, with no '
+      'confirmation or recheck', (tester) async {
+    answer(outboundIpOf(error: probeErrorUnsupported));
+    final container = build();
+    final probe = container.read(outboundIpProbeProvider.notifier);
+
+    probe.watch('HK-01');
+    await tester.pump();
+
+    expect(
+      container.read(outboundIpProbeProvider).entryOf('HK-01').phase,
+      ProbePhase.failed,
+    );
+    await tester.pump(probeConfirmDelay);
+    await tester.pump(const Duration(minutes: 10));
     verifyOutboundIp(mocks.api).called(1);
   });
 }

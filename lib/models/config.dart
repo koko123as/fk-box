@@ -116,34 +116,6 @@ final List<DashboardWidget> platformDefaultDashboardWidgets = system.isAndroid
     ? androidDefaultDashboardWidgets
     : defaultDashboardWidgets;
 
-const _legacyDefaultDashboardWidgets = {
-  'networkSpeed',
-  'systemProxyButton',
-  'tunButton',
-  'outboundMode',
-  'networkDetection',
-  'trafficUsage',
-  'intranetIp',
-};
-
-/// The run time has no replacement: it moved onto the current outbound card,
-/// as did the outbound IP, whose card became the intranet one.
-const _legacyDashboardWidgets = {
-  'networkDetection': DashboardWidget.intranetIp,
-  'outboundModeV2': DashboardWidget.outboundMode,
-  'systemProxyButton': DashboardWidget.networkTakeover,
-  'tunButton': DashboardWidget.networkTakeover,
-  'connections': DashboardWidget.connectionStats,
-  'requests': DashboardWidget.connectionStats,
-  'trafficUsage': DashboardWidget.networkSpeed,
-};
-
-const _retiredDashboardWidgets = {
-  'runTime',
-  'overrideDnsButton',
-  'overrideNtpButton',
-};
-
 const List<DashboardWidget> dashboardSlotWidgets = [
   DashboardWidget.intranetIp,
   DashboardWidget.profiles,
@@ -172,37 +144,19 @@ List<DashboardWidget> dashboardSlotsFromJson(List<dynamic>? dashboardSlots) {
   return slots.take(dashboardSlotCount).toList();
 }
 
-/// The current outbound card cannot be removed: a list without it predates it.
+/// The current outbound card cannot be removed, so a list without it gets it
+/// first; one with no card the app knows is the platform's default.
 List<DashboardWidget> dashboardWidgetsFromJson(
   List<dynamic>? dashboardWidgets,
 ) {
-  if (dashboardWidgets == null) {
-    return platformDefaultDashboardWidgets;
-  }
   final byName = DashboardWidget.values.asNameMap();
-  if (dashboardWidgets.contains(DashboardWidget.currentOutbound.name)) {
-    return dashboardWidgets
-        .map((e) => _legacyDashboardWidgets[e] ?? byName[e])
-        .nonNulls
-        .toSet()
-        .toList();
-  }
-  final names = {
-    for (final name in dashboardWidgets)
-      name == 'outboundModeV2' ? DashboardWidget.outboundMode.name : name,
-  };
-  if (names.length == _legacyDefaultDashboardWidgets.length &&
-      names.containsAll(_legacyDefaultDashboardWidgets)) {
-    return platformDefaultDashboardWidgets;
-  }
-  final kept = dashboardWidgets
-      .map((e) => _legacyDashboardWidgets[e] ?? byName[e])
-      .nonNulls;
-  if (kept.isEmpty &&
-      !dashboardWidgets.every(_retiredDashboardWidgets.contains)) {
-    return platformDefaultDashboardWidgets;
-  }
-  return {DashboardWidget.currentOutbound, ...kept}.toList();
+  final kept = {for (final name in dashboardWidgets ?? const []) ?byName[name]};
+  if (kept.isEmpty) return platformDefaultDashboardWidgets;
+  return {
+    if (!kept.contains(DashboardWidget.currentOutbound))
+      DashboardWidget.currentOutbound,
+    ...kept,
+  }.toList();
 }
 
 @freezed
@@ -397,26 +351,11 @@ abstract class NetworkProps with _$NetworkProps {
       json == null ? const NetworkProps() : _$NetworkPropsFromJson(json);
 }
 
-/// Reads the styles named `standard`, `icon` and `none` before they became
-/// [ProxiesIconStyle.filled], [ProxiesIconStyle.plain] and
-/// [ProxiesIconStyle.hidden].
-ProxiesIconStyle proxiesIconStyleSafeFromJson(Object? iconStyle) {
-  return switch (iconStyle) {
-    'filled' || 'standard' => ProxiesIconStyle.filled,
-    'plain' || 'icon' => ProxiesIconStyle.plain,
-    'hidden' || 'none' => ProxiesIconStyle.hidden,
-    _ => ProxiesIconStyle.filled,
-  };
-}
+ProxiesIconStyle proxiesIconStyleSafeFromJson(Object? iconStyle) =>
+    ProxiesIconStyle.values.asNameMap()[iconStyle] ?? ProxiesIconStyle.filled;
 
-ProxyCardType proxyCardTypeSafeFromJson(Object? cardType) {
-  return switch (cardType) {
-    'loose' || 'expand' => ProxyCardType.loose,
-    'standard' || 'shrink' => ProxyCardType.standard,
-    'compact' || 'min' => ProxyCardType.compact,
-    _ => ProxyCardType.standard,
-  };
-}
+ProxyCardType proxyCardTypeSafeFromJson(Object? cardType) =>
+    ProxyCardType.values.asNameMap()[cardType] ?? ProxyCardType.standard;
 
 @freezed
 abstract class ProxiesStyleProps with _$ProxiesStyleProps {

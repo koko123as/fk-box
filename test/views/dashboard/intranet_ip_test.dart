@@ -1,6 +1,7 @@
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
+import 'package:mew_box/views/dashboard/widgets/card.dart';
 import 'package:mew_box/views/dashboard/widgets/intranet_ip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -52,6 +53,52 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('the switch lets the network proxy through this device', (
+    tester,
+  ) async {
+    await pumpCard(tester);
+
+    expect(find.text('192.168.1.23'), findsOneWidget);
+    expect(find.text('Disabled'), findsOneWidget);
+
+    await tester.tap(find.byType(DashboardSwitch));
+    await tester.pump();
+
+    expect(container.read(patchClashConfigProvider).allowLan, isTrue);
+    expect(find.text('Port 7890'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('copies the address with the port once the network may use it', (
+    tester,
+  ) async {
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await pumpCard(tester);
+
+    await tester.tap(find.byTooltip('Copy'));
+    await tester.pump();
+    expect(copied, '192.168.1.23');
+
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(allowLan: true));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Copy'));
+    await tester.pump();
+    expect(copied, '192.168.1.23:7890');
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('copies the address', (tester) async {
     String? copied;

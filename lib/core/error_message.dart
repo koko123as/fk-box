@@ -30,6 +30,10 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
         SystemDownloadException() => appLocalizations.updateDownloadFailed,
         CoreMethodException(isCoreUnavailable: true) =>
           appLocalizations.coreUnavailableTip,
+        CoreMethodException(code: 'unsupported') =>
+          appLocalizations.coreUnsupportedTip,
+        CoreMethodException(details: {'clashMode': String()}) =>
+          appLocalizations.modeUnavailableTip,
         CoreMethodException(:final message) => message,
         DesktopCoreFailure(
           cause: final cause? && (CoreMethodException() || TimeoutException()),

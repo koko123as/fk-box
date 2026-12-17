@@ -828,6 +828,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get intranetIP => '내부망 IP';
 
   @override
+  String get allowLan => 'LAN 허용';
+
+  @override
   String get view => '보기';
 
   @override
@@ -1170,9 +1173,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get total => '합계';
 
   @override
-  String get releaseMemory => '메모리 해제';
-
-  @override
   String get memoryCoreNotRunning => '코어가 실행 중이 아닙니다';
 
   @override
@@ -1181,17 +1181,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get memoryEstimateDesc =>
       '프로세스 상주 메모리로 추정한 값이며 시스템에 표시되는 값과 다를 수 있습니다.';
-
-  @override
-  String get memoryReleased => '메모리 해제를 요청했습니다';
-
-  @override
-  String memoryReleasedSize(Object size) {
-    return '관측된 메모리 감소량은 $size입니다';
-  }
-
-  @override
-  String get releaseMemoryFailed => '메모리를 해제하지 못했습니다';
 
   @override
   String get dialog => '대화상자';
@@ -2609,9 +2598,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get select => '선택';
 
   @override
-  String get preferred => '우선';
-
-  @override
   String get method => '메서드';
 
   @override
@@ -2712,6 +2698,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coreUnavailableTip => '코어가 실행되고 있지 않습니다. 시작된 뒤 다시 시도하세요.';
+
+  @override
+  String get coreUnsupportedTip => 'sing-box 코어는 이 작업을 지원하지 않습니다.';
+
+  @override
+  String get modeUnavailableTip => '현재 프로필에 이 모드의 규칙이 없습니다.';
 
   @override
   String mixedPortReset(Object value, Object port) {

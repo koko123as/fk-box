@@ -120,11 +120,41 @@ void main() {
         },
       });
 
-      expect(modes, ['Direct', 'Global']);
+      expect(modes, ['Rule', 'Global', 'Direct']);
     });
 
-    test('is empty when no rule matches a mode', () {
-      expect(findClashModes({'route': 'invalid'}), isEmpty);
+    test('puts the rules\' own modes first and sing-box\'s in its order', () {
+      final modes = findClashModes({
+        'route': {
+          'rules': [
+            {'clash_mode': 'Direct'},
+            {'clash_mode': 'Rule'},
+            {'clash_mode': 'Proxy'},
+            {'clash_mode': 'Bypass'},
+          ],
+        },
+      });
+
+      expect(modes, ['Bypass', 'Proxy', 'Rule', 'Direct']);
+    });
+
+    test('leads with the default mode the Clash API sets', () {
+      final modes = findClashModes({
+        'route': {
+          'rules': [
+            {'clash_mode': 'Global'},
+          ],
+        },
+        'experimental': {
+          'clash_api': {'default_mode': 'Proxy'},
+        },
+      });
+
+      expect(modes, ['Proxy', 'Global']);
+    });
+
+    test('is the default mode alone when no rule names one', () {
+      expect(findClashModes({'route': 'invalid'}), ['Rule']);
     });
   });
 
@@ -134,6 +164,7 @@ void main() {
         String profile, {
         bool tun = false,
         int port = 7890,
+        bool allowLan = false,
       }) => buildSingBoxConfig(
         profile: profile,
         injection: SingBoxInjection(
@@ -141,7 +172,7 @@ void main() {
           clashApiSecret: 's',
           cacheFilePath: 'cache.db',
           elevatedCacheFilePath: 'cache-elevated.db',
-          localInbounds: () => (tun: tun, mixedPort: port),
+          localInbounds: () => (tun: tun, mixedPort: port, allowLan: allowLan),
         ),
       );
 
@@ -166,6 +197,17 @@ void main() {
         ]);
         expect(cachePath(config), 'cache.db');
         expect(_decode(config)['route'], isNull);
+      });
+
+      test('opens the added mixed inbound to the LAN when asked', () {
+        expect(inbounds(build('{}', port: 2080, allowLan: true)), [
+          {
+            'type': 'mixed',
+            'tag': singBoxMixedTag,
+            'listen': '0.0.0.0',
+            'listen_port': 2080,
+          },
+        ]);
       });
 
       test('keeps the profile\'s own mixed inbound', () {
@@ -220,7 +262,7 @@ void main() {
         final injection = SingBoxInjection(
           clashApiPort: 1,
           clashApiSecret: 's',
-          localInbounds: () => (tun: tun, mixedPort: 7890),
+          localInbounds: () => (tun: tun, mixedPort: 7890, allowLan: false),
         );
         String build() =>
             buildSingBoxConfig(profile: '{}', injection: injection).json;
@@ -316,7 +358,7 @@ void main() {
           {'clash_mode': 'Global'},
         ],
       });
-      expect(config.clashModes, ['Global']);
+      expect(config.clashModes, ['Rule', 'Global']);
       expect(config.hasModeSwitch, isTrue);
     });
 

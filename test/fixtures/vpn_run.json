@@ -1,1 +1,1 @@
-{"options":{"enable":true,"port":7890,"accessControlProps":{"enable":false,"mode":"rejectSelected","acceptList":[],"rejectList":[]}},"startedAt":1234}
+{"options":{"enable":true,"port":7890,"allowLan":false,"accessControlProps":{"enable":false,"mode":"rejectSelected","acceptList":[],"rejectList":[]}},"startedAt":1234}

@@ -142,6 +142,37 @@ void main() {
     expect(fetched.single.port, isNull);
   });
 
+  test('without the VPN on Android, probes go through the proxy port the '
+      'service added', () async {
+    int? servicePort = 7891;
+    api.serviceProxyPort = () => servicePort;
+    api.attach(config(mixed: false));
+    const urls = ['https://www.cloudflare.com/cdn-cgi/trace'];
+
+    await api.outboundIp('', urls, timeout: 3000);
+    await api.checkServices('', const ['cloudflare'], timeout: 3000);
+    servicePort = 0;
+    await api.outboundIp('', urls, timeout: 3000);
+    servicePort = null;
+    await api.outboundIp('', urls, timeout: 3000);
+
+    expect([for (final f in fetched) f.port], [7891, 7891, 7890, null]);
+  });
+
+  test(
+    'a profile\'s own proxy inbound wins over the service\'s port',
+    () async {
+      api.serviceProxyPort = () => 7891;
+      api.attach(config());
+
+      await api.outboundIp('', const [
+        'https://www.cloudflare.com/cdn-cgi/trace',
+      ], timeout: 3000);
+
+      expect(fetched.single.port, 2080);
+    },
+  );
+
   test('the route moves on attach, a pick and a group moving', () async {
     final stamps = <RouteStampDto>[];
     final watching = api.watchRoute().listen(stamps.add);

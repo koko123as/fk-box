@@ -40,6 +40,11 @@ void main() {
         'delayTestTimeout': 5000,
       });
     });
+
+    test('carries whether the mixed port takes the LAN', () {
+      expect(_patchOf(const PatchClashConfig()).allowLan, isFalse);
+      expect(_patchOf(const PatchClashConfig(allowLan: true)).allowLan, isTrue);
+    });
   });
 
   group('AppSettingProps JSON round-trip', () {
@@ -63,22 +68,25 @@ void main() {
       expect(restored.userAgents, defaultUserAgents);
     });
 
-    test('a saved outboundModeV2 card folds into outboundMode', () {
+    test('keeps the saved cards in their order', () {
       final restored = AppSettingProps.fromJson({
-        'dashboardWidgets': ['networkSpeed', 'outboundModeV2', 'outboundMode'],
+        'dashboardWidgets': ['networkSpeed', 'currentOutbound', 'profiles'],
+      });
+      expect(restored.dashboardWidgets, [
+        DashboardWidget.networkSpeed,
+        DashboardWidget.currentOutbound,
+        DashboardWidget.profiles,
+      ]);
+    });
+
+    test('a list without the current outbound gets it first, each card '
+        'once', () {
+      final restored = AppSettingProps.fromJson({
+        'dashboardWidgets': ['profiles', 'networkSpeed', 'profiles'],
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
-        DashboardWidget.networkSpeed,
-        DashboardWidget.outboundMode,
-      ]);
-
-      final alone = AppSettingProps.fromJson({
-        'dashboardWidgets': ['outboundModeV2', 'trafficUsage'],
-      });
-      expect(alone.dashboardWidgets, [
-        DashboardWidget.currentOutbound,
-        DashboardWidget.outboundMode,
+        DashboardWidget.profiles,
         DashboardWidget.networkSpeed,
       ]);
     });
@@ -101,40 +109,6 @@ void main() {
         'currentOutbound',
         'usageToday',
       ]);
-    });
-
-    test('the traffic usage card folds into the network speed one', () {
-      final restored = AppSettingProps.fromJson({
-        'dashboardWidgets': ['currentOutbound', 'trafficUsage', 'profiles'],
-      });
-      expect(restored.dashboardWidgets, [
-        DashboardWidget.currentOutbound,
-        DashboardWidget.networkSpeed,
-        DashboardWidget.profiles,
-      ]);
-
-      final both = AppSettingProps.fromJson({
-        'dashboardWidgets': ['currentOutbound', 'networkSpeed', 'trafficUsage'],
-      });
-      expect(both.dashboardWidgets, [
-        DashboardWidget.currentOutbound,
-        DashboardWidget.networkSpeed,
-      ]);
-    });
-
-    test('the old default dashboard becomes the new one', () {
-      final restored = AppSettingProps.fromJson({
-        'dashboardWidgets': [
-          'intranetIp',
-          'networkSpeed',
-          'systemProxyButton',
-          'tunButton',
-          'outboundModeV2',
-          'networkDetection',
-          'trafficUsage',
-        ],
-      });
-      expect(restored.dashboardWidgets, defaultDashboardWidgets);
     });
 
     test('the cells of the wide grid are always four different cards a cell '
@@ -234,51 +208,34 @@ void main() {
       expect(salvaged.hideIp, isTrue);
     });
 
-    test('an old dashboard emptied of cards keeps only the current '
-        'outbound', () {
+    test('no saved card, or none it knows, is the platform default', () {
       for (final saved in [
+        null,
         <String>[],
-        ['runTime'],
+        ['outboundModeV2', 'trafficUsage', 'tunButton', 'runTime'],
       ]) {
-        final restored = AppSettingProps.fromJson({'dashboardWidgets': saved});
-        expect(restored.dashboardWidgets, [DashboardWidget.currentOutbound]);
+        expect(
+          AppSettingProps.fromJson({
+            'dashboardWidgets': saved,
+          }).dashboardWidgets,
+          platformDefaultDashboardWidgets,
+        );
       }
     });
 
-    test('the outbound IP card left its place to the intranet one', () {
+    test('cards under names it does not know are dropped, not renamed', () {
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': [
           'currentOutbound',
           'networkDetection',
-          'profiles',
-          'intranetIp',
-        ],
-      });
-      expect(restored.dashboardWidgets, [
-        DashboardWidget.currentOutbound,
-        DashboardWidget.intranetIp,
-        DashboardWidget.profiles,
-      ]);
-    });
-
-    test('a changed old dashboard keeps its cards behind the current '
-        'outbound', () {
-      final restored = AppSettingProps.fromJson({
-        'dashboardWidgets': [
-          'profiles',
+          'trafficUsage',
           'connections',
-          'requests',
-          'runTime',
-          'tunButton',
-          'vpnButton',
+          'profiles',
         ],
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.profiles,
-        DashboardWidget.connectionStats,
-        DashboardWidget.networkTakeover,
-        DashboardWidget.vpnButton,
       ]);
     });
 
@@ -480,6 +437,7 @@ void main() {
       final live = defaultClashConfig.copyWith(
         tun: const Tun(enable: true),
         mixedPort: 8899,
+        allowLan: true,
         mode: Mode.global,
         logLevel: LogLevel.debug,
         resourceAutoUpdate: false,
@@ -535,19 +493,13 @@ void main() {
       expect(restored.sortType, ProxiesSortType.delay);
     });
 
-    test('reads the icon styles saved under their former names', () {
-      expect(
-        ProxiesStyleProps.fromJson({'iconStyle': 'standard'}).iconStyle,
-        ProxiesIconStyle.filled,
-      );
-      expect(
-        ProxiesStyleProps.fromJson({'iconStyle': 'icon'}).iconStyle,
-        ProxiesIconStyle.plain,
-      );
-      expect(
-        ProxiesStyleProps.fromJson({'iconStyle': 'none'}).iconStyle,
-        ProxiesIconStyle.hidden,
-      );
+    test('reads an icon style only under its own name', () {
+      for (final saved in ['standard', 'icon', 'none']) {
+        expect(
+          ProxiesStyleProps.fromJson({'iconStyle': saved}).iconStyle,
+          ProxiesIconStyle.filled,
+        );
+      }
     });
 
     test('falls back to the default icon style', () {
@@ -568,16 +520,11 @@ void main() {
       }
     });
 
-    test('reads the card sizes saved under their former names', () {
-      for (final (saved, cardType) in [
-        ('expand', ProxyCardType.loose),
-        ('shrink', ProxyCardType.standard),
-        ('min', ProxyCardType.compact),
-        ('nonsense', ProxyCardType.standard),
-      ]) {
+    test('reads a card size only under its own name', () {
+      for (final saved in ['expand', 'shrink', 'min', 'nonsense']) {
         expect(
           ProxiesStyleProps.fromJson({'cardType': saved}).cardType,
-          cardType,
+          ProxyCardType.standard,
         );
       }
     });
@@ -757,7 +704,7 @@ void main() {
       expect(props.hideIp, true);
     });
 
-    test('drops the dashboard cards of the retired override toggles', () {
+    test('drops the cards it does not know and adds the current outbound', () {
       expect(
         dashboardWidgetsFromJson([
           'overrideDnsButton',

@@ -790,6 +790,32 @@ void main() {
     container.dispose();
   });
 
+  testWidgets('a failure no ask can change shows at once and is never asked '
+      'again', (tester) async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier);
+    probe.watch('a');
+    await tester.pump();
+    probe.answer({
+      'a': const ProbeAnswer(
+        value: 'down',
+        coreEpoch: 1,
+        routeVersion: 1,
+        unanswerable: true,
+      ),
+    });
+    await tester.pump();
+
+    expect(
+      container.read(_probeProvider).entryOf('a').phase,
+      ProbePhase.failed,
+    );
+    await tester.pump(probeConfirmDelay);
+    await tester.pump(const Duration(minutes: 10));
+    expect(probe.calls, ['a']);
+    container.dispose();
+  });
+
   testWidgets('a failure on show is left alone while the route holds', (
     tester,
   ) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -58,11 +59,34 @@ JsonMap _connection(String id, {int upload = 0}) => {
   'rulePayload': '',
 };
 
+final class _Host implements SingBoxEngineHost {
+  _Host(this.onApply);
+
+  final void Function() onApply;
+  var reinjected = 0;
+
+  @override
+  Future<void> startEngine() async {}
+
+  @override
+  Future<void> stopEngine() async {}
+
+  @override
+  Future<void> applyProfile(String? profilePath) async => onApply();
+
+  @override
+  Future<List<IssueInfo>> validateProfile(String profilePath) async => const [];
+
+  @override
+  Future<void> reinject() async => reinjected++;
+}
+
 void main() {
   late FakeClashServer server;
   late SingBoxCoreApi api;
   late String selected;
   late String mode;
+  late Map<String, List<JsonMap>> history;
 
   SingBoxConfig config({List<String> modes = const ['Direct', 'Rule']}) {
     return SingBoxConfig(
@@ -81,8 +105,8 @@ void main() {
         'all': ['Proxy', 'auto', 'hk', 'jp'],
       },
       'direct': {'type': 'Direct'},
-      'hk': {'type': 'Shadowsocks'},
-      'jp': {'type': 'VLESS'},
+      'hk': {'type': 'Shadowsocks', 'history': ?history['hk']},
+      'jp': {'type': 'VLESS', 'history': ?history['jp']},
       'auto': {
         'type': 'URLTest',
         'now': 'hk',
@@ -109,6 +133,7 @@ void main() {
     api = SingBoxCoreApi(proxyPollInterval: const Duration(hours: 1));
     selected = 'auto';
     mode = 'Rule';
+    history = {};
     server.on('GET', '/proxies', (_) => (status: 200, body: proxies()));
     server.on('PUT', '/proxies/Proxy', (request) {
       selected = (request.body! as Map)['name'] as String;
@@ -272,10 +297,34 @@ void main() {
     expect(ok.url, 'https://a.example');
     expect(slow.value, -1);
     expect(down.value, -2);
-    expect(down.url, singBoxDefaultTestUrl);
-    final timeouts = [for (final r in server.requests) r.query['timeout']];
-    expect(timeouts, ['1', '$singBoxMaxDelayTimeout', '5000']);
+    expect(down.url, 'http://plain.example');
+    final tests = [
+      for (final r in server.requests)
+        if (r.path.endsWith('/delay')) r.query,
+    ];
+    expect(
+      [for (final q in tests) q['timeout']],
+      ['1', '$singBoxMaxDelayTimeout', '5000'],
+    );
+    expect(tests.last['url'], singBoxDefaultTestUrl);
   });
+
+  test(
+    'a plain http URL is tested over https and kept under its own key',
+    () async {
+      api.attach(config());
+      server.json('GET', '/proxies/hk/delay', {'delay': 42});
+
+      final result = await api.testDelay('hk', url: 'http://cp.example');
+
+      expect(result.value, 42);
+      expect(result.url, 'http://cp.example');
+      expect(
+        server.sent('GET', '/proxies/hk/delay').single.query['url'],
+        singBoxDefaultTestUrl,
+      );
+    },
+  );
 
   test('a group delay test reads each member', () async {
     api.attach(config());
@@ -512,5 +561,199 @@ void main() {
     await api.stopUsage();
     up = 170;
     expect((await api.takeUsage()).entries.single.up, 170);
+  });
+  group('the mode', () {
+    test('an app mode the config lacks is left alone until the user asks '
+        'for it', () async {
+      api.attach(config(modes: const ['Global', 'Direct']));
+
+      expect(await api.patchConfig(const ConfigPatch(mode: 'rule')), 0);
+      expect(
+        await api.patchConfig(const ConfigPatch(mode: 'rule', mixedPort: 1)),
+        0,
+      );
+      expect(server.sent('PATCH', '/configs'), isEmpty);
+
+      expect(await api.patchConfig(const ConfigPatch(mode: 'global')), 1);
+      expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Global'});
+    });
+
+    test(
+      'Rule, which sing-box adds as its default, is switched back to',
+      () async {
+        mode = 'Global';
+        api.attach(config(modes: const ['Rule', 'Global', 'Direct']));
+        await api.general();
+
+        expect(await api.patchConfig(const ConfigPatch(mode: 'rule')), 1);
+        expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Rule'});
+      },
+    );
+
+    test('a mode asked for while sing-box is stopped waits for the next '
+        'run', () async {
+      expect(await api.patchConfig(const ConfigPatch(mode: 'rule')), 0);
+      expect(await api.patchConfig(const ConfigPatch(mode: 'global')), 0);
+      expect(server.sent('PATCH', '/configs'), isEmpty);
+
+      api.attach(config(modes: const ['Rule', 'Global', 'Direct']));
+      await eventually(() => server.sent('PATCH', '/configs').isNotEmpty);
+
+      expect(server.sent('PATCH', '/configs').single.body, {'mode': 'Global'});
+    });
+  });
+
+  group('the picks', () {
+    test('a run that starts from another pick takes the app\'s back', () async {
+      api.attach(config());
+      await api.selectProxy('Proxy', 'jp');
+      api.detach();
+      selected = 'hk';
+
+      api.attach(config());
+      await eventually(() => selected == 'jp');
+
+      expect(server.sent('PUT', '/proxies/Proxy').last.body, {'name': 'jp'});
+    });
+
+    test('a profile applied with picks puts back each one its selectors '
+        'still hold', () async {
+      api.host = _Host(() => api.attach(config()));
+
+      await api.applyConfig(
+        selection: const {'Proxy': 'hk', 'auto': 'jp', 'Gone': 'hk'},
+        options: const CoreOptionsArg(testUrl: ''),
+      );
+
+      expect(selected, 'hk');
+      expect(server.sent('PUT', '/proxies/Proxy').single.body, {'name': 'hk'});
+      expect(server.sent('PUT', '/proxies/auto'), isEmpty);
+      expect(server.sent('PUT', '/proxies/Gone'), isEmpty);
+    });
+
+    test('a pick needs no listing read of its own', () async {
+      api.attach(config());
+      await api.general();
+      final reads = server.sent('GET', '/proxies').length;
+
+      final result = await api.selectProxy('Proxy', 'jp');
+
+      expect(result, (changed: true, seq: 1));
+      expect(server.sent('GET', '/proxies'), hasLength(reads));
+    });
+  });
+
+  group('the listing', () {
+    test('a change asked for while it is read reads it again', () async {
+      api.attach(config());
+      await api.general();
+      final gate = Completer<void>();
+      var gated = true;
+      server.on('GET', '/proxies', (_) async {
+        final body = proxies();
+        if (gated) await gate.future;
+        return (status: 200, body: body);
+      });
+      final listings = <String?>[];
+      final watching = api
+          .watchProxies()
+          .map((u) => (u as ProxiesReset).groups.groups.last.now)
+          .listen(listings.add);
+      final before = server.sent('GET', '/proxies').length;
+      await eventually(() => server.sent('GET', '/proxies').length > before);
+
+      await api.selectProxy('Proxy', 'jp');
+      gated = false;
+      gate.complete();
+      await eventually(() => listings.lastOrNull == 'jp');
+      await watching.cancel();
+
+      expect(listings, ['auto', 'jp']);
+    });
+
+    test('the listing and the route share one poll, which ends with the '
+        'last watcher', () async {
+      final polled = SingBoxCoreApi(
+        proxyPollInterval: const Duration(milliseconds: 50),
+      );
+      addTearDown(polled.dispose);
+      polled.attach(config());
+      final proxies = polled.watchProxies().listen((_) {});
+      final route = polled.watchRoute().listen((_) {});
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final start = server.sent('GET', '/proxies').length;
+
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final polls = server.sent('GET', '/proxies').length - start;
+      await proxies.cancel();
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      final routeAlone = server.sent('GET', '/proxies').length;
+      await route.cancel();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final stopped = server.sent('GET', '/proxies').length;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(polls, inInclusiveRange(1, 13));
+      expect(routeAlone, greaterThan(start + polls));
+      expect(server.sent('GET', '/proxies'), hasLength(stopped));
+    });
+
+    test('a group of delay tests settles as one listing read', () async {
+      api.attach(config());
+      server.json('GET', '/proxies/hk/delay', {'delay': 50});
+      final watching = api.watchProxies().listen((_) {});
+      await api.general();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final before = server.sent('GET', '/proxies').length;
+
+      await Future.wait([
+        for (var i = 0; i < 20; i++) api.testDelay('hk', timeout: 1000),
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await watching.cancel();
+
+      expect(
+        server.sent('GET', '/proxies').length - before,
+        inInclusiveRange(1, 2),
+      );
+    });
+
+    test('a urltest group\'s own checks report each member\'s delay under '
+        'its URL, once', () async {
+      history = {
+        'hk': [
+          {'time': '2026-12-17T10:00:00Z', 'delay': 70},
+        ],
+        'jp': [
+          {'time': '2026-12-17T10:00:00Z', 'delay': 0},
+        ],
+      };
+      api.attach(config());
+      final events = <CoreEventDto>[];
+      final delays = api.watchEvents(delays: true).listen(events.addAll);
+      final watching = api.watchProxies().listen((_) {});
+      await eventually(() => events.isNotEmpty);
+      await api.selectProxy('Proxy', 'jp');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await watching.cancel();
+      await delays.cancel();
+
+      final result = (events.single as DelayEvent).result;
+      expect(result.name, 'hk');
+      expect(result.url, 'https://cp.cloudflare.com');
+      expect(result.value, 70);
+    });
+  });
+
+  test('LAN access rebuilds the added mixed inbound to take the LAN', () async {
+    final host = _Host(() {});
+    api.host = host;
+    expect(api.localInbounds.allowLan, isFalse);
+
+    await api.patchConfig(const ConfigPatch(allowLan: true));
+    await api.patchConfig(const ConfigPatch(allowLan: true));
+
+    expect(api.localInbounds.allowLan, isTrue);
+    expect(host.reinjected, 1);
   });
 }

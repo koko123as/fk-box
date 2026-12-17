@@ -36,6 +36,7 @@ Map<String, dynamic> _$CoreOptionsToJson(_CoreOptions instance) =>
 _VpnOptions _$VpnOptionsFromJson(Map<String, dynamic> json) => _VpnOptions(
   enable: json['enable'] as bool,
   port: (json['port'] as num).toInt(),
+  allowLan: json['allowLan'] as bool? ?? false,
   accessControlProps: AccessControlProps.fromJson(
     json['accessControlProps'] as Map<String, dynamic>,
   ),
@@ -45,6 +46,7 @@ Map<String, dynamic> _$VpnOptionsToJson(_VpnOptions instance) =>
     <String, dynamic>{
       'enable': instance.enable,
       'port': instance.port,
+      'allowLan': instance.allowLan,
       'accessControlProps': instance.accessControlProps,
     };
 
