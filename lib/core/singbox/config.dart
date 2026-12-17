@@ -103,7 +103,8 @@ Map<String, Object?> parseSingBoxProfile(String source) {
 }
 
 /// Objects merge key by key; anything else, arrays included, replaces what is
-/// there, and a `null` in [override] removes the key.
+/// there, and a `null` in [override] removes the key, also inside an object
+/// the base did not have.
 Map<String, Object?> mergeSingBoxJson(
   Map<String, Object?> base,
   Map<String, Object?> override,
@@ -113,9 +114,11 @@ Map<String, Object?> mergeSingBoxJson(
     final current = merged[key];
     if (value == null) {
       merged.remove(key);
-    } else if (value is Map<String, Object?> &&
-        current is Map<String, Object?>) {
-      merged[key] = mergeSingBoxJson(current, value);
+    } else if (value is Map<String, Object?>) {
+      merged[key] = mergeSingBoxJson(
+        current is Map<String, Object?> ? current : const {},
+        value,
+      );
     } else {
       merged[key] = value;
     }
