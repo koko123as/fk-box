@@ -316,20 +316,20 @@ mod tests {
         let script = r#"
             const regions = new Map([['HK', '🇭🇰']]);
             function main(config) {
-              const names = [...new Set(config.proxies.map((proxy) => proxy.name))];
+              const tags = [...new Set(config.outbounds.map((outbound) => outbound.tag))];
               const flag = regions.get('HK') ?? '';
               return {
                 ...config,
-                names: names.map((name) => `${flag} ${name}`.trim()),
-                first: config.proxies?.[0]?.name ?? null,
-                entries: Object.fromEntries(names.map((name, index) => [name, index])),
+                names: tags.map((tag) => `${flag} ${tag}`.trim()),
+                first: config.outbounds?.[0]?.tag ?? null,
+                entries: Object.fromEntries(tags.map((tag, index) => [tag, index])),
               };
             }
         "#;
 
         let result = run(
             script,
-            json!({ "proxies": [{ "name": "a" }, { "name": "b" }, { "name": "a" }] }),
+            json!({ "outbounds": [{ "tag": "a" }, { "tag": "b" }, { "tag": "a" }] }),
         )
         .unwrap();
 
@@ -475,48 +475,69 @@ mod tests {
         serde_json::from_str(&evaluate(script, config).unwrap()).unwrap()
     }
 
-    #[test]
-    fn runs_a_profile_extension_end_to_end() {
-        let result = extension_fixture();
-        let proxies = result["proxies"].as_array().unwrap();
-        let groups = result["proxy-groups"].as_array().unwrap();
-        let rules = result["rules"].as_array().unwrap();
+    fn is_group(outbound: &Json) -> bool {
+        matches!(outbound["type"].as_str(), Some("selector" | "urltest"))
+    }
 
-        assert_eq!(proxies.len(), 10);
-        assert_eq!(groups.len(), 17);
-        assert_eq!(rules.len(), 12);
-        assert_eq!(rules.last().unwrap(), &json!("MATCH,手动选择"));
+    fn is_node(outbound: &Json) -> bool {
+        outbound["server"].is_string()
     }
 
     #[test]
-    fn the_extension_renames_nodes_and_rewrites_the_chains_through_them() {
+    fn runs_a_profile_extension_end_to_end() {
         let result = extension_fixture();
-        let proxies = result["proxies"].as_array().unwrap();
-        let named = |name: &str| {
-            proxies
+        let outbounds = result["outbounds"].as_array().unwrap();
+        let groups = outbounds.iter().filter(|outbound| is_group(outbound));
+        let nodes = outbounds.iter().filter(|outbound| is_node(outbound));
+        let rules = result["route"]["rules"].as_array().unwrap();
+
+        assert_eq!(nodes.count(), 10);
+        assert_eq!(groups.count(), 17);
+        assert_eq!(rules.len(), 10);
+        assert_eq!(
+            rules[0],
+            json!({ "rule_set": "private", "outbound": "直连" })
+        );
+        assert_eq!(result["route"]["final"], json!("手动选择"));
+        assert_eq!(result["route"]["rule_set"][1]["tag"], json!("geoip-cn"));
+    }
+
+    #[test]
+    fn the_extension_renames_nodes_and_rewrites_the_detours_through_them() {
+        let result = extension_fixture();
+        let outbounds = result["outbounds"].as_array().unwrap();
+        let named = |tag: &str| {
+            outbounds
                 .iter()
-                .find(|proxy| proxy["name"] == json!(name))
-                .unwrap_or_else(|| panic!("{name} is missing"))
+                .find(|outbound| outbound["tag"] == json!(tag))
+                .unwrap_or_else(|| panic!("{tag} is missing"))
         };
 
-        assert!(proxies
+        assert!(outbounds
             .iter()
-            .all(|proxy| proxy["name"] != json!("官网 https://example.com")));
-        assert_eq!(named("🇬🇧 英国 01")["dialer-proxy"], json!("🇭🇰 香港 01"));
-        assert_eq!(named("🏳️ 其他 02")["dialer-proxy"], json!(null));
+            .all(|outbound| outbound["tag"] != json!("官网 https://example.com")));
+        assert_eq!(named("🇬🇧 英国 01")["detour"], json!("🇭🇰 香港 01"));
+        assert_eq!(named("🏳️ 其他 02")["detour"], json!(null));
         assert_eq!(named("🇭🇰 香港 02 | 2x")["server"], json!("hk2.example.com"));
+        assert_eq!(named("直连")["type"], json!("direct"));
     }
 
     #[test]
     fn the_extension_merges_dns_instead_of_replacing_it() {
         let dns = extension_fixture()["dns"].clone();
+        let servers: Vec<&str> = dns["servers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|server| server["tag"].as_str().unwrap())
+            .collect();
 
-        assert_eq!(dns["enhanced-mode"], json!("fake-ip"));
-        assert_eq!(dns["nameserver"], json!(["223.5.5.5", "119.29.29.29"]));
+        assert_eq!(dns["strategy"], json!("ipv4_only"));
+        assert_eq!(servers, ["dns-ali", "dns-tencent", "dns-direct"]);
+        assert_eq!(dns["rules"][0]["server"], json!("dns-ali"));
         assert_eq!(
-            dns["nameserver-policy"]["+.example.com"],
-            json!("223.5.5.5")
+            dns["rules"][1],
+            json!({ "domain_suffix": ["example.cn", "internal"], "server": "dns-direct" })
         );
-        assert_eq!(dns["nameserver-policy"]["+.internal"], json!("system://"));
     }
 }

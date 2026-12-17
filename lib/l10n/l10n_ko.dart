@@ -257,9 +257,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get theme => '테마';
 
   @override
-  String get extend => '확장';
-
-  @override
   String get runtimeConfig => '런타임 구성';
 
   @override
@@ -3000,19 +2997,56 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get trustSubscription => '이 구독 신뢰';
+  String get shareLinkUnsupportedTip =>
+      '공유 링크는 지원하지 않습니다. sing-box 기본 JSON 구성을 사용하세요.';
 
   @override
-  String get trustSubscriptionDesc =>
-      '신뢰한 구독의 인바운드는 유지되며, 인증 없이 로컬 네트워크에 열릴 수 있습니다. 직접 만든 구성이나 믿을 수 있는 구독만 신뢰하세요.';
-
-  @override
-  String ignoredInbounds(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '이 구독의 인바운드 $count개를 무시했습니다. 구독 설정에서 신뢰할 수 있습니다',
-    );
-    return '$_temp0';
+  String profileNotJsonTip(Object detail) {
+    return '프로필이 올바른 sing-box JSON이 아닙니다: $detail';
   }
+
+  @override
+  String get profileNotObjectTip => 'sing-box 구성의 최상위는 JSON 객체여야 합니다.';
+
+  @override
+  String get clashProfileUnsupportedTip =>
+      'Clash 구성은 지원하지 않습니다. sing-box 기본 JSON 구성을 사용하세요.';
+
+  @override
+  String get profileNotUtf8Tip => '프로필이 UTF-8 텍스트가 아닙니다.';
+
+  @override
+  String overrideNotJsonTip(Object detail) {
+    return '덮어쓰기가 올바른 JSON이 아닙니다: $detail';
+  }
+
+  @override
+  String get overrideNotObjectTip => '덮어쓰기의 최상위는 JSON 객체여야 합니다.';
+
+  @override
+  String get inboundsNotListTip => 'inbounds는 배열이어야 합니다.';
+
+  @override
+  String get configCheckFailed => '구성 검사에 실패했습니다.';
+
+  @override
+  String configCheckFailedTip(Object detail) {
+    return '구성 검사에 실패했습니다: $detail';
+  }
+
+  @override
+  String scriptFailedTip(Object detail) {
+    return '스크립트 실행에 실패했습니다: $detail';
+  }
+
+  @override
+  String get scriptNotObjectTip => '스크립트의 main(config)은 JSON 객체를 반환해야 합니다.';
+
+  @override
+  String scriptNotJsonTip(Object detail) {
+    return '스크립트가 올바른 JSON을 반환하지 않았습니다: $detail';
+  }
+
+  @override
+  String get scriptMissingTip => '이 프로필이 사용하는 스크립트가 더 이상 없습니다. 다른 스크립트를 선택하세요.';
 }

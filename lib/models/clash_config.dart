@@ -56,25 +56,6 @@ int _mixedPortFromJson(Object? value) => switch (value) {
   _ => defaultMixedPort,
 };
 
-@freezed
-abstract class ProfileOverrides with _$ProfileOverrides {
-  const factory ProfileOverrides({
-    @JsonKey(name: 'tailscale-dialer-proxy', includeIfNull: false)
-    String? tailscaleDialerProxy,
-  }) = _ProfileOverrides;
-
-  factory ProfileOverrides.fromJson(Map<String, Object?> json) =>
-      _$ProfileOverridesFromJson(json);
-
-  factory ProfileOverrides.safeFromJson(Map<String, Object?> json) {
-    return decodeSalvaging(
-      'profile overrides',
-      json,
-      ProfileOverrides.fromJson,
-    );
-  }
-}
-
 /// The settings the app keeps beside the user's sing-box JSON.
 @freezed
 abstract class PatchClashConfig with _$PatchClashConfig {

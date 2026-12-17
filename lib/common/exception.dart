@@ -7,6 +7,37 @@ final class MessageException implements Exception {
   String toString() => message;
 }
 
+enum ProfileConfigError {
+  empty,
+  shareLink,
+  notJson,
+  notObject,
+  clash,
+  notUtf8,
+  overrideNotJson,
+  overrideNotObject,
+  inboundsNotList,
+  checkFailed,
+  scriptFailed,
+  scriptNotObject,
+  scriptNotJson,
+  scriptMissing,
+}
+
+/// A profile, its override or its script that cannot run. [detail] is what
+/// the parser, the script engine or sing-box said, as they said it.
+final class ProfileConfigException implements Exception {
+  final ProfileConfigError kind;
+  final String? detail;
+
+  const ProfileConfigException(this.kind, [this.detail]);
+
+  @override
+  String toString() => detail == null
+      ? 'ProfileConfigException(${kind.name})'
+      : 'ProfileConfigException(${kind.name}): $detail';
+}
+
 /// [reason] is DownloadManager's COLUMN_REASON, null without a download.
 final class SystemDownloadException implements Exception {
   final int? reason;

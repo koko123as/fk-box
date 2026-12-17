@@ -2,9 +2,7 @@ import 'package:mew_box/common/app_ports.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/ui/icons/app_glyphs.dart';
-import 'package:mew_box/views/profiles/edit.dart';
 import 'package:mew_box/views/views.dart';
-import 'package:flutter/widgets.dart' show BuildContext;
 
 class Navigation implements NavigationPort {
   static Navigation? _instance;
@@ -71,10 +69,6 @@ class Navigation implements NavigationPort {
       ),
     ];
   }
-
-  @override
-  Future<void> editProfile(BuildContext context, Profile profile) =>
-      showEditProfile(context, profile);
 
   Navigation._internal();
 

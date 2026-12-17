@@ -22,12 +22,15 @@ Map<String, Object?> _decode(SingBoxConfig config) {
   return jsonDecode(config.json) as Map<String, Object?>;
 }
 
-Matcher _message(String text) {
-  return isA<MessageException>().having(
-    (error) => error.message,
-    'message',
-    contains(text),
+Matcher _kind(ProfileConfigError kind, [Object? detail]) {
+  final matcher = isA<ProfileConfigException>().having(
+    (error) => error.kind,
+    'kind',
+    kind,
   );
+  return detail == null
+      ? matcher
+      : matcher.having((error) => error.detail, 'detail', detail);
 }
 
 void main() {
@@ -39,32 +42,38 @@ void main() {
     });
 
     test('rejects an empty profile', () {
-      expect(() => parseSingBoxProfile('  '), throwsA(_message('配置为空')));
+      expect(
+        () => parseSingBoxProfile('  '),
+        throwsA(_kind(ProfileConfigError.empty)),
+      );
     });
 
     test('rejects a share link', () {
       expect(
         () => parseSingBoxProfile('vless://uuid@example.com:443'),
-        throwsA(_message('分享链接')),
+        throwsA(_kind(ProfileConfigError.shareLink)),
       );
     });
 
     test('rejects Clash YAML', () {
       expect(
         () => parseSingBoxProfile('proxies:\n  - name: a\n'),
-        throwsA(_message('有效的 sing-box JSON')),
+        throwsA(_kind(ProfileConfigError.notJson, isNotEmpty)),
       );
     });
 
     test('rejects a Clash config written as JSON', () {
       expect(
         () => parseSingBoxProfile('{"proxies": [], "rules": []}'),
-        throwsA(_message('Clash')),
+        throwsA(_kind(ProfileConfigError.clash)),
       );
     });
 
     test('rejects a JSON value that is not an object', () {
-      expect(() => parseSingBoxProfile('[]'), throwsA(_message('JSON 对象')));
+      expect(
+        () => parseSingBoxProfile('[]'),
+        throwsA(_kind(ProfileConfigError.notObject)),
+      );
     });
   });
 
@@ -104,6 +113,16 @@ void main() {
       final merged = mergeSingBoxJson({'dns': 'x'}, {'dns': dns});
 
       expect(merged['dns'], dns);
+    });
+
+    test('drops nulls inside an object the base did not have', () {
+      final merged = mergeSingBoxJson({}, {
+        'a': {'b': null, 'c': 1},
+      });
+
+      expect(merged, {
+        'a': {'c': 1},
+      });
     });
   });
 
@@ -353,12 +372,16 @@ void main() {
       expect(kept.keys, everyElement(isIn(_cacheFileFields)));
     });
 
-    test('the app wins over the profile and the override', () {
-      final config = buildSingBoxConfig(
+    test('the app wins over the profile and the override', () async {
+      final merged = await scriptSingBoxProfile(
         profile: '''
 {"experimental": {"clash_api": {"external_controller": "0.0.0.0:9090",
   "secret": "profile", "default_mode": "Rule"}}}''',
         override: '{"experimental": {"clash_api": {"secret": "override"}}}',
+        runScript: handleEvaluate,
+      );
+      final config = buildSingBoxConfig(
+        profile: merged.json,
         injection: _injection,
       );
 
@@ -372,10 +395,14 @@ void main() {
       });
     });
 
-    test('applies the override onto the profile', () {
-      final config = buildSingBoxConfig(
+    test('applies the override onto the profile', () async {
+      final merged = await scriptSingBoxProfile(
         profile: '{"route": {"final": "direct", "rules": [{"a": 1}]}}',
         override: '{"route": {"rules": [{"clash_mode": "Global"}]}}',
+        runScript: handleEvaluate,
+      );
+      final config = buildSingBoxConfig(
+        profile: merged.json,
         injection: _injection,
       );
 
@@ -389,32 +416,36 @@ void main() {
       expect(config.hasModeSwitch, isTrue);
     });
 
-    test('ignores a blank override', () {
-      final config = buildSingBoxConfig(
+    test('ignores a blank override', () async {
+      final merged = await scriptSingBoxProfile(
         profile: '{}',
         override: ' ',
+        runScript: handleEvaluate,
+      );
+      final config = buildSingBoxConfig(
+        profile: merged.json,
         injection: _injection,
       );
 
       expect(config.hasModeSwitch, isFalse);
     });
 
-    test('rejects an override that is not a JSON object', () {
-      expect(
-        () => buildSingBoxConfig(
+    test('rejects an override that is not a JSON object', () async {
+      await expectLater(
+        scriptSingBoxProfile(
           profile: '{}',
           override: '[1]',
-          injection: _injection,
+          runScript: handleEvaluate,
         ),
-        throwsA(_message('覆写的顶层')),
+        throwsA(_kind(ProfileConfigError.overrideNotObject)),
       );
-      expect(
-        () => buildSingBoxConfig(
+      await expectLater(
+        scriptSingBoxProfile(
           profile: '{}',
           override: '{',
-          injection: _injection,
+          runScript: handleEvaluate,
         ),
-        throwsA(_message('覆写不是有效的 JSON')),
+        throwsA(_kind(ProfileConfigError.overrideNotJson, isNotEmpty)),
       );
     });
 
@@ -484,12 +515,12 @@ void main() {
             platformTun: true,
           ),
         ),
-        throwsA(_message('inbounds')),
+        throwsA(_kind(ProfileConfigError.inboundsNotList)),
       );
     });
   });
 
-  group('mergeSingBoxProfile', () {
+  group('scriptSingBoxProfile without a script', () {
     const profile = {
       'log': {'level': 'warn', 'timestamp': true},
       'outbounds': [
@@ -516,16 +547,20 @@ void main() {
       },
     };
 
-    test('keeps the profile and counts what it holds', () {
-      final merged = mergeSingBoxProfile(profile: jsonEncode(profile));
+    test('keeps the profile and counts what it holds', () async {
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        runScript: handleEvaluate,
+      );
 
       expect(jsonDecode(merged.json), profile);
       expect(merged.counts, (groups: 2, proxies: 1, rules: 2, ruleSets: 0));
     });
 
-    test('merges objects and replaces arrays from the override', () {
-      final merged = mergeSingBoxProfile(
+    test('merges objects and replaces arrays from the override', () async {
+      final merged = await scriptSingBoxProfile(
         profile: jsonEncode(profile),
+        runScript: handleEvaluate,
         override: jsonEncode({
           'log': {'level': 'debug'},
           'route': {
@@ -547,30 +582,38 @@ void main() {
       expect(merged.counts.rules, 1);
     });
 
-    test('a blank override changes nothing', () {
-      final merged = mergeSingBoxProfile(
+    test('a blank override changes nothing', () async {
+      final merged = await scriptSingBoxProfile(
         profile: jsonEncode(profile),
         override: '  ',
+        runScript: handleEvaluate,
       );
 
       expect(jsonDecode(merged.json), profile);
     });
 
-    test('rejects an override that is not a JSON object', () {
-      expect(
-        () => mergeSingBoxProfile(profile: '{}', override: '[1]'),
-        throwsA(_message('覆写的顶层必须是 JSON 对象')),
+    test('rejects an override that is not a JSON object', () async {
+      await expectLater(
+        scriptSingBoxProfile(
+          profile: '{}',
+          override: '[1]',
+          runScript: handleEvaluate,
+        ),
+        throwsA(_kind(ProfileConfigError.overrideNotObject)),
       );
       expect(
         () => parseSingBoxOverride('{'),
-        throwsA(_message('覆写不是有效的 JSON')),
+        throwsA(_kind(ProfileConfigError.overrideNotJson, isNotEmpty)),
       );
     });
 
-    test('rejects a Clash profile', () {
-      expect(
-        () => mergeSingBoxProfile(profile: '{"proxy-groups": []}'),
-        throwsA(_message('不支持 Clash 配置')),
+    test('rejects a Clash profile', () async {
+      await expectLater(
+        scriptSingBoxProfile(
+          profile: '{"proxy-groups": []}',
+          runScript: handleEvaluate,
+        ),
+        throwsA(_kind(ProfileConfigError.clash)),
       );
     });
   });
@@ -687,7 +730,7 @@ void main() {
             script: 'main',
             runScript: handleEvaluate,
           ),
-          throwsA(_message('必须返回 JSON 对象')),
+          throwsA(_kind(ProfileConfigError.scriptNotObject)),
         );
       },
     );
@@ -704,7 +747,12 @@ void main() {
           script: 'main',
           runScript: handleEvaluate,
         ),
-        throwsA(_message('脚本运行失败：Error: bad config')),
+        throwsA(
+          _kind(
+            ProfileConfigError.scriptFailed,
+            startsWith('Error: bad config'),
+          ),
+        ),
       );
     });
   });

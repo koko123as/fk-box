@@ -300,7 +300,6 @@ void main() {
           profileId: null,
           profileLastUpdateDate: null,
           profileType: ProfileType.file,
-          overrides: ProfileOverrides(),
         ),
         ConfigInputs(patchConfig: PatchClashConfig()),
         SetupParams(
@@ -659,4 +658,71 @@ void main() {
       greaterThan(tester.getRect(find.text('Extend script')).right),
     );
   });
+
+  testWidgets('the script row picks a script for the current profile only', (
+    tester,
+  ) async {
+    await writeAppliedConfig(tester);
+    final setupAction = _ApplyRecordingSetupAction();
+    setUpProfiles(
+      [_profile(1), _profile(2)],
+      overrides: [
+        setupActionProvider.overrideWith(() => setupAction),
+        scriptsProvider.overrideWith(
+          () => TestScripts([
+            Script(id: 5, label: 'first.js', lastUpdateTime: DateTime(2026)),
+            Script(id: 7, label: 'second.js', lastUpdateTime: DateTime(2026)),
+          ]),
+        ),
+      ],
+    );
+    await pumpCard(tester);
+    await openDetail(tester);
+    int? scriptOf(int id) => container
+        .read(profilesProvider)
+        .firstWhere((profile) => profile.id == id)
+        .scriptId;
+    Future<void> pick(String option) async {
+      await tester.tap(find.text('Extend script'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PopupMenu),
+          matching: find.text(option),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.text('Extend script'));
+    await tester.pumpAndSettle();
+    final menu = tester.widget<PopupMenu>(find.byType(PopupMenu));
+    expect(
+      [for (final item in menu.items) item.section != null],
+      [false, true, false],
+    );
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await pick('second.js');
+    expect(scriptOf(1), 7);
+    expect(setupAction.applyCount, 1);
+
+    await pick('None');
+    expect(scriptOf(1), isNull);
+    expect(setupAction.applyCount, 2);
+
+    container.read(scriptsActionProvider.notifier).useScript(2, 5);
+    expect(scriptOf(2), 5);
+    expect(setupAction.applyCount, 2);
+  });
+}
+
+class _ApplyRecordingSetupAction extends SetupAction {
+  int applyCount = 0;
+
+  @override
+  void applyProfileDebounce({bool silence = false, bool force = false}) {
+    applyCount++;
+  }
 }

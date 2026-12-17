@@ -16,59 +16,52 @@ void main() {
     await database.close();
   });
 
-  test(
-    'profiles DAO round-trips fields, ordering, filenames, and setAll',
-    () async {
-      final first = Profile(
-        id: 1,
-        label: 'First',
-        overrides: const ProfileOverrides(tailscaleDialerProxy: 'X'),
-        currentGroupName: 'Selector',
-        url: 'https://first.example',
-        lastUpdateDate: DateTime(2026, 1, 2),
-        autoUpdateDuration: const Duration(hours: 6),
-        subscriptionInfo: const SubscriptionInfo(
-          upload: 1,
-          download: 2,
-          total: 3,
-          expire: 4,
-        ),
-        autoUpdate: false,
-        selectedMap: const {'Selector': 'Proxy'},
-        unfoldSet: const {'Selector'},
-        type: ProfileType.url,
-        scriptId: 7,
-        order: 1,
-      );
-      const second = Profile(
-        id: 2,
-        label: 'Second',
-        autoUpdateDuration: Duration.zero,
-        order: 0,
-      );
+  test('profiles DAO round-trips fields, ordering, ids, and setAll', () async {
+    final first = Profile(
+      id: 1,
+      label: 'First',
+      currentGroupName: 'Selector',
+      url: 'https://first.example',
+      lastUpdateDate: DateTime(2026, 1, 2),
+      autoUpdateDuration: const Duration(hours: 6),
+      subscriptionInfo: const SubscriptionInfo(
+        upload: 1,
+        download: 2,
+        total: 3,
+        expire: 4,
+      ),
+      autoUpdate: false,
+      selectedMap: const {'Selector': 'Proxy'},
+      unfoldSet: const {'Selector'},
+      type: ProfileType.url,
+      scriptId: 7,
+      order: 1,
+    );
+    const second = Profile(
+      id: 2,
+      label: 'Second',
+      autoUpdateDuration: Duration.zero,
+      order: 0,
+    );
 
-      await database.profilesDao.putAll([
-        first.toCompanion(),
-        second.toCompanion(),
-      ]);
+    await database.profilesDao.putAll([
+      first.toCompanion(),
+      second.toCompanion(),
+    ]);
 
-      final profiles = await database.profilesDao.query().get();
-      expect(profiles.map((profile) => profile.id), [2, 1]);
-      expect(profiles.last, first);
-      expect(await database.profilesDao.fileNames().get(), [
-        '1.yaml',
-        '2.yaml',
-      ]);
-      expect(await database.profiles.count.getSingle(), 2);
+    final profiles = await database.profilesDao.query().get();
+    expect(profiles.map((profile) => profile.id), [2, 1]);
+    expect(profiles.last, first);
+    expect(await database.profilesDao.ids().get(), [1, 2]);
+    expect(await database.profiles.count.getSingle(), 2);
 
-      final replacement = first.copyWith(label: 'Replaced', order: 0);
-      await database.profilesDao.setAll([replacement]);
+    final replacement = first.copyWith(label: 'Replaced', order: 0);
+    await database.profilesDao.setAll([replacement]);
 
-      expect(await database.profilesDao.query().get(), [replacement]);
-      expect(await database.profiles.remove((table) => table.id.equals(1)), 1);
-      expect(await database.profiles.count.getSingle(), 0);
-    },
-  );
+    expect(await database.profilesDao.query().get(), [replacement]);
+    expect(await database.profiles.remove((table) => table.id.equals(1)), 1);
+    expect(await database.profiles.count.getSingle(), 0);
+  });
 
   test('profiles query skips a row it cannot read and keeps it', () async {
     const readable = Profile(
@@ -78,9 +71,9 @@ void main() {
     );
     await database.profilesDao.putAll([readable.toCompanion()]);
     await database.customStatement(
-      'INSERT INTO profiles (id, type, label, url, extend_type, '
+      'INSERT INTO profiles (id, type, label, url, '
       'auto_update_duration_millis, auto_update, selected_map, unfold_set) '
-      "VALUES (2, 'future', 'Future', '', 'standard', 0, 1, '{}', '[]')",
+      "VALUES (2, 'future', 'Future', '', 0, 1, '{}', '[]')",
     );
 
     expect(await database.profilesDao.query().get(), [readable]);
@@ -89,10 +82,10 @@ void main() {
 
   test('profiles query resets damaged JSON columns of a profile', () async {
     await database.customStatement(
-      'INSERT INTO profiles (id, type, label, url, extend_type, '
+      'INSERT INTO profiles (id, type, label, url, '
       'auto_update_duration_millis, auto_update, selected_map, unfold_set, '
-      'subscription_info, overrides) '
-      "VALUES (1, 'url', 'Damaged', '', 'standard', 0, 1, 'x', '{}', '[', '{')",
+      'subscription_info) '
+      "VALUES (1, 'url', 'Damaged', '', 0, 1, 'x', '{}', '[')",
     );
 
     final profile = (await database.profilesDao.query().get()).single;
@@ -100,7 +93,6 @@ void main() {
     expect(profile.selectedMap, isEmpty);
     expect(profile.unfoldSet, isEmpty);
     expect(profile.subscriptionInfo, null);
-    expect(profile.overrides, const ProfileOverrides());
   });
 
   test(
@@ -112,7 +104,6 @@ void main() {
           type: ProfileType.url,
           label: 'Managed profile',
           url: 'https://example.com/profile.yaml',
-          extendType: 'standard',
           autoUpdateDurationMillis: 60000,
           autoUpdate: true,
           selectedMap: const {'Proxy': 'DIRECT'},
@@ -159,7 +150,7 @@ void main() {
   );
 
   test(
-    'scripts DAO supports insert, update, lookup, filenames, and replacement',
+    'scripts DAO supports insert, update, lookup, ids, and replacement',
     () async {
       final first = Script(
         id: 10,
@@ -174,7 +165,7 @@ void main() {
 
       await database.scripts.put(first.toCompanion());
       expect(await database.scriptsDao.get(10).getSingle(), first);
-      expect(await database.scriptsDao.fileNames().get(), ['10.js']);
+      expect(await database.scriptsDao.ids().get(), [10]);
 
       await database.scripts.put(
         first.copyWith(label: 'Updated').toCompanion(),

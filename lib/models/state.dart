@@ -211,7 +211,6 @@ abstract class SetupState with _$SetupState {
     required int? profileId,
     required int? profileLastUpdateDate,
     required ProfileType profileType,
-    required ProfileOverrides overrides,
 
     /// The script run over the profile's config, which an apply reads afresh.
     int? scriptId,

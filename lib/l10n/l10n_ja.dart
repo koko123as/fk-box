@@ -257,9 +257,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get theme => 'テーマ';
 
   @override
-  String get extend => '拡張';
-
-  @override
   String get runtimeConfig => 'ランタイム設定';
 
   @override
@@ -2923,19 +2920,57 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trustSubscription => 'このサブスクリプションを信頼';
+  String get shareLinkUnsupportedTip =>
+      '共有リンクには対応していません。sing-box ネイティブの JSON 設定を使用してください。';
 
   @override
-  String get trustSubscriptionDesc =>
-      '信頼するとサブスクリプションのインバウンドが保持されます。認証なしで LAN に公開される場合があります。自分の設定か信頼できる配布元のみ信頼してください。';
-
-  @override
-  String ignoredInbounds(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'このサブスクリプションのインバウンド $count 件を無視しました。サブスクリプションの設定で信頼できます',
-    );
-    return '$_temp0';
+  String profileNotJsonTip(Object detail) {
+    return 'プロファイルが有効な sing-box JSON ではありません：$detail';
   }
+
+  @override
+  String get profileNotObjectTip => 'sing-box 設定の最上位は JSON オブジェクトである必要があります。';
+
+  @override
+  String get clashProfileUnsupportedTip =>
+      'Clash 設定には対応していません。sing-box ネイティブの JSON 設定を使用してください。';
+
+  @override
+  String get profileNotUtf8Tip => 'プロファイルが UTF-8 テキストではありません。';
+
+  @override
+  String overrideNotJsonTip(Object detail) {
+    return '上書きが有効な JSON ではありません：$detail';
+  }
+
+  @override
+  String get overrideNotObjectTip => '上書きの最上位は JSON オブジェクトである必要があります。';
+
+  @override
+  String get inboundsNotListTip => 'inbounds は配列である必要があります。';
+
+  @override
+  String get configCheckFailed => '設定の検証に失敗しました。';
+
+  @override
+  String configCheckFailedTip(Object detail) {
+    return '設定の検証に失敗しました：$detail';
+  }
+
+  @override
+  String scriptFailedTip(Object detail) {
+    return 'スクリプトの実行に失敗しました：$detail';
+  }
+
+  @override
+  String get scriptNotObjectTip =>
+      'スクリプトの main(config) は JSON オブジェクトを返す必要があります。';
+
+  @override
+  String scriptNotJsonTip(Object detail) {
+    return 'スクリプトが有効な JSON を返しませんでした：$detail';
+  }
+
+  @override
+  String get scriptMissingTip => 'このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。';
 }

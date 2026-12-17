@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/webdav.dart';
 import 'package:mew_box/core/desktop/helper_client.dart';
 import 'package:mew_box/core/desktop/launch_policy.dart';
@@ -234,6 +235,56 @@ void main() {
       ),
       '当前配置没有该模式的规则',
     );
+  });
+
+  group('a profile that cannot run', () {
+    String message(ProfileConfigError kind, [String? detail]) =>
+        userFacingErrorMessage(
+          ProfileConfigException(kind, detail),
+          appLocalizations,
+        );
+
+    test('names each kind in the app language', () {
+      expect(
+        message(ProfileConfigError.empty),
+        appLocalizations.emptyTip(appLocalizations.profile),
+      );
+      expect(
+        message(ProfileConfigError.notJson, 'Unexpected end'),
+        appLocalizations.profileNotJsonTip('Unexpected end'),
+      );
+      expect(
+        message(ProfileConfigError.clash),
+        appLocalizations.clashProfileUnsupportedTip,
+      );
+      expect(
+        message(ProfileConfigError.checkFailed, 'unknown field'),
+        appLocalizations.configCheckFailedTip('unknown field'),
+      );
+      expect(
+        message(ProfileConfigError.checkFailed),
+        appLocalizations.configCheckFailed,
+      );
+      expect(
+        message(ProfileConfigError.scriptMissing),
+        appLocalizations.scriptMissingTip,
+      );
+      expect(
+        userFacingErrorMessage(
+          const ProfileConfigException(ProfileConfigError.scriptMissing),
+          lookupAppLocalizations(const Locale('zh')),
+        ),
+        '配置选用的脚本不存在，请重新选择',
+      );
+    });
+
+    test('carries no Chinese in English', () {
+      final cjk = RegExp(r'[\u4e00-\u9fff]');
+      for (final kind in ProfileConfigError.values) {
+        expect(message(kind, 'detail'), isNot(contains(cjk)), reason: '$kind');
+        expect(message(kind, 'detail'), isNot(contains('ProfileConfig')));
+      }
+    });
   });
 
   group('a Core start that fails', () {

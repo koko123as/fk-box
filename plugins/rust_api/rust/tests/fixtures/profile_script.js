@@ -1,9 +1,9 @@
 /**
  * A profile extension script written for this test suite. It does the work a
- * real one does — drop subscription notices, canonicalise node names,
- * group by region, rate and dedicated line, build policy groups and rules,
- * merge DNS — so the engine is measured against how such scripts are written
- * rather than against a checklist of language features.
+ * real one does — drop subscription notices, canonicalise node tags, group by
+ * region, rate and dedicated line, build selector and urltest outbounds and
+ * route rules, merge DNS — so the engine is measured against how such scripts
+ * are written rather than against a checklist of language features.
  */
 
 const REGIONS = [
@@ -23,19 +23,22 @@ const REGIONS = [
 const OTHER = { name: '其他', flag: '🏳️' };
 
 const SERVICES = [
-  { name: 'AI', rules: ['DOMAIN-SUFFIX,ai.example.com', 'DOMAIN-KEYWORD,inference'] },
-  { name: 'Media', rules: ['DOMAIN-SUFFIX,media.example.com', 'DOMAIN-SUFFIX,video.example.net'] },
+  { name: 'AI', rules: [{ domain_suffix: ['ai.example.com'] }, { domain_keyword: ['inference'] }] },
   {
-    name: 'Social',
-    rules: ['DOMAIN-SUFFIX,social.example.com', 'IP-CIDR,198.51.100.0/24,no-resolve'],
+    name: 'Media',
+    rules: [{ domain_suffix: ['media.example.com'] }, { domain_suffix: ['video.example.net'] }],
   },
-  { name: 'Download', rules: ['DOMAIN-SUFFIX,dl.example.com', 'PROCESS-NAME,downloader'] },
+  { name: 'Social', rules: [{ domain_suffix: ['social.example.com'] }, { ip_cidr: ['198.51.100.0/24'] }] },
+  { name: 'Download', rules: [{ domain_suffix: ['dl.example.com'] }, { process_name: ['downloader'] }] },
 ];
 
-const PREFIX_RULES = ['RULE-SET,private,直连', 'RULE-SET,cn,直连'];
+const RULE_SETS = [
+  { type: 'local', tag: 'private', format: 'binary', path: 'private.srs' },
+  { type: 'local', tag: 'geoip-cn', format: 'binary', path: 'geoip-cn.srs' },
+];
 
 // A subscription sells its notices as nodes: expiry, quota, the operator's
-// homepage. They resolve to nothing, so they never belong in a policy group.
+// homepage. They resolve to nothing, so they never belong in a group.
 const NOTICE = /官网|流量|到期|剩余|订阅|群组|https?:\/\//iu;
 
 // The multiplier a provider bills the node at, written either as a suffix
@@ -43,6 +46,8 @@ const NOTICE = /官网|流量|到期|剩余|订阅|群组|https?:\/\//iu;
 const RATE = /(?:(?<suffix>\d+(?:\.\d+)?)\s*[xX×✕])|(?:倍率[:：]\s*(?<spelled>\d+(?:\.\d+)?))/u;
 
 const PREMIUM = ['IEPL', 'IPLC', '专线'];
+const GROUP_TYPES = new Set(['selector', 'urltest']);
+const BUILT_IN = new Set(['direct', 'block', 'dns']);
 
 const SELECT = '手动选择';
 const AUTO = '自动选择';
@@ -50,81 +55,79 @@ const DIRECT = '直连';
 const LINE = '专线';
 const TEST_URL = 'http://example.com/generate_204';
 
-const DNS_DEFAULTS = {
-  enable: true,
-  ipv6: false,
-  'enhanced-mode': 'fake-ip',
-  'fake-ip-range': '198.18.0.1/16',
-};
+const DNS_DEFAULTS = { strategy: 'ipv4_only', independent_cache: true };
+const DIRECT_DOMAINS = ['example.cn', 'internal'];
+const DIRECT_DNS = { type: 'local', tag: 'dns-direct' };
 
-const DIRECT_DOMAINS = ['+.example.cn', '+.internal'];
-const DIRECT_DNS = 'system://';
-
-function regionOf(name) {
-  return REGIONS.find((region) => region.pattern.test(name)) ?? OTHER;
+function regionOf(tag) {
+  return REGIONS.find((region) => region.pattern.test(tag)) ?? OTHER;
 }
 
-function rateOf(name) {
-  const found = name.match(RATE);
+function rateOf(tag) {
+  const found = tag.match(RATE);
   const value = found?.groups?.suffix ?? found?.groups?.spelled;
   return value === undefined ? 1 : Number(value);
 }
 
-function policyGroup({ name, proxies, type = 'select', ...extra }) {
-  return { name, type, proxies, ...extra };
+function group({ tag, outbounds, type = 'selector', ...extra }) {
+  return { type, tag, outbounds, ...extra };
 }
 
-function urlTest(name, proxies, extra = {}) {
-  return policyGroup({ name, proxies, type: 'url-test', url: TEST_URL, interval: 300, ...extra });
+function urlTest(tag, outbounds, extra = {}) {
+  return group({ tag, outbounds, type: 'urltest', url: TEST_URL, interval: '5m', ...extra });
 }
 
 function main(config) {
-  if (!Array.isArray(config.proxies) || config.proxies.length === 0) {
-    throw new Error('profile carries no proxies');
+  if (!Array.isArray(config.outbounds) || config.outbounds.length === 0) {
+    throw new Error('profile carries no outbounds');
   }
-  if (!config.proxies.every((proxy) => typeof proxy?.name === 'string')) {
-    throw new Error('every proxy needs a name');
+  if (!config.outbounds.every((outbound) => typeof outbound?.tag === 'string')) {
+    throw new Error('every outbound needs a tag');
   }
 
   const counters = new Map();
   const renamed = new Map();
   const rates = new Map();
   const byRegion = new Map();
-  const proxies = [];
-  const dialable = [];
+  const nodes = [];
+  const kept = [];
   const premium = [];
 
-  for (const proxy of config.proxies) {
-    if (NOTICE.test(proxy.name)) continue;
+  for (const outbound of config.outbounds) {
+    if (GROUP_TYPES.has(outbound.type)) continue;
+    if (BUILT_IN.has(outbound.type) || outbound.server === undefined) {
+      kept.push(outbound);
+      continue;
+    }
+    if (NOTICE.test(outbound.tag)) continue;
 
-    const region = regionOf(proxy.name);
-    const rate = rateOf(proxy.name);
+    const region = regionOf(outbound.tag);
+    const rate = rateOf(outbound.tag);
     const index = (counters.get(region.name) ?? 0) + 1;
     counters.set(region.name, index);
 
     const ordinal = String(index).padStart(2, '0');
     const suffix = rate === 1 ? '' : ` | ${rate}x`;
-    const name = `${region.flag} ${region.name} ${ordinal}${suffix}`;
+    const tag = `${region.flag} ${region.name} ${ordinal}${suffix}`;
 
-    renamed.set(proxy.name, name);
-    rates.set(name, rate);
+    renamed.set(outbound.tag, tag);
+    rates.set(tag, rate);
     if (!byRegion.has(region.name)) byRegion.set(region.name, []);
-    byRegion.get(region.name).push(name);
-    if ((proxy.type ?? '').toLowerCase() !== 'direct') dialable.push(name);
-    if (PREMIUM.some((tag) => proxy.name.toUpperCase().includes(tag))) premium.push(name);
-    proxies.push({ ...proxy, name });
+    byRegion.get(region.name).push(tag);
+    if (PREMIUM.some((name) => outbound.tag.toUpperCase().includes(name))) premium.push(tag);
+    nodes.push({ ...outbound, tag });
   }
 
-  const names = proxies.map((proxy) => proxy.name);
+  const tags = nodes.map((node) => node.tag);
 
-  // A chain whose exit was one of the dropped notices would fail to load.
-  for (const proxy of proxies) {
-    if (proxy['dialer-proxy'] === undefined) continue;
-    const next = renamed.get(proxy['dialer-proxy']);
+  // A chain whose detour was one of the dropped notices would fail to start.
+  for (const node of nodes) {
+    if (node.detour === undefined) continue;
+    const next = renamed.get(node.detour);
     if (next === undefined) {
-      delete proxy['dialer-proxy'];
+      delete node.detour;
     } else {
-      proxy['dialer-proxy'] = next;
+      node.detour = next;
     }
   }
 
@@ -133,57 +136,72 @@ function main(config) {
     .map((region) =>
       urlTest(`${region.flag} ${region.name}`, byRegion.get(region.name), { tolerance: 50 }),
     );
-  const regionNames = regionGroups.map((group) => group.name);
-
-  const providers = Object.keys(config['proxy-providers'] ?? {});
-  const use = providers.length > 0 ? { use: providers } : {};
+  const regionTags = regionGroups.map((item) => item.tag);
 
   const entryGroups = [
-    policyGroup({ name: SELECT, proxies: [AUTO, ...regionNames, DIRECT, ...names] }),
-    urlTest(AUTO, dialable, use),
+    group({ tag: SELECT, outbounds: [AUTO, ...regionTags, DIRECT, ...tags], default: AUTO }),
+    urlTest(AUTO, tags),
   ];
 
   const serviceGroups = SERVICES.map((service) =>
-    policyGroup({ name: service.name, proxies: [SELECT, AUTO, ...regionNames, DIRECT] }),
+    group({ tag: service.name, outbounds: [SELECT, AUTO, ...regionTags, DIRECT] }),
   );
 
-  const lineGroups = premium.length > 0 ? [policyGroup({ name: LINE, proxies: premium })] : [];
+  const lineGroups = premium.length > 0 ? [group({ tag: LINE, outbounds: premium })] : [];
 
-  const graded = names.some((name) => rates.get(name) !== 1);
+  const graded = tags.some((tag) => rates.get(tag) !== 1);
   const rateGroups = !graded
     ? []
     : Object.entries({ 低倍率: (rate) => rate < 1, 高倍率: (rate) => rate > 1 })
-        .map(([label, matches]) => [label, names.filter((name) => matches(rates.get(name)))])
+        .map(([label, matches]) => [label, tags.filter((tag) => matches(rates.get(tag)))])
         .filter(([, members]) => members.length > 0)
-        .map(([label, members]) => policyGroup({ name: label, proxies: members }));
+        .map(([label, members]) => group({ tag: label, outbounds: members }));
 
   const seenRules = new Set();
   const rules = [
-    ...PREFIX_RULES,
-    ...SERVICES.flatMap((service) => service.rules.map((rule) => `${rule},${service.name}`)),
-    `GEOIP,CN,${DIRECT}`,
-    `MATCH,${SELECT}`,
-  ].filter((rule) => {
-    const key = rule.split(',').slice(0, 2).join(',');
+    ...(config.route?.rules ?? []).map((rule) =>
+      rule.outbound === 'direct' ? { ...rule, outbound: DIRECT } : rule,
+    ),
+    { rule_set: 'geoip-cn', outbound: DIRECT },
+    ...SERVICES.flatMap((service) =>
+      service.rules.map((matcher) => ({ ...matcher, outbound: service.name })),
+    ),
+    { rule_set: 'private', outbound: DIRECT },
+  ].filter(({ outbound, ...matcher }) => {
+    const key = JSON.stringify(matcher);
     if (seenRules.has(key)) return false;
     seenRules.add(key);
     return true;
   });
 
+  const ruleSets = Object.values(
+    Object.fromEntries(
+      [...(config.route?.rule_set ?? []), ...RULE_SETS].map((ruleSet) => [ruleSet.tag, ruleSet]),
+    ),
+  );
+
   const dns = Object.assign({}, DNS_DEFAULTS, config.dns ?? {}, {
-    'nameserver-policy': {
-      ...(config.dns?.['nameserver-policy'] ?? {}),
-      ...Object.fromEntries(DIRECT_DOMAINS.map((domain) => [domain, DIRECT_DNS])),
-    },
+    servers: [...(config.dns?.servers ?? []), DIRECT_DNS],
+    rules: [
+      ...(config.dns?.rules ?? []),
+      { domain_suffix: DIRECT_DOMAINS, server: DIRECT_DNS.tag },
+    ],
   });
 
-  console.log(`kept ${names.length} nodes across ${regionNames.join(', ')}`);
+  console.log(`kept ${tags.length} nodes across ${regionTags.join(', ')}`);
 
   return {
     ...config,
-    proxies,
-    'proxy-groups': [...entryGroups, ...serviceGroups, ...lineGroups, ...regionGroups, ...rateGroups],
-    rules,
     dns,
+    outbounds: [
+      ...entryGroups,
+      ...serviceGroups,
+      ...lineGroups,
+      ...regionGroups,
+      ...rateGroups,
+      ...nodes,
+      ...kept.map((outbound) => (outbound.tag === 'direct' ? { ...outbound, tag: DIRECT } : outbound)),
+    ],
+    route: { ...config.route, rules, rule_set: ruleSets, final: SELECT },
   };
 }

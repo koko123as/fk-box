@@ -5,8 +5,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'clash_config.dart';
-
 part 'generated/profile.freezed.dart';
 part 'generated/profile.g.dart';
 
@@ -72,15 +70,10 @@ abstract class Profile with _$Profile {
     required Duration autoUpdateDuration,
     SubscriptionInfo? subscriptionInfo,
     @Default(true) bool autoUpdate,
-    @Default(false) bool trustInbounds,
     @Default({}) Map<String, String> selectedMap,
     @Default({}) Set<String> unfoldSet,
     int? scriptId,
-    @Default({}) Map<String, String> exitTargets,
     int? order,
-    @Default(ProfileOverrides())
-    @JsonKey(fromJson: ProfileOverrides.safeFromJson)
-    ProfileOverrides overrides,
   }) = _Profile;
 
   factory Profile.fromJson(Map<String, Object?> json) =>
@@ -121,15 +114,9 @@ extension ProfileExtension on Profile {
 
   String get defaultLabel => url.webUri?.host ?? id.toString();
 
-  String get fileName => '$id.yaml';
-
   String get exportFileName {
     final label = realLabel;
-    final lower = label.toLowerCase();
-    if (lower.endsWith('.yaml') || lower.endsWith('.yml')) {
-      return label;
-    }
-    return '$label.yaml';
+    return label.toLowerCase().endsWith('.json') ? label : '$label.json';
   }
 
   String get updatingKey => 'profile_$id';

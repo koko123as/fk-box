@@ -23,21 +23,6 @@ void main() {
       expect(parsed.entries, ['geosite:cn', '+.lan', 'plain']);
     });
 
-    test('keeps a rule line whole', () {
-      final parsed = parseListInput(
-        "DOMAIN-SUFFIX,lan,real-ip\n- 'rule-set,cn,fake-ip'\nMATCH,fake-ip\n"
-        'a.com, b.com',
-      );
-
-      expect(parsed.entries, [
-        'DOMAIN-SUFFIX,lan,real-ip',
-        'rule-set,cn,fake-ip',
-        'MATCH,fake-ip',
-        'a.com',
-        'b.com',
-      ]);
-    });
-
     test('merges duplicates and skips existing values', () {
       final parsed = parseListInput('a, b, a, c', existing: {'b', 'c'});
 

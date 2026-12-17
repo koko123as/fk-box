@@ -94,7 +94,7 @@ class Preferences {
     await preferences?.setString('sharedState', json.encode(shareState));
   }
 
-  /// The state of the config.yaml the Core last accepted, which is also what
+  /// The state of the config.json the Core last accepted, which is also what
   /// the Android service applies when it starts without Flutter.
   Future<AppliedConfigMark> getAppliedConfigMark() async {
     final preferences = await _store.value;

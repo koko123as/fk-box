@@ -82,28 +82,29 @@ final class SingBoxConfig {
 Map<String, Object?> parseSingBoxProfile(String source) {
   final text = source.trim();
   if (text.isEmpty) {
-    throw const MessageException('配置为空');
+    throw const ProfileConfigException(ProfileConfigError.empty);
   }
   if (_shareLink.hasMatch(text)) {
-    throw const MessageException('不支持分享链接，请使用 sing-box 原生 JSON 配置');
+    throw const ProfileConfigException(ProfileConfigError.shareLink);
   }
   final Object? value;
   try {
     value = jsonDecode(text);
   } on FormatException catch (error) {
-    throw MessageException('配置不是有效的 sing-box JSON：${error.message}');
+    throw ProfileConfigException(ProfileConfigError.notJson, error.message);
   }
   if (value is! Map<String, Object?>) {
-    throw const MessageException('sing-box 配置的顶层必须是 JSON 对象');
+    throw const ProfileConfigException(ProfileConfigError.notObject);
   }
   if (value.keys.any(_clashKeys.contains)) {
-    throw const MessageException('不支持 Clash 配置，请使用 sing-box 原生 JSON 配置');
+    throw const ProfileConfigException(ProfileConfigError.clash);
   }
   return value;
 }
 
 /// Objects merge key by key; anything else, arrays included, replaces what is
-/// there, and a `null` in [override] removes the key.
+/// there, and a `null` in [override] removes the key, also inside an object
+/// the base did not have.
 Map<String, Object?> mergeSingBoxJson(
   Map<String, Object?> base,
   Map<String, Object?> override,
@@ -113,9 +114,11 @@ Map<String, Object?> mergeSingBoxJson(
     final current = merged[key];
     if (value == null) {
       merged.remove(key);
-    } else if (value is Map<String, Object?> &&
-        current is Map<String, Object?>) {
-      merged[key] = mergeSingBoxJson(current, value);
+    } else if (value is Map<String, Object?>) {
+      merged[key] = mergeSingBoxJson(
+        current is Map<String, Object?> ? current : const {},
+        value,
+      );
     } else {
       merged[key] = value;
     }
@@ -156,13 +159,9 @@ List<String> findClashModes(Map<String, Object?> config) {
 
 SingBoxConfig buildSingBoxConfig({
   required String profile,
-  String? override,
   required SingBoxInjection injection,
 }) {
   var config = parseSingBoxProfile(profile);
-  if (override != null && override.trim().isNotEmpty) {
-    config = mergeSingBoxJson(config, parseSingBoxOverride(override));
-  }
   final controller = '127.0.0.1:${injection.clashApiPort}';
   final local = injection.localInbounds?.call();
   if (local != null) {
@@ -213,16 +212,10 @@ typedef SingBoxScriptRunner =
       Map<String, Object?> config,
     );
 
-/// The profile with its override merged on, as a run takes it, and what it
-/// holds.
-SingBoxProfile mergeSingBoxProfile({
-  required String profile,
-  String? override,
-}) => _profileOf(_mergedConfig(profile, override));
-
-/// [mergeSingBoxProfile], then the profile's [script] given the merged config,
-/// whose returned object is what the run takes. The app's own entries are
-/// written over that afterwards, so a script cannot move the controller.
+/// The profile with its override merged on, then the profile's [script]
+/// given the merged config, whose returned object is what the run takes. The
+/// app's own entries are written over that afterwards, so a script cannot move
+/// the controller.
 Future<SingBoxProfile> scriptSingBoxProfile({
   required String profile,
   String? override,
@@ -252,10 +245,13 @@ Map<String, Object?> parseSingBoxOverride(String source) {
   try {
     value = jsonDecode(source);
   } on FormatException catch (error) {
-    throw MessageException('覆写不是有效的 JSON：${error.message}');
+    throw ProfileConfigException(
+      ProfileConfigError.overrideNotJson,
+      error.message,
+    );
   }
   if (value is! Map<String, Object?>) {
-    throw const MessageException('覆写的顶层必须是 JSON 对象');
+    throw const ProfileConfigException(ProfileConfigError.overrideNotObject);
   }
   return value;
 }
@@ -273,7 +269,7 @@ Map<String, Object?> _withRouteDefault(
 
 List<Object?> _inboundList(Object? inbounds) {
   if (inbounds != null && inbounds is! List) {
-    throw const MessageException('inbounds 必须是数组');
+    throw const ProfileConfigException(ProfileConfigError.inboundsNotList);
   }
   return <Object?>[...?inbounds as List?];
 }

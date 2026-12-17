@@ -42,7 +42,6 @@ _Profile _$ProfileFromJson(Map<String, dynamic> json) => _Profile(
           json['subscriptionInfo'] as Map<String, dynamic>,
         ),
   autoUpdate: json['autoUpdate'] as bool? ?? true,
-  trustInbounds: json['trustInbounds'] as bool? ?? false,
   selectedMap:
       (json['selectedMap'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, e as String),
@@ -52,17 +51,7 @@ _Profile _$ProfileFromJson(Map<String, dynamic> json) => _Profile(
       (json['unfoldSet'] as List<dynamic>?)?.map((e) => e as String).toSet() ??
       const {},
   scriptId: (json['scriptId'] as num?)?.toInt(),
-  exitTargets:
-      (json['exitTargets'] as Map<String, dynamic>?)?.map(
-        (k, e) => MapEntry(k, e as String),
-      ) ??
-      const {},
   order: (json['order'] as num?)?.toInt(),
-  overrides: json['overrides'] == null
-      ? const ProfileOverrides()
-      : ProfileOverrides.safeFromJson(
-          json['overrides'] as Map<String, Object?>,
-        ),
 );
 
 Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
@@ -75,13 +64,10 @@ Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
   'autoUpdateDuration': instance.autoUpdateDuration.inMicroseconds,
   'subscriptionInfo': instance.subscriptionInfo,
   'autoUpdate': instance.autoUpdate,
-  'trustInbounds': instance.trustInbounds,
   'selectedMap': instance.selectedMap,
   'unfoldSet': instance.unfoldSet.toList(),
   'scriptId': instance.scriptId,
-  'exitTargets': instance.exitTargets,
   'order': instance.order,
-  'overrides': instance.overrides,
 };
 
 const _$ProfileTypeEnumMap = {ProfileType.file: 'file', ProfileType.url: 'url'};

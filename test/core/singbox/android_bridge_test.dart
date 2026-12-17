@@ -17,7 +17,7 @@ void main() {
       calls.add(call);
       switch (call.method) {
         case 'checkConfig':
-          return call.arguments == '{}' ? null : '配置检查失败：bad';
+          return call.arguments == '{}' ? null : 'decode config: bad';
         case 'reload':
           throw PlatformException(code: 'notRunning', message: 'sing-box 未运行');
         case 'stop':
@@ -33,7 +33,7 @@ void main() {
     const bridge = SingBoxAndroidBridge();
 
     expect(await bridge.checkConfig('{}'), isNull);
-    expect(await bridge.checkConfig('{"x"}'), '配置检查失败：bad');
+    expect(await bridge.checkConfig('{"x"}'), 'decode config: bad');
   });
 
   test('start and status decode the native status', () async {

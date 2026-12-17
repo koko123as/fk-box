@@ -40,9 +40,39 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
         ) =>
           userFacingErrorMessage(cause, appLocalizations),
         TimeoutException() => appLocalizations.coreUnavailableTip,
+        ProfileConfigException(:final kind, :final detail) =>
+          _profileConfigMessage(kind, detail ?? '', appLocalizations),
         _ => error.toString(),
       };
 }
+
+String _profileConfigMessage(
+  ProfileConfigError kind,
+  String detail,
+  AppLocalizations appLocalizations,
+) => switch (kind) {
+  ProfileConfigError.empty => appLocalizations.emptyTip(
+    appLocalizations.profile,
+  ),
+  ProfileConfigError.shareLink => appLocalizations.shareLinkUnsupportedTip,
+  ProfileConfigError.notJson => appLocalizations.profileNotJsonTip(detail),
+  ProfileConfigError.notObject => appLocalizations.profileNotObjectTip,
+  ProfileConfigError.clash => appLocalizations.clashProfileUnsupportedTip,
+  ProfileConfigError.notUtf8 => appLocalizations.profileNotUtf8Tip,
+  ProfileConfigError.overrideNotJson => appLocalizations.overrideNotJsonTip(
+    detail,
+  ),
+  ProfileConfigError.overrideNotObject => appLocalizations.overrideNotObjectTip,
+  ProfileConfigError.inboundsNotList => appLocalizations.inboundsNotListTip,
+  ProfileConfigError.checkFailed =>
+    detail.isEmpty
+        ? appLocalizations.configCheckFailed
+        : appLocalizations.configCheckFailedTip(detail),
+  ProfileConfigError.scriptFailed => appLocalizations.scriptFailedTip(detail),
+  ProfileConfigError.scriptNotObject => appLocalizations.scriptNotObjectTip,
+  ProfileConfigError.scriptNotJson => appLocalizations.scriptNotJsonTip(detail),
+  ProfileConfigError.scriptMissing => appLocalizations.scriptMissingTip,
+};
 
 String coreSessionLostMessage(
   Object? cause,

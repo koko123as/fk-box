@@ -258,9 +258,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get theme => 'Тема';
 
   @override
-  String get extend => 'Расширение';
-
-  @override
   String get runtimeConfig => 'Конфигурация выполнения';
 
   @override
@@ -3053,24 +3050,60 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get trustSubscription => 'Доверять этой подписке';
+  String get shareLinkUnsupportedTip =>
+      'Ссылки для обмена не поддерживаются. Используйте нативную конфигурацию sing-box в формате JSON.';
 
   @override
-  String get trustSubscriptionDesc =>
-      'У доверенной подписки сохраняются входящие подключения, которые могут быть открыты в локальной сети без аутентификации. Доверяйте только своей конфигурации или надёжному источнику.';
-
-  @override
-  String ignoredInbounds(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Пропущено $count входящих подключений из этой подписки. Её можно сделать доверенной в настройках подписки.',
-      few:
-          'Пропущено $count входящих подключения из этой подписки. Её можно сделать доверенной в настройках подписки.',
-      one:
-          'Пропущено $count входящее подключение из этой подписки. Её можно сделать доверенной в настройках подписки.',
-    );
-    return '$_temp0';
+  String profileNotJsonTip(Object detail) {
+    return 'Профиль не является корректным JSON sing-box: $detail';
   }
+
+  @override
+  String get profileNotObjectTip =>
+      'Верхний уровень конфигурации sing-box должен быть объектом JSON.';
+
+  @override
+  String get clashProfileUnsupportedTip =>
+      'Конфигурации Clash не поддерживаются. Используйте нативную конфигурацию sing-box в формате JSON.';
+
+  @override
+  String get profileNotUtf8Tip => 'Профиль не является текстом в UTF-8.';
+
+  @override
+  String overrideNotJsonTip(Object detail) {
+    return 'Перезапись не является корректным JSON: $detail';
+  }
+
+  @override
+  String get overrideNotObjectTip =>
+      'Верхний уровень перезаписи должен быть объектом JSON.';
+
+  @override
+  String get inboundsNotListTip => 'inbounds должен быть массивом.';
+
+  @override
+  String get configCheckFailed => 'Проверка конфигурации не пройдена.';
+
+  @override
+  String configCheckFailedTip(Object detail) {
+    return 'Проверка конфигурации не пройдена: $detail';
+  }
+
+  @override
+  String scriptFailedTip(Object detail) {
+    return 'Ошибка выполнения скрипта: $detail';
+  }
+
+  @override
+  String get scriptNotObjectTip =>
+      'main(config) скрипта должна возвращать объект JSON.';
+
+  @override
+  String scriptNotJsonTip(Object detail) {
+    return 'Скрипт вернул некорректный JSON: $detail';
+  }
+
+  @override
+  String get scriptMissingTip =>
+      'Скрипт, выбранный для этого профиля, больше не существует. Выберите другой.';
 }

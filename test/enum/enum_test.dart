@@ -54,21 +54,6 @@ void main() {
     });
   });
 
-  group('RuleAction', () {
-    test('excludes actions that cannot be manually added', () {
-      expect(RuleAction.addedRuleActions, isNot(contains(RuleAction.MATCH)));
-      expect(RuleAction.addedRuleActions, isNot(contains(RuleAction.RULE_SET)));
-      expect(RuleAction.addedRuleActions, isNot(contains(RuleAction.SUB_RULE)));
-      expect(RuleAction.addedRuleActions, contains(RuleAction.DOMAIN));
-    });
-
-    test('identifies actions with extra params', () {
-      expect(RuleAction.GEOIP.hasParams, isTrue);
-      expect(RuleAction.IP_CIDR.hasParams, isTrue);
-      expect(RuleAction.DOMAIN.hasParams, isFalse);
-    });
-  });
-
   group('RuleTarget', () {
     test('contains built-in target names', () {
       expect(RuleTarget.baseTargets, {

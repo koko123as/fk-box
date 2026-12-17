@@ -4,8 +4,16 @@ import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/javascript.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Matcher _message(String text) =>
-    isA<MessageException>().having((error) => error.message, 'message', text);
+Matcher _kind(ProfileConfigError kind, [Object? detail]) {
+  final matcher = isA<ProfileConfigException>().having(
+    (error) => error.kind,
+    'kind',
+    kind,
+  );
+  return detail == null
+      ? matcher
+      : matcher.having((error) => error.detail, 'detail', detail);
+}
 
 void main() {
   late List<({String script, String config})> calls;
@@ -57,7 +65,7 @@ void main() {
     expect(json.decode(calls.single.config), {'outbounds': []});
   });
 
-  test('reports what the engine threw in Chinese', () async {
+  test('reports what the engine threw', () async {
     scriptEvaluator = ({required String script, required String config}) async {
       throw Exception('ReferenceError: outbounds is not defined');
     };
@@ -65,19 +73,22 @@ void main() {
     await expectLater(
       handleEvaluate('main', {}),
       throwsA(
-        _message('脚本运行失败：Exception: ReferenceError: outbounds is not defined'),
+        _kind(
+          ProfileConfigError.scriptFailed,
+          'Exception: ReferenceError: outbounds is not defined',
+        ),
       ),
     );
   });
 
-  test('words the engine refusing a non-object result in Chinese', () async {
+  test('names the engine refusing a non-object result', () async {
     scriptEvaluator = ({required String script, required String config}) async {
       throw 'main() must return a JSON object';
     };
 
     await expectLater(
       handleEvaluate('main', {}),
-      throwsA(_message('脚本的 main(config) 必须返回 JSON 对象')),
+      throwsA(_kind(ProfileConfigError.scriptNotObject)),
     );
   });
 
@@ -86,7 +97,7 @@ void main() {
 
     await expectLater(
       handleEvaluate('main', {}),
-      throwsA(_message('脚本的 main(config) 必须返回 JSON 对象')),
+      throwsA(_kind(ProfileConfigError.scriptNotObject)),
     );
   });
 
@@ -95,13 +106,7 @@ void main() {
 
     await expectLater(
       handleEvaluate('main', {}),
-      throwsA(
-        isA<MessageException>().having(
-          (error) => error.message,
-          'message',
-          startsWith('脚本返回的不是有效的 JSON'),
-        ),
-      ),
+      throwsA(_kind(ProfileConfigError.scriptNotJson, isNotEmpty)),
     );
   });
 }

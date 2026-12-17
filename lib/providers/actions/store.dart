@@ -2,8 +2,6 @@ part of '../action.dart';
 
 @Riverpod(keepAlive: true)
 class StoreAction extends _$StoreAction {
-  CoreController get _core => ref.read(coreHandlerProvider);
-
   @override
   void build() {}
 
@@ -34,22 +32,6 @@ class StoreAction extends _$StoreAction {
 
   Future handleClear() async {
     debouncer.cancel(FunctionTag.savePreferences);
-    final profileIds = ref
-        .read(profilesProvider)
-        .map((item) => item.id)
-        .toSet();
-    await Future.wait(
-      profileIds.map((profileId) async {
-        try {
-          await _core.api.clearEffect(profileId);
-        } catch (error) {
-          commonPrint.log(
-            'clearEffect($profileId) failed: $error',
-            logLevel: LogLevel.warning,
-          );
-        }
-      }),
-    );
     await ref.read(usageActionProvider.notifier).close();
     await clearAppData();
     unawaited(ref.read(systemActionProvider.notifier).handleExit(false));

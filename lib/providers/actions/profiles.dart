@@ -41,8 +41,7 @@ class ProfilesAction extends _$ProfilesAction {
 
   Future<void> deleteProfile(int id) async {
     await ref.read(profilesProvider.notifier).del(id);
-    await clearEffect(id);
-    await File(await appPath.getSingBoxOverridePath(id)).safeDelete();
+    await _deleteFiles(id);
     final currentProfileId = ref.read(currentProfileIdProvider);
     if (currentProfileId == id) {
       ref.read(currentProfileIdProvider.notifier).value = ref
@@ -144,7 +143,7 @@ class ProfilesAction extends _$ProfilesAction {
       );
       final latest = ref.read(profilesProvider).getProfile(profile.id);
       if (latest == null) {
-        await clearEffect(profile.id);
+        await _deleteFiles(profile.id);
         return null;
       }
       if (updated == null) return null;
@@ -236,20 +235,8 @@ class ProfilesAction extends _$ProfilesAction {
     unawaited(addProfileFromLink(url));
   }
 
-  Future<void> clearEffect(int profileId) async {
-    final profilePath = await appPath.getProfilePath(profileId.toString());
-    final profileFile = File(profilePath);
-    final isExists = await profileFile.exists();
-    if (isExists) {
-      await profileFile.safeDelete(recursive: true);
-    }
-    try {
-      await _core.api.clearEffect(profileId);
-    } catch (error) {
-      commonPrint.log(
-        'clearEffect($profileId) failed: $error',
-        logLevel: coreFailureLogLevel(error),
-      );
-    }
+  Future<void> _deleteFiles(int profileId) async {
+    await File(await appPath.getProfilePath('$profileId')).safeDelete();
+    await File(await appPath.getSingBoxOverridePath(profileId)).safeDelete();
   }
 }

@@ -43,10 +43,7 @@ final class _Refused extends _Admission {
 }
 
 typedef _BuildProfileFn =
-    Future<BuiltProfile> Function({
-      required SetupState setupState,
-      required ConfigInputs inputs,
-    });
+    Future<BuiltProfile> Function({required SetupState setupState});
 
 class _SetupConfigApplier {
   _SetupConfigApplier({
@@ -116,14 +113,6 @@ class _SetupConfigApplier {
         (setupState, _effectiveInputs(_core().session), _appliedParams);
   }
 
-  void _reportIgnoredInbounds(int? profileId, int count) {
-    _ref
-        .read(ignoredInboundsProvider.notifier)
-        .value = profileId == null || count == 0
-        ? null
-        : (profileId: profileId, count: count);
-  }
-
   Future<void> loadConfigWarnings() async {
     try {
       final warnings = await _core().getConfigWarnings();
@@ -181,11 +170,8 @@ class _SetupConfigApplier {
     required Future<void> Function()? preloadInvoke,
     required FutureOr Function()? onUpdated,
   }) async {
-    final yamlString = realProfile?.yaml ?? '';
-    if (setupParams.base == null) {
-      final configFilePath = await appPath.configFilePath;
-      await File(configFilePath).writeAsStringAtomically(yamlString);
-    }
+    final configFilePath = await appPath.configFilePath;
+    await File(configFilePath).writeAsStringAtomically(realProfile?.json ?? '');
     final profileId = profile?.id;
     final sync = _ref.read(coreStateSyncProvider);
     var outcome = ApplyOutcome.failed;
@@ -285,22 +271,18 @@ class _SetupConfigApplier {
         final realProfile = await globalState.safeRun(() async {
           final state = await _ref.read(setupStateProvider(profile?.id).future);
           setupState = state;
-          final built = await _buildProfile(setupState: state, inputs: inputs);
-          _reportIgnoredInbounds(state.profileId, built.ignoredInbounds);
-          return built;
+          return _buildProfile(setupState: state);
         }, title: 'build profile');
         profileFailed = realProfile == null;
         final SetupParams setupParams;
         final AppliedConfig onceApplied;
         try {
-          setupParams = _ref
-              .read(setupParamsProvider)
-              .copyWith(base: realProfile?.base);
+          setupParams = _ref.read(setupParamsProvider);
           onceApplied = switch ((setupState, realProfile)) {
             (final state?, final built?) => AppliedRunning(built.md5, (
               counts: built.counts,
               inputs: (state, inputs, _appliedParams),
-            ), built.via),
+            )),
             _ => const AppliedFallback(),
           };
           if (onceApplied case AppliedRunning(

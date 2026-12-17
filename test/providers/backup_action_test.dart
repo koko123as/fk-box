@@ -152,9 +152,9 @@ void main() {
     const script =
         "INSERT INTO scripts (id, label, last_update_time) VALUES (3, 'Good', 1)";
     const broken =
-        'INSERT INTO profiles (id, type, label, url, extend_type, '
+        'INSERT INTO profiles (id, type, label, url, '
         'auto_update_duration_millis, auto_update, selected_map, unfold_set) '
-        "VALUES (2, 'future', 'Future', '', 'standard', 0, 1, '{}', '[]')";
+        "VALUES (2, 'future', 'Future', '', 0, 1, '{}', '[]')";
 
     for (final strategy in RestoreStrategy.values) {
       for (final (name, sql) in <(String, List<String>?)>[
@@ -428,7 +428,7 @@ void main() {
         );
         for (var i = 0; i < maxBackupEntries; i++) {
           encoder.addArchiveFile(
-            ArchiveFile.bytes('profiles/$i.yaml', const []),
+            ArchiveFile.bytes('profiles/$i.json', const []),
           );
         }
         await encoder.close();
@@ -456,7 +456,7 @@ void main() {
         ArchiveFile.string(configJsonName, json.encode({'version': 1})),
       );
       encoder.addArchiveFile(
-        ArchiveFile.bytes('profiles/1.yaml', Uint8List(1 << 20)),
+        ArchiveFile.bytes('profiles/1.json', Uint8List(1 << 20)),
       );
       await encoder.close();
       final bytes = File(lying).readAsBytesSync();
@@ -573,6 +573,35 @@ void main() {
         'Pre-existing',
         'From backup',
       });
+    });
+
+    test('restores a profile together with its override', () async {
+      final staging = Directory.systemTemp.createTempSync('mewbox-staging-');
+      addTearDown(() => staging.deleteSync(recursive: true));
+      for (final (entry, content) in [
+        (BackupEntries.profile(43), '{}'),
+        (BackupEntries.profileOverride(43), '{"log":{}}'),
+      ]) {
+        File(BackupEntries.resolve(staging.path, entry))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(content);
+      }
+
+      await actionOf(buildContainer()).applyRestore(
+        MigrationData(
+          snapshot: DatabaseSnapshot(
+            complete: true,
+            profiles: [_profile(43, 'With override')],
+          ),
+        ),
+        RestoreOption.onlyProfiles,
+        stagingDirPath: staging.path,
+      );
+
+      expect(
+        File(await appPath.getSingBoxOverridePath(43)).readAsStringSync(),
+        '{"log":{}}',
+      );
     });
 
     test('rows that fail to restore take their files back out', () async {

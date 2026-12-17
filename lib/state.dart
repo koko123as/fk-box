@@ -29,10 +29,9 @@ final class AppliedFallback extends AppliedConfig {
 }
 
 final class AppliedRunning extends AppliedConfig {
-  const AppliedRunning(this.md5, [this.built, this.via]);
+  const AppliedRunning(this.md5, [this.built]);
 
   final String md5;
-  final String? via;
 
   /// Absent for a run taken over by its saved md5.
   final ({ConfigCounts counts, AppliedInputs inputs})? built;

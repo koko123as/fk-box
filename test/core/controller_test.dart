@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/api/core_api.dart';
 import 'package:mew_box/core/api/dto.dart';
 import 'package:mew_box/core/api/errors.dart';
@@ -175,7 +173,6 @@ void main() {
         when(
           () => api.applyConfig(
             profilePath: any(named: 'profilePath'),
-            overlay: any(named: 'overlay'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
             host: any(named: 'host'),
@@ -183,20 +180,15 @@ void main() {
         ).thenAnswer((_) async => const []);
       }
 
-      test('applies the profile with its overlay and selection', () async {
+      test('applies the config with its selection', () async {
         stubApply();
-        const params = SetupParams(
-          base: SetupBase(path: '/p.yaml', overlay: {'mode': 'global'}),
-          selectedMap: {'G': 'P'},
-          options: _options,
-        );
+        const params = SetupParams(selectedMap: {'G': 'P'}, options: _options);
 
         await controller.setupConfig(params: params);
 
         verify(
           () => api.applyConfig(
-            profilePath: '/p.yaml',
-            overlay: {'mode': 'global'},
+            profilePath: null,
             selection: {'G': 'P'},
             options: any(
               named: 'options',
@@ -225,7 +217,6 @@ void main() {
         verify(
           () => api.applyConfig(
             profilePath: null,
-            overlay: null,
             selection: const {},
             options: any(named: 'options'),
             host: host,
@@ -233,7 +224,7 @@ void main() {
         ).called(1);
       });
 
-      test('applies the config in the home directory without a base', () async {
+      test('applies the config in the home directory', () async {
         stubApply();
 
         await controller.setupConfig(
@@ -243,7 +234,6 @@ void main() {
         verify(
           () => api.applyConfig(
             profilePath: null,
-            overlay: null,
             selection: const {},
             options: any(named: 'options'),
           ),
@@ -257,7 +247,6 @@ void main() {
         when(
           () => api.applyConfig(
             profilePath: any(named: 'profilePath'),
-            overlay: any(named: 'overlay'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
           ),
@@ -293,7 +282,6 @@ void main() {
         when(
           () => api.applyConfig(
             profilePath: any(named: 'profilePath'),
-            overlay: any(named: 'overlay'),
             selection: any(named: 'selection'),
             options: any(named: 'options'),
           ),
@@ -313,7 +301,6 @@ void main() {
           when(
             () => api.applyConfig(
               profilePath: any(named: 'profilePath'),
-              overlay: any(named: 'overlay'),
               selection: any(named: 'selection'),
               options: any(named: 'options'),
             ),
@@ -353,7 +340,6 @@ void main() {
           when(
             () => api.applyConfig(
               profilePath: any(named: 'profilePath'),
-              overlay: any(named: 'overlay'),
               selection: any(named: 'selection'),
               options: any(named: 'options'),
             ),
@@ -412,52 +398,6 @@ void main() {
           expect(applied, isTrue);
         },
       );
-    });
-  });
-
-  group('profile queries', () {
-    late Directory home;
-
-    setUp(() async {
-      home = Directory.systemTemp.createTempSync('controller_profile_test');
-      await useAppPaths(home);
-    });
-
-    tearDown(() => home.deleteSync(recursive: true));
-
-    Future<String> profilePath(int id) => appPath.getProfilePath('$id');
-
-    test('getProfileOutbounds lists the outbounds of the JSON', () async {
-      File(await profilePath(7))
-        ..createSync(recursive: true)
-        ..writeAsStringSync(
-          jsonEncode({
-            'outbounds': [
-              {'type': 'selector', 'tag': 'G'},
-              {'type': 'shadowsocks', 'tag': 'a'},
-            ],
-            'endpoints': [
-              {'type': 'wireguard', 'tag': 'wg'},
-            ],
-          }),
-        );
-
-      expect(await controller.getProfileOutbounds(7), {
-        'proxies': [
-          {'name': 'a', 'type': 'shadowsocks'},
-          {'name': 'wg', 'type': 'wireguard'},
-        ],
-        'proxy-groups': [
-          {'name': 'G', 'type': 'selector'},
-        ],
-      });
-    });
-
-    test('getProfileOutbounds is empty without a readable profile', () async {
-      expect(await controller.getProfileOutbounds(8), {
-        'proxies': <Map<String, String>>[],
-        'proxy-groups': <Map<String, String>>[],
-      });
     });
   });
 

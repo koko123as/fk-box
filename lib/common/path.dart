@@ -125,7 +125,7 @@ class AppPath {
 
   Future<String> get configFilePath async {
     final mHomeDirPath = await homeDirPath;
-    return join(mHomeDirPath, 'config.yaml');
+    return join(mHomeDirPath, 'config.json');
   }
 
   Future<String> get sharedPreferencesPath async {
@@ -139,7 +139,7 @@ class AppPath {
   }
 
   Future<String> getProfilePath(String fileName) async {
-    return join(await profilesPath, '$fileName.yaml');
+    return join(await profilesPath, '$fileName.json');
   }
 
   /// The JSON a sing-box profile's run merges onto the profile.

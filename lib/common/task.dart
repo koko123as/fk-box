@@ -30,7 +30,7 @@ String? _readTextFile(String path) {
 
 typedef ConfigCounts = ({int groups, int proxies, int rules, int ruleSets});
 
-const singBoxGroupTypes = {'selector', 'urltest'};
+const _singBoxGroupTypes = {'selector', 'urltest'};
 
 const _plainOutboundTypes = {'direct', 'block', 'dns'};
 
@@ -46,7 +46,7 @@ ConfigCounts configCountsOf(Map<Object?, Object?> config) {
     }
     for (final entry in entries) {
       final type = entry is Map ? entry['type'] : null;
-      if (singBoxGroupTypes.contains(type)) {
+      if (_singBoxGroupTypes.contains(type)) {
         groups++;
       } else if (type is String && !_plainOutboundTypes.contains(type)) {
         proxies++;
@@ -104,14 +104,15 @@ List<String> shakeOrphanFiles({
       if (entity is! File) {
         continue;
       }
-      if (!isLive(basenameWithoutExtension(entity.path))) {
+      if (!isLive(basename(entity.path))) {
         targets.add(entity.path);
       }
     }
   }
 
+  // `<id>.json` and `<id>.override.json` both belong to profile `<id>`.
   bool Function(String) isLiveId(Iterable<int> ids) =>
-      (baseName) => ids.contains(int.tryParse(baseName));
+      (name) => ids.contains(int.tryParse(name.split('.').first));
 
   scanDirectory(Directory(profilesDirPath), isLiveId(profileIds));
   scanDirectory(Directory(scriptsDirPath), isLiveId(scriptIds));

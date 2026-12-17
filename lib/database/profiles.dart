@@ -17,16 +17,7 @@ class Profiles extends Table {
 
   DateTimeColumn get lastUpdateDate => dateTime().nullable()();
 
-  /// Older builds pick a script or added rules by it; this build runs both.
-  TextColumn get extendType => text()();
-
   IntColumn get scriptId => integer().nullable()();
-
-  /// Read only by the v25 upgrade, which moves it into [exitTargets].
-  TextColumn get matchTarget => text().nullable()();
-
-  TextColumn get exitTargets =>
-      text().map(const StringMapConverter()).nullable()();
 
   IntColumn get autoUpdateDurationMillis => integer()();
 
@@ -35,41 +26,14 @@ class Profiles extends Table {
 
   BoolColumn get autoUpdate => boolean()();
 
-  BoolColumn get trustInbounds =>
-      boolean().withDefault(const Constant(false))();
-
   TextColumn get selectedMap => text().map(const StringMapConverter())();
 
   TextColumn get unfoldSet => text().map(const StringSetConverter())();
 
   IntColumn get order => integer().nullable()();
 
-  TextColumn get overrides =>
-      text().map(const ProfileOverridesConverter()).nullable()();
-
   @override
   Set<Column> get primaryKey => {id};
-}
-
-class ProfileOverridesConverter
-    extends TypeConverter<ProfileOverrides?, String?> {
-  const ProfileOverridesConverter();
-
-  @override
-  ProfileOverrides? fromSql(String? fromDb) {
-    if (fromDb == null) return null;
-    return decodeOrRestoreDefault(
-      'profile overrides',
-      () => ProfileOverrides.safeFromJson(json.decode(fromDb)),
-      () => null,
-    );
-  }
-
-  @override
-  String? toSql(ProfileOverrides? value) {
-    if (value == null || value == const ProfileOverrides()) return null;
-    return json.encode(value.toJson());
-  }
 }
 
 class SubscriptionInfoConverter
@@ -145,8 +109,6 @@ class ProfilesDao extends DatabaseAccessor<Database> with _$ProfilesDaoMixin {
       .readable((row) => row.toProfile(), where: (t) => t.id.equals(id))
       .getSingleOrNull();
 
-  Selectable<String> fileNames() => ids().map((id) => '$id.yaml');
-
   void setAllWithBatch(Batch batch, Iterable<Profile> profiles) {
     final List<ProfilesCompanion> items = [];
     final List<int> ids = [];
@@ -171,13 +133,10 @@ extension RawProfilExt on RawProfile {
       autoUpdateDuration: Duration(milliseconds: autoUpdateDurationMillis),
       subscriptionInfo: subscriptionInfo,
       autoUpdate: autoUpdate,
-      trustInbounds: trustInbounds,
       selectedMap: selectedMap,
       unfoldSet: unfoldSet,
       scriptId: scriptId,
-      exitTargets: exitTargets ?? const {},
       order: order,
-      overrides: overrides ?? const ProfileOverrides(),
     );
   }
 }
@@ -194,14 +153,10 @@ extension ProfilesCompanionExt on Profile {
       autoUpdateDurationMillis: autoUpdateDuration.inMilliseconds,
       subscriptionInfo: Value(subscriptionInfo),
       autoUpdate: autoUpdate,
-      trustInbounds: Value(trustInbounds),
       selectedMap: selectedMap,
       unfoldSet: unfoldSet,
-      extendType: scriptId == null ? 'standard' : 'script',
       scriptId: Value(scriptId),
-      exitTargets: Value(exitTargets),
       order: Value(order ?? this.order),
-      overrides: Value(overrides),
     );
   }
 }

@@ -20,6 +20,6 @@ class FilesProviderTest {
     @Test
     fun `keeps profiles visible`() {
         assertFalse(isProtectedFilesProviderPath(root, root))
-        assertFalse(isProtectedFilesProviderPath(root, File(root, "profiles/1.yaml")))
+        assertFalse(isProtectedFilesProviderPath(root, File(root, "profiles/1.json")))
     }
 }

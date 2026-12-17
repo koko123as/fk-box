@@ -46,7 +46,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   late final TextEditingController _urlController;
   late final TextEditingController _autoUpdateDurationController;
   late bool _autoUpdate;
-  late bool _trustInbounds;
   bool _attempted = false;
   bool _saving = false;
   final _fileInfoNotifier = ValueNotifier<FileInfo?>(null);
@@ -59,7 +58,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     _labelController = TextEditingController(text: widget.profile.label);
     _urlController = TextEditingController(text: widget.profile.url);
     _autoUpdate = widget.profile.autoUpdate;
-    _trustInbounds = widget.profile.trustInbounds;
     _autoUpdateDurationController = TextEditingController(
       text: widget.profile.autoUpdateDuration.inMinutes.toString(),
     );
@@ -169,7 +167,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       url: _urlController.text,
       label: _labelController.text,
       autoUpdate: _autoUpdate,
-      trustInbounds: _trustInbounds,
       autoUpdateDuration: interval != null && interval > 0
           ? Duration(minutes: interval)
           : current.autoUpdateDuration,
@@ -220,13 +217,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     if (_autoUpdate == value) return;
     setState(() {
       _autoUpdate = value;
-    });
-  }
-
-  void _setTrustInbounds(bool value) {
-    if (_trustInbounds == value) return;
-    setState(() {
-      _trustInbounds = value;
     });
   }
 
@@ -340,20 +330,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               ),
           ],
         ),
-      if (isUrl)
-        generateSection(
-          items: [
-            FormRow(
-              title: appLocalizations.trustSubscription,
-              onPressed: () => _setTrustInbounds(!_trustInbounds),
-              trailing: Switch(
-                value: _trustInbounds,
-                onChanged: _setTrustInbounds,
-              ),
-            ),
-          ],
-          footer: appLocalizations.trustSubscriptionDesc,
-        ),
       generateSection(
         items: [
           _ProfileFileItem(
@@ -409,30 +385,6 @@ String? validateProfileName(AppLocalizations appLocalizations, String? value) {
     return appLocalizations.profileNameNullValidationDesc;
   }
   return null;
-}
-
-Future<void> renameProfile(
-  BuildContext context,
-  WidgetRef ref,
-  Profile profile, {
-  bool selectAll = false,
-}) async {
-  final appLocalizations = context.appLocalizations;
-  final profilesAction = ref.read(profilesActionProvider.notifier);
-  final label = await dialogs.showCommonDialog<String>(
-    child: InputDialog(
-      title: appLocalizations.rename,
-      labelText: appLocalizations.name,
-      value: profile.label,
-      selectAll: selectAll,
-      inputFormatters: TextInputLimits.limit(TextInputLimits.name),
-      validator: (value) => validateProfileName(appLocalizations, value),
-    ),
-  );
-  if (label == null || label == profile.label) {
-    return;
-  }
-  profilesAction.putProfile(profile.copyWith(label: label));
 }
 
 class _ProfileNameField extends StatelessWidget {

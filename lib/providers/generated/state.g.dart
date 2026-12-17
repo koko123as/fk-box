@@ -2566,97 +2566,6 @@ final class ProfileFamily extends $Family
   String toString() => r'profileProvider';
 }
 
-/// What the user set over the profile: the app's overrides.
-
-@ProviderFor(profileOverrides)
-final profileOverridesProvider = ProfileOverridesFamily._();
-
-/// What the user set over the profile: the app's overrides.
-
-final class ProfileOverridesProvider
-    extends
-        $FunctionalProvider<
-          ProfileOverrides,
-          ProfileOverrides,
-          ProfileOverrides
-        >
-    with $Provider<ProfileOverrides> {
-  /// What the user set over the profile: the app's overrides.
-  ProfileOverridesProvider._({
-    required ProfileOverridesFamily super.from,
-    required int? super.argument,
-  }) : super(
-         retry: null,
-         name: r'profileOverridesProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$profileOverridesHash();
-
-  @override
-  String toString() {
-    return r'profileOverridesProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $ProviderElement<ProfileOverrides> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  ProfileOverrides create(Ref ref) {
-    final argument = this.argument as int?;
-    return profileOverrides(ref, argument);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ProfileOverrides value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<ProfileOverrides>(value),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is ProfileOverridesProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$profileOverridesHash() => r'0985ba57e0bf50367e1579a7aa269dd09423b988';
-
-/// What the user set over the profile: the app's overrides.
-
-final class ProfileOverridesFamily extends $Family
-    with $FunctionalFamilyOverride<ProfileOverrides, int?> {
-  ProfileOverridesFamily._()
-    : super(
-        retry: null,
-        name: r'profileOverridesProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// What the user set over the profile: the app's overrides.
-
-  ProfileOverridesProvider call(int? profileId) =>
-      ProfileOverridesProvider._(argument: profileId, from: this);
-
-  @override
-  String toString() => r'profileOverridesProvider';
-}
-
 @ProviderFor(setupState)
 final setupStateProvider = SetupStateFamily._();
 
@@ -2711,7 +2620,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'df3b2fbeffa1c23825824039dcf50137d8341146';
+String _$setupStateHash() => r'76874f4364b9bf48f4d783818f0c36764420f354';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {

@@ -34,7 +34,6 @@ const _nullProfileSetupState = SetupState(
   profileId: null,
   profileLastUpdateDate: null,
   profileType: ProfileType.file,
-  overrides: ProfileOverrides(),
 );
 
 class _ThrowingProxyGroupsDto extends ProxyGroupsDto {
@@ -279,7 +278,6 @@ Future<void> _waitForSetupToSettle(
 
 Future<List<WarningInfo>> _applied(MockCoreApi api) => api.applyConfig(
   profilePath: any(named: 'profilePath'),
-  overlay: any(named: 'overlay'),
   selection: any(named: 'selection'),
   options: any(named: 'options'),
   host: any(named: 'host'),

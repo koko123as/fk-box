@@ -22,15 +22,6 @@ Profile? profile(Ref ref, int? profileId) {
   );
 }
 
-/// What the user set over the profile: the app's overrides.
-@riverpod
-ProfileOverrides profileOverrides(Ref ref, int? profileId) {
-  final profile = ref.watch(profileProvider(profileId));
-  return ProfileOverrides(
-    tailscaleDialerProxy: profile?.overrides.tailscaleDialerProxy,
-  );
-}
-
 @riverpod
 Future<SetupState> setupState(Ref ref, int? profileId) async {
   final profile = ref.watch(profileProvider(profileId));
@@ -38,7 +29,6 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     profileId: profileId,
     profileLastUpdateDate: profile?.lastUpdateDate?.millisecondsSinceEpoch,
     profileType: profile?.type ?? ProfileType.file,
-    overrides: ref.watch(profileOverridesProvider(profileId)),
     scriptId: profile?.scriptId,
   );
 }
