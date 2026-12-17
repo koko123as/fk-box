@@ -4,6 +4,7 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,9 +21,7 @@ class MewBoxHttpOverrides extends HttpOverrides {
     final isStart = read(isStartProvider);
     final suspend = read(servicePausedProvider);
     if (!isStart || suspend) return 'DIRECT';
-    final mixedPort = read(
-      patchClashConfigProvider.select((state) => state.mixedPort),
-    );
+    final mixedPort = read(mixedPortProvider);
     final credential = read(hostCredentialProvider);
     final userInfo = credential.isNotEmpty ? '$credential@' : '';
     return 'PROXY ${userInfo}localhost:$mixedPort';

@@ -91,7 +91,7 @@ final class SingBoxCoreInstaller {
   Future<void> install() async {
     final name =
         singBoxAssetName(abi, version: version) ??
-        (throw const MessageException('此平台没有官方 sing-box 发行版'));
+        (throw const SingBoxException(SingBoxError.noRelease));
     final work = await Directory.systemTemp.createTemp('mewbox-sing-box-');
     try {
       final archive = p.join(work.path, name);
@@ -99,7 +99,7 @@ final class SingBoxCoreInstaller {
       final bytes = await File(archive).readAsBytes();
       final expected = singBoxReleaseSha256[name];
       if (expected != null && sha256.convert(bytes).toString() != expected) {
-        throw const MessageException('sing-box 下载校验失败：SHA-256 不符');
+        throw const SingBoxException(SingBoxError.checksumMismatch);
       }
       final files = await Isolate.run(() => unpackSingBoxRelease(name, bytes));
       await _place(files);
@@ -108,9 +108,7 @@ final class SingBoxCoreInstaller {
     }
     final installed = await installedVersion();
     if (installed != version) {
-      throw MessageException(
-        'sing-box 安装后版本为 ${installed ?? '未知'}，应为 $version',
-      );
+      throw SingBoxException(SingBoxError.wrongVersion, installed, version);
     }
   }
 
@@ -144,7 +142,7 @@ Map<String, Uint8List> unpackSingBoxRelease(String name, List<int> bytes) {
     if (content != null) files[base] = content;
   }
   if (!files.keys.any((name) => name.startsWith('sing-box'))) {
-    throw const MessageException('sing-box 发行包里没有 sing-box');
+    throw const SingBoxException(SingBoxError.noBinary);
   }
   return files;
 }
@@ -154,7 +152,10 @@ Future<void> _dioDownload(String url, String path) async {
   try {
     await dio.download(url, path);
   } on DioException catch (error) {
-    throw MessageException('sing-box 下载失败：${error.message ?? error.type.name}');
+    throw SingBoxException(
+      SingBoxError.downloadFailed,
+      error.message ?? error.type.name,
+    );
   } finally {
     dio.close();
   }

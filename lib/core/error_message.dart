@@ -42,6 +42,8 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
         TimeoutException() => appLocalizations.coreUnavailableTip,
         ProfileConfigException(:final kind, :final detail) =>
           _profileConfigMessage(kind, detail ?? '', appLocalizations),
+        SingBoxException(:final kind, :final detail, :final expected) =>
+          _singBoxMessage(kind, detail ?? '', expected ?? '', appLocalizations),
         _ => error.toString(),
       };
 }
@@ -72,6 +74,26 @@ String _profileConfigMessage(
   ProfileConfigError.scriptNotObject => appLocalizations.scriptNotObjectTip,
   ProfileConfigError.scriptNotJson => appLocalizations.scriptNotJsonTip(detail),
   ProfileConfigError.scriptMissing => appLocalizations.scriptMissingTip,
+};
+
+String _singBoxMessage(
+  SingBoxError kind,
+  String detail,
+  String expected,
+  AppLocalizations appLocalizations,
+) => switch (kind) {
+  SingBoxError.notRunning => appLocalizations.memoryCoreNotRunning,
+  SingBoxError.stopFailed => appLocalizations.singBoxStopFailedTip,
+  SingBoxError.noRelease => appLocalizations.singBoxNoReleaseTip,
+  SingBoxError.checksumMismatch => appLocalizations.singBoxChecksumTip,
+  SingBoxError.wrongVersion => appLocalizations.singBoxWrongVersionTip(
+    detail.isEmpty ? appLocalizations.unknown : detail,
+    expected,
+  ),
+  SingBoxError.noBinary => appLocalizations.singBoxNoBinaryTip,
+  SingBoxError.downloadFailed => appLocalizations.singBoxDownloadFailedTip(
+    detail,
+  ),
 };
 
 String coreSessionLostMessage(

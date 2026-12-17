@@ -98,6 +98,18 @@ final class SingBoxConfig {
   });
 
   bool get hasModeSwitch => clashModes.length > 1;
+
+  /// The same config with its Clash API answering only [secret].
+  SingBoxConfig withSecret(String secret) => SingBoxConfig(
+    json: json.replaceFirst(
+      '"secret": ${jsonEncode(clashApiSecret)}',
+      '"secret": ${jsonEncode(secret)}',
+    ),
+    clashApiController: clashApiController,
+    clashApiSecret: secret,
+    clashModes: clashModes,
+    tailscaleEndpoints: tailscaleEndpoints,
+  );
 }
 
 Map<String, Object?> parseSingBoxProfile(String source) {

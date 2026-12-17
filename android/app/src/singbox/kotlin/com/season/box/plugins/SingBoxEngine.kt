@@ -10,6 +10,7 @@ import com.season.box.service.Tunnel
 import com.season.box.service.models.VpnOptions
 import com.season.box.singbox.BoxService
 import com.season.box.singbox.LibboxPlatform
+import com.season.box.singbox.SingBoxCallException
 import io.nekohasekai.libbox.Libbox
 import java.io.File
 import android.net.VpnService as SystemVpnService
@@ -76,7 +77,7 @@ object SingBoxEngine : TunEngine {
 
     @Synchronized
     fun reload(config: String) {
-        val current = box ?: throw IllegalStateException(NOT_RUNNING)
+        val current = box ?: throw SingBoxCallException("not_running")
         current.reload(forRun(config))
         this.config = config
         store(config)
@@ -148,6 +149,4 @@ object SingBoxEngine : TunEngine {
         }
         report()
     }
-
-    private const val NOT_RUNNING = "sing-box 未运行"
 }

@@ -74,28 +74,4 @@ void main() {
       );
     });
   });
-
-  group('canCrashCoreFor', () {
-    test('allows a forced Core crash in debug and on the dev channel', () {
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: true, appEnv: 'stable'),
-        isTrue,
-      );
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: false, appEnv: 'dev'),
-        isTrue,
-      );
-    });
-
-    test('never allows a forced Core crash in a release build', () {
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: false, appEnv: 'stable'),
-        isFalse,
-      );
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: false, appEnv: 'pre'),
-        isFalse,
-      );
-    });
-  });
 }

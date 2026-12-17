@@ -5,7 +5,6 @@ import 'package:mew_box/models/common.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
-import 'package:mew_box/state.dart';
 import 'package:mew_box/views/dashboard/widgets/live_status.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -44,21 +43,6 @@ class DeveloperView extends ConsumerWidget {
             }
           },
         ),
-        if (globalState.canCrashCore)
-          ListItem(
-            title: Text(appLocalizations.crashTest),
-            onTap: () async {
-              final coreAction = ref.read(coreActionProvider.notifier);
-              final res = await dialogs.showMessage(
-                message: TextSpan(text: appLocalizations.confirmForceCrashCore),
-                destructive: true,
-              );
-              if (res != true) {
-                return;
-              }
-              unawaited(coreAction.crash());
-            },
-          ),
         if (selfUpdateAsset != null)
           ListItem(
             title: Text(appLocalizations.updateDownloadTest),

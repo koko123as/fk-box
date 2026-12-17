@@ -481,6 +481,31 @@ void main() {
     expect(state.selections, {'Proxy': 'auto'});
   });
 
+  test('general without a mixed inbound of the profile still reads the mode '
+      'and picks', () async {
+    api.attach(
+      SingBoxConfig(
+        json: jsonEncode({
+          ..._profile,
+          'inbounds': [
+            {'type': 'tun', 'tag': 'tun-in'},
+            {'type': 'mixed', 'tag': singBoxMixedTag, 'listen_port': 7890},
+          ],
+        }),
+        clashApiController: server.controller,
+        clashApiSecret: 'secret',
+        clashModes: const ['Direct', 'Rule'],
+      ),
+    );
+    mode = 'Direct';
+
+    final state = await api.general();
+
+    expect(state.general.mode, 'direct');
+    expect(state.general.mixedPort, isNull);
+    expect(state.selections, {'Proxy': 'auto'});
+  });
+
   test('the DNS cache flushes through the Clash API', () async {
     api.attach(config());
     server.command('POST', '/cache/dns/flush');

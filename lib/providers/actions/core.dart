@@ -96,10 +96,6 @@ class CoreAction extends _$CoreAction {
     }
   }
 
-  Future<void> crash() async {
-    await _core.api.debugCrash();
-  }
-
   /// Completes with the final outcome of the restart this call joined.
   Future<bool> restartCore() =>
       ref.read(setupActionProvider.notifier).restartCore();

@@ -1334,9 +1334,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageTestTip => 'This is a message.';
 
   @override
-  String get crashTest => 'Crash test';
-
-  @override
   String get crashDetected => 'Crash detected';
 
   @override
@@ -1560,10 +1557,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get extendScriptDesc =>
       'Runs after the JSON override: main(config) receives the sing-box config as an object and returns the object that replaces it.';
-
-  @override
-  String get confirmForceCrashCore =>
-      'Are you sure you want to force crash the core?';
 
   @override
   String get confirmClearAllData => 'Are you sure you want to clear all data?';
@@ -3130,4 +3123,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coreStartTimeoutTip =>
       'sing-box did not start in time: its Clash API did not answer.';
+
+  @override
+  String singBoxExitedTip(Object code) {
+    return 'sing-box exited unexpectedly (exit code $code)';
+  }
+
+  @override
+  String get singBoxStopFailedTip => 'sing-box could not be stopped';
+
+  @override
+  String get singBoxNoReleaseTip =>
+      'There is no official sing-box release for this platform';
+
+  @override
+  String get singBoxChecksumTip =>
+      'The downloaded sing-box failed its SHA-256 check';
+
+  @override
+  String singBoxWrongVersionTip(Object installed, Object version) {
+    return 'sing-box $installed was installed, but $version was expected';
+  }
+
+  @override
+  String get singBoxNoBinaryTip =>
+      'The sing-box release archive has no sing-box binary';
+
+  @override
+  String singBoxDownloadFailedTip(Object detail) {
+    return 'Couldn’t download sing-box: $detail';
+  }
+
+  @override
+  String get singBoxMissingTip =>
+      'This build does not include the sing-box core';
+
+  @override
+  String get tailscalePingTimeoutTip => 'Tailscale ping timed out';
+
+  @override
+  String get tailscalePingFailedTip => 'Tailscale ping failed';
 }

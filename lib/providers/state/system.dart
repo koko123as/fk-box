@@ -61,11 +61,7 @@ TrayState trayState(Ref ref) {
   );
   final clashConfig = ref.watch(
     patchClashConfigProvider.select(
-      (state) => (
-        mode: state.mode,
-        mixedPort: state.mixedPort,
-        tunEnable: state.tun.enable,
-      ),
+      (state) => (mode: state.mode, tunEnable: state.tun.enable),
     ),
   );
   final appSetting = ref.watch(
@@ -86,7 +82,8 @@ TrayState trayState(Ref ref) {
 
   return TrayState(
     mode: clashConfig.mode,
-    port: clashConfig.mixedPort,
+    port: ref.watch(mixedPortProvider),
+    modes: ref.watch(outboundModesProvider),
     autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,
     tunEnable: clashConfig.tunEnable,

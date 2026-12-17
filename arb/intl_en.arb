@@ -447,7 +447,6 @@
   "developerModeEnableTip": "Developer mode is enabled.",
   "messageTest": "Message test",
   "messageTestTip": "This is a message.",
-  "crashTest": "Crash test",
   "crashDetected": "Crash detected",
   "crashDetectedTip": "The app failed to finish launching twice in a row. To break the loop, the profile {name} has been deselected and automatic setup was skipped. You can select it again at any time.",
   "launchInterrupted": "Launch did not finish",
@@ -531,7 +530,6 @@
   "coreStatus": "Core status",
   "extendScript": "Extend script",
   "extendScriptDesc": "Runs after the JSON override: main(config) receives the sing-box config as an object and returns the object that replaces it.",
-  "confirmForceCrashCore": "Are you sure you want to force crash the core?",
   "confirmClearAllData": "Are you sure you want to clear all data?",
   "loading": "Loading…",
   "yearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
@@ -994,5 +992,21 @@
   "scriptNotObjectTip": "The script’s main(config) must return a JSON object.",
   "scriptNotJsonTip": "The script did not return valid JSON: {detail}",
   "scriptMissingTip": "The script this profile uses no longer exists. Choose another one.",
-  "coreStartTimeoutTip": "sing-box did not start in time: its Clash API did not answer."
+  "coreStartTimeoutTip": "sing-box did not start in time: its Clash API did not answer.",
+  "singBoxExitedTip": "sing-box exited unexpectedly (exit code {code})",
+  "singBoxStopFailedTip": "sing-box could not be stopped",
+  "singBoxNoReleaseTip": "There is no official sing-box release for this platform",
+  "singBoxChecksumTip": "The downloaded sing-box failed its SHA-256 check",
+  "singBoxWrongVersionTip": "sing-box {installed} was installed, but {version} was expected",
+  "@singBoxWrongVersionTip": {
+    "placeholders": {
+      "installed": {},
+      "version": {}
+    }
+  },
+  "singBoxNoBinaryTip": "The sing-box release archive has no sing-box binary",
+  "singBoxDownloadFailedTip": "Couldn’t download sing-box: {detail}",
+  "singBoxMissingTip": "This build does not include the sing-box core",
+  "tailscalePingTimeoutTip": "Tailscale ping timed out",
+  "tailscalePingFailedTip": "Tailscale ping failed"
 }

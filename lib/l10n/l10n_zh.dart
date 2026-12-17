@@ -1303,9 +1303,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageTestTip => '这是一条消息。';
 
   @override
-  String get crashTest => '崩溃测试';
-
-  @override
   String get crashDetected => '检测到崩溃';
 
   @override
@@ -1528,9 +1525,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get extendScriptDesc =>
       '在 JSON 覆写之后运行：main(config) 接收 sing-box 配置对象，返回的对象将替换原配置。';
-
-  @override
-  String get confirmForceCrashCore => '确定要强制崩溃核心？';
 
   @override
   String get confirmClearAllData => '确定要清除所有数据？';
@@ -2957,4 +2951,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coreStartTimeoutTip => 'sing-box 启动超时：Clash API 无响应';
+
+  @override
+  String singBoxExitedTip(Object code) {
+    return 'sing-box 意外退出（退出码 $code）';
+  }
+
+  @override
+  String get singBoxStopFailedTip => 'sing-box 未能停止';
+
+  @override
+  String get singBoxNoReleaseTip => '此平台没有官方 sing-box 发行版';
+
+  @override
+  String get singBoxChecksumTip => 'sing-box 下载校验失败：SHA-256 不符';
+
+  @override
+  String singBoxWrongVersionTip(Object installed, Object version) {
+    return 'sing-box 安装后版本为 $installed，应为 $version';
+  }
+
+  @override
+  String get singBoxNoBinaryTip => 'sing-box 发行包里没有 sing-box';
+
+  @override
+  String singBoxDownloadFailedTip(Object detail) {
+    return 'sing-box 下载失败：$detail';
+  }
+
+  @override
+  String get singBoxMissingTip => '此版本未包含 sing-box 内核';
+
+  @override
+  String get tailscalePingTimeoutTip => 'Tailscale ping 超时';
+
+  @override
+  String get tailscalePingFailedTip => 'Tailscale ping 失败';
 }

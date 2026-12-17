@@ -66,18 +66,21 @@ final class SelectedChange extends StateChange {
 class GeneralSettings {
   final String mode;
   final String logLevel;
-  final int mixedPort;
+
+  /// The mixed inbound the profile itself declares; null when only the app's
+  /// own one, or none, takes proxy clients.
+  final int? mixedPort;
 
   const GeneralSettings({
     required this.mode,
     required this.logLevel,
-    required this.mixedPort,
+    this.mixedPort,
   });
 
   factory GeneralSettings.fromJson(JsonMap json) => GeneralSettings(
     mode: json['mode'] as String,
     logLevel: json['logLevel'] as String,
-    mixedPort: json['mixedPort'] as int,
+    mixedPort: json['mixedPort'] as int?,
   );
 }
 

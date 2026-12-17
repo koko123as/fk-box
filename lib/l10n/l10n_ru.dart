@@ -1335,9 +1335,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messageTestTip => 'Это сообщение.';
 
   @override
-  String get crashTest => 'Тест сбоя';
-
-  @override
   String get crashDetected => 'Обнаружен сбой';
 
   @override
@@ -1561,10 +1558,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get extendScriptDesc =>
       'Выполняется после JSON-переопределения: main(config) получает конфигурацию sing-box как объект и возвращает объект, который её заменит.';
-
-  @override
-  String get confirmForceCrashCore =>
-      'Вы уверены, что хотите принудительно завершить ядро со сбоем?';
 
   @override
   String get confirmClearAllData =>
@@ -3110,4 +3103,43 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get coreStartTimeoutTip =>
       'sing-box не запустился вовремя: Clash API не отвечает.';
+
+  @override
+  String singBoxExitedTip(Object code) {
+    return 'sing-box неожиданно завершился (код выхода $code)';
+  }
+
+  @override
+  String get singBoxStopFailedTip => 'Не удалось остановить sing-box';
+
+  @override
+  String get singBoxNoReleaseTip =>
+      'Для этой платформы нет официального выпуска sing-box';
+
+  @override
+  String get singBoxChecksumTip =>
+      'Загруженный sing-box не прошёл проверку SHA-256';
+
+  @override
+  String singBoxWrongVersionTip(Object installed, Object version) {
+    return 'Установлен sing-box $installed, но ожидался $version';
+  }
+
+  @override
+  String get singBoxNoBinaryTip =>
+      'В архиве выпуска sing-box нет исполняемого файла sing-box';
+
+  @override
+  String singBoxDownloadFailedTip(Object detail) {
+    return 'Не удалось загрузить sing-box: $detail';
+  }
+
+  @override
+  String get singBoxMissingTip => 'Эта сборка не содержит ядро sing-box';
+
+  @override
+  String get tailscalePingTimeoutTip => 'Время ожидания Tailscale ping истекло';
+
+  @override
+  String get tailscalePingFailedTip => 'Tailscale ping не удался';
 }

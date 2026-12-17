@@ -419,7 +419,6 @@
   "developerModeEnableTip": "開発者モードが有効になりました。",
   "messageTest": "メッセージテスト",
   "messageTestTip": "これはメッセージです。",
-  "crashTest": "クラッシュテスト",
   "crashDetected": "クラッシュを検出しました",
   "crashDetectedTip": "アプリの起動が2回連続で完了しませんでした。クラッシュループを断ち切るため、プロファイル {name} の選択を解除し、今回の自動セットアップをスキップしました。いつでも選択し直せます。",
   "launchInterrupted": "起動が完了しませんでした",
@@ -485,7 +484,6 @@
   "coreStatus": "コアの状態",
   "extendScript": "拡張スクリプト",
   "extendScriptDesc": "JSON 上書きの後に実行されます。main(config) は sing-box の設定をオブジェクトとして受け取り、置き換えるオブジェクトを返します。",
-  "confirmForceCrashCore": "コアを強制クラッシュさせてもよろしいですか？",
   "confirmClearAllData": "すべてのデータを消去してもよろしいですか？",
   "loading": "読み込み中…",
   "yearsAgo": "{count} 年前",
@@ -912,5 +910,15 @@
   "scriptNotObjectTip": "スクリプトの main(config) は JSON オブジェクトを返す必要があります。",
   "scriptNotJsonTip": "スクリプトが有効な JSON を返しませんでした：{detail}",
   "scriptMissingTip": "このプロファイルが使うスクリプトはもうありません。別のスクリプトを選んでください。",
-  "coreStartTimeoutTip": "sing-box の起動がタイムアウトしました：Clash API が応答しません。"
+  "coreStartTimeoutTip": "sing-box の起動がタイムアウトしました：Clash API が応答しません。",
+  "singBoxExitedTip": "sing-box が予期せず終了しました（終了コード {code}）",
+  "singBoxStopFailedTip": "sing-box を停止できませんでした",
+  "singBoxNoReleaseTip": "このプラットフォーム向けの公式 sing-box リリースはありません",
+  "singBoxChecksumTip": "ダウンロードした sing-box の SHA-256 検証に失敗しました",
+  "singBoxWrongVersionTip": "sing-box {installed} がインストールされましたが、{version} が必要です",
+  "singBoxNoBinaryTip": "sing-box のリリースアーカイブに sing-box 本体がありません",
+  "singBoxDownloadFailedTip": "sing-box をダウンロードできませんでした：{detail}",
+  "singBoxMissingTip": "このビルドには sing-box コアが含まれていません",
+  "tailscalePingTimeoutTip": "Tailscale ping がタイムアウトしました",
+  "tailscalePingFailedTip": "Tailscale ping に失敗しました"
 }

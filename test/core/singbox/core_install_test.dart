@@ -9,6 +9,9 @@ import 'package:mew_box/core/singbox/core_install.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+Matcher _singBox(SingBoxError kind) =>
+    isA<SingBoxException>().having((e) => e.kind, 'kind', kind);
+
 void main() {
   test('picks the official release archive for each desktop platform', () {
     expect(
@@ -161,7 +164,7 @@ void main() {
 
       await expectLater(
         installer(singBoxVersion, archive).install(),
-        throwsA(isA<MessageException>()),
+        throwsA(_singBox(SingBoxError.checksumMismatch)),
       );
       expect(File(executable).existsSync(), isFalse);
     });
@@ -169,7 +172,7 @@ void main() {
     test('fails when the unpacked sing-box reports another version', () async {
       await expectLater(
         installer('9.9.9', release('9.9.9', '1.0.0')).install(),
-        throwsA(isA<MessageException>()),
+        throwsA(_singBox(SingBoxError.wrongVersion)),
       );
     });
   });
@@ -193,7 +196,7 @@ void main() {
 
     expect(
       () => unpackSingBoxRelease('x.zip', ZipEncoder().encodeBytes(archive)),
-      throwsA(isA<MessageException>()),
+      throwsA(_singBox(SingBoxError.noBinary)),
     );
   });
 }

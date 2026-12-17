@@ -38,12 +38,6 @@ Future<void> _pumpDeveloperView(
 }
 
 void main() {
-  setUpAll(() {
-    // canCrashCore reads appEnv, which only the real app bootstrap populates.
-    // 'dev' also enables the crash-test row.
-    globalState.appEnv = 'dev';
-  });
-
   testWidgets('toggles developer mode through the header switch', (
     tester,
   ) async {

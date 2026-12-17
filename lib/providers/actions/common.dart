@@ -62,10 +62,10 @@ class CommonAction extends _$CommonAction {
   void updateMode() {
     final modes = ref.read(outboundModesProvider);
     if (modes.isEmpty) return;
-    ref.read(patchClashConfigProvider.notifier).update((state) {
-      final index = modes.indexOf(state.mode);
-      return state.copyWith(mode: modes[(index + 1) % modes.length]);
-    });
+    final index = modes.indexOf(ref.read(patchClashConfigProvider).mode);
+    ref
+        .read(setupActionProvider.notifier)
+        .changeMode(modes[(index + 1) % modes.length]);
   }
 
   /// The subscription ends with [TrafficFeed.off], so a feed nobody shows

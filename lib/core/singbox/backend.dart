@@ -206,8 +206,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
       injection: injection,
     );
     _profileText = text;
-    _setConfig(config);
-    if (_engine.followsVpnService || _listening) await _run(config);
+    await _apply(config);
   });
 
   @override
@@ -219,10 +218,24 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
       profile: text,
       injection: injection,
     );
-    if (config.json == _config?.json) return;
-    _setConfig(config);
-    if (_engine.followsVpnService || _listening) await _run(config);
+    final current = _config;
+    if (current != null &&
+        config.json == current.withSecret(config.clashApiSecret).json) {
+      return;
+    }
+    await _apply(config);
   });
+
+  /// A fresh secret keeps the instance a SIGHUP replaces from passing for it.
+  Future<void> _apply(SingBoxConfig config) async {
+    if (_engine.followsVpnService) {
+      _setConfig(config);
+      return _run(config);
+    }
+    final keyed = _listening ? config.withSecret(newClashApiSecret()) : config;
+    _setConfig(keyed);
+    if (_listening) await _run(keyed);
+  }
 
   @override
   Future<List<IssueInfo>> validateProfile(String profilePath) async {

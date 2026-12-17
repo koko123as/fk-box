@@ -184,7 +184,7 @@ class AppTray implements TrayPort {
         ),
       ],
       const TrayMenuSeparator(),
-      for (final mode in read(outboundModesProvider))
+      for (final mode in trayState.modes)
         TrayMenuCheckbox(
           label: mode.label,
           checked: mode == trayState.mode,

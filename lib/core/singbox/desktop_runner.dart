@@ -151,7 +151,7 @@ final class SingBoxDesktopRunner {
   Future<void> reload(String config) async {
     final process = _process;
     if (process == null && _elevated == null) {
-      throw const MessageException('sing-box 未运行');
+      throw const SingBoxException(SingBoxError.notRunning);
     }
     final elevates = _elevation != null && singBoxNeedsElevation(config);
     if (process == null || !reloadsBySignal || elevates) {
@@ -169,7 +169,7 @@ final class SingBoxDesktopRunner {
         await _elevation!.stop(elevated.session);
         return true;
       } on Exception catch (error) {
-        _log('Helper 未能停止 sing-box：$error');
+        _log('the Helper could not stop sing-box: $error');
         return false;
       }
     }

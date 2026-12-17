@@ -137,8 +137,6 @@ abstract interface class CoreApi {
 
   Future<List<WarningInfo>> lastWarnings();
 
-  Future<void> debugCrash();
-
   Future<EngineStatus> engineStatus();
 
   Stream<EngineStatus> watchEngineStatus();

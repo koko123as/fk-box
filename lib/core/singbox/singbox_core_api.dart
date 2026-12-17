@@ -45,6 +45,7 @@ final class _Running {
   final Map<String, JsonMap> outbounds;
   final Map<String, String> testUrls;
   final int? mixedPort;
+  final int? ownMixedPort;
   final bool proxyInbound;
 
   factory _Running(SingBoxConfig config, SingBoxClashApi clash) {
@@ -56,6 +57,12 @@ final class _Running {
       outbounds,
       testUrlsOf(outbounds),
       mixedPortOf(json),
+      mixedPortOf({
+        'inbounds': [
+          for (final inbound in json['inbounds'] as List? ?? const [])
+            if (inbound is! Map || inbound['tag'] != singBoxMixedTag) inbound,
+        ],
+      }),
       hasProxyInbound(json),
     );
   }
@@ -66,6 +73,7 @@ final class _Running {
     this.outbounds,
     this.testUrls,
     this.mixedPort,
+    this.ownMixedPort,
     this.proxyInbound,
   );
 }
@@ -260,9 +268,6 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<WarningInfo>> lastWarnings() async => const [];
 
   @override
-  Future<void> debugCrash() async => throw _unsupported('crash for debugging');
-
-  @override
   Future<EngineStatus> engineStatus() async => _status;
 
   @override
@@ -371,17 +376,11 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   /// An unnamed mode reads as rule; asking for it again is not an error.
+  /// The mixed port is the profile's own inbound, never the one the app adds.
   @override
   Future<GeneralStateDto> general() async {
     final running = _running ?? (throw _notRunning);
     await _settled;
-    final mixedPort = running.mixedPort ?? _mixedPort;
-    if (mixedPort == null) {
-      throw const CoreMethodException(
-        code: 'conflict',
-        message: 'the sing-box config has no mixed inbound',
-      );
-    }
     final configs = await running.clash.configs();
     final proxies = await running.clash.proxies();
     final mode = (configs['mode'] as String? ?? '').toLowerCase();
@@ -394,7 +393,7 @@ final class SingBoxCoreApi implements CoreApi {
       general: GeneralSettings(
         mode: general,
         logLevel: logLevelNameOf(configs['log-level'] as String? ?? ''),
-        mixedPort: mixedPort,
+        mixedPort: running.ownMixedPort,
       ),
       selections: selectionsOf(proxies),
     );

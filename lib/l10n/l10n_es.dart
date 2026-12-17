@@ -1348,9 +1348,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get messageTestTip => 'Esto es un mensaje.';
 
   @override
-  String get crashTest => 'Prueba de fallo';
-
-  @override
   String get crashDetected => 'Fallo detectado';
 
   @override
@@ -1574,10 +1571,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get extendScriptDesc =>
       'Se ejecuta tras la sobrescritura JSON: main(config) recibe la configuración de sing-box como objeto y devuelve el objeto que la reemplaza.';
-
-  @override
-  String get confirmForceCrashCore =>
-      '¿Seguro que quieres forzar el fallo del núcleo?';
 
   @override
   String get confirmClearAllData =>
@@ -3151,4 +3144,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get coreStartTimeoutTip =>
       'sing-box no se inició a tiempo: su API de Clash no responde.';
+
+  @override
+  String singBoxExitedTip(Object code) {
+    return 'sing-box se cerró inesperadamente (código de salida $code)';
+  }
+
+  @override
+  String get singBoxStopFailedTip => 'No se pudo detener sing-box';
+
+  @override
+  String get singBoxNoReleaseTip =>
+      'No hay una versión oficial de sing-box para esta plataforma';
+
+  @override
+  String get singBoxChecksumTip =>
+      'El sing-box descargado no superó la verificación SHA-256';
+
+  @override
+  String singBoxWrongVersionTip(Object installed, Object version) {
+    return 'Se instaló sing-box $installed, pero se esperaba $version';
+  }
+
+  @override
+  String get singBoxNoBinaryTip =>
+      'El archivo de la versión de sing-box no contiene el binario de sing-box';
+
+  @override
+  String singBoxDownloadFailedTip(Object detail) {
+    return 'No se pudo descargar sing-box: $detail';
+  }
+
+  @override
+  String get singBoxMissingTip => 'Esta versión no incluye el núcleo sing-box';
+
+  @override
+  String get tailscalePingTimeoutTip =>
+      'Se agotó el tiempo del ping de Tailscale';
+
+  @override
+  String get tailscalePingFailedTip => 'Falló el ping de Tailscale';
 }

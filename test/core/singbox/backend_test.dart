@@ -171,6 +171,31 @@ void main() {
       expect(findProcessOf(engine.runConfigs.last), isTrue);
     });
 
+    test('a profile applied while sing-box runs is waited for and attached '
+        'under a secret the instance it replaces does not answer', () async {
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.json', _profile);
+      await subject.applyProfile(null);
+      await subject.startEngine();
+      write('config.json', {
+        ..._profile,
+        'log': {'disabled': true},
+      });
+
+      await subject.applyProfile(null);
+
+      expect(readied, hasLength(2));
+      final secrets = readied.map((config) => config.clashApiSecret).toSet();
+      expect(secrets, hasLength(2));
+      final ran = jsonDecode(engine.runConfigs.last) as Map;
+      expect(
+        (ran['experimental'] as Map)['clash_api'],
+        containsPair('secret', readied.last.clashApiSecret),
+      );
+    });
+
     test(
       'a long profile is built off the UI isolate as it would be on it',
       () async {

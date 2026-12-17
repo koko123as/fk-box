@@ -52,12 +52,14 @@ TrayState _trayState({
   bool monochromeTrayIcon = true,
   bool safeMode = false,
   Mode mode = Mode.rule,
+  List<Mode> modes = Mode.values,
   List<Group> groups = const [],
   Map<String, String> selectedNames = const {},
   Map<HotAction, HotKeyAction> hotKeys = const {},
 }) {
   return TrayState(
     mode: mode,
+    modes: modes,
     port: 7890,
     autoLaunch: autoLaunch,
     systemProxy: systemProxy,
@@ -278,8 +280,10 @@ void main() {
         clashModesProvider.overrideWithValue(const ['direct', 'Rule']),
       ],
     );
-    await update(_trayState(mode: Mode.rule));
+    final trayState = container.read(trayStateProvider);
+    await update(trayState);
 
+    expect(trayState.modes, [Mode.rule, Mode.direct]);
     final labels = _items(showCall()).map((item) => item['label']).toSet();
     expect(labels, containsAll([Mode.rule.label, Mode.direct.label]));
     expect(labels, isNot(contains(Mode.global.label)));

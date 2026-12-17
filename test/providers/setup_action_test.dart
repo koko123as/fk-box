@@ -14,6 +14,7 @@ import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/providers/http.dart';
 import 'package:mew_box/providers/state.dart';
@@ -2064,13 +2065,7 @@ void main() {
           .update((state) => state.copyWith(mixedPort: 7899));
     });
 
-    test('keeps the mixed port over a 0, takes the rest, and repairs the Core '
-        'once', () {
-      final banners = <String>[];
-      final print = debugPrint;
-      debugPrint = (message, {wrapWidth}) => banners.add(message ?? '');
-      addTearDown(() => debugPrint = print);
-
+    test('a 0 is not taken: the saved port stays and serves the run', () {
       scoped
           .read(coreGeneralActionProvider.notifier)
           .adopt(generalSettings(mixedPort: 0, logLevel: 'debug'));
@@ -2078,21 +2073,18 @@ void main() {
       final config = scoped.read(patchClashConfigProvider);
       expect(config.mixedPort, 7899);
       expect(config.logLevel, LogLevel.debug);
-      expect(repairing.repairs, 1);
-      expect(
-        banners,
-        contains(
-          '[APP] banner: The mixed port cannot be 0, so it was set back to 7899',
-        ),
-      );
+      expect(scoped.read(mixedPortProvider), 7899);
+      expect(repairing.repairs, 0);
     });
 
-    test('takes a usable mixed port without a repair', () {
+    test('a profile\'s own mixed port serves the run without becoming the '
+        'saved port', () {
       scoped
           .read(coreGeneralActionProvider.notifier)
           .adopt(generalSettings(mixedPort: 7900));
 
-      expect(scoped.read(patchClashConfigProvider).mixedPort, 7900);
+      expect(scoped.read(patchClashConfigProvider).mixedPort, 7899);
+      expect(scoped.read(mixedPortProvider), 7900);
       expect(repairing.repairs, 0);
     });
   });

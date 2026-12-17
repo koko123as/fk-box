@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'3a12c165cb2c64b47f86e4267c2972a623d321c6';
+String _$commonActionHash() => r'b538e1a258292024f801b476d51b513d86184818';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -162,15 +162,18 @@ abstract class _$RunClock extends $Notifier<void> {
   }
 }
 
-/// Takes the general settings the Core reports into the saved ones.
+/// Takes the general settings the Core reports into the saved ones; a
+/// profile's own mixed port serves the run and leaves the saved port alone.
 
 @ProviderFor(CoreGeneralAction)
 final coreGeneralActionProvider = CoreGeneralActionProvider._();
 
-/// Takes the general settings the Core reports into the saved ones.
+/// Takes the general settings the Core reports into the saved ones; a
+/// profile's own mixed port serves the run and leaves the saved port alone.
 final class CoreGeneralActionProvider
     extends $NotifierProvider<CoreGeneralAction, void> {
-  /// Takes the general settings the Core reports into the saved ones.
+  /// Takes the general settings the Core reports into the saved ones; a
+  /// profile's own mixed port serves the run and leaves the saved port alone.
   CoreGeneralActionProvider._()
     : super(
         from: null,
@@ -198,9 +201,10 @@ final class CoreGeneralActionProvider
   }
 }
 
-String _$coreGeneralActionHash() => r'20c77feb051d4cd5c34d70563f9871c2b87addaa';
+String _$coreGeneralActionHash() => r'9559168bc5741849fe8ed9b97bbba5e78f45d40e';
 
-/// Takes the general settings the Core reports into the saved ones.
+/// Takes the general settings the Core reports into the saved ones; a
+/// profile's own mixed port serves the run and leaves the saved port alone.
 
 abstract class _$CoreGeneralAction extends $Notifier<void> {
   void build();
@@ -302,7 +306,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'8155e91a2c5569556aaba522f14475fb79773968';
+String _$coreActionHash() => r'03632a6c3488d3870d4b7f2e3e91a2bf1da8ce2b';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -353,7 +357,7 @@ final class SystemActionProvider extends $NotifierProvider<SystemAction, void> {
   }
 }
 
-String _$systemActionHash() => r'f3da03cae059cfb3614457ab279c1277253472c6';
+String _$systemActionHash() => r'79a24836dde501692dac87dd5650a3514feb1168';
 
 abstract class _$SystemAction extends $Notifier<void> {
   void build();
