@@ -96,23 +96,6 @@ extension HotActionL10n on HotAction {
   }
 }
 
-extension MitmListL10n on MitmList {
-  String get label {
-    final appLocalizations = currentAppLocalizations;
-    return switch (this) {
-      MitmList.hostname => appLocalizations.hostname,
-      MitmList.urlRewrite => appLocalizations.urlRewrite,
-      MitmList.headerRewrite => appLocalizations.headerRewrite,
-      MitmList.bodyRewrite => appLocalizations.bodyRewrite,
-      MitmList.mapLocal => appLocalizations.mapLocal,
-      MitmList.requestBodyMock => appLocalizations.requestBodyMock,
-      MitmList.clientSourceAddress => appLocalizations.clientSourceAddress,
-      MitmList.skipVerifyHostname => appLocalizations.skipVerifyHostname,
-      MitmList.script => appLocalizations.script,
-    };
-  }
-}
-
 extension RestoreStrategyL10n on RestoreStrategy {
   String get label {
     final appLocalizations = currentAppLocalizations;
@@ -189,7 +172,6 @@ extension RecordFacetKindL10n on RecordFacetKind {
       RecordFacetKind.network => appLocalizations.protocol,
       RecordFacetKind.rule => appLocalizations.rule,
       RecordFacetKind.level => appLocalizations.filter,
-      RecordFacetKind.mitm ||
       RecordFacetKind.app ||
       RecordFacetKind.proxy ||
       RecordFacetKind.type ||

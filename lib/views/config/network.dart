@@ -2,13 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/common/mitm_network.dart';
 import 'package:mew_box/core/desktop/privilege.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/config.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/views/config/tun.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -217,13 +215,8 @@ class BypassDomainItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    final module = ref
-        .watch(mitmTakeoverProvider)
-        .value
-        ?.keys[MitmNetworkKey.bypassDomain];
     return ConfigListEditItem(
       title: (l) => l.bypassDomain,
-      subtitle: module == null ? null : (l) => l.mitmChangeReplacedBy(module),
       itemMaxLength: TextInputLimits.domain,
       itemSubtitle: (item, l) =>
           item == windowsLocalBypass ? l.bypassLocalWindowsOnly : null,

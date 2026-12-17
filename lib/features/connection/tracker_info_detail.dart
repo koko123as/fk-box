@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -10,9 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core_session_builder.dart';
 import 'detail_tabs.dart';
-import 'mitm_exchanges.dart';
 import 'tracker_detail_parts.dart';
-import 'tracker_mitm_host.dart';
 import 'tracker_texts.dart';
 import 'tracker_timeline.dart';
 
@@ -125,13 +122,11 @@ const _infoColumnsMinWidth = 760.0;
 
 class TrackerInfoDetailView extends StatelessWidget {
   final TrackerInfo trackerInfo;
-  final bool opensRequests;
   final Widget? header;
 
   const TrackerInfoDetailView({
     super.key,
     required this.trackerInfo,
-    this.opensRequests = false,
     this.header,
   });
 
@@ -156,7 +151,6 @@ class TrackerInfoDetailView extends StatelessWidget {
           TrackerPathSection(trackerInfo: trackerInfo, atTop: failure == null),
           ListHeader(title: appLocalizations.traffic),
           TrackerTrafficSummary(trackerInfo: trackerInfo),
-          MitmHostSection(metadata: trackerInfo.metadata, last: columns),
         ];
         final address = _buildAddress(
           context,
@@ -240,17 +234,10 @@ class TrackerInfoDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildTimeline(BuildContext context, {required bool capturing}) {
+  Widget _buildTimeline(BuildContext context) {
     return ListView(
       padding: detailTabPaddingOf(context),
-      children: [
-        TrackerTimeline(
-          trackerInfo: trackerInfo,
-          onOpenRequests: capturing
-              ? () => DetailTabs.select(context, 1)
-              : null,
-        ),
-      ],
+      children: [TrackerTimeline(trackerInfo: trackerInfo)],
     );
   }
 
@@ -259,38 +246,12 @@ class TrackerInfoDetailView extends StatelessWidget {
 
   Widget _build(BuildContext context, WidgetRef ref, bool ended) {
     final appLocalizations = context.appLocalizations;
-    final capturing =
-        trackerInfo.metadata.mitm &&
-        ref.watch(
-          patchClashConfigProvider.select(
-            (state) => state.mitm.enable && state.mitm.capture,
-          ),
-        );
-    final exchanges = capturing && !ended
-        ? ref.watch(
-            mitmExchangesProvider(
-              trackerInfo.id,
-            ).select((value) => value.value?.exchanges.length ?? 0),
-          )
-        : 0;
     return ListTextScope(
       scale: ListTextScale.compact,
       child: DetailTabs(
         header: header,
-        initialIndex: opensRequests && capturing ? 1 : 0,
         tabs: [
-          (
-            appLocalizations.timeline,
-            (context) =>
-                _buildTimeline(context, capturing: capturing && !ended),
-          ),
-          if (capturing)
-            (
-              exchanges == 0
-                  ? appLocalizations.httpRequests
-                  : '${appLocalizations.httpRequests} $exchanges',
-              (_) => MitmExchangesView(trackerInfo: trackerInfo, ended: ended),
-            ),
+          (appLocalizations.timeline, _buildTimeline),
           (appLocalizations.connectionInfo, _buildOverview),
         ],
       ),

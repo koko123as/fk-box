@@ -172,7 +172,6 @@ void main() {
       pickedBy: null,
       delay: null,
       ruleIndex: null,
-      exchanges: const [],
     );
 
     expect(

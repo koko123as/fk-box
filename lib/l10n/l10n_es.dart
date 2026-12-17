@@ -676,18 +676,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get captureOverview => 'Resumen de captura';
 
   @override
-  String get captureSnapshot => 'Instantánea HTTP';
-
-  @override
-  String get captureUnread => 'HTTP sin leer';
-
-  @override
-  String get captureRecording => 'Capturando';
-
-  @override
-  String get captureInactive => 'Captura HTTP desactivada';
-
-  @override
   String get captureLive => 'Conexiones activas';
 
   @override
@@ -708,16 +696,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get captureHttpMean => 'Media HTTP';
-
-  @override
   String get captureDnsMean => 'Media DNS';
 
   @override
   String get captureHitRate => 'En caché';
-
-  @override
-  String get captureSuccessRate => 'Éxito';
 
   @override
   String get captureHosts => 'Hosts principales';
@@ -736,11 +718,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get captureMixed => 'Varios';
-
-  @override
-  String captureSamples(Object count) {
-    return 'Últimas solicitudes HTTP ($count)';
-  }
 
   @override
   String get recentRequests => 'Solicitudes recientes';
@@ -787,9 +764,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connectionsFailed => 'Fallidas';
-
-  @override
-  String get connectionsDecrypted => 'Descifradas';
 
   @override
   String get connectionRuleGlobal => 'Modo global';
@@ -849,9 +823,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get now => 'Ahora';
-
-  @override
-  String get mitmCertificateRefused => 'El cliente rechazó el certificado';
 
   @override
   String get connectionEndLocal => 'Cerrada localmente';
@@ -997,9 +968,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get copyAnswers => 'Copiar respuestas';
-
-  @override
-  String get viewHttp => 'Ver HTTP';
 
   @override
   String get inbound => 'Entrada';
@@ -2068,9 +2036,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get networkType => 'Tipo de red';
 
   @override
-  String get proxyChains => 'Cadena de proxies';
-
-  @override
   String get log => 'Registro';
 
   @override
@@ -2930,12 +2895,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay consultas DNS respondidas desde la caché';
 
   @override
-  String get noFailedHttpRequests => 'No hay solicitudes HTTP fallidas';
-
-  @override
-  String get noRewrittenHttpRequests => 'No hay solicitudes HTTP reescritas';
-
-  @override
   String get showPassword => 'Mostrar contraseña';
 
   @override
@@ -3215,11 +3174,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String dialerProxyLoopStopped(Object name) {
     return 'La marcación a través de $name lleva de vuelta al proxy que lo usa, por lo que se detuvo la conexión';
-  }
-
-  @override
-  String scriptNotification(Object script, Object text) {
-    return 'Script $script\n$text';
   }
 
   @override
@@ -4010,105 +3964,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get mitm => 'MITM';
-
-  @override
-  String get httpsDecryption => 'Descifrado HTTPS';
-
-  @override
-  String get httpCapture => 'Captura HTTP';
-
-  @override
-  String get httpCaptureNoHosts =>
-      'No se registra nada hasta que añadas hosts en Nombre de host.';
-
-  @override
-  String get httpCaptureLimit => 'Máximo de registros';
-
-  @override
-  String get httpCaptureMemoryOnly => 'Solo se guarda en memoria';
-
-  @override
-  String get httpRequests => 'Solicitudes HTTP';
-
-  @override
-  String httpRequestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count solicitudes HTTP',
-      one: '1 solicitud HTTP',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String latestHttpRequest(String request) {
-    return 'Última: $request';
-  }
-
-  @override
-  String get httpRequestsMissing =>
-      'Las solicitudes enviadas antes de activar la captura, o ya borradas, no aparecen.';
-
-  @override
-  String get noHttpRequests => 'Aún no hay solicitudes';
-
-  @override
-  String get noHttpRequestsHint =>
-      'Esta conexión está descifrada y sus solicitudes HTTP aparecerán aquí';
-
-  @override
-  String get httpRequestCleared =>
-      'El registro de esta solicitud se ha borrado';
-
-  @override
-  String get httpCaptureOff => 'La captura está desactivada';
-
-  @override
-  String get inProgress => 'En curso';
-
-  @override
   String get method => 'Método';
 
   @override
   String get originalUrl => 'URL original';
 
   @override
-  String get httpTiming => 'Tiempos';
-
-  @override
-  String get httpWaiting => 'Esperando respuesta';
-
-  @override
-  String get httpReceiving => 'Recepción';
-
-  @override
-  String get requestBody => 'Cuerpo de la solicitud';
-
-  @override
   String get response => 'Respuesta';
-
-  @override
-  String get responseBody => 'Cuerpo de la respuesta';
-
-  @override
-  String get responseHeaders => 'Encabezados de respuesta';
-
-  @override
-  String get matchedRules => 'Reglas aplicadas';
 
   @override
   String get overview => 'Resumen';
 
   @override
   String get viewAll => 'Ver todo';
-
-  @override
-  String get copyAsBase64 => 'Copiar como Base64';
-
-  @override
-  String get copyAsCurl => 'Copiar como cURL';
 
   @override
   String get closeConnection => 'Cerrar conexión';
@@ -4120,227 +3988,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copyDestination => 'Copiar destino';
 
   @override
-  String get copyRequest => 'Copiar solicitud';
-
-  @override
-  String get copyResponse => 'Copiar respuesta';
-
-  @override
-  String get copyResponseBody => 'Copiar cuerpo de la respuesta';
-
-  @override
-  String get httpBodyProtobufGuess =>
-      'Leído como Protobuf sin esquema: solo números de campo, y los tipos son supuestos.';
-
-  @override
-  String get exportHar => 'Exportar HAR';
-
-  @override
-  String get mitmAddRejectRule => 'Añadir una regla de rechazo';
-
-  @override
-  String get mitmAddMapLocalRule => 'Añadir una regla de mapeo local';
-
-  @override
-  String get httpExportPrivateTitle => 'Contiene datos privados';
-
-  @override
-  String get httpExportPrivate =>
-      'Una solicitud puede llevar cookies, tokens, contraseñas y contenido de formularios. Revisa qué compartes y con quién.';
-
-  @override
-  String get mitmRuleCopiedForStash =>
-      'Este módulo es una sobrescritura de Stash, así que la regla se copió para que la añadas a mano.';
-
-  @override
-  String get binaryData => 'Datos binarios';
-
-  @override
-  String get httpBodyNotKept => 'No se registró por falta de memoria.';
-
-  @override
-  String get httpBodyTruncated =>
-      'Solo se registró el comienzo de este cuerpo.';
-
-  @override
-  String httpBodyUndecoded(Object encoding) {
-    return 'No se pudo decodificar $encoding, así que se muestran los datos tal como se enviaron.';
-  }
-
-  @override
-  String get mitmEnableTip =>
-      'MewBox podrá leer todo lo que se envíe a los hosts descifrados, incluidas cookies y contraseñas. Actívalo solo para los hosts que quieras reescribir.';
-
-  @override
-  String get generateCertificate => 'Generar certificado';
-
-  @override
-  String get regenerateCertificate => 'Regenerar certificado';
-
-  @override
-  String get regenerateCertificateTip =>
-      'El nuevo certificado sustituye al actual, que MewBox quita de las raíces de confianza de este dispositivo cuando puede. Cada otro dispositivo que confía en el actual tiene que instalar el nuevo.';
-
-  @override
-  String get exportCertificate => 'Exportar certificado';
-
-  @override
-  String get installCertificate => 'Instalar en el sistema';
-
-  @override
-  String get installCertificateSuccess => 'Certificado instalado';
-
-  @override
-  String validUntil(Object date) {
-    return 'Válido hasta el $date';
-  }
-
-  @override
-  String get mitmCertificateExportTip =>
-      'Expórtalo y confía en él en los dispositivos que quieras descifrar.';
-
-  @override
-  String get mitmTrustReady => 'De confianza';
-
-  @override
-  String get mitmTrustUntrusted => 'Sin confianza completa';
-
-  @override
-  String get mitmTrustNotInstalled => 'No instalado';
-
-  @override
-  String get mitmTrustChecking => 'Comprobando…';
-
-  @override
-  String get mitmCertificateAndroidReadyTip =>
-      'Solo se descifran las apps que confían en certificados de usuario, sobre todo los navegadores.';
-
-  @override
-  String get mitmAndroidRootDesc =>
-      'Sin root, solo se descifran las apps que confían en certificados de usuario.';
-
-  @override
-  String get mitmCertificateLinuxTip =>
-      'Los navegadores Flatpak necesitan que importes el certificado exportado a mano.';
-
-  @override
-  String mitmCertutilMissing(Object command) {
-    return 'Chrome y Firefox tienen sus propios almacenes de certificados, que necesitan certutil: $command';
-  }
-
-  @override
-  String mitmMissingStores(Object stores) {
-    return 'Aún no está en: $stores';
-  }
-
-  @override
-  String get httpRequestsReadFailed => 'No se pudieron leer las solicitudes';
-
-  @override
-  String get requestBodyReadFailed =>
-      'No se pudo leer el cuerpo de la solicitud';
-
-  @override
-  String get responseBodyReadFailed =>
-      'No se pudo leer el cuerpo de la respuesta';
-
-  @override
-  String mitmGrpcOverLimit(Object size) {
-    return 'Descomprimido supera $size MB; se muestra comprimido';
-  }
-
-  @override
-  String mitmUntrustedStores(Object stores) {
-    return 'Instalado pero sin confianza en: $stores';
-  }
-
-  @override
-  String get mitmSystemStoreFailed =>
-      'No se pudo añadir el certificado a las raíces de confianza del sistema';
-
-  @override
-  String get mitmRootUntilReboot =>
-      'No se encontró Magisk, KernelSU ni APatch para conservar el certificado. Vuelve a instalarlo después de reiniciar el dispositivo.';
-
-  @override
-  String get mitmRootPendingReboot =>
-      'El certificado se aplicará después de reiniciar el dispositivo.';
-
-  @override
-  String get mitmInstallSystemCaTip =>
-      'Se detectó root: el certificado se añadirá a los certificados de confianza del sistema como el módulo de Magisk, KernelSU o APatch «MewBox MITM CA». Todas las apps del dispositivo confiarán en él, y quien tenga su clave privada podrá descifrar el tráfico HTTPS del dispositivo. Para deshacerlo, regenera el certificado o quita el módulo en el gestor de root y reinicia. Si se deniega root, se instalará como certificado de usuario.';
-
-  @override
-  String get mitmInstallUserCaTip =>
-      'No se detectó root: el certificado solo puede instalarse como certificado de usuario. Solo se descifran las apps que confían en certificados de usuario, sobre todo los navegadores; las demás fallan en los hosts que indiques, así que no indiques sus hosts. Desde Android 11 terminas la instalación tú mismo en los ajustes del sistema.';
-
-  @override
-  String mitmCertificateSavedTip(Object fileName) {
-    return 'Se guardó $fileName en Descargas. Instálalo en Ajustes › Seguridad › Cifrado y credenciales › Instalar un certificado › Certificado de CA.';
-  }
-
-  @override
   String get openSettings => 'Abrir ajustes';
-
-  @override
-  String mitmRemoveOldCertificateTip(Object name) {
-    return 'Quita el certificado antiguo, $name, en Ajustes › Seguridad › Cifrado y credenciales › Credenciales de confianza › Usuario, y después instala el nuevo.';
-  }
-
-  @override
-  String mitmOldCertificateLeftTip(Object name) {
-    return 'No se pudo quitar el certificado antiguo, $name. Quítalo tú de las raíces de confianza.';
-  }
-
-  @override
-  String mitmOldSystemCertificateLeftTip(Object name) {
-    return 'El certificado antiguo, $name, sigue entre los certificados de confianza del sistema. Permite el acceso root a MewBox en tu gestor de root y vuelve a generarlo, o elimina allí el módulo «MewBox MITM CA» y reinicia.';
-  }
-
-  @override
-  String get removeCertificate => 'Quitar certificado';
-
-  @override
-  String get removeCertificateSuccess => 'Certificado quitado';
-
-  @override
-  String get mitmSystemStoreRemoveFailed =>
-      'No se pudo quitar el certificado de las raíces de confianza del sistema';
-
-  @override
-  String get mitmRemoveInSettings => 'Quitar en Ajustes';
-
-  @override
-  String mitmRemoveUserCertificateTip(Object name) {
-    return 'Android no permite que las apps quiten certificados de usuario. Quita $name en Ajustes › Seguridad › Cifrado y credenciales › Credenciales de confianza › Usuario.';
-  }
-
-  @override
-  String get mitmCannotRemove => 'No se puede quitar';
-
-  @override
-  String get mitmRemoveSystemCertificateTip =>
-      'El módulo root «MewBox MITM CA» añadió el certificado al sistema. Permite el acceso root a MewBox en tu gestor de root y vuelve a intentarlo, o elimina allí el módulo y reinicia.';
-
-  @override
-  String get mitmDecryptHost => 'Descifrar este host';
-
-  @override
-  String mitmDecryptHostTip(Object host) {
-    return '¿Añadir $host a la lista de nombres de host? MewBox podrá leer lo que se le envíe, incluidas cookies y contraseñas.';
-  }
-
-  @override
-  String get mitmClientRefusedCertificate =>
-      'El cliente rechazó el certificado. Instala la CA o excluye este host si la app fija su certificado.';
-
-  @override
-  String get mitmExcludeHost => 'Excluir del descifrado';
-
-  @override
-  String mitmExcludeHostTip(Object host) {
-    return '¿Añadir -$host al principio de la lista de nombres de host? El host ya no se descifrará nunca.';
-  }
 
   @override
   String get urlRewrite => 'Reescritura de URL';
@@ -4355,299 +4003,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapLocal => 'Mapeo local';
 
   @override
-  String get requestBodyMock => 'Sustitución del cuerpo de la solicitud';
-
-  @override
-  String get clientSourceAddress => 'Direcciones de clientes';
-
-  @override
-  String get skipVerifyHostname => 'Hosts sin verificación de certificado';
-
-  @override
-  String get mitmModules => 'Módulos';
-
-  @override
-  String get mitmModule => 'Módulo';
-
-  @override
-  String get mitmModuleInvalid =>
-      'No es un módulo de Surge, un plugin de Loon, un fragmento de Quantumult X ni una sobrescritura de Stash';
-
-  @override
   String get arguments => 'Argumentos';
-
-  @override
-  String get mitmRoutingRules => 'Reglas de enrutamiento';
-
-  @override
-  String get mitmIgnoredLines => 'Líneas ignoradas';
-
-  @override
-  String get mitmModuleRulesDesc =>
-      'Se evalúan antes que las reglas del perfil.';
-
-  @override
-  String get mitmRequestRulesDesc =>
-      'Las reglas URL-REGEX y USER-AGENT funcionan como reescrituras de URL; en HTTPS, solo para los hosts de la lista.';
-
-  @override
-  String mitmActionModule(Object module) {
-    return 'De $module';
-  }
-
-  @override
-  String mitmModuleSystemTip(Object system) {
-    return 'Escrito para $system; algunas líneas pueden no coincidir con las apps de este dispositivo.';
-  }
-
-  @override
-  String mitmModuleRequirementTip(Object requirement) {
-    return 'El módulo requiere $requirement, que este dispositivo no cumple; puede que no funcione como se espera.';
-  }
-
-  @override
-  String mitmExitModules(Object modules) {
-    return 'De los módulos: $modules';
-  }
-
-  @override
-  String get mitmModuleRiskTitle => '¿Activar este módulo?';
-
-  @override
-  String get mitmNetworkRisk =>
-      'Mientras está activado, sustituye estos ajustes de red.';
-
-  @override
-  String mitmSkipVerifyRisk(Object hosts) {
-    return 'Al activarlo, deja de verificarse el certificado de los servidores de estos hosts, así que un servidor que se haga pasar por ellos pasará desapercibido: $hosts';
-  }
-
-  @override
-  String mitmClientSourceRisk(Object addresses) {
-    return 'Solo descifra el tráfico de estos clientes: $addresses. Con TUN activado, las apps de este dispositivo llegan desde la dirección de TUN, así que pueden quedar fuera.';
-  }
-
-  @override
-  String get mitmClientSourceTunTip =>
-      'Con TUN activado, incluye su dirección para descifrar las apps de este dispositivo.';
-
-  @override
-  String get mitmNetworkChanges => 'Ajustes de red';
-
-  @override
-  String mitmChangeReplace(Object values) {
-    return 'Se sustituye por $values';
-  }
-
-  @override
-  String mitmChangeInsert(Object values) {
-    return 'Añade $values al principio';
-  }
-
-  @override
-  String mitmChangeAppend(Object values) {
-    return 'Añade $values';
-  }
-
-  @override
-  String get mitmChangeOverridesYours => 'Se impone a tu ajuste';
-
-  @override
-  String mitmChangeReplacedBy(Object module) {
-    return 'Lo anula el módulo $module';
-  }
-
-  @override
-  String mitmSkipSection(Object section) {
-    return 'La sección [$section] no es compatible';
-  }
-
-  @override
-  String get mitmSkipSetting => 'Este ajuste no es compatible';
-
-  @override
-  String get mitmSkipScriptType => 'Este tipo de script no es compatible';
-
-  @override
-  String get mitmSkipRule => 'Este tipo de regla no es compatible';
-
-  @override
-  String get mitmSkipFinalRule =>
-      'Las reglas del módulo van primero, así que una regla final ocultaría todas las siguientes';
-
-  @override
-  String get mitmSkipDeviceRule =>
-      'Esta regla necesita datos del dispositivo o de la red que MewBox no puede leer';
-
-  @override
-  String get mitmSkipRequirement =>
-      'Este dispositivo no cumple el requisito de esta línea';
-
-  @override
-  String get mitmSkipManagedCa =>
-      'MewBox gestiona el certificado de la CA; un módulo no puede cambiarlo';
-
-  @override
-  String get mitmSkipProxies =>
-      'Un módulo no puede cambiar proxies ni grupos de proxies';
-
-  @override
-  String get mitmSkipAppOnly =>
-      'Es una función propia de la app original que MewBox no tiene';
-
-  @override
-  String get mitmSkipReflect =>
-      'MewBox no puede devolver los paquetes a su remitente';
-
-  @override
-  String get mitmSkipSkipVerifyAll =>
-      'No se desactiva la verificación de certificados para todos los hosts';
-
-  @override
-  String get mitmSkipRelativeData =>
-      'El archivo que nombra esta línea no está adjunto; usa una URL o adjúntalo';
-
-  @override
-  String get mitmSkipUnreadable => 'No se puede leer esta línea';
-
-  @override
-  String get mitmSkipNoSection =>
-      'Esta línea no está dentro de ninguna sección';
-
-  @override
-  String get mitmSkipRequirementUnreadable =>
-      'No se puede leer el requisito de esta línea';
-
-  @override
-  String get mitmSkipPolicy => 'La política de esta regla no nombra nada';
-
-  @override
-  String get mitmSkipNestedRuleSet =>
-      'Un conjunto de reglas no puede incluir otro';
-
-  @override
-  String get mitmSkipCondition => 'Esta condición no se puede comprobar';
-
-  @override
-  String get mitmSkipRuntimeValue =>
-      'Esta línea necesita un valor que solo tiene la solicitud en curso';
-
-  @override
-  String get mitmResources => 'Archivos remotos';
-
-  @override
-  String get mitmResourceOk => 'Descargado';
-
-  @override
-  String get mitmResourceFetching => 'Descargando';
-
-  @override
-  String get mitmResourceMissing => 'Aún no descargado';
-
-  @override
-  String get mitmFetchDns =>
-      'Error de descarga: no se pudo resolver el nombre del host';
-
-  @override
-  String get mitmFetchTls =>
-      'Error de descarga: no se pudo establecer la conexión segura';
-
-  @override
-  String get mitmFetchTimeout =>
-      'Error de descarga: el servidor tardó demasiado';
-
-  @override
-  String get mitmFetchConnection => 'Error de descarga: se perdió la conexión';
-
-  @override
-  String get mitmFetchOther => 'Error de descarga';
-
-  @override
-  String get mitmResourcesFetch => 'Descargar de nuevo';
-
-  @override
-  String mitmFetchHttp(int status) {
-    return 'Error de descarga: el servidor respondió $status';
-  }
-
-  @override
-  String get mitmAddLocalFile => 'Añadir un archivo local';
-
-  @override
-  String get mitmNewModule => 'Nuevo módulo';
-
-  @override
-  String get mitmAttachments => 'Adjuntos';
-
-  @override
-  String get mitmAttachmentsDesc =>
-      'Las líneas hacen referencia a los adjuntos por nombre de archivo, como script-path=a.js.';
-
-  @override
-  String mitmFileTooLarge(Object size) {
-    return 'El archivo supera los $size MB';
-  }
-
-  @override
-  String get mitmSkipDisabled => 'Desactivado por un argumento';
-
-  @override
-  String get mitmSkipEvent => 'Este evento no es compatible';
-
-  @override
-  String get mitmRunScript => 'Ejecutar ahora';
-
-  @override
-  String get mitmScriptCron => 'Programado';
-
-  @override
-  String get mitmScriptEvent => 'Evento';
-
-  @override
-  String get mitmScriptGeneric => 'Genérico';
-
-  @override
-  String get mitmScriptDns => 'DNS';
-
-  @override
-  String get mitmExcluded => 'Excluido';
-
-  @override
-  String get mitmScriptNoOutput => 'El script terminó sin salida';
-
-  @override
-  String get mitmScriptRiskTitle => '¿Ejecutar los scripts de este módulo?';
-
-  @override
-  String get mitmModulesTurnedOff => 'Módulos desactivados';
-
-  @override
-  String mitmModuleTurnedOffDesc(Object name) {
-    return 'Una actualización de $name trajo scripts o cambios de red que no has aceptado';
-  }
-
-  @override
-  String mitmModulesTurnedOffDesc(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Las actualizaciones de $count módulos trajeron scripts o cambios de red que no has aceptado',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mitmScriptRisk =>
-      'Sus scripts leen y modifican el tráfico de los hosts que coinciden, incluidas las cookies y los tokens, y pueden enviar sus propias solicitudes. Actívalo solo si confías en su origen. Una vez activado, sus actualizaciones se aplican sin volver a preguntar.';
-
-  @override
-  String get mitmModuleUnreadableRisk =>
-      'No se pudo leer el archivo del módulo, así que no se sabe qué cambia. Actívalo solo si confías en su origen.';
-
-  @override
-  String get mitmModuleHostsUnread =>
-      'No se pudieron leer los hosts de este módulo';
 
   @override
   String get skipServerCertVerify =>
@@ -4657,15 +4013,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get blockQuic => 'Bloquear QUIC';
 
   @override
-  String get http2 => 'HTTP/2';
-
-  @override
   String get decryptUntrusted => 'Descifrar sin confianza local';
-
-  @override
-  String invalidOfCount(Object invalid, Object total) {
-    return '$invalid de $total no válidos';
-  }
 
   @override
   String get downloadingUpdate => 'Descargando actualización';
@@ -4903,37 +4251,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get vpnServiceStartFailed => 'No se pudo iniciar el servicio VPN.';
 
   @override
-  String get requestPath => 'Ruta';
-
-  @override
   String get statusCode => 'Código de estado';
-
-  @override
-  String get contentKind => 'Tipo';
-
-  @override
-  String get httpRewritten => 'Reescritas';
-
-  @override
-  String get httpAnswerReject => 'Rechazada';
-
-  @override
-  String get httpAnswerRedirect => 'Redirigida';
-
-  @override
-  String get httpAnswerScript => 'Respuesta de script';
-
-  @override
-  String get httpBodyText => 'Texto';
-
-  @override
-  String get httpBodyImage => 'Imagen';
-
-  @override
-  String get regexReplace => 'Reemplazo por regex';
-
-  @override
-  String get owningConnection => 'Conexión';
 
   @override
   String get selectHttpRequest => 'Selecciona una solicitud';
@@ -4941,20 +4259,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get selectHttpRequestHint =>
       'Aquí aparecerán su solicitud, su respuesta y sus tiempos';
-
-  @override
-  String httpConditionShows(String count) {
-    return 'Solicitudes mostradas: $count';
-  }
-
-  @override
-  String httpConditionValuesIn(String field) {
-    return '$field en la lista';
-  }
-
-  @override
-  String get httpConditionTip =>
-      'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
 
   @override
   String get meshNetworks => 'Red en malla';

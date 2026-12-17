@@ -233,23 +233,6 @@ The TUN fields start at mihomo's own defaults, and a saved zero MTU or empty con
 as those defaults, decodes to them. The outbound rows are plain settings written over every profile, and changing one
 re-applies the profile; keep-alive is forced off on Android, and only Linux honours `routing-mark`.
 
-## HTTPS Decryption
-
-MITM is implemented in `concord/crates/mitm`, a config section like `sniffer`, so every inbound is decrypted. It decrypts what its hostname list names: the domain of the connection, or the one fake-ip or redir-host
-gave its address out for, or for an address alone on 443, the server name in the ClientHello. Its upstream
-connections are matched by the rules and tracked like any other. It reaches the server before it answers the client's
-handshake: a server the rules reject, or one that cannot be reached or verified, leaves the connection to the tunnel as
-if its host were not listed. Servers are offered HTTP/2 on every connection but one an upgrade needs, which the
-transport learns from the request context it dials with; clients are offered it only with `h2` on, as in Surge, and a
-client that offers nothing the engine speaks is relayed as is. gRPC bodies are never rewritten, so their framing and
-trailers pass through.
-
-Turning a module on asks first when it declares scripts MewBox runs (`declaredScriptLines`) or when `asksConsent`
-holds: it changes network settings, skips certificate verification for some hosts, or sets client source addresses
-(`acceptMitmModule` in `lib/features/mitm/module_editor.dart`). A module added with either starts off; an update
-keeps whether it is on. None of this has met users: settle its interaction, listed in the MITM section of the core
-integration notes (`docs/rust-core/integration.md`, local only), before a release ships it.
-
 ## Lifecycle Ownership And Convergence
 
 ### Shared Flutter Layer
@@ -912,8 +895,7 @@ over it, as iOS's does, and lets go 0.2 s after the change, as LiquidGlassKit's 
   faintly through; a lens's rim parts no colors; and the lifted lens's copy goes unwarped, tinted with the light its
   pane would add. The host applies the style changes to every pane it draws, the dock the rest. A popup's drop of glass
   traces its outline (`gooPairOutline`) on 64 rays to 0.15 dp rather than 128 to 0.05, at half the cost and a few pixels
-  off along its neck at density 3. A config saved with `standard` before `ultra` existed moves to `ultra` once
-  (`Migration.upgradeVersion` 2), since that was its look. On the SwiftShader emulator (1080×2400 at density 420, ms a
+  off along its neck at density 3. On the SwiftShader emulator (1080×2400 at density 420, ms a
   frame over glass off, median of three alternating runs), `ultra` and `standard` add 11.6 and 7.5 scrolling under the
   bar and the dock, 34.5 and 16.5 dragging the lens, 10.1 and 9.0 opening and closing a menu, 20.4 and 16.0 scrolling
   under it, 15.8 and 10.9 under the docked search, 12.1 and 7.5 flipping a switch and 26.5 and 23.4 opening and closing
@@ -1762,9 +1744,8 @@ on/off signal.
 
 ## Database
 
-The app uses Drift/SQLite in `lib/database/`. `schemaVersion` in `lib/database/database.dart` is the migration
-counter; a schema change bumps it and goes into the one step the coming release takes, as the Migrations section of
-`.agents/rules.md` describes.
+The app uses Drift/SQLite in `lib/database/`. `schemaVersion` in `lib/database/database.dart` is 1 and
+the database has no migrations, as the Migrations section of `.agents/rules.md` describes.
 
 Traffic statistics live apart in `usage.sqlite` (`lib/database/usage.dart`, its own `schemaVersion`): backups never
 carry it, since it names the apps and domains visited, and clearing app data deletes it. The Core counts in memory only,
@@ -1837,8 +1818,6 @@ Tables:
 - `IconSets` (`icon_sets`)
 - `ClashProviders` (`clash_providers`)
 - `IpQualities` (`ip_qualities`): a cache of IP quality lookups that backups carry and a restore never reads.
-- `MitmModules` (`mitm_modules`): the Surge modules and Loon plugins of HTTPS decryption, with their argument values;
-  their content and the files they download live under `mitm/` (HTTPS Decryption).
 
 `Profiles.type` is `file`, `url` or `custom`, fixed when the profile is created. A rule belongs to whoever its
 `profile_id` names: no profile makes it global, a file or url profile's rules are what its standard extension adds, and
@@ -1883,8 +1862,7 @@ fails startup or a whole restore.
 
 - `Config.fromJson` and every `safeFromJson` decoder go through `decodeSalvaging`, which keeps each value the strict
   decoder accepts, descending into maps and lists, and leaves the rest at their defaults; a list or section none of
-  whose entries can be read falls back to its default rather than to empty. Only the migration uses
-  `Config.strictFromJson`, since it tells legacy data apart by the failure. A field's own `fromJson` throws on what it
+  whose entries can be read falls back to its default rather than to empty. A field's own `fromJson` throws on what it
   cannot read instead of restoring a default for the whole field, so the salvage around it drops just that entry.
 - DAO entity queries read through `TableInfo.readable`, which skips a row it cannot map and leaves it in the table. A
   profile's JSON columns that hold selection state, subscription info or overrides fall back to empty instead, so the

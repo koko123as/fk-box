@@ -4,7 +4,6 @@ import 'package:mew_box/common/search.dart';
 import 'package:flutter/foundation.dart';
 
 import 'common.dart';
-import 'core.dart';
 
 /// A field of a record that a condition is set on, named in a query by its
 /// `name`, as in `host:github.com`.
@@ -74,41 +73,6 @@ enum DnsField implements RecordField<DnsQuery> {
     DnsField.type => [dnsQuery.type],
     DnsField.initiator => [dnsQuery.initiator?.label ?? ''],
     DnsField.upstream => [dnsQuery.upstream],
-  };
-}
-
-enum HttpField implements RecordField<MitmExchangeSummary> {
-  host,
-  path,
-  method,
-  status,
-  kind,
-  app;
-
-  @override
-  String get label {
-    final appLocalizations = currentAppLocalizations;
-    return switch (this) {
-      HttpField.host => appLocalizations.host,
-      HttpField.path => appLocalizations.requestPath,
-      HttpField.method => appLocalizations.method,
-      HttpField.status => appLocalizations.statusCode,
-      HttpField.kind => appLocalizations.contentKind,
-      HttpField.app => appLocalizations.app,
-    };
-  }
-
-  @override
-  Iterable<String> valuesOf(MitmExchangeSummary exchange) => switch (this) {
-    HttpField.host => [exchange.host],
-    HttpField.path => [exchange.path],
-    HttpField.method => [exchange.method],
-    HttpField.status => [if (exchange.status > 0) '${exchange.status}'],
-    HttpField.kind => [exchange.kind],
-    HttpField.app => [
-      exchange.app?.process ?? '',
-      exchange.app?.processPath ?? '',
-    ],
   };
 }
 

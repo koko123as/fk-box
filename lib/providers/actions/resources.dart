@@ -59,11 +59,10 @@ class ResourcesAction extends _$ResourcesAction {
       }
     }
 
-    final (iconSets, scripts, providers, modules) = await (
+    final (iconSets, scripts, providers) = await (
       database.iconSetsDao.query().get(),
       database.scriptsDao.query().get(),
       database.clashProvidersDao.query().get(),
-      database.mitmModulesDao.query().get(),
     ).wait;
     await Future.wait([
       for (final geoResource in GeoResource.values)
@@ -96,24 +95,12 @@ class ResourcesAction extends _$ResourcesAction {
             script.label,
             () => ref.read(scriptsActionProvider.notifier).updateScript(script),
           ),
-      for (final module in modules)
-        if (module.isRemote)
-          update(
-            module.updatingKey,
-            module.name,
-            () => ref
-                .read(mitmModulesActionProvider.notifier)
-                .updateModule(module),
-          ),
     ]);
     return failures;
   }
 
   /// Geo files are left to the Core, which reads the same two settings.
   Future<void> autoUpdate() => _autoUpdate(_due());
-
-  /// Fetches the module files a restore or a disabled MITM left missing.
-  Future<void> autoUpdateModules() => _autoUpdate(_dueModules());
 
   Future<void> _autoUpdate(
     Stream<(String, Future<void> Function())> due,
@@ -180,7 +167,6 @@ class ResourcesAction extends _$ResourcesAction {
         }
       }
     }
-    yield* _dueModules();
   }
 
   bool _isDue(DateTime? lastUpdateTime) {
@@ -188,30 +174,5 @@ class ResourcesAction extends _$ResourcesAction {
     final interval = Duration(hours: setting.geoUpdateInterval);
     return setting.geoAutoUpdate &&
         (lastUpdateTime?.add(interval).isBeforeNow ?? true);
-  }
-
-  Stream<(String, Future<void> Function())> _dueModules() async* {
-    if (!ref.read(patchClashConfigProvider).mitm.enable) {
-      return;
-    }
-    final modules = ref.read(mitmModulesActionProvider.notifier);
-    for (final id
-        in await database.mitmModulesDao.query().map((m) => m.id).get()) {
-      if (!ref.mounted) return;
-      final module = await database.mitmModulesDao.get(id).getSingleOrNull();
-      if (module == null || !module.isRemote) continue;
-      // A remote module whose file is gone is fetched again whatever its age.
-      final due = _isDue(module.lastUpdateTime);
-      if (!due && await File(await modules._pathOf(module)).exists()) continue;
-      yield (
-        module.name,
-        () async {
-          final updated = await modules.updateModule(module);
-          if (due && updated != null && updated.enabled) {
-            await modules.fetchResources(updated);
-          }
-        },
-      );
-    }
   }
 }

@@ -1,6 +1,0 @@
-id=mewbox_mitm_ca
-name=MewBox MITM CA
-version=1
-versionCode=1
-author=MewBox
-description=Adds MewBox's MITM certificate to the system's trusted CAs.

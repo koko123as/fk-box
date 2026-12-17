@@ -1347,30 +1347,6 @@ abstract class AppLocalizations {
   /// **'Capture overview'**
   String get captureOverview;
 
-  /// No description provided for @captureSnapshot.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP snapshot'**
-  String get captureSnapshot;
-
-  /// No description provided for @captureUnread.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP not read yet'**
-  String get captureUnread;
-
-  /// No description provided for @captureRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Capturing'**
-  String get captureRecording;
-
-  /// No description provided for @captureInactive.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP capture off'**
-  String get captureInactive;
-
   /// No description provided for @captureLive.
   ///
   /// In en, this message translates to:
@@ -1407,12 +1383,6 @@ abstract class AppLocalizations {
   /// **'Last {count} connections'**
   String captureRecent(Object count);
 
-  /// No description provided for @captureHttpMean.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg. HTTP'**
-  String get captureHttpMean;
-
   /// No description provided for @captureDnsMean.
   ///
   /// In en, this message translates to:
@@ -1424,12 +1394,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hit rate'**
   String get captureHitRate;
-
-  /// No description provided for @captureSuccessRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Success'**
-  String get captureSuccessRate;
 
   /// No description provided for @captureHosts.
   ///
@@ -1466,12 +1430,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Multiple'**
   String get captureMixed;
-
-  /// No description provided for @captureSamples.
-  ///
-  /// In en, this message translates to:
-  /// **'Last {count} HTTP requests'**
-  String captureSamples(Object count);
 
   /// No description provided for @recentRequests.
   ///
@@ -1544,12 +1502,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed'**
   String get connectionsFailed;
-
-  /// No description provided for @connectionsDecrypted.
-  ///
-  /// In en, this message translates to:
-  /// **'Decrypted'**
-  String get connectionsDecrypted;
 
   /// No description provided for @connectionRuleGlobal.
   ///
@@ -1664,12 +1616,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Now'**
   String get now;
-
-  /// No description provided for @mitmCertificateRefused.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate refused'**
-  String get mitmCertificateRefused;
 
   /// No description provided for @connectionEndLocal.
   ///
@@ -1928,12 +1874,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy answers'**
   String get copyAnswers;
-
-  /// No description provided for @viewHttp.
-  ///
-  /// In en, this message translates to:
-  /// **'View HTTP'**
-  String get viewHttp;
 
   /// No description provided for @inbound.
   ///
@@ -3945,12 +3885,6 @@ abstract class AppLocalizations {
   /// **'Network type'**
   String get networkType;
 
-  /// No description provided for @proxyChains.
-  ///
-  /// In en, this message translates to:
-  /// **'Proxy chain'**
-  String get proxyChains;
-
   /// No description provided for @log.
   ///
   /// In en, this message translates to:
@@ -5271,18 +5205,6 @@ abstract class AppLocalizations {
   /// **'No DNS queries answered from cache'**
   String get noCachedDnsQueries;
 
-  /// No description provided for @noFailedHttpRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'No failed HTTP requests'**
-  String get noFailedHttpRequests;
-
-  /// No description provided for @noRewrittenHttpRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'No rewritten HTTP requests'**
-  String get noRewrittenHttpRequests;
-
   /// No description provided for @showPassword.
   ///
   /// In en, this message translates to:
@@ -5768,12 +5690,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dialing through {name} leads back to the proxy that uses it, so the connection was stopped'**
   String dialerProxyLoopStopped(Object name);
-
-  /// No description provided for @scriptNotification.
-  ///
-  /// In en, this message translates to:
-  /// **'Script {script}\n{text}'**
-  String scriptNotification(Object script, Object text);
 
   /// No description provided for @customIssuesSummary.
   ///
@@ -7125,96 +7041,6 @@ abstract class AppLocalizations {
   /// **'{name} is already in local proxies'**
   String alreadyInLocalProxies(Object name);
 
-  /// No description provided for @mitm.
-  ///
-  /// In en, this message translates to:
-  /// **'MITM'**
-  String get mitm;
-
-  /// No description provided for @httpsDecryption.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTPS decryption'**
-  String get httpsDecryption;
-
-  /// No description provided for @httpCapture.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP capture'**
-  String get httpCapture;
-
-  /// No description provided for @httpCaptureNoHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is recorded until hosts are added under Hostname.'**
-  String get httpCaptureNoHosts;
-
-  /// No description provided for @httpCaptureLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum records'**
-  String get httpCaptureLimit;
-
-  /// No description provided for @httpCaptureMemoryOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Kept in memory only'**
-  String get httpCaptureMemoryOnly;
-
-  /// No description provided for @httpRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP requests'**
-  String get httpRequests;
-
-  /// No description provided for @httpRequestCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 HTTP request} other{{count} HTTP requests}}'**
-  String httpRequestCount(int count);
-
-  /// No description provided for @latestHttpRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest {request}'**
-  String latestHttpRequest(String request);
-
-  /// No description provided for @httpRequestsMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Requests made before capture was on, or since cleared, are not listed.'**
-  String get httpRequestsMissing;
-
-  /// No description provided for @noHttpRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'No requests yet'**
-  String get noHttpRequests;
-
-  /// No description provided for @noHttpRequestsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'This connection is decrypted, and the HTTP requests on it will appear here'**
-  String get noHttpRequestsHint;
-
-  /// No description provided for @httpRequestCleared.
-  ///
-  /// In en, this message translates to:
-  /// **'This request is no longer kept'**
-  String get httpRequestCleared;
-
-  /// No description provided for @httpCaptureOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Capture is off'**
-  String get httpCaptureOff;
-
-  /// No description provided for @inProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'In progress'**
-  String get inProgress;
-
   /// No description provided for @method.
   ///
   /// In en, this message translates to:
@@ -7227,53 +7053,11 @@ abstract class AppLocalizations {
   /// **'Original URL'**
   String get originalUrl;
 
-  /// No description provided for @httpTiming.
-  ///
-  /// In en, this message translates to:
-  /// **'Timing'**
-  String get httpTiming;
-
-  /// No description provided for @httpWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting'**
-  String get httpWaiting;
-
-  /// No description provided for @httpReceiving.
-  ///
-  /// In en, this message translates to:
-  /// **'Receiving'**
-  String get httpReceiving;
-
-  /// No description provided for @requestBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Request body'**
-  String get requestBody;
-
   /// No description provided for @response.
   ///
   /// In en, this message translates to:
   /// **'Response'**
   String get response;
-
-  /// No description provided for @responseBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Response body'**
-  String get responseBody;
-
-  /// No description provided for @responseHeaders.
-  ///
-  /// In en, this message translates to:
-  /// **'Response headers'**
-  String get responseHeaders;
-
-  /// No description provided for @matchedRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Matched rules'**
-  String get matchedRules;
 
   /// No description provided for @overview.
   ///
@@ -7286,18 +7070,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all'**
   String get viewAll;
-
-  /// No description provided for @copyAsBase64.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy as Base64'**
-  String get copyAsBase64;
-
-  /// No description provided for @copyAsCurl.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy as cURL'**
-  String get copyAsCurl;
 
   /// No description provided for @closeConnection.
   ///
@@ -7317,359 +7089,11 @@ abstract class AppLocalizations {
   /// **'Copy destination'**
   String get copyDestination;
 
-  /// No description provided for @copyRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy request'**
-  String get copyRequest;
-
-  /// No description provided for @copyResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy response'**
-  String get copyResponse;
-
-  /// No description provided for @copyResponseBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy response body'**
-  String get copyResponseBody;
-
-  /// No description provided for @httpBodyProtobufGuess.
-  ///
-  /// In en, this message translates to:
-  /// **'Read as Protobuf without its schema: field numbers only, and the types are guesses.'**
-  String get httpBodyProtobufGuess;
-
-  /// No description provided for @exportHar.
-  ///
-  /// In en, this message translates to:
-  /// **'Export HAR'**
-  String get exportHar;
-
-  /// No description provided for @mitmAddRejectRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a reject rule'**
-  String get mitmAddRejectRule;
-
-  /// No description provided for @mitmAddMapLocalRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a map local rule'**
-  String get mitmAddMapLocalRule;
-
-  /// No description provided for @httpExportPrivateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Contains private data'**
-  String get httpExportPrivateTitle;
-
-  /// No description provided for @httpExportPrivate.
-  ///
-  /// In en, this message translates to:
-  /// **'A request can carry cookies, tokens, passwords and form contents. Check what you share, and with whom.'**
-  String get httpExportPrivate;
-
-  /// No description provided for @mitmRuleCopiedForStash.
-  ///
-  /// In en, this message translates to:
-  /// **'This module is a Stash override, so the rule was copied for you to add by hand.'**
-  String get mitmRuleCopiedForStash;
-
-  /// No description provided for @binaryData.
-  ///
-  /// In en, this message translates to:
-  /// **'Binary data'**
-  String get binaryData;
-
-  /// No description provided for @httpBodyNotKept.
-  ///
-  /// In en, this message translates to:
-  /// **'Not recorded while memory was short.'**
-  String get httpBodyNotKept;
-
-  /// No description provided for @httpBodyTruncated.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the start of this body was recorded.'**
-  String get httpBodyTruncated;
-
-  /// No description provided for @httpBodyUndecoded.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not decode {encoding}, so this is the data as it was sent.'**
-  String httpBodyUndecoded(Object encoding);
-
-  /// No description provided for @mitmEnableTip.
-  ///
-  /// In en, this message translates to:
-  /// **'MewBox will be able to read everything sent to the decrypted hosts, cookies and passwords included. Turn this on only for hosts you mean to rewrite.'**
-  String get mitmEnableTip;
-
-  /// No description provided for @generateCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate certificate'**
-  String get generateCertificate;
-
-  /// No description provided for @regenerateCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'Regenerate certificate'**
-  String get regenerateCertificate;
-
-  /// No description provided for @regenerateCertificateTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The new certificate replaces the current one, which MewBox takes out of this device\'s trusted roots where it can. Every other device that trusts the current one has to install the new one.'**
-  String get regenerateCertificateTip;
-
-  /// No description provided for @exportCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'Export certificate'**
-  String get exportCertificate;
-
-  /// No description provided for @installCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'Install to system'**
-  String get installCertificate;
-
-  /// No description provided for @installCertificateSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate installed'**
-  String get installCertificateSuccess;
-
-  /// No description provided for @validUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid until {date}'**
-  String validUntil(Object date);
-
-  /// No description provided for @mitmCertificateExportTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Export it and trust it on the devices you want to decrypt.'**
-  String get mitmCertificateExportTip;
-
-  /// No description provided for @mitmTrustReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Trusted'**
-  String get mitmTrustReady;
-
-  /// No description provided for @mitmTrustUntrusted.
-  ///
-  /// In en, this message translates to:
-  /// **'Not fully trusted'**
-  String get mitmTrustUntrusted;
-
-  /// No description provided for @mitmTrustNotInstalled.
-  ///
-  /// In en, this message translates to:
-  /// **'Not installed'**
-  String get mitmTrustNotInstalled;
-
-  /// No description provided for @mitmTrustChecking.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking…'**
-  String get mitmTrustChecking;
-
-  /// No description provided for @mitmCertificateAndroidReadyTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Only apps that trust user certificates, mostly browsers, are decrypted.'**
-  String get mitmCertificateAndroidReadyTip;
-
-  /// No description provided for @mitmAndroidRootDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Without root, only apps that trust user certificates are decrypted.'**
-  String get mitmAndroidRootDesc;
-
-  /// No description provided for @mitmCertificateLinuxTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Flatpak browsers need the exported certificate imported by hand.'**
-  String get mitmCertificateLinuxTip;
-
-  /// No description provided for @mitmCertutilMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Chrome and Firefox keep their own certificate stores, which need certutil: {command}'**
-  String mitmCertutilMissing(Object command);
-
-  /// No description provided for @mitmMissingStores.
-  ///
-  /// In en, this message translates to:
-  /// **'Not yet in: {stores}'**
-  String mitmMissingStores(Object stores);
-
-  /// No description provided for @httpRequestsReadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read the requests'**
-  String get httpRequestsReadFailed;
-
-  /// No description provided for @requestBodyReadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read the request body'**
-  String get requestBodyReadFailed;
-
-  /// No description provided for @responseBodyReadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read the response body'**
-  String get responseBodyReadFailed;
-
-  /// No description provided for @mitmGrpcOverLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Inflates past {size} MB; shown compressed'**
-  String mitmGrpcOverLimit(Object size);
-
-  /// No description provided for @mitmUntrustedStores.
-  ///
-  /// In en, this message translates to:
-  /// **'Installed but not trusted in: {stores}'**
-  String mitmUntrustedStores(Object stores);
-
-  /// No description provided for @mitmSystemStoreFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Adding the certificate to the system\'s trusted roots failed'**
-  String get mitmSystemStoreFailed;
-
-  /// No description provided for @mitmRootUntilReboot.
-  ///
-  /// In en, this message translates to:
-  /// **'No Magisk, KernelSU or APatch was found to keep the certificate. Install it again after the device restarts.'**
-  String get mitmRootUntilReboot;
-
-  /// No description provided for @mitmRootPendingReboot.
-  ///
-  /// In en, this message translates to:
-  /// **'The certificate takes effect after the device restarts.'**
-  String get mitmRootPendingReboot;
-
-  /// No description provided for @mitmInstallSystemCaTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Root was found, so the certificate goes into the system\'s trusted certificates as a MewBox MITM CA module for Magisk, KernelSU or APatch. Every app on this device will then trust it, and anyone holding its private key could decrypt this device\'s HTTPS traffic. To undo it, regenerate the certificate or remove the module in the root manager and restart. If root is denied, it is installed as a user certificate instead.'**
-  String get mitmInstallSystemCaTip;
-
-  /// No description provided for @mitmInstallUserCaTip.
-  ///
-  /// In en, this message translates to:
-  /// **'No root was found, so the certificate can only be installed as a user certificate. Only apps that trust user certificates, mostly browsers, are decrypted; other apps fail on the hosts you list, so leave those hosts out. On Android 11 and later you finish the install yourself in system settings.'**
-  String get mitmInstallUserCaTip;
-
-  /// No description provided for @mitmCertificateSavedTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved {fileName} to Downloads. Install it in Settings under Security › Encryption & credentials › Install a certificate › CA certificate.'**
-  String mitmCertificateSavedTip(Object fileName);
-
   /// No description provided for @openSettings.
   ///
   /// In en, this message translates to:
   /// **'Open settings'**
   String get openSettings;
-
-  /// No description provided for @mitmRemoveOldCertificateTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove the old certificate, {name}, in Settings under Security › Encryption & credentials › Trusted credentials › User, then install the new one.'**
-  String mitmRemoveOldCertificateTip(Object name);
-
-  /// No description provided for @mitmOldCertificateLeftTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The old certificate, {name}, could not be removed. Remove it from the trusted roots yourself.'**
-  String mitmOldCertificateLeftTip(Object name);
-
-  /// No description provided for @mitmOldSystemCertificateLeftTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The old certificate, {name}, is still among the system\'s trusted CAs. Allow MewBox root access in your root manager and regenerate, or remove the MewBox MITM CA module there and restart.'**
-  String mitmOldSystemCertificateLeftTip(Object name);
-
-  /// No description provided for @removeCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove certificate'**
-  String get removeCertificate;
-
-  /// No description provided for @removeCertificateSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate removed'**
-  String get removeCertificateSuccess;
-
-  /// No description provided for @mitmSystemStoreRemoveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Removing the certificate from the system\'s trusted roots failed'**
-  String get mitmSystemStoreRemoveFailed;
-
-  /// No description provided for @mitmRemoveInSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove in Settings'**
-  String get mitmRemoveInSettings;
-
-  /// No description provided for @mitmRemoveUserCertificateTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Android doesn\'t let apps remove user certificates. Remove {name} in Settings under Security › Encryption & credentials › Trusted credentials › User.'**
-  String mitmRemoveUserCertificateTip(Object name);
-
-  /// No description provided for @mitmCannotRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t remove'**
-  String get mitmCannotRemove;
-
-  /// No description provided for @mitmRemoveSystemCertificateTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The MewBox MITM CA root module added the certificate to the system. Allow MewBox root access in your root manager and try again, or remove the module there and restart.'**
-  String get mitmRemoveSystemCertificateTip;
-
-  /// No description provided for @mitmDecryptHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Decrypt this host'**
-  String get mitmDecryptHost;
-
-  /// No description provided for @mitmDecryptHostTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Add {host} to the hostname list? MewBox can then read what is sent to it, cookies and passwords included.'**
-  String mitmDecryptHostTip(Object host);
-
-  /// No description provided for @mitmClientRefusedCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'The client refused the certificate. Install the CA, or exclude this host if the app pins its certificate.'**
-  String get mitmClientRefusedCertificate;
-
-  /// No description provided for @mitmExcludeHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Exclude from decryption'**
-  String get mitmExcludeHost;
-
-  /// No description provided for @mitmExcludeHostTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Add -{host} to the top of the hostname list? The host is then never decrypted.'**
-  String mitmExcludeHostTip(Object host);
 
   /// No description provided for @urlRewrite.
   ///
@@ -7695,473 +7119,11 @@ abstract class AppLocalizations {
   /// **'Map local'**
   String get mapLocal;
 
-  /// No description provided for @requestBodyMock.
-  ///
-  /// In en, this message translates to:
-  /// **'Request body mock'**
-  String get requestBodyMock;
-
-  /// No description provided for @clientSourceAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Client addresses'**
-  String get clientSourceAddress;
-
-  /// No description provided for @skipVerifyHostname.
-  ///
-  /// In en, this message translates to:
-  /// **'Hosts without certificate checks'**
-  String get skipVerifyHostname;
-
-  /// No description provided for @mitmModules.
-  ///
-  /// In en, this message translates to:
-  /// **'Modules'**
-  String get mitmModules;
-
-  /// No description provided for @mitmModule.
-  ///
-  /// In en, this message translates to:
-  /// **'Module'**
-  String get mitmModule;
-
-  /// No description provided for @mitmModuleInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'This is not a Surge module, a Loon plugin, a Quantumult X snippet or a Stash override'**
-  String get mitmModuleInvalid;
-
   /// No description provided for @arguments.
   ///
   /// In en, this message translates to:
   /// **'Arguments'**
   String get arguments;
-
-  /// No description provided for @mitmRoutingRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Routing rules'**
-  String get mitmRoutingRules;
-
-  /// No description provided for @mitmIgnoredLines.
-  ///
-  /// In en, this message translates to:
-  /// **'Ignored lines'**
-  String get mitmIgnoredLines;
-
-  /// No description provided for @mitmModuleRulesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Matched before the profile’s rules.'**
-  String get mitmModuleRulesDesc;
-
-  /// No description provided for @mitmRequestRulesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'URL-REGEX and USER-AGENT rules run as URL rewrites, on HTTPS only for listed hosts.'**
-  String get mitmRequestRulesDesc;
-
-  /// No description provided for @mitmActionModule.
-  ///
-  /// In en, this message translates to:
-  /// **'From {module}'**
-  String mitmActionModule(Object module);
-
-  /// No description provided for @mitmModuleSystemTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Written for {system}; some lines may not match apps on this device.'**
-  String mitmModuleSystemTip(Object system);
-
-  /// No description provided for @mitmModuleRequirementTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The module requires {requirement}, which this device does not meet; it may not work as intended.'**
-  String mitmModuleRequirementTip(Object requirement);
-
-  /// No description provided for @mitmExitModules.
-  ///
-  /// In en, this message translates to:
-  /// **'From modules: {modules}'**
-  String mitmExitModules(Object modules);
-
-  /// No description provided for @mitmModuleRiskTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on this module?'**
-  String get mitmModuleRiskTitle;
-
-  /// No description provided for @mitmNetworkRisk.
-  ///
-  /// In en, this message translates to:
-  /// **'While on, it overrides these network settings.'**
-  String get mitmNetworkRisk;
-
-  /// No description provided for @mitmSkipVerifyRisk.
-  ///
-  /// In en, this message translates to:
-  /// **'Turning it on stops checking the certificates of these hosts\' servers, so a server posing as one of them goes unnoticed: {hosts}'**
-  String mitmSkipVerifyRisk(Object hosts);
-
-  /// No description provided for @mitmClientSourceRisk.
-  ///
-  /// In en, this message translates to:
-  /// **'It decrypts only for these clients: {addresses}. With TUN on, this device\'s apps reach MewBox from the TUN\'s address, so they may be left out.'**
-  String mitmClientSourceRisk(Object addresses);
-
-  /// No description provided for @mitmClientSourceTunTip.
-  ///
-  /// In en, this message translates to:
-  /// **'With TUN on, include its address to decrypt this device’s apps.'**
-  String get mitmClientSourceTunTip;
-
-  /// No description provided for @mitmNetworkChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Network settings'**
-  String get mitmNetworkChanges;
-
-  /// No description provided for @mitmChangeReplace.
-  ///
-  /// In en, this message translates to:
-  /// **'Replaced with {values}'**
-  String mitmChangeReplace(Object values);
-
-  /// No description provided for @mitmChangeInsert.
-  ///
-  /// In en, this message translates to:
-  /// **'Adds {values} first'**
-  String mitmChangeInsert(Object values);
-
-  /// No description provided for @mitmChangeAppend.
-  ///
-  /// In en, this message translates to:
-  /// **'Adds {values}'**
-  String mitmChangeAppend(Object values);
-
-  /// No description provided for @mitmChangeOverridesYours.
-  ///
-  /// In en, this message translates to:
-  /// **'Goes over your setting'**
-  String get mitmChangeOverridesYours;
-
-  /// No description provided for @mitmChangeReplacedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Overridden by the module {module}'**
-  String mitmChangeReplacedBy(Object module);
-
-  /// No description provided for @mitmSkipSection.
-  ///
-  /// In en, this message translates to:
-  /// **'The [{section}] section is not supported'**
-  String mitmSkipSection(Object section);
-
-  /// No description provided for @mitmSkipSetting.
-  ///
-  /// In en, this message translates to:
-  /// **'This setting is not supported'**
-  String get mitmSkipSetting;
-
-  /// No description provided for @mitmSkipScriptType.
-  ///
-  /// In en, this message translates to:
-  /// **'This script type is not supported'**
-  String get mitmSkipScriptType;
-
-  /// No description provided for @mitmSkipRule.
-  ///
-  /// In en, this message translates to:
-  /// **'This rule type is not supported'**
-  String get mitmSkipRule;
-
-  /// No description provided for @mitmSkipFinalRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Module rules go first, so a final rule would hide every rule after it'**
-  String get mitmSkipFinalRule;
-
-  /// No description provided for @mitmSkipDeviceRule.
-  ///
-  /// In en, this message translates to:
-  /// **'This rule needs device or network details MewBox cannot read'**
-  String get mitmSkipDeviceRule;
-
-  /// No description provided for @mitmSkipRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'This line’s requirement is not met on this device'**
-  String get mitmSkipRequirement;
-
-  /// No description provided for @mitmSkipManagedCa.
-  ///
-  /// In en, this message translates to:
-  /// **'MewBox manages the CA certificate; a module cannot change it'**
-  String get mitmSkipManagedCa;
-
-  /// No description provided for @mitmSkipProxies.
-  ///
-  /// In en, this message translates to:
-  /// **'A module cannot change proxies or proxy groups'**
-  String get mitmSkipProxies;
-
-  /// No description provided for @mitmSkipAppOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'A feature of the app this was written for that MewBox does not have'**
-  String get mitmSkipAppOnly;
-
-  /// No description provided for @mitmSkipReflect.
-  ///
-  /// In en, this message translates to:
-  /// **'MewBox cannot send packets back to their sender'**
-  String get mitmSkipReflect;
-
-  /// No description provided for @mitmSkipSkipVerifyAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate checks are not turned off for every host'**
-  String get mitmSkipSkipVerifyAll;
-
-  /// No description provided for @mitmSkipRelativeData.
-  ///
-  /// In en, this message translates to:
-  /// **'The file this line names is not attached; use a URL or attach it'**
-  String get mitmSkipRelativeData;
-
-  /// No description provided for @mitmSkipUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'This line cannot be read'**
-  String get mitmSkipUnreadable;
-
-  /// No description provided for @mitmSkipNoSection.
-  ///
-  /// In en, this message translates to:
-  /// **'This line is outside any section'**
-  String get mitmSkipNoSection;
-
-  /// No description provided for @mitmSkipRequirementUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'This line’s requirement cannot be read'**
-  String get mitmSkipRequirementUnreadable;
-
-  /// No description provided for @mitmSkipPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'This rule’s policy names nothing'**
-  String get mitmSkipPolicy;
-
-  /// No description provided for @mitmSkipNestedRuleSet.
-  ///
-  /// In en, this message translates to:
-  /// **'A rule set cannot include another rule set'**
-  String get mitmSkipNestedRuleSet;
-
-  /// No description provided for @mitmSkipCondition.
-  ///
-  /// In en, this message translates to:
-  /// **'This condition cannot be tested'**
-  String get mitmSkipCondition;
-
-  /// No description provided for @mitmSkipRuntimeValue.
-  ///
-  /// In en, this message translates to:
-  /// **'This line needs a value only the request at hand has'**
-  String get mitmSkipRuntimeValue;
-
-  /// No description provided for @mitmResources.
-  ///
-  /// In en, this message translates to:
-  /// **'Remote files'**
-  String get mitmResources;
-
-  /// No description provided for @mitmResourceOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloaded'**
-  String get mitmResourceOk;
-
-  /// No description provided for @mitmResourceFetching.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading'**
-  String get mitmResourceFetching;
-
-  /// No description provided for @mitmResourceMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Not downloaded yet'**
-  String get mitmResourceMissing;
-
-  /// No description provided for @mitmFetchDns.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: the host name could not be resolved'**
-  String get mitmFetchDns;
-
-  /// No description provided for @mitmFetchTls.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: the secure connection could not be set up'**
-  String get mitmFetchTls;
-
-  /// No description provided for @mitmFetchTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: the server took too long'**
-  String get mitmFetchTimeout;
-
-  /// No description provided for @mitmFetchConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: the connection was lost'**
-  String get mitmFetchConnection;
-
-  /// No description provided for @mitmFetchOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed'**
-  String get mitmFetchOther;
-
-  /// No description provided for @mitmResourcesFetch.
-  ///
-  /// In en, this message translates to:
-  /// **'Download again'**
-  String get mitmResourcesFetch;
-
-  /// No description provided for @mitmFetchHttp.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: the server answered {status}'**
-  String mitmFetchHttp(int status);
-
-  /// No description provided for @mitmAddLocalFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a local file'**
-  String get mitmAddLocalFile;
-
-  /// No description provided for @mitmNewModule.
-  ///
-  /// In en, this message translates to:
-  /// **'New module'**
-  String get mitmNewModule;
-
-  /// No description provided for @mitmAttachments.
-  ///
-  /// In en, this message translates to:
-  /// **'Attachments'**
-  String get mitmAttachments;
-
-  /// No description provided for @mitmAttachmentsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Lines refer to attachments by file name, as in script-path=a.js.'**
-  String get mitmAttachmentsDesc;
-
-  /// No description provided for @mitmFileTooLarge.
-  ///
-  /// In en, this message translates to:
-  /// **'The file is larger than {size} MB'**
-  String mitmFileTooLarge(Object size);
-
-  /// No description provided for @mitmSkipDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Turned off by an argument'**
-  String get mitmSkipDisabled;
-
-  /// No description provided for @mitmSkipEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'This event is not supported'**
-  String get mitmSkipEvent;
-
-  /// No description provided for @mitmRunScript.
-  ///
-  /// In en, this message translates to:
-  /// **'Run now'**
-  String get mitmRunScript;
-
-  /// No description provided for @mitmScriptCron.
-  ///
-  /// In en, this message translates to:
-  /// **'Scheduled'**
-  String get mitmScriptCron;
-
-  /// No description provided for @mitmScriptEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Event'**
-  String get mitmScriptEvent;
-
-  /// No description provided for @mitmScriptGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'Generic'**
-  String get mitmScriptGeneric;
-
-  /// No description provided for @mitmScriptDns.
-  ///
-  /// In en, this message translates to:
-  /// **'DNS'**
-  String get mitmScriptDns;
-
-  /// No description provided for @mitmExcluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Excluded'**
-  String get mitmExcluded;
-
-  /// No description provided for @mitmScriptNoOutput.
-  ///
-  /// In en, this message translates to:
-  /// **'The script finished without output'**
-  String get mitmScriptNoOutput;
-
-  /// No description provided for @mitmScriptRiskTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Run this module\'s scripts?'**
-  String get mitmScriptRiskTitle;
-
-  /// No description provided for @mitmModulesTurnedOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Modules turned off'**
-  String get mitmModulesTurnedOff;
-
-  /// No description provided for @mitmModuleTurnedOffDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'An update to {name} brought scripts or network changes you have not agreed to'**
-  String mitmModuleTurnedOffDesc(Object name);
-
-  /// No description provided for @mitmModulesTurnedOffDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{{count} modules got updates with scripts or network changes you have not agreed to}}'**
-  String mitmModulesTurnedOffDesc(num count);
-
-  /// No description provided for @mitmScriptRisk.
-  ///
-  /// In en, this message translates to:
-  /// **'Its scripts read and change the traffic of the hosts they match, cookies and tokens included, and can send requests of their own. Turn it on only if you trust where it comes from. Once on, its updates take effect without asking again.'**
-  String get mitmScriptRisk;
-
-  /// No description provided for @mitmModuleUnreadableRisk.
-  ///
-  /// In en, this message translates to:
-  /// **'The module file could not be read, so what it changes is unknown. Turn it on only if you trust where it comes from.'**
-  String get mitmModuleUnreadableRisk;
-
-  /// No description provided for @mitmModuleHostsUnread.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read this module\'s hosts'**
-  String get mitmModuleHostsUnread;
 
   /// No description provided for @skipServerCertVerify.
   ///
@@ -8175,23 +7137,11 @@ abstract class AppLocalizations {
   /// **'Block QUIC'**
   String get blockQuic;
 
-  /// No description provided for @http2.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP/2'**
-  String get http2;
-
   /// No description provided for @decryptUntrusted.
   ///
   /// In en, this message translates to:
   /// **'Decrypt without local trust'**
   String get decryptUntrusted;
-
-  /// No description provided for @invalidOfCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{invalid} of {total} invalid'**
-  String invalidOfCount(Object invalid, Object total);
 
   /// No description provided for @downloadingUpdate.
   ///
@@ -8541,71 +7491,11 @@ abstract class AppLocalizations {
   /// **'The VPN service could not start.'**
   String get vpnServiceStartFailed;
 
-  /// No description provided for @requestPath.
-  ///
-  /// In en, this message translates to:
-  /// **'Path'**
-  String get requestPath;
-
   /// No description provided for @statusCode.
   ///
   /// In en, this message translates to:
   /// **'Status code'**
   String get statusCode;
-
-  /// No description provided for @contentKind.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get contentKind;
-
-  /// No description provided for @httpRewritten.
-  ///
-  /// In en, this message translates to:
-  /// **'Rewritten'**
-  String get httpRewritten;
-
-  /// No description provided for @httpAnswerReject.
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
-  String get httpAnswerReject;
-
-  /// No description provided for @httpAnswerRedirect.
-  ///
-  /// In en, this message translates to:
-  /// **'Redirected'**
-  String get httpAnswerRedirect;
-
-  /// No description provided for @httpAnswerScript.
-  ///
-  /// In en, this message translates to:
-  /// **'Script response'**
-  String get httpAnswerScript;
-
-  /// No description provided for @httpBodyText.
-  ///
-  /// In en, this message translates to:
-  /// **'Text'**
-  String get httpBodyText;
-
-  /// No description provided for @httpBodyImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Image'**
-  String get httpBodyImage;
-
-  /// No description provided for @regexReplace.
-  ///
-  /// In en, this message translates to:
-  /// **'Regex replace'**
-  String get regexReplace;
-
-  /// No description provided for @owningConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection'**
-  String get owningConnection;
 
   /// No description provided for @selectHttpRequest.
   ///
@@ -8618,24 +7508,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its request, response and timing appear here'**
   String get selectHttpRequestHint;
-
-  /// No description provided for @httpConditionShows.
-  ///
-  /// In en, this message translates to:
-  /// **'Requests shown: {count}'**
-  String httpConditionShows(String count);
-
-  /// No description provided for @httpConditionValuesIn.
-  ///
-  /// In en, this message translates to:
-  /// **'{field} in the list'**
-  String httpConditionValuesIn(String field);
-
-  /// No description provided for @httpConditionTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Conditions on one field match any of them, on different fields all.'**
-  String get httpConditionTip;
 
   /// No description provided for @meshNetworks.
   ///

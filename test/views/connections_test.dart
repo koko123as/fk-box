@@ -8,7 +8,6 @@ import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/ui/ui.dart';
 import 'package:mew_box/views/connection/requests.dart';
-import 'package:mew_box/widgets/record.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +27,6 @@ TrackerInfo _tracker({
   int upload = 0,
   int download = 0,
   DateTime? start,
-  bool mitm = false,
 }) {
   return TrackerInfo(
     id: id,
@@ -41,7 +39,6 @@ TrackerInfo _tracker({
       destinationIP: '1.1.1.1',
       destinationPort: '443',
       process: process,
-      mitm: mitm,
     ),
     chains: chains,
     rule: 'DOMAIN',
@@ -267,32 +264,6 @@ void main() {
     expect(container.read(requestsProvider)[1]!.isActive, isFalse);
     expect(topOf('alpha.test'), alphaTop);
     expect(topOf('beta.test'), betaTop);
-    expect(tester.takeException(), null);
-
-    await teardownView(tester);
-  });
-
-  testWidgets('a row marks a decrypted connection', (tester) async {
-    readConnections = () => [
-      _tracker(id: 1, host: 'alpha.test', mitm: true),
-      _tracker(id: 2, host: 'beta.test'),
-    ];
-
-    await pumpConnections(tester, width: 900);
-    await pumpSettled(tester);
-
-    expect(find.byType(TrackerInfoItem), findsNWidgets(2));
-    final label = find.widgetWithText(RecordLabel, 'MITM');
-    expect(label, findsOneWidget);
-    expect(
-      find.ancestor(
-        of: label,
-        matching: find.byWidgetPredicate(
-          (widget) => widget is TrackerInfoItem && widget.trackerInfo.id == 1,
-        ),
-      ),
-      findsOneWidget,
-    );
     expect(tester.takeException(), null);
 
     await teardownView(tester);

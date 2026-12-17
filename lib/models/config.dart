@@ -255,36 +255,6 @@ List<DashboardWidget> dashboardWidgetsFromJson(
   return {DashboardWidget.currentOutbound, ...kept}.toList();
 }
 
-Object? _readSidebarExpanded(Map<dynamic, dynamic> json, String key) {
-  return json.containsKey(key) ? json[key] : json['showLabel'];
-}
-
-Object? _readTabAnimation(Map<dynamic, dynamic> json, String key) {
-  if (json.containsKey(key)) {
-    return json[key];
-  }
-  return switch (json['isAnimateToPage']) {
-    true => TabAnimation.slide.name,
-    false => TabAnimation.fade.name,
-    _ => null,
-  };
-}
-
-Object? _readUserAgents(Map<dynamic, dynamic> json, String key) {
-  if (json.containsKey(key)) {
-    return json[key];
-  }
-  final legacy = json['customUserAgent'];
-  if (legacy is! String) {
-    return null;
-  }
-  final custom = legacy.trim();
-  if (custom.isEmpty || defaultUserAgents.contains(custom)) {
-    return null;
-  }
-  return [...defaultUserAgents, custom];
-}
-
 @freezed
 abstract class Filter with _$Filter {
   const factory Filter({required String label, required String regex}) =
@@ -315,15 +285,11 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool openLogs,
     @Default(true) bool closeConnections,
     @Default(defaultDelayTestTimeout) int delayTestTimeout,
-    @Default(TabAnimation.fade)
-    @JsonKey(readValue: _readTabAnimation)
-    TabAnimation tabAnimation,
+    @Default(TabAnimation.fade) TabAnimation tabAnimation,
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,
-    @Default(true)
-    @JsonKey(readValue: _readSidebarExpanded)
-    bool sidebarExpanded,
+    @Default(true) bool sidebarExpanded,
     @Default(true) bool minimizeOnExit,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
@@ -331,9 +297,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool showTrayTitle,
     @Default(true) bool monochromeTrayIcon,
     @Default(true) bool checkCertificate,
-    @Default(defaultUserAgents)
-    @JsonKey(readValue: _readUserAgents)
-    List<String> userAgents,
+    @Default(defaultUserAgents) List<String> userAgents,
     @Default(defaultFilters) List<Filter> filters,
     @Default(false) bool hideIp,
     @Default(false) bool editorLineWrap,
@@ -571,26 +535,13 @@ abstract class TextScale with _$TextScale {
 }
 
 // Older configs name one of Material's nine scheme variants instead.
-Object? _readColorStyle(Map<dynamic, dynamic> json, String key) {
-  if (json.containsKey(key)) {
-    return json[key];
-  }
-  return switch (json['schemeVariant']) {
-    'monochrome' => ColorStyle.monochrome.name,
-    'tonalSpot' || 'neutral' => ColorStyle.soft.name,
-    _ => null,
-  };
-}
-
 @freezed
 abstract class ThemeProps with _$ThemeProps {
   const factory ThemeProps({
     int? primaryColor,
     @Default(defaultPrimaryColors) List<int> primaryColors,
     @Default(ThemeMode.system) ThemeMode themeMode,
-    @Default(ColorStyle.vivid)
-    @JsonKey(readValue: _readColorStyle)
-    ColorStyle colorStyle,
+    @Default(ColorStyle.vivid) ColorStyle colorStyle,
     @Default(false) bool pureBlack,
     @Default(false) bool sidebarBlur,
     @Default(false) bool filledPrefixIcons,

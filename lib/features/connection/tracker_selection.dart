@@ -40,9 +40,8 @@ class TrackerSelection extends InheritedWidget {
 void showTrackerInfoDetail(
   BuildContext context,
   TrackerInfo trackerInfo,
-  String title, {
-  bool opensRequests = false,
-}) {
+  String title,
+) {
   // A connection cleared from the log keeps the state it was last seen in.
   var current = trackerInfo;
   final actions = TrackerMenuScope.of(context);
@@ -67,7 +66,6 @@ void showTrackerInfoDetail(
                   current;
               return TrackerInfoDetailView(
                 trackerInfo: current,
-                opensRequests: opensRequests,
                 header: TrackerInfoHeader(
                   trackerInfo: current,
                   showsMenu: false,

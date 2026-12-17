@@ -1,5 +1,4 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/features/connection/http_requests.dart';
 import 'package:mew_box/models/models.dart';
 
 const captureWindow = 100;
@@ -22,21 +21,11 @@ CaptureQuality dnsQuality(FixedList<DnsQuery> queries) {
   );
 }
 
-CaptureQuality httpQuality(List<MitmExchangeSummary> requests) {
-  var finished = 0;
-  var success = 0;
-  var time = 0;
-  for (final request in requests.reversed.take(captureWindow)) {
-    if (request.pending) continue;
-    finished++;
-    if (!request.isFailed) success++;
-    time += request.duration;
+String captureMillisText(int milliseconds) {
+  if (milliseconds < 1000) {
+    return '$milliseconds ms';
   }
-  return (
-    count: requests.length,
-    meanMs: finished == 0 ? null : (time / finished).round(),
-    fraction: finished == 0 ? null : success / finished,
-  );
+  return '${(milliseconds / 1000).toStringAsFixed(1)} s';
 }
 
 class HostTraffic {
@@ -46,7 +35,6 @@ class HostTraffic {
   String? exit;
   int count = 0;
   int bytes = 0;
-  bool decrypted = false;
   int _dialMicros = 0;
   int _dials = 0;
 
@@ -58,7 +46,6 @@ class HostTraffic {
     if (exit != route) exit = null;
     count++;
     bytes += info.upload + info.download;
-    decrypted |= info.metadata.mitm;
     if (info.timing case ConnectionTiming(
       :final dialStart?,
       :final dialEnd?,

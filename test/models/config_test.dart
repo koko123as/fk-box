@@ -159,16 +159,13 @@ void main() {
           testUrl: 'http://t',
           skipCertVerify: true,
           delayTestTimeout: 5000,
-          mitmCapture: true,
         ),
       ).toJson();
       expect(json['options'], {
         'testUrl': 'http://t',
         'skipCertVerify': true,
         'delayTestTimeout': 5000,
-        'mitmCapture': true,
       });
-      expect(json, isNot(contains('mitm')));
     });
   });
 
@@ -441,59 +438,6 @@ void main() {
       expect(restored.filters, [const Filter(label: 'Asia', regex: 'hk`jp')]);
     });
 
-    test('a legacy custom user agent joins the presets', () {
-      expect(
-        AppSettingProps.fromJson({
-          'customUserAgent': ' CustomUA/1.0 ',
-        }).userAgents,
-        [...defaultUserAgents, 'CustomUA/1.0'],
-      );
-      expect(
-        AppSettingProps.fromJson({'customUserAgent': ''}).userAgents,
-        defaultUserAgents,
-      );
-      expect(
-        AppSettingProps.fromJson({
-          'customUserAgent': 'CustomUA/1.0',
-          'userAgents': <String>[],
-        }).userAgents,
-        isEmpty,
-      );
-    });
-
-    test('a legacy isAnimateToPage sets the tab animation', () {
-      expect(
-        AppSettingProps.fromJson({'isAnimateToPage': false}).tabAnimation,
-        TabAnimation.fade,
-      );
-      expect(
-        AppSettingProps.fromJson({'isAnimateToPage': true}).tabAnimation,
-        TabAnimation.slide,
-      );
-      expect(
-        AppSettingProps.fromJson({
-          'isAnimateToPage': false,
-          'tabAnimation': 'slide',
-        }).tabAnimation,
-        TabAnimation.slide,
-      );
-    });
-
-    test('a legacy showLabel sets whether the sidebar is expanded', () {
-      expect(
-        AppSettingProps.fromJson({'showLabel': false}).sidebarExpanded,
-        false,
-      );
-      expect(
-        AppSettingProps.fromJson({
-          'showLabel': false,
-          'sidebarExpanded': true,
-        }).sidebarExpanded,
-        true,
-      );
-      expect(AppSettingProps.fromJson({}).sidebarExpanded, true);
-    });
-
     test('safeFromJson returns default on null', () {
       final result = AppSettingProps.safeFromJson(null);
       expect(result, isA<AppSettingProps>());
@@ -614,120 +558,6 @@ void main() {
       expect(restored.systemProxy, false);
       expect(restored.bypassDomain, ['example.com']);
       expect(restored.bypassPrivateRoute, true);
-    });
-  });
-
-  group('Mitm', () {
-    test('speaks the keys of the Core MITM config', () {
-      const props = Mitm(
-        enable: true,
-        hostname: ['*.example.com'],
-        skipServerCertVerify: true,
-        autoQuicBlock: false,
-        h2: true,
-        decryptUntrusted: true,
-        trustedFingerprint: 'AB:CD',
-        capture: true,
-        captureEntries: 5000,
-      );
-
-      final json = jsonDecode(jsonEncode(props)) as Map<String, Object?>;
-
-      expect(json, {
-        'enable': true,
-        'hostname': ['*.example.com'],
-        'skip-server-cert-verify': true,
-        'auto-quic-block': false,
-        'h2': true,
-        'decrypt-untrusted': true,
-        'trusted-fingerprint': 'AB:CD',
-        'capture': true,
-        'capture-entries': 5000,
-      });
-      expect(Mitm.fromJson(json), props);
-    });
-
-    group('the Core section', () {
-      test('decrypts HTTPS only with the CA this device trusts', () {
-        expect(defaultMitm.coreJson(const MitmRules())['decrypt-tls'], isFalse);
-
-        final trusted = const Mitm(
-          trustedFingerprint: 'AB:CD',
-        ).coreJson(const MitmRules());
-
-        expect(trusted['decrypt-tls'], isTrue);
-        expect(trusted['ca-fingerprint'], 'AB:CD');
-        expect(trusted, isNot(contains('trusted-fingerprint')));
-        expect(trusted, isNot(contains('decrypt-untrusted')));
-      });
-
-      test('leaves every limit to the Core until the user picks one', () {
-        expect(
-          defaultMitm.coreJson(const MitmRules()),
-          isNot(contains('limits')),
-        );
-      });
-
-      test('sends the capture limit the user picked, and no other', () {
-        final json = const Mitm(
-          captureEntries: 5000,
-        ).coreJson(const MitmRules());
-
-        expect(json, isNot(contains('capture-entries')));
-        expect(json['limits'], {'capture-entries': 5000});
-      });
-
-      test('decrypts with any CA for the LAN', () {
-        final json = const Mitm(
-          decryptUntrusted: true,
-          trustedFingerprint: 'AB:CD',
-        ).coreJson(const MitmRules());
-
-        expect(json['decrypt-tls'], isTrue);
-        expect(json['ca-fingerprint'], '');
-      });
-    });
-
-    test('a clash config saved before MITM existed reads it as off', () {
-      final config = PatchClashConfig.fromJson({'mixed-port': 7890});
-
-      expect(config.mitm, defaultMitm);
-      expect(config.mitm.enable, isFalse);
-      expect(config.mitm.autoQuicBlock, isTrue);
-    });
-
-    test('the Core section takes every list, hostnames included, from the '
-        'rules', () {
-      const rules = MitmRules(
-        hostname: ['-own.a.com', 'a.com'],
-        urlRewrite: ['u'],
-        headerRewrite: ['h'],
-        bodyRewrite: ['b'],
-        mapLocal: ['m'],
-        script: ['s'],
-      );
-
-      final json = const Mitm(hostname: ['ignored.com']).coreJson(rules);
-
-      for (final list in MitmList.values) {
-        expect(json[list.key], rules.linesOf(list));
-      }
-    });
-
-    test('is applied with the profile, so setupOnly keeps it', () {
-      const mitm = Mitm(enable: true, hostname: ['a.com']);
-
-      expect(const PatchClashConfig(mitm: mitm).setupOnly.mitm, mitm);
-    });
-
-    test('capture reaches the Core in its options, so setupOnly drops it', () {
-      const mitm = Mitm(enable: true, capture: true);
-
-      expect(
-        const PatchClashConfig(mitm: mitm).setupOnly.mitm,
-        mitm.copyWith(capture: false),
-      );
-      expect(mitm.coreJson(const MitmRules()), isNot(contains('capture')));
     });
   });
 
@@ -1190,26 +1020,6 @@ void main() {
       expect(restored.themeMode, ThemeMode.light);
       expect(restored.pureBlack, true);
       expect(restored.textScale.scale, 1.5);
-    });
-
-    test('reads an old scheme variant as the nearest color style', () {
-      ColorStyle styleOf(String variant) =>
-          ThemeProps.fromJson({'schemeVariant': variant}).colorStyle;
-
-      expect(styleOf('content'), ColorStyle.vivid);
-      expect(styleOf('fidelity'), ColorStyle.vivid);
-      expect(styleOf('vibrant'), ColorStyle.vivid);
-      expect(styleOf('tonalSpot'), ColorStyle.soft);
-      expect(styleOf('neutral'), ColorStyle.soft);
-      expect(styleOf('monochrome'), ColorStyle.monochrome);
-      expect(
-        ThemeProps.fromJson({
-          'schemeVariant': 'monochrome',
-          'colorStyle': 'tinted',
-        }).colorStyle,
-        ColorStyle.tinted,
-      );
-      expect(const ThemeProps().toJson(), isNot(contains('schemeVariant')));
     });
 
     test('ignores the removed liquid glass setting', () {

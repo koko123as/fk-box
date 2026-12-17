@@ -41,18 +41,14 @@ _AppSettingProps _$AppSettingPropsFromJson(
   delayTestTimeout:
       (json['delayTestTimeout'] as num?)?.toInt() ?? defaultDelayTestTimeout,
   tabAnimation:
-      $enumDecodeNullable(
-        _$TabAnimationEnumMap,
-        _readTabAnimation(json, 'tabAnimation'),
-      ) ??
+      $enumDecodeNullable(_$TabAnimationEnumMap, json['tabAnimation']) ??
       TabAnimation.fade,
   floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? true,
   autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
   updateChannel:
       $enumDecodeNullable(_$UpdateChannelEnumMap, json['updateChannel']) ??
       UpdateChannel.stable,
-  sidebarExpanded:
-      _readSidebarExpanded(json, 'sidebarExpanded') as bool? ?? true,
+  sidebarExpanded: json['sidebarExpanded'] as bool? ?? true,
   minimizeOnExit: json['minimizeOnExit'] as bool? ?? true,
   hidden: json['hidden'] as bool? ?? false,
   developerMode: json['developerMode'] as bool? ?? false,
@@ -63,7 +59,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
   monochromeTrayIcon: json['monochromeTrayIcon'] as bool? ?? true,
   checkCertificate: json['checkCertificate'] as bool? ?? true,
   userAgents:
-      (_readUserAgents(json, 'userAgents') as List<dynamic>?)
+      (json['userAgents'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList() ??
       defaultUserAgents,
@@ -224,7 +220,6 @@ Map<String, dynamic> _$RequestsViewPropsToJson(_RequestsViewProps instance) =>
 
 const _$RequestsSegmentEnumMap = {
   RequestsSegment.connections: 'connections',
-  RequestsSegment.http: 'http',
   RequestsSegment.dns: 'dns',
 };
 
@@ -297,7 +292,6 @@ Map<String, dynamic> _$FacetPropsToJson(_FacetProps instance) =>
 const _$RecordFacetKindEnumMap = {
   RecordFacetKind.network: 'network',
   RecordFacetKind.rule: 'rule',
-  RecordFacetKind.mitm: 'mitm',
   RecordFacetKind.app: 'app',
   RecordFacetKind.proxy: 'proxy',
   RecordFacetKind.level: 'level',
@@ -511,10 +505,7 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
       $enumDecodeNullable(_$ThemeModeEnumMap, json['themeMode']) ??
       ThemeMode.system,
   colorStyle:
-      $enumDecodeNullable(
-        _$ColorStyleEnumMap,
-        _readColorStyle(json, 'colorStyle'),
-      ) ??
+      $enumDecodeNullable(_$ColorStyleEnumMap, json['colorStyle']) ??
       ColorStyle.vivid,
   pureBlack: json['pureBlack'] as bool? ?? false,
   sidebarBlur: json['sidebarBlur'] as bool? ?? false,

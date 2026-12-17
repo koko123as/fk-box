@@ -3,7 +3,6 @@ import 'dart:collection';
 
 import 'package:collection/collection.dart';
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/common/mitm_module_file.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/database/database.dart';
 import 'package:mew_box/enum/enum.dart';
@@ -21,7 +20,6 @@ import 'app.dart';
 import 'config.dart';
 import 'core.dart';
 import 'database.dart';
-import 'mitm.dart';
 import 'tailnet.dart';
 
 part 'generated/state.g.dart';

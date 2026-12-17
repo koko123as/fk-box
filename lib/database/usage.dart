@@ -5,9 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/usage_period.dart';
-import 'package:mew_box/state.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:path/path.dart' show basename;
 
 part 'generated/usage.g.dart';
 
@@ -16,9 +14,6 @@ const usageHostsPerDay = 1000;
 /// A slice is about 4 ms of statements built on the UI isolate; a batch of
 /// tens of thousands of entries is stored a slice at a time.
 const usageIngestSlice = 200;
-
-/// Concord's `CORE_NAME`, the app of the connections the Core opens itself.
-const _concordCoreName = 'concord';
 
 const _openDayMark = 'openDay';
 const _batchMark = 'batch';
@@ -146,14 +141,7 @@ class UsageDatabase extends _$UsageDatabase {
   @override
   int get schemaVersion => 1;
 
-  String get _ownApp => system.isAndroid
-      ? globalState.packageInfo.packageName
-      : basename(Platform.resolvedExecutable);
-
-  late final Expression<String> _app = usageRecords.app.caseMatch(
-    when: {const Constant(_concordCoreName): Constant(_ownApp)},
-    orElse: usageRecords.app,
-  );
+  late final Expression<String> _app = usageRecords.app;
 
   static LazyDatabase _openConnection() {
     return LazyDatabase(() async {

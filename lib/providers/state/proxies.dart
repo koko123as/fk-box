@@ -58,13 +58,10 @@ ProxyState proxyState(Ref ref) {
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
-  final moduleBypass = ref.watch(mitmModuleNetworkProvider).value?.bypassDomain;
   return ProxyState(
     isStart: suspend ? false : isStart,
     systemProxy: systemProxySelector.systemProxy,
-    bassDomain:
-        moduleBypass?.applyTo(systemProxySelector.bypassDomain) ??
-        systemProxySelector.bypassDomain,
+    bassDomain: systemProxySelector.bypassDomain,
     port: mixedPort,
     pacScript: systemProxySelector.pacScript,
   );

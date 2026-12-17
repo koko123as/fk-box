@@ -5,7 +5,6 @@ import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/advanced.dart';
-import 'package:mew_box/views/config/mitm.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,7 +89,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: AdvancedConfigView(isAndroid: false)),
+        child: const TestApp(child: AdvancedConfigView()),
       ),
     );
     await tester.pump();
@@ -107,7 +106,6 @@ void main() {
     ]) {
       expect(find.text(hidden), findsNothing, reason: hidden);
     }
-    expect(find.byType(MitmEnableItem), findsNothing);
     expect(tester.takeException(), null);
   });
 }

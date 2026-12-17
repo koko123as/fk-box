@@ -689,61 +689,6 @@ final class SingBoxCoreApi implements CoreApi {
     required int timeout,
     Duration? guard,
   }) async => throw _unsupported('服务检测');
-
-  @override
-  Future<JsonMap?> mitmCertificate() async => throw _unsupported('MITM');
-
-  @override
-  Future<JsonMap> generateMitmCertificate() async => throw _unsupported('MITM');
-
-  @override
-  Future<JsonMap> validateMitm(JsonMap config) async =>
-      throw _unsupported('MITM');
-
-  @override
-  Future<String> issueMitmCertificate(String host) async =>
-      throw _unsupported('MITM');
-
-  @override
-  Future<Object?> runMitmScript(String name, {Duration? guard}) async =>
-      throw _unsupported('MITM');
-
-  @override
-  Future<Object?> mitmExchanges(int connectionId) async =>
-      throw _unsupported('MITM');
-
-  @override
-  Future<MitmQueryAnswer> mitmQuery({
-    MitmFilter filter = const MitmFilter(),
-    int? before,
-    int? limit,
-    int? since,
-    bool facets = false,
-    int? rateFrom,
-  }) async => throw _unsupported('MITM');
-
-  @override
-  Future<Object?> mitmExchange(int id) async => throw _unsupported('MITM');
-
-  @override
-  Future<Object?> mitmBody(int id, {required bool response}) async =>
-      throw _unsupported('MITM');
-
-  @override
-  Future<T> readMitmModule<T>(
-    String text, {
-    Map<String, String> arguments = const {},
-    Map<String, String> attachments = const {},
-    String language = '',
-    required T Function(JsonMap answer) read,
-  }) async => throw _unsupported('MITM 模块');
-
-  @override
-  Future<JsonMap> mitmModuleStatus() async => throw _unsupported('MITM 模块');
-
-  @override
-  Future<void> fetchMitmModule({String? name}) async =>
-      throw _unsupported('MITM 模块');
 }
 
 /// A stream for what sing-box never reports: it stays open and quiet.

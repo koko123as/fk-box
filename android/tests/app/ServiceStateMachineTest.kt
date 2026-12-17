@@ -348,7 +348,6 @@ private class FakeHost(
     val toasts = mutableListOf<String>()
     val logs = mutableListOf<String>()
     val notificationParams = mutableListOf<NotificationParams>()
-    val mitm = mutableListOf<Boolean>()
     val source = FakeSource()
     val spool = UsageSpool(createTempDirectory("spool").toFile(), source)
     var setupCalls = 0
@@ -397,10 +396,6 @@ private class FakeHost(
 
     override fun updateNotificationParams(params: NotificationParams) {
         notificationParams += params
-    }
-
-    override fun updateMitm(enabled: Boolean) {
-        mitm += enabled
     }
 
     override fun loadSharedState(): SharedState {
@@ -533,17 +528,6 @@ class ServiceStateMachineTest {
         )
 
         assertEquals(false, params.showStopAction)
-    }
-
-    @Test
-    fun `a synced shared state hands the service its MITM switch`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val machine = host.machine
-
-        machine.sync(configuredState().copy(mitm = true))
-        machine.sync(configuredState())
-
-        assertEquals(listOf(true, false), host.mitm)
     }
 
     @Test
@@ -1464,7 +1448,6 @@ class ServiceStateMachineTest {
         )
         val newer = configuredState(enable = false).copy(
             currentProfileName = "B",
-            mitm = true,
             setupParams = JsonParser.parseString("""{"selected-map":{"G":"Newer"}}""").asJsonObject,
         )
         host.storedSharedState = configuredState().copy(
@@ -1478,7 +1461,6 @@ class ServiceStateMachineTest {
 
         val second = wire.call("syncState", gson.toJson(newer))
         assertEquals("B", host.notificationParams.last().title)
-        assertTrue(host.mitm.last())
         assertTrue(second.isCompleted)
         assertEquals("", second.await())
 

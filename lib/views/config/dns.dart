@@ -1,11 +1,9 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/common/mitm_network.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/pages/editor.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -119,12 +117,6 @@ ProfileOverrides _setProfileDns(ProfileOverrides overrides, _DnsState state) =>
 
 String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
 
-const _mitmKeys = {
-  DnsOverrideKey.nameserver: MitmNetworkKey.nameserver,
-  DnsOverrideKey.defaultNameserver: MitmNetworkKey.defaultNameserver,
-  DnsOverrideKey.fakeIpFilter: MitmNetworkKey.fakeIpFilter,
-};
-
 class DnsView extends OverrideView<DnsOverrideKey, Dns> {
   /// The keys written over the DNS of every subscription and file profile.
   const DnsView({super.key})
@@ -180,30 +172,6 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
 
   @override
   String label(DnsOverrideKey key, AppLocalizations l) => key.label(l);
-
-  @override
-  List<String> notesOf(
-    WidgetRef ref,
-    Iterable<DnsOverrideKey> keys,
-    AppLocalizations l,
-  ) {
-    final takeover = ref.watch(mitmTakeoverProvider).value;
-    if (takeover == null) {
-      return const [];
-    }
-    final policy = keys.contains(DnsOverrideKey.nameserverPolicy)
-        ? ref.watch(target.selectModel((dns) => dns.nameserverPolicy))
-        : const <String, String>{};
-    return [
-      for (final key in keys)
-        if (takeover.keys[_mitmKeys[key]] case final module?)
-          '${key.label(l)}: ${l.mitmChangeReplacedBy(module)}',
-      for (final MapEntry(key: domain, value: module)
-          in takeover.nameserverPolicy.entries)
-        if (policy.containsKey(domain))
-          '$domain: ${l.mitmChangeReplacedBy(module)}',
-    ];
-  }
 
   @override
   ConfigLabel? description(DnsOverrideKey key) => key.description;

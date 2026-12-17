@@ -20,9 +20,6 @@ const _size = Size(600, 1000);
 final _connectionsShown = find.byType(
   ConditionFilterRow<TrackerInfo, ConnectionStatus>,
 );
-final _httpShown = find.byType(
-  ConditionFilterRow<MitmExchangeSummary, HttpRequestStatus>,
-);
 final _dnsShown = find.byType(ConditionFilterRow<DnsQuery, DnsStatus>);
 
 TrackerInfo _tracker(
@@ -54,7 +51,6 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
-        coreFeaturesProvider.overrideWithValue(CoreFeatures.concord),
         profilesProvider.overrideWith(TestProfiles.new),
         coreHandlerProvider.overrideWithValue(coreMocks().controller),
       ],
@@ -76,14 +72,6 @@ void main() {
   void save(RequestsViewProps view) => container
       .read(appSettingProvider.notifier)
       .update((state) => state.copyWith(requestsView: view));
-
-  void capture({bool on = true}) => container
-      .read(patchClashConfigProvider.notifier)
-      .update(
-        (state) => state.copyWith(
-          mitm: state.mitm.copyWith(enable: true, capture: on),
-        ),
-      );
 
   void seed(List<TrackerInfo> requests) =>
       container.read(requestsProvider.notifier).addRequests(requests);
@@ -236,22 +224,6 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a page reopened keeps the HTTP status last picked', (
-    tester,
-  ) async {
-    capture();
-    await open(tester);
-    await pickSegment(tester, 'HTTP');
-    await pickStatus(tester, 'Rewritten 0');
-
-    await reopen(tester);
-
-    expect(_httpShown, findsOneWidget);
-    expect(shownStatusText(tester), 'Rewritten 0');
-
-    await close(tester);
-  });
-
   testWidgets('a page reopened keeps the connection conditions and picked '
       'values, and their removal', (tester) async {
     seed([
@@ -303,45 +275,6 @@ void main() {
     await reopen(tester);
 
     expect(filtersIn<DnsQuery, DnsStatus>(tester).conditions, [condition]);
-
-    await close(tester);
-  });
-
-  testWidgets('a page reopened keeps the HTTP conditions', (tester) async {
-    capture();
-    await open(tester);
-    await pickSegment(tester, 'HTTP');
-    final condition = RecordCondition(HttpField.method, 'POST');
-    filtersIn<MitmExchangeSummary, HttpRequestStatus>(
-      tester,
-    ).addCondition(condition);
-
-    await reopen(tester);
-
-    expect(
-      filtersIn<MitmExchangeSummary, HttpRequestStatus>(tester).conditions,
-      [condition],
-    );
-
-    await close(tester);
-  });
-
-  testWidgets('with capture off a remembered HTTP segment shows connections '
-      'and comes back with capture', (tester) async {
-    capture();
-    await open(tester);
-    await pickSegment(tester, 'HTTP');
-
-    capture(on: false);
-    await tester.pumpAndSettle();
-    expect(_connectionsShown, findsOneWidget);
-    await reopen(tester);
-    expect(_connectionsShown, findsOneWidget);
-    expect(saved().segment, RequestsSegment.http);
-
-    capture();
-    await reopen(tester);
-    expect(_httpShown, findsOneWidget);
 
     await close(tester);
   });

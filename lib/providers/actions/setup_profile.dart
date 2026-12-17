@@ -67,9 +67,7 @@ class _SetupProfileBuilder {
       rawConfig = await handleEvaluate(scriptContent!, rawConfig);
     }
     final directory = await appPath.profilesPath;
-    final hasCustomExit =
-        setupState.addedRules.any((rule) => rule.customExit) ||
-        setupState.mitmModules.any((module) => module.policies.isNotEmpty);
+    final hasCustomExit = setupState.addedRules.any((rule) => rule.customExit);
     final injected = await _resolveInjectedProviders(
       setupState,
       proxyGroups: proxyGroups,
@@ -104,7 +102,6 @@ class _SetupProfileBuilder {
             ? null
             : lastMatchTarget(profileBase.base.matchRules),
         safeMode: _ref.read(safeModeProvider),
-        mitmModules: setupState.mitmModules,
         tailscale: await inputs.tailscale.withDefaultHostname(
           () => _ref.read(tailnetDefaultHostnameProvider.future),
         ),

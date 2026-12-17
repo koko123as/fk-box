@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/constant.dart';
-import 'package:mew_box/common/mitm_module_file.dart';
-import 'package:mew_box/common/mitm_network.dart';
 import 'package:mew_box/common/path.dart';
 import 'package:mew_box/common/string.dart';
 import 'package:mew_box/common/yaml.dart';
@@ -269,7 +267,7 @@ void _applyControlAndInbound(
   rawConfig['mode'] = realPatchConfig.mode.name;
 }
 
-Map<dynamic, dynamic> _applyTunConfig(
+void _applyTunConfig(
   Map<dynamic, dynamic> rawConfig,
   MakeRealProfileState data,
 ) {
@@ -294,14 +292,9 @@ Map<dynamic, dynamic> _applyTunConfig(
     ];
   }
   rawConfig['tun'] = tun;
-  return tun;
 }
 
-void _applySnifferAndMitm(
-  Map<dynamic, dynamic> rawConfig,
-  MakeRealProfileState data,
-  Map<dynamic, dynamic> tun,
-) {
+void _applySniffer(Map<dynamic, dynamic> rawConfig, MakeRealProfileState data) {
   final realPatchConfig = data.realPatchConfig;
   rawConfig['geo-auto-update'] = realPatchConfig.geoAutoUpdate;
   rawConfig['geo-update-interval'] = realPatchConfig.geoUpdateInterval;
@@ -324,31 +317,6 @@ void _applySnifferAndMitm(
       }
     }
   }
-  final modules = data.mitmModules;
-  rawConfig['mitm'] = {
-    ...realPatchConfig.mitm.coreJson(
-      MitmRules(hostname: realPatchConfig.mitm.hostname),
-    ),
-    if (realPatchConfig.mitm.enable) ...{
-      'modules': [
-        for (final module in modules)
-          {
-            'name': module.name,
-            'path': module.path,
-            if (!module.enabled) 'enabled': false,
-            if (module.arguments.isNotEmpty) 'arguments': module.arguments,
-            if (module.attachments.isNotEmpty)
-              'attachments': module.attachments,
-          },
-      ],
-      'module-language': mitmModuleLanguage,
-    },
-  };
-  MitmNetwork.merge(
-    modules
-        .where((module) => module.enabled)
-        .map((module) => MitmNetwork.fromCoreJson(module.network)),
-  ).applyToTun(tun);
 }
 
 void _applyProviders(
@@ -379,17 +347,10 @@ void _applyProviders(
       // Two providers may share a URL and differ only by header.
       final url = provider['url'];
       final hasUrl = url is String && url.isNotEmpty;
-      final path = providerFilePath(
+      provider['path'] = providerFilePath(
         type,
         hasUrl ? '$name@$url' : '$section/$name',
       );
-      if (hasUrl) {
-        _migrateLegacyProviderFile(
-          legacyPath: providerFilePath(type, url),
-          newPath: path,
-        );
-      }
-      provider['path'] = path;
     }
   }
 
@@ -496,19 +457,6 @@ void _applyRulesAndGroups(
         .map((item) => item.definition)
         .toList();
   }
-  final policies = <String>{
-    for (final module in data.mitmModules) ...module.policies,
-  };
-  if (policies.isNotEmpty) {
-    final exitTarget = exitTargetResolver(
-      targets: data.exitTargets,
-      outbounds: exitOutbounds(),
-      fallback: data.defaultExitTarget ?? lastMatchTarget(rules),
-    );
-    (rawConfig['mitm'] as Map)['module-policy'] = {
-      for (final policy in policies) policy: exitTarget(policy),
-    };
-  }
   rawConfig['rules'] = rules;
 }
 
@@ -516,8 +464,8 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final rawConfig = Map.from(data.rawConfig);
   final os = data.os ?? Platform.operatingSystem;
   _applyControlAndInbound(rawConfig, data, os);
-  final tun = _applyTunConfig(rawConfig, data);
-  _applySnifferAndMitm(rawConfig, data, tun);
+  _applyTunConfig(rawConfig, data);
+  _applySniffer(rawConfig, data);
   _applyProviders(rawConfig, data);
   _applyDnsAndNtp(rawConfig, data);
   if (data.safeMode) {
@@ -609,24 +557,6 @@ List<String> shakeOrphanFiles({
   );
   scanDirectory(Directory(scriptsDirPath), isLiveId(scriptIds));
   return targets;
-}
-
-// Best-effort: a legacy url shared by two providers, or any rename failure,
-// just leaves the file to be re-downloaded under the new path.
-void _migrateLegacyProviderFile({
-  required String legacyPath,
-  required String newPath,
-}) {
-  if (legacyPath == newPath || File(newPath).existsSync()) {
-    return;
-  }
-  try {
-    final legacyFile = File(legacyPath);
-    if (legacyFile.existsSync()) {
-      Directory(dirname(newPath)).createSync(recursive: true);
-      legacyFile.renameSync(newPath);
-    }
-  } catch (_) {}
 }
 
 Future<String> encodeLogsTask(List<Log> data) async {

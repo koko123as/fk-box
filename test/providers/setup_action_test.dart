@@ -4301,11 +4301,6 @@ void main() {
       expect(patch.host?.externalController, '127.0.0.1:9090');
       expect(patch.host?.secret, 's');
       expect(patch.host?.hostCredential, 'h:s');
-      expect(
-        (patch.toJson()['options']! as Map).containsKey('mitmTrustedCa'),
-        isFalse,
-        reason: 'options without it give the CA trust back to the config',
-      );
     });
 
     test('the warnings of a setup are kept, whether the Core took it or '
@@ -6678,40 +6673,6 @@ rules:
         local['path'],
         await appPath.getProviderCachePath(localRule.fileName),
       );
-    });
-
-    test('with no profile the config carries the settings and MITM, '
-        'and no rule or proxy, so everything goes direct', () async {
-      final mocks = coreMocks();
-      final scoped = ProviderContainer(
-        overrides: [
-          coreHandlerProvider.overrideWithValue(mocks.controller),
-          setupActionProvider.overrideWith(SetupAction.new),
-        ],
-      );
-      addTearDown(scoped.dispose);
-
-      final res = await scoped
-          .read(setupActionProvider.notifier)
-          .getProfile(
-            setupState: nullProfileSetupState,
-            inputs: _inputs(
-              const PatchClashConfig(
-                mitm: Mitm(enable: true, hostname: ['a.example']),
-              ),
-            ),
-          );
-      final config = loadYaml(res.yaml) as YamlMap;
-
-      verifyNever(() => mocks.api.readConfig(any()));
-      expect(res.base, isNull);
-      expect(config['mitm']['enable'], isTrue);
-      expect(config['mitm']['hostname'], contains('a.example'));
-      expect(config['tun'], isA<YamlMap>());
-      expect(config['dns'], isA<YamlMap>());
-      expect(config['mode'], 'rule');
-      expect(config['rules'], isEmpty);
-      expect(config.containsKey('proxies'), isFalse);
     });
 
     test('a provider a custom profile names carries its options', () async {

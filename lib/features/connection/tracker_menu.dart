@@ -1,12 +1,9 @@
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/providers.dart';
-import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'tracker_mitm_host.dart';
 import 'tracker_texts.dart';
 
 /// What a page lets a connection's menu do to its list.
@@ -46,11 +43,6 @@ List<PopupMenuItem> trackerDetailMenuItems(
     metadata.destinationIP,
     metadata.destinationPort,
   );
-  final mitmChange = mitmHostChangeOf(
-    appLocalizations,
-    metadata,
-    ref.read(patchClashConfigProvider).mitm,
-  );
   return [
     if (metadata.host.isNotEmpty)
       copyMenuItem(appLocalizations.copyHost, metadata.host),
@@ -60,12 +52,5 @@ List<PopupMenuItem> trackerDetailMenuItems(
       appLocalizations.copySummary,
       trackerSummaryText(appLocalizations, trackerInfo),
     ),
-    if (mitmChange != null)
-      PopupMenuItem(
-        glyph: AppGlyphs.lock,
-        label: mitmChange.title,
-        section: const PopupMenuSection(),
-        onPressed: () => applyMitmHostChange(ref, mitmChange),
-      ),
   ];
 }

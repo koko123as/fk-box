@@ -198,7 +198,6 @@ class _CaptureHostsState extends State<CaptureHosts> {
                         item.count,
                         item.exit,
                         item.handshakeMs,
-                        item.decrypted,
                         selected,
                         widget.filter.controller,
                         rowHeight,
@@ -339,7 +338,6 @@ class _HostRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
-    final scale = DashboardDensityScope.scaleOf(context);
     final colors = DashboardColors.of(context);
     final host = item.host;
     return PressSurface(
@@ -388,16 +386,6 @@ class _HostRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (item.decrypted && widths.first / scale > 220)
-                  DashboardBlock(
-                    radius: AppCorner.xs,
-                    color: colors.tone2,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 2,
-                    ),
-                    child: Text('MITM', style: DashboardText.label(context)),
-                  ),
               ],
             ),
             if (columns.any((column) => column.id == 'exit'))
@@ -420,7 +408,7 @@ class _HostRow extends StatelessWidget {
             if (columns.last.id == 'time')
               Text(switch (item.handshakeMs) {
                 null => '—',
-                final ms => httpMillisText(ms),
+                final ms => captureMillisText(ms),
               }, style: DashboardText.label(context)),
           ],
         ),

@@ -648,18 +648,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get captureOverview => 'キャプチャ概要';
 
   @override
-  String get captureSnapshot => 'HTTP スナップショット';
-
-  @override
-  String get captureUnread => 'HTTP 未取得';
-
-  @override
-  String get captureRecording => '記録中';
-
-  @override
-  String get captureInactive => 'HTTP 記録オフ';
-
-  @override
   String get captureLive => '接続中';
 
   @override
@@ -680,16 +668,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get captureHttpMean => 'HTTP 平均';
-
-  @override
   String get captureDnsMean => 'DNS 平均';
 
   @override
   String get captureHitRate => 'キャッシュ命中';
-
-  @override
-  String get captureSuccessRate => '成功率';
 
   @override
   String get captureHosts => '上位ホスト';
@@ -708,11 +690,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get captureMixed => '複数';
-
-  @override
-  String captureSamples(Object count) {
-    return '直近の HTTP リクエスト $count 件';
-  }
 
   @override
   String get recentRequests => '最近のリクエスト';
@@ -751,9 +728,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connectionsFailed => '失敗';
-
-  @override
-  String get connectionsDecrypted => '復号済み';
 
   @override
   String get connectionRuleGlobal => 'グローバルモード';
@@ -813,9 +787,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get now => '現在';
-
-  @override
-  String get mitmCertificateRefused => 'クライアントが証明書を拒否';
 
   @override
   String get connectionEndLocal => 'ローカル側で終了';
@@ -958,9 +929,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get copyAnswers => '応答をコピー';
-
-  @override
-  String get viewHttp => 'HTTP を表示';
 
   @override
   String get inbound => 'インバウンド';
@@ -2008,9 +1976,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get networkType => 'ネットワーク種別';
 
   @override
-  String get proxyChains => 'プロキシチェーン';
-
-  @override
   String get log => 'ログ';
 
   @override
@@ -2766,12 +2731,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noCachedDnsQueries => 'キャッシュから応答したDNSクエリはありません';
 
   @override
-  String get noFailedHttpRequests => '失敗した HTTP リクエストはありません';
-
-  @override
-  String get noRewrittenHttpRequests => '書き換えられた HTTP リクエストはありません';
-
-  @override
   String get showPassword => 'パスワードを表示';
 
   @override
@@ -3047,11 +3006,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String dialerProxyLoopStopped(Object name) {
     return '$name 経由の接続が使用元のプロキシに戻るため、接続を中止しました';
-  }
-
-  @override
-  String scriptNotification(Object script, Object text) {
-    return 'スクリプト $script\n$text';
   }
 
   @override
@@ -3794,95 +3748,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get mitm => 'MITM';
-
-  @override
-  String get httpsDecryption => 'HTTPS 復号';
-
-  @override
-  String get httpCapture => 'HTTP キャプチャ';
-
-  @override
-  String get httpCaptureNoHosts => '「ホスト名」にホストを追加するまで何も記録されません。';
-
-  @override
-  String get httpCaptureLimit => '最大記録数';
-
-  @override
-  String get httpCaptureMemoryOnly => 'メモリにのみ保存';
-
-  @override
-  String get httpRequests => 'HTTP リクエスト';
-
-  @override
-  String httpRequestCount(int count) {
-    return 'HTTP リクエスト $count 件';
-  }
-
-  @override
-  String latestHttpRequest(String request) {
-    return '直近 $request';
-  }
-
-  @override
-  String get httpRequestsMissing => 'キャプチャをオンにする前のリクエストや、消去済みのリクエストは表示されません。';
-
-  @override
-  String get noHttpRequests => 'リクエストはまだありません';
-
-  @override
-  String get noHttpRequestsHint => 'この接続は復号済みです。その上の HTTP リクエストがここに表示されます';
-
-  @override
-  String get httpRequestCleared => 'このリクエストの記録は消去されました';
-
-  @override
-  String get httpCaptureOff => 'キャプチャはオフです';
-
-  @override
-  String get inProgress => '進行中';
-
-  @override
   String get method => 'メソッド';
 
   @override
   String get originalUrl => '元の URL';
 
   @override
-  String get httpTiming => '所要時間';
-
-  @override
-  String get httpWaiting => '応答待ち';
-
-  @override
-  String get httpReceiving => '受信';
-
-  @override
-  String get requestBody => 'リクエストボディ';
-
-  @override
   String get response => 'レスポンス';
-
-  @override
-  String get responseBody => 'レスポンスボディ';
-
-  @override
-  String get responseHeaders => 'レスポンスヘッダー';
-
-  @override
-  String get matchedRules => '一致したルール';
 
   @override
   String get overview => '概要';
 
   @override
   String get viewAll => 'すべて表示';
-
-  @override
-  String get copyAsBase64 => 'Base64 としてコピー';
-
-  @override
-  String get copyAsCurl => 'cURL としてコピー';
 
   @override
   String get closeConnection => '接続を閉じる';
@@ -3894,219 +3772,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyDestination => '宛先をコピー';
 
   @override
-  String get copyRequest => 'リクエストをコピー';
-
-  @override
-  String get copyResponse => 'レスポンスをコピー';
-
-  @override
-  String get copyResponseBody => 'レスポンス本文をコピー';
-
-  @override
-  String get httpBodyProtobufGuess =>
-      'スキーマなしで Protobuf として解析しました。フィールド番号のみで、型は推測です。';
-
-  @override
-  String get exportHar => 'HAR をエクスポート';
-
-  @override
-  String get mitmAddRejectRule => '拒否ルールを追加';
-
-  @override
-  String get mitmAddMapLocalRule => 'ローカルマップのルールを追加';
-
-  @override
-  String get httpExportPrivateTitle => 'プライベートな情報を含みます';
-
-  @override
-  String get httpExportPrivate =>
-      'リクエストには Cookie、トークン、パスワード、フォームの内容が含まれることがあります。共有する内容と相手を確認してください。';
-
-  @override
-  String get mitmRuleCopiedForStash =>
-      'このモジュールは Stash のオーバーライドのため、ルールをコピーしました。手動で追加してください。';
-
-  @override
-  String get binaryData => 'バイナリデータ';
-
-  @override
-  String get httpBodyNotKept => 'メモリ不足のため記録されていません。';
-
-  @override
-  String get httpBodyTruncated => 'このボディは先頭部分のみ記録されています。';
-
-  @override
-  String httpBodyUndecoded(Object encoding) {
-    return '$encoding をデコードできないため、送信時のままのデータを表示しています。';
-  }
-
-  @override
-  String get mitmEnableTip =>
-      'オンにすると、MewBox は復号するホストに送られるすべての内容（Cookie やパスワードを含む）を読み取れます。書き換えが必要なホストに限ってオンにしてください。';
-
-  @override
-  String get generateCertificate => '証明書を生成';
-
-  @override
-  String get regenerateCertificate => '証明書を再生成';
-
-  @override
-  String get regenerateCertificateTip =>
-      '新しい証明書が現在の証明書を置き換えます。MewBox は可能な場合、現在の証明書をこのデバイスの信頼されたルートから削除します。現在の証明書を信頼している他のデバイスには、新しい証明書をインストールする必要があります。';
-
-  @override
-  String get exportCertificate => '証明書をエクスポート';
-
-  @override
-  String get installCertificate => 'システムにインストール';
-
-  @override
-  String get installCertificateSuccess => '証明書をインストールしました';
-
-  @override
-  String validUntil(Object date) {
-    return '有効期限 $date';
-  }
-
-  @override
-  String get mitmCertificateExportTip => 'エクスポートして、復号したいデバイスで信頼してください。';
-
-  @override
-  String get mitmTrustReady => '信頼済み';
-
-  @override
-  String get mitmTrustUntrusted => '完全には信頼されていません';
-
-  @override
-  String get mitmTrustNotInstalled => '未インストール';
-
-  @override
-  String get mitmTrustChecking => '確認中…';
-
-  @override
-  String get mitmCertificateAndroidReadyTip =>
-      '復号されるのはユーザー証明書を信頼するアプリ（主にブラウザ）だけです。';
-
-  @override
-  String get mitmAndroidRootDesc => 'root がない場合、復号されるのはユーザー証明書を信頼するアプリだけです。';
-
-  @override
-  String get mitmCertificateLinuxTip =>
-      'Flatpak 版ブラウザには、エクスポートした証明書を手動でインポートする必要があります。';
-
-  @override
-  String mitmCertutilMissing(Object command) {
-    return 'Chrome と Firefox は独自の証明書ストアを使うため、certutil が必要です：$command';
-  }
-
-  @override
-  String mitmMissingStores(Object stores) {
-    return '未追加：$stores';
-  }
-
-  @override
-  String get httpRequestsReadFailed => 'リクエストを読み取れません';
-
-  @override
-  String get requestBodyReadFailed => 'リクエストボディを読み取れません';
-
-  @override
-  String get responseBodyReadFailed => 'レスポンスボディを読み取れません';
-
-  @override
-  String mitmGrpcOverLimit(Object size) {
-    return '展開すると $size MB を超えるため、圧縮データを表示しています';
-  }
-
-  @override
-  String mitmUntrustedStores(Object stores) {
-    return 'インストール済みですが未信頼：$stores';
-  }
-
-  @override
-  String get mitmSystemStoreFailed => '証明書をシステムの信頼されたルートに追加できませんでした';
-
-  @override
-  String get mitmRootUntilReboot =>
-      '証明書を保持する Magisk、KernelSU、APatch が見つかりません。端末の再起動後にもう一度インストールしてください。';
-
-  @override
-  String get mitmRootPendingReboot => '証明書は端末の再起動後に有効になります。';
-
-  @override
-  String get mitmInstallSystemCaTip =>
-      'root が見つかったため、証明書は Magisk、KernelSU または APatch のモジュール「MewBox MITM CA」としてシステムの信頼できる証明書に追加されます。以後この端末のすべてのアプリが信頼し、秘密鍵を持つ人はこの端末の HTTPS 通信を復号できます。元に戻すには証明書を再生成するか、root マネージャーでモジュールを削除して再起動してください。root が拒否された場合はユーザー証明書としてインストールします。';
-
-  @override
-  String get mitmInstallUserCaTip =>
-      'root が見つからないため、ユーザー証明書としてのみインストールできます。復号されるのはユーザー証明書を信頼するアプリ（主にブラウザ）だけで、他のアプリは記載したホストへの接続に失敗するため、それらのホストは記載しないでください。Android 11 以降はシステム設定で手動でインストールを完了します。';
-
-  @override
-  String mitmCertificateSavedTip(Object fileName) {
-    return '$fileName を「ダウンロード」に保存しました。設定の「セキュリティ › 暗号化と認証情報 › 証明書のインストール › CA 証明書」からインストールしてください。';
-  }
-
-  @override
   String get openSettings => '設定を開く';
-
-  @override
-  String mitmRemoveOldCertificateTip(Object name) {
-    return '設定の「セキュリティ › 暗号化と認証情報 › 信頼できる認証情報 › ユーザー」で古い証明書 $name を削除してから、新しい証明書をインストールしてください。';
-  }
-
-  @override
-  String mitmOldCertificateLeftTip(Object name) {
-    return '古い証明書 $name を削除できませんでした。信頼されたルートから手動で削除してください。';
-  }
-
-  @override
-  String mitmOldSystemCertificateLeftTip(Object name) {
-    return '古い証明書 $name はシステムの信頼された証明書に残っています。root マネージャーで MewBox に root を許可してから再生成するか、そこで「MewBox MITM CA」モジュールを削除して再起動してください。';
-  }
-
-  @override
-  String get removeCertificate => '証明書を削除';
-
-  @override
-  String get removeCertificateSuccess => '証明書を削除しました';
-
-  @override
-  String get mitmSystemStoreRemoveFailed => '証明書をシステムの信頼されたルートから削除できませんでした';
-
-  @override
-  String get mitmRemoveInSettings => '設定で削除';
-
-  @override
-  String mitmRemoveUserCertificateTip(Object name) {
-    return 'Android ではアプリがユーザー証明書を削除できません。設定の「セキュリティ › 暗号化と認証情報 › 信頼できる認証情報 › ユーザー」で $name を削除してください。';
-  }
-
-  @override
-  String get mitmCannotRemove => '削除できません';
-
-  @override
-  String get mitmRemoveSystemCertificateTip =>
-      'この証明書は root モジュール「MewBox MITM CA」によってシステムに追加されています。root マネージャーで MewBox に root を許可してからもう一度試すか、そこでモジュールを削除して再起動してください。';
-
-  @override
-  String get mitmDecryptHost => 'このホストを復号';
-
-  @override
-  String mitmDecryptHostTip(Object host) {
-    return '$host をホスト名リストに追加しますか？MewBox は Cookie やパスワードを含め、このホストに送られる内容を読み取れるようになります。';
-  }
-
-  @override
-  String get mitmClientRefusedCertificate =>
-      'クライアントが証明書を拒否しました。証明書をインストールするか、アプリが証明書を固定している場合はこのホストを除外してください。';
-
-  @override
-  String get mitmExcludeHost => '復号から除外';
-
-  @override
-  String mitmExcludeHostTip(Object host) {
-    return 'ホスト名リストの先頭に -$host を追加しますか？以後このホストは復号されません。';
-  }
 
   @override
   String get urlRewrite => 'URL 書き換え';
@@ -4121,279 +3787,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapLocal => 'ローカルマップ';
 
   @override
-  String get requestBodyMock => 'リクエストボディの置き換え';
-
-  @override
-  String get clientSourceAddress => 'クライアントアドレス';
-
-  @override
-  String get skipVerifyHostname => '証明書を検証しないホスト';
-
-  @override
-  String get mitmModules => 'モジュール';
-
-  @override
-  String get mitmModule => 'モジュール';
-
-  @override
-  String get mitmModuleInvalid =>
-      'Surge モジュール、Loon プラグイン、Quantumult X スニペット、Stash オーバーライドのいずれでもありません';
-
-  @override
   String get arguments => '引数';
-
-  @override
-  String get mitmRoutingRules => 'ルーティングルール';
-
-  @override
-  String get mitmIgnoredLines => '無視された行';
-
-  @override
-  String get mitmModuleRulesDesc => 'プロファイル自身のルールより先に照合されます。';
-
-  @override
-  String get mitmRequestRulesDesc =>
-      'URL-REGEX と USER-AGENT のルールは URL 書き換えとして動作し、HTTPS ではホスト名に含まれるホストだけが対象です。';
-
-  @override
-  String mitmActionModule(Object module) {
-    return '$module から';
-  }
-
-  @override
-  String mitmModuleSystemTip(Object system) {
-    return '$system 向けに書かれています。一部の行はこのデバイスのアプリに一致しない場合があります。';
-  }
-
-  @override
-  String mitmModuleRequirementTip(Object requirement) {
-    return 'このモジュールは $requirement を必要としますが、このデバイスは満たしていないため、想定どおりに動作しない場合があります。';
-  }
-
-  @override
-  String mitmExitModules(Object modules) {
-    return 'モジュール：$modules';
-  }
-
-  @override
-  String get mitmModuleRiskTitle => 'このモジュールをオンにしますか？';
-
-  @override
-  String get mitmNetworkRisk => 'オンの間、以下のネットワーク設定を上書きします。';
-
-  @override
-  String mitmSkipVerifyRisk(Object hosts) {
-    return 'オンにすると、次のホストのサーバー証明書を検証しなくなり、それらになりすましたサーバーに気付けなくなります：$hosts';
-  }
-
-  @override
-  String mitmClientSourceRisk(Object addresses) {
-    return '次のクライアントの通信だけを復号します：$addresses。TUN がオンのとき、この端末のアプリは TUN のアドレスから接続するため、対象外になることがあります。';
-  }
-
-  @override
-  String get mitmClientSourceTunTip =>
-      'TUN がオンのときは、この端末のアプリを復号するには TUN のアドレスを含めてください。';
-
-  @override
-  String get mitmNetworkChanges => 'ネットワーク設定';
-
-  @override
-  String mitmChangeReplace(Object values) {
-    return '$values に置き換え';
-  }
-
-  @override
-  String mitmChangeInsert(Object values) {
-    return '先頭に $values を追加';
-  }
-
-  @override
-  String mitmChangeAppend(Object values) {
-    return '$values を追加';
-  }
-
-  @override
-  String get mitmChangeOverridesYours => 'あなたの設定より優先されます';
-
-  @override
-  String mitmChangeReplacedBy(Object module) {
-    return 'モジュール $module が優先されています';
-  }
-
-  @override
-  String mitmSkipSection(Object section) {
-    return '[$section] セクションには対応していません';
-  }
-
-  @override
-  String get mitmSkipSetting => 'この設定には対応していません';
-
-  @override
-  String get mitmSkipScriptType => 'この種類のスクリプトには対応していません';
-
-  @override
-  String get mitmSkipRule => 'この種類のルールには対応していません';
-
-  @override
-  String get mitmSkipFinalRule => 'モジュールのルールは先頭に入るため、最終ルールは以降のすべてのルールを隠してしまいます';
-
-  @override
-  String get mitmSkipDeviceRule => 'このルールには MewBox が読み取れないデバイスやネットワークの情報が必要です';
-
-  @override
-  String get mitmSkipRequirement => 'この行の使用条件をこのデバイスは満たしていません';
-
-  @override
-  String get mitmSkipManagedCa => 'CA 証明書は MewBox が管理しており、モジュールからは変更できません';
-
-  @override
-  String get mitmSkipProxies => 'モジュールはプロキシやプロキシグループを変更できません';
-
-  @override
-  String get mitmSkipAppOnly => '元のアプリ固有の機能で、MewBox には対応するものがありません';
-
-  @override
-  String get mitmSkipReflect => 'MewBox はパケットを送信元へ折り返せません';
-
-  @override
-  String get mitmSkipSkipVerifyAll => 'すべてのホストで証明書の検証を無効にすることはできません';
-
-  @override
-  String get mitmSkipRelativeData => 'この行が指すファイルは添付されていません。URL を使うか、添付してください';
-
-  @override
-  String get mitmSkipUnreadable => 'この行を読み取れません';
-
-  @override
-  String get mitmSkipNoSection => 'この行はどのセクションにも属していません';
-
-  @override
-  String get mitmSkipRequirementUnreadable => 'この行の動作条件を読み取れません';
-
-  @override
-  String get mitmSkipPolicy => 'このルールのポリシーが何も指していません';
-
-  @override
-  String get mitmSkipNestedRuleSet => 'ルールセットの中に別のルールセットは入れられません';
-
-  @override
-  String get mitmSkipCondition => 'この条件は判定できません';
-
-  @override
-  String get mitmSkipRuntimeValue => 'この行には処理中のリクエストにしかない値が必要です';
-
-  @override
-  String get mitmResources => 'リモートファイル';
-
-  @override
-  String get mitmResourceOk => 'ダウンロード済み';
-
-  @override
-  String get mitmResourceFetching => 'ダウンロード中';
-
-  @override
-  String get mitmResourceMissing => 'まだダウンロードされていません';
-
-  @override
-  String get mitmFetchDns => 'ダウンロード失敗：ホスト名を解決できませんでした';
-
-  @override
-  String get mitmFetchTls => 'ダウンロード失敗：安全な接続を確立できませんでした';
-
-  @override
-  String get mitmFetchTimeout => 'ダウンロード失敗：サーバーの応答が遅すぎます';
-
-  @override
-  String get mitmFetchConnection => 'ダウンロード失敗：接続が切れました';
-
-  @override
-  String get mitmFetchOther => 'ダウンロード失敗';
-
-  @override
-  String get mitmResourcesFetch => '再ダウンロード';
-
-  @override
-  String mitmFetchHttp(int status) {
-    return 'ダウンロード失敗：サーバーの応答 $status';
-  }
-
-  @override
-  String get mitmAddLocalFile => 'ローカルファイルを追加';
-
-  @override
-  String get mitmNewModule => 'モジュールを新規作成';
-
-  @override
-  String get mitmAttachments => '添付ファイル';
-
-  @override
-  String get mitmAttachmentsDesc =>
-      '行は script-path=a.js のようにファイル名で添付ファイルを参照します。';
-
-  @override
-  String mitmFileTooLarge(Object size) {
-    return 'ファイルが $size MB を超えています';
-  }
-
-  @override
-  String get mitmSkipDisabled => '引数でオフになっています';
-
-  @override
-  String get mitmSkipEvent => 'このイベントには対応していません';
-
-  @override
-  String get mitmRunScript => '今すぐ実行';
-
-  @override
-  String get mitmScriptCron => '定期';
-
-  @override
-  String get mitmScriptEvent => 'イベント';
-
-  @override
-  String get mitmScriptGeneric => '汎用';
-
-  @override
-  String get mitmScriptDns => 'DNS';
-
-  @override
-  String get mitmExcluded => '除外';
-
-  @override
-  String get mitmScriptNoOutput => 'スクリプトは出力なしで終了しました';
-
-  @override
-  String get mitmScriptRiskTitle => 'このモジュールのスクリプトを実行しますか？';
-
-  @override
-  String get mitmModulesTurnedOff => 'モジュールをオフにしました';
-
-  @override
-  String mitmModuleTurnedOffDesc(Object name) {
-    return '$name の更新に、まだ同意していないスクリプトまたはネットワーク変更が含まれています';
-  }
-
-  @override
-  String mitmModulesTurnedOffDesc(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個のモジュールの更新に、まだ同意していないスクリプトまたはネットワーク変更が含まれています',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mitmScriptRisk =>
-      'スクリプトは一致したホストの通信を読み取り、変更できます。Cookie やトークンも含まれ、独自にリクエストを送ることもできます。提供元を信頼できる場合にのみオンにしてください。オンにすると、以後の更新は確認なしで反映されます。';
-
-  @override
-  String get mitmModuleUnreadableRisk =>
-      'モジュールファイルを読み取れないため、何が変更されるかわかりません。提供元を信頼できる場合にのみオンにしてください。';
-
-  @override
-  String get mitmModuleHostsUnread => 'このモジュールのホスト名を読み込めませんでした';
 
   @override
   String get skipServerCertVerify => 'サーバー証明書の検証をスキップ';
@@ -4402,15 +3796,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get blockQuic => 'QUIC をブロック';
 
   @override
-  String get http2 => 'HTTP/2';
-
-  @override
   String get decryptUntrusted => 'ローカルで信頼されていなくても復号';
-
-  @override
-  String invalidOfCount(Object invalid, Object total) {
-    return '$total 件中 $invalid 件が無効';
-  }
 
   @override
   String get downloadingUpdate => '更新をダウンロード中';
@@ -4631,56 +4017,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vpnServiceStartFailed => 'VPN サービスを起動できませんでした。';
 
   @override
-  String get requestPath => 'パス';
-
-  @override
   String get statusCode => 'ステータスコード';
-
-  @override
-  String get contentKind => '種類';
-
-  @override
-  String get httpRewritten => '書き換え済み';
-
-  @override
-  String get httpAnswerReject => '拒否';
-
-  @override
-  String get httpAnswerRedirect => 'リダイレクト';
-
-  @override
-  String get httpAnswerScript => 'スクリプト応答';
-
-  @override
-  String get httpBodyText => 'テキスト';
-
-  @override
-  String get httpBodyImage => '画像';
-
-  @override
-  String get regexReplace => '正規表現で置換';
-
-  @override
-  String get owningConnection => '所属する接続';
 
   @override
   String get selectHttpRequest => 'リクエストを選択';
 
   @override
   String get selectHttpRequestHint => 'リクエスト、レスポンス、所要時間がここに表示されます';
-
-  @override
-  String httpConditionShows(String count) {
-    return '$count 件のリクエストに絞り込みます';
-  }
-
-  @override
-  String httpConditionValuesIn(String field) {
-    return '現在のリクエストの$field';
-  }
-
-  @override
-  String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
 
   @override
   String get meshNetworks => 'メッシュネットワーク';

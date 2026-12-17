@@ -1,14 +1,11 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/database.dart';
-import 'package:mew_box/providers/mitm.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/resources.dart';
@@ -23,25 +20,8 @@ import 'package:prism_ui/prism_ui.dart';
 import '../helpers/app_paths.dart';
 import '../helpers/context_menu.dart';
 import '../helpers/glyph_finders.dart';
-import '../helpers/module_reads.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
-
-class _UpdatingModule extends MitmModulesAction {
-  _UpdatingModule({this.gate});
-
-  final Completer<void>? gate;
-  final updated = <int>[];
-
-  @override
-  Future<MitmModule> updateModule(MitmModule module) async {
-    if (gate != null) {
-      await gate!.future;
-    }
-    updated.add(module.id);
-    return module.copyWith(enabled: false, accepted: null, scripts: 1);
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,9 +51,6 @@ void main() {
     List<IconSet> iconSets = const [],
     List<ClashProvider> ruleProviders = const [],
     List<Script> scripts = const [],
-    List<MitmModule> modules = const [],
-    MitmModulesAction Function()? mitmModulesAction,
-    MitmModuleDetails? moduleContent,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -82,14 +59,6 @@ void main() {
           () => TestClashProviders(ruleProviders),
         ),
         scriptsProvider.overrideWith(() => TestScripts(scripts)),
-        mitmModulesProvider.overrideWith(() => TestMitmModules(modules)),
-        if (mitmModulesAction != null)
-          mitmModulesActionProvider.overrideWith(mitmModulesAction),
-        if (moduleContent != null)
-          for (final module in modules)
-            mitmModuleContentProvider(
-              module.id,
-            ).overrideWith((_) async => moduleContent),
       ],
     );
     addTearDown(container.dispose);
@@ -106,32 +75,6 @@ void main() {
     }
     fail('timed out waiting for $finder');
   }
-
-  testWidgets('only a subscribed module is listed among the resources', (
-    tester,
-  ) async {
-    final date = DateTime(2026);
-    final container = createContainer(
-      modules: [
-        MitmModule(
-          id: 1,
-          name: 'Subscribed',
-          url: 'https://example.com/a.sgmodule',
-          lastUpdateTime: date,
-        ),
-        MitmModule(id: 2, name: 'Written here', lastUpdateTime: date),
-      ],
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: ResourcesView()),
-      ),
-    );
-    await pumpUntilFound(tester, find.text('Subscribed'));
-
-    expect(find.text('Written here'), findsNothing);
-  });
 
   testWidgets('a geo row opens its link editor without a per-row action', (
     tester,
@@ -564,118 +507,6 @@ void main() {
     expect(find.text(l10n.unknown), findsNWidgets(GeoResource.values.length));
     await tester.pumpAndSettle();
     expect(tester.takeException(), null);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('syncing a subscribed module asks for consent when required', (
-    tester,
-  ) async {
-    const size = Size(1000, 1400);
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final action = _UpdatingModule();
-    final module = MitmModule(
-      id: 11,
-      name: 'Subscribed',
-      url: 'https://example.com/a.sgmodule',
-      lastUpdateTime: DateTime(2026),
-    );
-    final container = createContainer(
-      modules: [module],
-      mitmModulesAction: () => action,
-      moduleContent: moduleDetails(
-        '',
-        moduleRead(asksConsent: true, declaredScripts: const [1]),
-      ),
-    );
-    container.read(viewSizeProvider.notifier).update((_) => size);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: ResourcesView()),
-      ),
-    );
-    await pumpUntilFound(tester, find.text('Subscribed'));
-    await tester.pumpAndSettle();
-
-    final l10n = currentAppLocalizations;
-    await rightClick(tester, find.text('Subscribed'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.sync));
-    await tester.pumpAndSettle();
-
-    expect(action.updated, [module.id]);
-    expect(find.text(l10n.mitmModuleRiskTitle), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('skips consent without error if unmounted mid-module sync', (
-    tester,
-  ) async {
-    const size = Size(1000, 1400);
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final gate = Completer<void>();
-    final visible = ValueNotifier(true);
-    addTearDown(visible.dispose);
-    final action = _UpdatingModule(gate: gate);
-    final module = MitmModule(
-      id: 12,
-      name: 'Subscribed',
-      url: 'https://example.com/a.sgmodule',
-      lastUpdateTime: DateTime(2026),
-    );
-    final container = createContainer(
-      modules: [module],
-      mitmModulesAction: () => action,
-      moduleContent: moduleDetails(
-        '',
-        moduleRead(asksConsent: true, declaredScripts: const [1]),
-      ),
-    );
-    container.read(viewSizeProvider.notifier).update((_) => size);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TestApp(
-          child: ValueListenableBuilder<bool>(
-            valueListenable: visible,
-            builder: (_, shown, _) =>
-                shown ? const ResourcesView() : const SizedBox.shrink(),
-          ),
-        ),
-      ),
-    );
-    await pumpUntilFound(tester, find.text('Subscribed'));
-    await tester.pumpAndSettle();
-
-    final l10n = currentAppLocalizations;
-    await rightClick(tester, find.text('Subscribed'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.sync));
-    await tester.pump();
-
-    visible.value = false;
-    await tester.pump();
-
-    gate.complete();
-    await tester.pumpAndSettle();
-
-    expect(action.updated, [module.id]);
-    expect(tester.takeException(), isNull);
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text(l10n.mitmModuleRiskTitle), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

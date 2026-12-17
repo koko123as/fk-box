@@ -10,20 +10,17 @@ final class CoreOptionsArg {
   final String testUrl;
   final bool skipCertVerify;
   final int delayTestTimeout;
-  final bool mitmCapture;
 
   const CoreOptionsArg({
     required this.testUrl,
     this.skipCertVerify = false,
     this.delayTestTimeout = 0,
-    this.mitmCapture = false,
   });
 
   JsonMap toJson() => {
     'testUrl': testUrl,
     'skipCertVerify': skipCertVerify,
     'delayTestTimeout': delayTestTimeout,
-    'mitmCapture': mitmCapture,
   };
 }
 
@@ -364,43 +361,4 @@ abstract interface class CoreApi {
     required int timeout,
     Duration? guard,
   });
-
-  Future<JsonMap?> mitmCertificate();
-
-  Future<JsonMap> generateMitmCertificate();
-
-  Future<JsonMap> validateMitm(JsonMap config);
-
-  Future<String> issueMitmCertificate(String host);
-
-  Future<Object?> runMitmScript(String name, {Duration? guard});
-
-  Future<Object?> mitmExchanges(int connectionId);
-
-  Future<MitmQueryAnswer> mitmQuery({
-    MitmFilter filter = const MitmFilter(),
-    int? before,
-    int? limit,
-    int? since,
-    bool facets = false,
-    int? rateFrom,
-  });
-
-  Future<Object?> mitmExchange(int id);
-
-  Future<Object?> mitmBody(int id, {required bool response});
-
-  /// [read] runs where the answer is decoded, which for a large module is
-  /// another isolate, so it may only hold what an isolate can receive.
-  Future<T> readMitmModule<T>(
-    String text, {
-    Map<String, String> arguments = const {},
-    Map<String, String> attachments = const {},
-    String language = '',
-    required T Function(JsonMap answer) read,
-  });
-
-  Future<JsonMap> mitmModuleStatus();
-
-  Future<void> fetchMitmModule({String? name});
 }
