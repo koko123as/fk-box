@@ -27,7 +27,9 @@ enum ServiceTarget {
   spotify('spotify', 'Spotify', 'spotify'),
   tiktok('tiktok', 'TikTok', 'tiktok'),
   discord('discord', 'Discord', 'discord'),
-  bilibili('bilibili', 'Bilibili', 'bilibili');
+  bilibili('bilibili', 'Bilibili', 'bilibili'),
+  telegram('telegram', 'Telegram', 'telegram'),
+  cloudflare('cloudflare', 'Cloudflare', 'cloudflare');
 
   const ServiceTarget(this.id, this.label, this.icon);
 
@@ -200,13 +202,23 @@ IpInfo? parseOutboundIp(OutboundIpResult result) {
   if (result.error != null || result.body.isEmpty) {
     return null;
   }
-  final parse = ipInfoSources[result.url];
+  return parseIpInfoBody(result.url, result.body);
+}
+
+/// Null when [url] is not one of [ipInfoSources] or [body] is not its shape.
+IpInfo? parseIpInfoBody(String url, String body) {
+  final parse = ipInfoSources[url];
   if (parse == null) return null;
   try {
-    return parse(result.body);
+    return parse(body);
   } on FormatException {
     return null;
   } on TypeError {
     return null;
   }
 }
+
+/// Lets the Core move on to the next source when one answers with something
+/// other than an address.
+bool acceptIpInfoBody(String url, String body) =>
+    parseIpInfoBody(url, body) != null;
