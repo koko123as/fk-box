@@ -771,10 +771,8 @@ void main() {
     );
 
     test('reports a script that throws', () async {
-      scriptEvaluator =
-          ({required String script, required String config}) async {
-            throw 'Error: bad config\n    at main (eval_script:1:25)';
-          };
+      scriptEvaluator = ({required String script, required String config}) =>
+          Future.error('Error: bad config\n    at main (eval_script:1:25)');
 
       await expectLater(
         scriptSingBoxProfile(
