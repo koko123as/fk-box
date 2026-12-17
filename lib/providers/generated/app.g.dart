@@ -139,44 +139,6 @@ final class HostCredentialProvider
 
 String _$hostCredentialHash() => r'0d794c42d6a603928abcdbe2bb6ca5faba9bde78';
 
-/// Android: su is there and granted MewBox's last request.
-
-@ProviderFor(rootAccess)
-final rootAccessProvider = RootAccessProvider._();
-
-/// Android: su is there and granted MewBox's last request.
-
-final class RootAccessProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
-    with $FutureModifier<bool>, $FutureProvider<bool> {
-  /// Android: su is there and granted MewBox's last request.
-  RootAccessProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'rootAccessProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$rootAccessHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<bool> create(Ref ref) {
-    return rootAccess(ref);
-  }
-}
-
-String _$rootAccessHash() => r'59f43852dbede9ebe3301b885d63cd0a3961126d';
-
 /// Written by `SetupAction` alone. Never saved, so the next launch tries TUN
 /// again.
 

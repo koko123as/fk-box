@@ -4497,12 +4497,6 @@ abstract class AppLocalizations {
   /// **'Running'**
   String get running;
 
-  /// No description provided for @root.
-  ///
-  /// In en, this message translates to:
-  /// **'Root'**
-  String get root;
-
   /// No description provided for @notRunning.
   ///
   /// In en, this message translates to:

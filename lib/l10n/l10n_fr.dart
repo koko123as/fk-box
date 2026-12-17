@@ -2464,9 +2464,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get running => 'En cours d’exécution';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => 'À l’arrêt';
 
   @override

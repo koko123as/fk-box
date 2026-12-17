@@ -20,9 +20,8 @@ class UsageAction extends _$UsageAction {
   /// One answer holds only part of what the Core has, and a moving connection never empties it.
   Future<void> collect() => _enqueue(_collect);
 
-  Future<void> collectLast() => _enqueue(
-    _takeTwice,
-  ).timeout(usageLastTimeout, onTimeout: () {});
+  Future<void> collectLast() =>
+      _enqueue(_takeTwice).timeout(usageLastTimeout, onTimeout: () {});
 
   /// Connected as the close is accepted, the two takes end the recording.
   Future<void> end() {

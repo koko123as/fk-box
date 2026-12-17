@@ -2399,9 +2399,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get running => '실행 중';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => '실행 중 아님';
 
   @override

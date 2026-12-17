@@ -2443,9 +2443,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get running => 'Running';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => 'Not running';
 
   @override

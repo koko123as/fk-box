@@ -873,7 +873,7 @@ final class UsageActionProvider extends $NotifierProvider<UsageAction, void> {
   }
 }
 
-String _$usageActionHash() => r'8528f3c7d24e5c52a591c8fbae806f0464d8b8c1';
+String _$usageActionHash() => r'de1efb0e5df4daba4c6956f55e6b98e95a68d647';
 
 abstract class _$UsageAction extends $Notifier<void> {
   void build();

@@ -2461,9 +2461,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get running => 'En ejecución';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => 'Detenido';
 
   @override

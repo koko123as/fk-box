@@ -2444,9 +2444,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get running => 'Работает';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => 'Не запущено';
 
   @override

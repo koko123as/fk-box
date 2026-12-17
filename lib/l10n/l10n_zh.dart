@@ -2327,9 +2327,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get running => '运行中';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => '未运行';
 
   @override
