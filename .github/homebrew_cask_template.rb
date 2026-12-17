@@ -11,7 +11,7 @@ cask "mewbox" do
   end
 
   name "MewBox"
-  desc "Multi-platform proxy client based on the Concord core"
+  desc "Multi-platform proxy client based on the sing-box core"
   homepage "https://github.com/koko123as/fk-box"
 
   livecheck do
