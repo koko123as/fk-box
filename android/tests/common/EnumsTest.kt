@@ -40,7 +40,7 @@ class EnumsTest {
     @Test
     fun `broadcast action names back the intent action suffixes`() {
         assertEquals(
-            listOf("VPN_START_REQUESTED", "VPN_REVOKED"),
+            listOf("VPN_START_REQUESTED", "VPN_REVOKED", "RUN_FAILED"),
             BroadcastAction.entries.map { it.name },
         )
     }

@@ -120,6 +120,7 @@
             <intent-filter>
                 <action android:name="${applicationId}.intent.action.VPN_START_REQUESTED" />
                 <action android:name="${applicationId}.intent.action.VPN_REVOKED" />
+                <action android:name="${applicationId}.intent.action.RUN_FAILED" />
             </intent-filter>
         </receiver>
 

@@ -30,6 +30,7 @@ private class Resources : RunResources {
     var failAttach = false
     var duringOpen: () -> Unit = {}
     var duringAttach: () -> Unit = {}
+    var failed: () -> Unit = {}
 
     override fun startModules() {
         events += "modules up"
@@ -39,7 +40,12 @@ private class Resources : RunResources {
         events += "modules down"
     }
 
-    override fun openTunnel(options: VpnOptions): Tunnel {
+    override fun runFailed(run: RunId) {
+        events += "run ${run.serial} failed"
+    }
+
+    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel {
+        this.failed = failed
         duringOpen()
         return object : Tunnel {
             override fun attach() {
@@ -156,5 +162,42 @@ class ManagedRunsTest {
         assertEquals(RunId(1, 1), ended.get())
         releases.removeFirst().run()
         assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
+    }
+
+    @Test
+    fun `a Core that can no longer carry its run ends and reports it once`() {
+        start(1)
+
+        resources.failed()
+        resources.failed()
+
+        assertFalse(runs.holds(RunId(1, 1)))
+        assertNull(runs.end())
+        assertEquals(
+            listOf("modules up", "attach", "modules down", "detach", "run 1 failed"),
+            resources.events,
+        )
+    }
+
+    @Test
+    fun `a failure after its run ended reports nothing`() {
+        start(1)
+        runs.end()
+
+        resources.failed()
+
+        assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
+    }
+
+    @Test
+    fun `a failure of the previous run leaves the next one running`() {
+        start(1)
+        val previous = resources.failed
+        start(2)
+
+        previous()
+
+        assertTrue(runs.holds(RunId(1, 2)))
+        assertFalse(resources.events.any { it.endsWith("failed") })
     }
 }

@@ -10,7 +10,8 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   (`lib/core/controller.dart`) always runs it; there is no core selection.
 - `backend.dart` (`SingBoxBackend`) owns the lifecycle. `start`, `restart` and `close` are serialized behind one
   queue and carry a lifecycle revision. `applyProfile` reads the profile file, builds the run config
-  (`buildSingBoxConfig`, see Profile Config Pipeline) and hands it to the engine; an empty profile stops sing-box.
+  (`buildSingBoxConfig`, see Profile Config Pipeline) and hands it to the engine; an empty profile stops sing-box,
+  and on Android ends the VPN run with it (see Android Service Lifecycle).
   `startEngine`/`stopEngine` say whether the app listens: on desktop sing-box runs only while it does, on Android it
   follows the VPN service. A run that ends without being asked to reaches `CoreManager` through `crashes`.
 - `engine.dart` is the platform seam. `DesktopSingBoxEngine` runs the bundled binary through
@@ -347,6 +348,11 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   `runtime` and drops the intent only when that run's own request is still the newest, so a late broadcast, one
   queued by an earlier process, or one that lands while a newer request waits for consent never cancels the newer
   request. A revoke during establishment ends the run in the service, so nothing is handed over or committed.
+- sing-box that can no longer carry its run ends it the same way, as SFA's `stopAndAlert` does: Dart's `stop` (an empty
+  profile) stops sing-box and calls the failure hook the run's tunnel was opened with. `ManagedRuns` ends that run if it
+  is still the service's, and the service sends `RUN_FAILED` with its `RunId`. `handleRevoke` takes it back as above,
+  stops the service and publishes the `service` failure, which Flutter shows as its failure banner, or a toast when no
+  Flutter is attached. A run that is not committed yet fails its own start instead.
 - Every new request withdraws the VPN consent an older start waits for in the same locked section that mints it, so
   a later start never waits on an earlier dialog and an older request never takes a newer one's wait. A start
   registers its wait only while its request is current.

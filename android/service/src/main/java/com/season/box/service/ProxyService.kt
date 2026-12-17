@@ -46,5 +46,8 @@ class ProxyService : Service(), ManagedService, RunResources {
     override fun stopModules() = modules.stop()
 
     /** The selected engine runs as a proxy alone, with no tunnel. */
-    override fun openTunnel(options: VpnOptions): Tunnel? = TunEngines.selected?.openProxy(this, options)
+    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel? =
+        TunEngines.selected?.openProxy(this, options, failed)
+
+    override fun runFailed(run: RunId) = notifyRunFailed(run)
 }

@@ -239,9 +239,12 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
     fun handleBroadcast(action: BroadcastAction, extra: (String) -> Long?) = when (action) {
         BroadcastAction.VPN_START_REQUESTED -> handleStartAction()
         BroadcastAction.VPN_REVOKED -> runIdOf(extra)?.let { handleRevoke(it) } ?: CompletableDeferred(Unit)
+        BroadcastAction.RUN_FAILED -> runIdOf(extra)?.let { handleRevoke(it, StartFailure.SERVICE) }
+            ?: CompletableDeferred(Unit)
     }
 
-    private fun handleRevoke(run: RunId): Deferred<Unit> {
+    /** The service already ended [run], revoked by the system or by a Core that could no longer carry it. */
+    private fun handleRevoke(run: RunId, failure: StartFailure? = null): Deferred<Unit> {
         val (stopped, binding) = synchronized(runLock) {
             val revoked = runtime?.takeIf { it.run == run } ?: return CompletableDeferred(Unit)
             runtime = null
@@ -253,8 +256,11 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
                 publish()
             }
             if (stopped != null) {
-                host.showToast(sharedState.stopTip)
-                notifyStopped(stopped)
+                when {
+                    failure == null -> host.showToast(sharedState.stopTip)
+                    host.channel() == null -> host.showToast(START_FAILED_MESSAGE)
+                }
+                notifyStopped(stopped, failure)
             }
         }
     }

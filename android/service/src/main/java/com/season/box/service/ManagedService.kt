@@ -27,3 +27,8 @@ internal fun Service.notifyVpnRevoked(run: RunId) {
     GlobalState.log("VPN permission revoked")
     BroadcastAction.VPN_REVOKED.sendBroadcast { putRunId(run) }
 }
+
+internal fun Service.notifyRunFailed(run: RunId) {
+    GlobalState.log("The Core ended its run")
+    BroadcastAction.RUN_FAILED.sendBroadcast { putRunId(run) }
+}
