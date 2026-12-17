@@ -1,7 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/core/api/dto.dart';
+
+import 'tailscale.dart';
 
 const singBoxChannelName = 'com.season.box/singbox';
+const singBoxTailscaleChannelName = 'com.season.box/singbox/tailscale';
 
 final class SingBoxStatus {
   /// False in a build without the libbox module.
@@ -25,12 +29,55 @@ final class SingBoxStatus {
   }
 }
 
-final class SingBoxAndroidBridge {
+final class SingBoxAndroidBridge implements SingBoxTailnetHost {
   final MethodChannel _channel;
+  final EventChannel _tailscale;
 
   const SingBoxAndroidBridge({
     MethodChannel channel = const MethodChannel(singBoxChannelName),
-  }) : _channel = channel;
+    EventChannel tailscale = const EventChannel(singBoxTailscaleChannelName),
+  }) : _channel = channel,
+       _tailscale = tailscale;
+
+  @override
+  Stream<List<MeshStatus>> watch() => _tailscale
+      .receiveBroadcastStream()
+      .map(meshStatusesOf)
+      .handleError(
+        (Object error) => throw MessageException(
+          error is PlatformException ? error.message ?? error.code : '$error',
+        ),
+      );
+
+  @override
+  Future<void> setExitNode(String endpoint, String peer) =>
+      _invoke('tailscaleExitNode', {'endpoint': endpoint, 'peer': peer});
+
+  @override
+  Future<void> logout(String endpoint) =>
+      _invoke('tailscaleLogout', {'endpoint': endpoint});
+
+  @override
+  Future<MeshPingResult> ping(
+    String endpoint,
+    String address,
+    Duration timeout,
+  ) async {
+    final result = await _invoke('tailscalePing', {
+      'endpoint': endpoint,
+      'address': address,
+      'timeoutMs': timeout.inMilliseconds,
+    });
+    return meshPingOf(result is Map ? result : const {});
+  }
+
+  Future<Object?> _invoke(String method, Map<String, Object> arguments) async {
+    try {
+      return await _channel.invokeMethod<Object?>(method, arguments);
+    } on PlatformException catch (error) {
+      throw MessageException(error.message ?? error.code);
+    }
+  }
 
   /// Null when libbox accepts [config], otherwise why it does not.
   Future<String?> checkConfig(String config) {

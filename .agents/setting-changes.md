@@ -47,9 +47,9 @@ Prefer update whenever the Core can change the setting in place, because an appl
 `CoreManager` answers each change of `setupPatchProvider` with `applyProfileDebounce(silence: true)`. That call
 rebuilds the sing-box config (`buildSingBoxConfig`) and hands it to the Core through `setupConfig`.
 
-`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig` and `Config.tailscale`.
+`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig`.
 `inputsApplied` compares it, and `setupPatchProvider` is it with `PatchClashConfig.setupOnly`, so only what update does
-not carry is left: today `global-ua` and the Tailscale settings. A value the build takes from another settings object is
+not carry is left: today `global-ua`. A value the build takes from another settings object is
 added to `ConfigInputs`.
 
 `applyProfileDebounce` waits for the changes to stop for at least 2 s, and no less than the last push to the Core

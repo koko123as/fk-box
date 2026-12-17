@@ -22,15 +22,6 @@ Profile? profile(Ref ref, int? profileId) {
   );
 }
 
-Duration? _noRetry(int retryCount, Object error) => null;
-
-@Riverpod(retry: _noRetry)
-Future<TailnetProxies> tailnetTargets(Ref ref, int id) async {
-  ref.watch(profileProvider(id).select((p) => p?.lastUpdateDate));
-  final core = ref.read(coreHandlerProvider);
-  return tailnetProxiesOf(await core.getProfileOutbounds(id));
-}
-
 /// What the user set over the profile: the app's overrides.
 @riverpod
 ProfileOverrides profileOverrides(Ref ref, int? profileId) {

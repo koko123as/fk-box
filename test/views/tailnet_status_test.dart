@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart' show CoreStatus;
-import 'package:mew_box/models/models.dart' show Tailscale;
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/tailscale.dart';
@@ -13,7 +12,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:prism_ui/prism_ui.dart' show ItemPosition, ItemPositionProvider;
 
 import '../helpers/core_mocks.dart';
 import '../helpers/test_app.dart';
@@ -53,16 +51,14 @@ void main() {
     core = coreMocks();
     snapshots = StreamController.broadcast();
     addTearDown(snapshots.close);
-    when(() => core.api.tailnetStatus()).thenAnswer((_) async => status);
+    when(() => core.api.tailnetStatus(any())).thenAnswer((_) async => status);
     final scoped = ProviderContainer(
       overrides: [
         coreHandlerProvider.overrideWithValue(core.controller),
-        tailnetDefaultHostnameProvider.overrideWith((_) async => 'desk'),
         isStartProvider.overrideWithValue(true),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
-        tailscaleSettingProvider.overrideWithBuild(
-          (_, _) => const Tailscale(enable: true),
-        ),
+        tailnetEndpointsProvider.overrideWithValue(const ['ts']),
+        tailnetSupportedProvider.overrideWithValue(true),
         tailnetStatusProvider.overrideWith((_) => snapshots.stream),
       ],
     );
@@ -154,33 +150,6 @@ void main() {
     expect(find.text('Error'), findsOneWidget);
   });
 
-  testWidgets('the status row hides while Tailscale is off', (tester) async {
-    await pump(
-      tester,
-      const Size(390, 844),
-      _connected,
-      view: const TailscaleView(isAndroid: true),
-    );
-    ItemPosition toggle() => tester
-        .widget<ItemPositionProvider>(
-          find
-              .ancestor(
-                of: find.text('Enable Tailscale'),
-                matching: find.byType(ItemPositionProvider),
-              )
-              .first,
-        )
-        .position;
-    expect(find.text('Status'), findsOneWidget);
-    expect(toggle(), ItemPosition.start);
-    globalState.container
-        .read(tailscaleSettingProvider.notifier)
-        .update((s) => s.copyWith(enable: false));
-    await tester.pumpAndSettle();
-    expect(find.text('Status'), findsNothing);
-    expect(toggle(), ItemPosition.startAndEnd);
-  });
-
   testWidgets('peer totals sit side by side and stop sampling when hidden', (
     tester,
   ) async {
@@ -198,12 +167,12 @@ void main() {
       tester.getTopLeft(find.text('2 KB')).dy,
     );
     expect(find.textContaining('/s', findRichText: true), findsNothing);
-    verify(() => core.api.tailnetStatus()).called(1);
+    verify(() => core.api.tailnetStatus(any())).called(1);
     for (final value in ['1 KB', '2 KB']) {
       expect(find.text(value, findRichText: true), findsOneWidget);
     }
     when(
-      () => core.api.tailnetStatus(),
+      () => core.api.tailnetStatus(any()),
     ).thenAnswer((_) async => throw TimeoutException('lost'));
     final peer = tester.element(find.text('router'));
     final rebuilt = <Element>[];
@@ -213,7 +182,7 @@ void main() {
     await tester.pump();
     expect(rebuilt, isNot(contains(peer)));
     expect(find.textContaining('—', findRichText: true), findsNWidgets(2));
-    verify(() => core.api.tailnetStatus()).called(1);
+    verify(() => core.api.tailnetStatus(any())).called(1);
     unawaited(
       pushNestedPage<void>(
         tester.element(find.byType(TailnetView)),
@@ -224,7 +193,7 @@ void main() {
     expect(find.byType(TailscaleView), findsOneWidget);
     clearInteractions(core.api);
     await tester.pump(const Duration(seconds: 4));
-    verifyNever(() => core.api.tailnetStatus());
+    verifyNever(() => core.api.tailnetStatus(any()));
   });
 
   testWidgets('a failed first sample on resume cannot retain the old figures', (
@@ -235,7 +204,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
     when(
-      () => core.api.tailnetStatus(),
+      () => core.api.tailnetStatus(any()),
     ).thenAnswer((_) async => throw TimeoutException('lost'));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
@@ -266,7 +235,7 @@ void main() {
         const MeshStatus(state: MeshState.running),
       );
       await tester.pump(const Duration(seconds: 4));
-      verifyNever(() => core.api.tailnetStatus());
+      verifyNever(() => core.api.tailnetStatus(any()));
       expect(find.text('No other devices'), findsOneWidget);
       snapshots.add(
         MeshStatus(

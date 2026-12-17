@@ -497,39 +497,6 @@ void main() {
     container.read(initProvider.notifier).value = true;
   }
 
-  test(
-    'Tailscale edits cannot treat a stop in flight as a confirmed stop',
-    () async {
-      markInitialized();
-      container.listen(tailscaleSettingProvider, (_, _) {});
-      container.read(tailscaleSettingProvider.notifier).value = const Tailscale(
-        enable: true,
-        hostname: 'desk',
-      );
-      action.blockCoreCalls = true;
-      final stopped = action.setRunning(false);
-      await container.pump();
-      expect(action.pendingCoreCalls, hasLength(1));
-      var prompts = 0;
-      Future<void> edit() => action.updateTailnet(
-        (s) => s.ephemeral,
-        (s) => s.copyWith(ephemeral: true),
-        confirm: (_, _, _) async {
-          prompts++;
-          return false;
-        },
-      );
-      await edit();
-      expect(prompts, 1);
-      expect(container.read(tailscaleSettingProvider).ephemeral, isFalse);
-      action.pendingCoreCalls.single.complete();
-      await stopped;
-      await edit();
-      expect(prompts, 1);
-      expect(container.read(tailscaleSettingProvider).ephemeral, isTrue);
-    },
-  );
-
   group('setRunning gating', () {
     test('ignores a start request before initialization completes', () async {
       await container.read(setupActionProvider.notifier).setRunning(true);
@@ -3304,44 +3271,6 @@ void main() {
           apply.complete(const []);
           await setup.restartCore();
           expect(names(), ['claim']);
-        },
-      );
-
-      test(
-        'Tailnet waits for the Android stop receipt before allowing an idle edit',
-        () async {
-          scoped.listen(tailscaleSettingProvider, (_, _) {});
-          final settings = scoped.read(tailscaleSettingProvider.notifier);
-          settings.value = const Tailscale(enable: true, hostname: 'desk');
-          var prompts = 0;
-          Future<void> edit() => setup.updateTailnet(
-            (s) => s.ephemeral,
-            (s) => s.copyWith(ephemeral: true),
-            confirm: (_, _, _) async {
-              prompts++;
-              return false;
-            },
-          );
-          held = 'stop';
-          receipt = Completer();
-          final stop = setup.setRunning(false);
-          await pumpEventQueue();
-          await edit();
-          final pending = (
-            prompts,
-            scoped.read(tailscaleSettingProvider).ephemeral,
-          );
-          receipt!.complete(0);
-          await stop;
-          expect(pending, (1, false));
-          await observations.emit(settled: false);
-          await edit();
-          expect(prompts, 2);
-          expect(scoped.read(tailscaleSettingProvider).ephemeral, isFalse);
-          await observations.emit();
-          await edit();
-          expect(prompts, 2);
-          expect(scoped.read(tailscaleSettingProvider).ephemeral, isTrue);
         },
       );
 

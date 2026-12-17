@@ -12,6 +12,7 @@ import 'clash_mapping.dart';
 import 'config.dart';
 import 'probe.dart';
 import 'run_feed.dart';
+import 'tailscale.dart';
 import 'usage_meter.dart';
 
 typedef SingBoxClashApiFactory =
@@ -107,6 +108,10 @@ final class SingBoxCoreApi implements CoreApi {
   /// Set by the backend that runs sing-box; with none, what needs it fails as
   /// unsupported.
   SingBoxEngineHost? host;
+
+  /// libbox's CommandClient on Android; with none, Tailscale is unsupported.
+  SingBoxTailnetHost? tailnet;
+  List<MeshStatus> _tailnets = const [];
   int _seq = 0;
   int? _mixedPort;
   ({int up, int down}) _trafficBase = (up: 0, down: 0);
@@ -144,6 +149,7 @@ final class SingBoxCoreApi implements CoreApi {
   void detach() {
     _running?.clash.close();
     _running = null;
+    _tailnets = const [];
     _moveEpoch();
     _engine.add(_status);
     _proxiesChanged.add(null);
@@ -236,28 +242,36 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   @override
-  Future<MeshStatus> tailnetStatus() async =>
-      throw _unsupported('Tailscale 状态');
+  Future<MeshStatus> tailnetStatus(String endpoint) async {
+    _tailnetHost('Tailscale 状态');
+    return _tailnets.where((s) => s.endpoint == endpoint).firstOrNull ??
+        (throw _notRunning);
+  }
 
   @override
-  Stream<MeshStatus> watchTailnet() =>
-      Stream.error(_unsupported('Tailscale 状态'));
+  Stream<List<MeshStatus>> watchTailnets() {
+    final host = tailnet;
+    if (host == null) return Stream.error(_unsupported('Tailscale 状态'));
+    return host.watch().map((statuses) => _tailnets = statuses);
+  }
 
   @override
-  Future<void> setExitNode(String exitNode) async =>
-      throw _unsupported('Tailscale 出口节点');
+  Future<void> setExitNode(String endpoint, String peer) async =>
+      _tailnetHost('Tailscale 出口节点').setExitNode(endpoint, peer);
 
   @override
-  Future<void> logoutTailnet() async => throw _unsupported('Tailscale 登出');
-
-  @override
-  Future<void> loginTailnet() async => throw _unsupported('Tailscale 登录');
+  Future<void> logoutTailnet(String endpoint) async =>
+      _tailnetHost('Tailscale 登出').logout(endpoint);
 
   @override
   Future<MeshPingResult> pingPeer(
+    String endpoint,
     String addr, {
     required Duration timeout,
-  }) async => throw _unsupported('Tailscale ping');
+  }) async => _tailnetHost('Tailscale ping').ping(endpoint, addr, timeout);
+
+  SingBoxTailnetHost _tailnetHost(String what) =>
+      tailnet ?? (throw _unsupported(what));
 
   /// sing-box runs through the Android bridge or the desktop runner.
   @override

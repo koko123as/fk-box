@@ -2154,9 +2154,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get clearText => '清空';
-
-  @override
   String get clientPrivateKey => '客户端私钥';
 
   @override
@@ -2732,20 +2729,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get meshNetworks => '组网';
 
   @override
-  String get enableTailscale => '启用 Tailscale';
-
-  @override
-  String get tailnetProxy => '前置代理';
-
-  @override
-  String tailnetProxyNote(Object name) {
-    return 'Tailscale 自身的连接经此代理。仅对当前配置「$name」生效，切换配置后按各自的设置';
-  }
-
-  @override
-  String get tailnetProxyNoProfile => '选择一个配置后可设置';
-
-  @override
   String get tailnetSettings => 'Tailscale 设置';
 
   @override
@@ -2755,16 +2738,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tailnetThisDevice => '本机';
 
   @override
-  String get tailnetEnableHint => '启用 Tailscale 后，可连接同一网络中的设备。';
+  String get tailnetEnableHint => '当前配置中没有 tailscale 端点。';
 
   @override
   String get tailnetWaiting => '等待服务启动';
 
   @override
   String get tailnetLoginFailed => '未能登录';
-
-  @override
-  String get tailnetNewLink => '重新获取链接';
 
   @override
   String get tailnetStartHint => 'MewBox 服务启动后，Tailscale 会自动连接。';
@@ -2810,47 +2790,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String tailnetSavedExit(Object name) {
-    return '已保存的出口为 $name';
-  }
-
-  @override
-  String get tailnetCheckExit => '请核实当前出口节点后重试。';
-
-  @override
-  String get tailnetRouting => '路由';
-
-  @override
-  String get tailnetOfficial => 'Tailscale 官方';
-
-  @override
-  String get tailnetBrowser => '使用浏览器登录';
-
-  @override
-  String get tailnetChange => '更改 Tailscale 设置？';
-
-  @override
-  String get tailnetTurnOff => '关闭 Tailscale？';
-
-  @override
-  String get tailnetReconnect => '更改并重连';
-
-  @override
-  String get tailnetReconnectTip => 'Tailscale 会断开并重新连接。';
-
-  @override
-  String get tailnetMayInterrupt => '更改可能会中断当前的 Tailscale 连接。';
-
-  @override
-  String get tailnetJoinAgain => 'Tailscale 会重新发起连接，可能需要重新登录或申请批准。';
-
-  @override
-  String get tailnetStopTip => '如有正在使用的 Tailscale 连接，它会断开。本机将不再自动连接。';
-
-  @override
-  String get tailnetSignInAgain => '可能需要重新登录。';
-
-  @override
   String get tailnetSend => '发送';
 
   @override
@@ -2872,16 +2811,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tailnetFailed => '出错';
 
   @override
-  String get meshTunOffNote => '未开启 TUN 时，只有支持代理的应用能访问此网络。';
-
-  @override
   String get signIn => '登录';
 
   @override
   String get exitNode => '出口节点';
-
-  @override
-  String get acceptSubnetRoutes => '接受子网路由';
 
   @override
   String get meshDevices => '设备';
@@ -2901,30 +2834,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlServer => '控制服务器';
 
   @override
-  String get authKey => '认证密钥';
-
-  @override
-  String optionalUsesNamed(Object name) {
-    return '可选，留空用 $name';
-  }
-
-  @override
-  String get optionalUsesOfficialControl => '可选，留空用 Tailscale 官方服务器';
-
-  @override
-  String get ephemeralDevice => '临时设备';
-
-  @override
-  String get exitNodeLanAccess => '使用出口节点时允许访问局域网';
-
-  @override
   String get signOut => '退出登录';
 
   @override
   String get signOutTailscaleTip => '退出后本机将离开 tailnet，需重新登录才能连接。';
-
-  @override
-  String get signOutAuthKeyTip => '本机的当前节点将不再自动使用这把认证密钥。';
 
   @override
   String onlineDevices(Object count) {

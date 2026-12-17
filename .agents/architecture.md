@@ -20,11 +20,19 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   `AndroidSingBoxEngine` goes through `SingBoxAndroidBridge` (`android_bridge.dart`, the `com.season.box/singbox`
   MethodChannel: `checkConfig`, `start`, `reload`, `stop`, `status`), and sing-box runs inside the VPN service on the
   tunnel descriptor it opens.
+- Tailscale comes from the profile's own `tailscale` endpoints; the app adds no Tailscale settings. On Android
+  `SingBoxAndroidBridge` is also `SingBoxTailnetHost` (`tailscale.dart`): the `com.season.box/singbox/tailscale`
+  EventChannel streams libbox's `SubscribeTailscaleStatus` and the `tailscaleExitNode`, `tailscaleLogout` and
+  `tailscalePing` methods call the matching `CommandClient` commands (Kotlin `TailscaleCommands`, a standalone client on
+  the command socket). `tailscale.dart` maps each `TailscaleEndpointStatus` onto `MeshStatus` (Unix seconds become
+  milliseconds; a NeedsLogin `AuthURL` is the login link, which sing-box requests itself). `tailnetEndpointsProvider`
+  reads the endpoint tags from the applied config and the pages show the first one; desktop has no CommandClient, so
+  `tailnetSupportedProvider` is false there and the Tailscale entry and dashboard card stay hidden.
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
   while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
-  Tailscale or rule set dumps, throws a `CoreMethodException` with code `unsupported`; streams sing-box never reports
+  rule set dumps or Tailscale without a `SingBoxTailnetHost`, throws a `CoreMethodException` with code `unsupported`; streams sing-box never reports
   (DNS queries, core events) stay open and quiet.
 - `probe.dart` runs the outbound IP and service checks in Dart: a plain GET through the config's first mixed inbound
   (`HttpClient` proxied to `127.0.0.1:<listen_port>`), or out of the device's own route (the TUN while it runs) when

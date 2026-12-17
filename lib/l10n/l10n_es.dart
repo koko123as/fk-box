@@ -2287,9 +2287,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get clearText => 'Borrar';
-
-  @override
   String get clientPrivateKey => 'Clave privada del cliente';
 
   @override
@@ -2909,21 +2906,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get meshNetworks => 'Red en malla';
 
   @override
-  String get enableTailscale => 'Activar Tailscale';
-
-  @override
-  String get tailnetProxy => 'Proxy ascendente';
-
-  @override
-  String tailnetProxyNote(Object name) {
-    return 'Tailscale usa este proxy para sus propias conexiones. Solo se aplica a «$name». Cada perfil tiene su propio ajuste.';
-  }
-
-  @override
-  String get tailnetProxyNoProfile =>
-      'Selecciona un perfil para configurar el proxy.';
-
-  @override
   String get tailnetSettings => 'Ajustes de Tailscale';
 
   @override
@@ -2934,16 +2916,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailnetEnableHint =>
-      'Activa Tailscale para conectarte a los dispositivos de tu red.';
+      'El perfil actual no tiene ningún endpoint de tailscale.';
 
   @override
   String get tailnetWaiting => 'Esperando al servicio';
 
   @override
   String get tailnetLoginFailed => 'Error al iniciar sesión';
-
-  @override
-  String get tailnetNewLink => 'Obtener otro enlace';
 
   @override
   String get tailnetStartHint =>
@@ -2992,53 +2971,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String tailnetSavedExit(Object name) {
-    return 'Salida guardada: $name';
-  }
-
-  @override
-  String get tailnetCheckExit =>
-      'Comprueba el nodo de salida actual antes de volver a intentarlo.';
-
-  @override
-  String get tailnetRouting => 'Enrutamiento';
-
-  @override
-  String get tailnetOfficial => 'Tailscale';
-
-  @override
-  String get tailnetBrowser => 'Acceder con el navegador';
-
-  @override
-  String get tailnetChange => '¿Cambiar los ajustes de Tailscale?';
-
-  @override
-  String get tailnetTurnOff => '¿Desactivar Tailscale?';
-
-  @override
-  String get tailnetReconnect => 'Cambiar y reconectar';
-
-  @override
-  String get tailnetReconnectTip =>
-      'Tailscale se desconectará y volverá a conectarse.';
-
-  @override
-  String get tailnetMayInterrupt =>
-      'Esto podría interrumpir la conexión actual de Tailscale.';
-
-  @override
-  String get tailnetJoinAgain =>
-      'Tailscale reiniciará la conexión. Quizá tengas que iniciar sesión o pedir aprobación de nuevo.';
-
-  @override
-  String get tailnetStopTip =>
-      'Se cerrará cualquier conexión activa de Tailscale. Este dispositivo no volverá a conectarse automáticamente.';
-
-  @override
-  String get tailnetSignInAgain =>
-      'Es posible que tengas que volver a iniciar sesión.';
-
-  @override
   String get tailnetSend => 'Enviado';
 
   @override
@@ -3060,17 +2992,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tailnetFailed => 'Error';
 
   @override
-  String get meshTunOffNote =>
-      'Sin TUN, solo las apps que usan el proxy acceden a esta red.';
-
-  @override
   String get signIn => 'Iniciar sesión';
 
   @override
   String get exitNode => 'Nodo de salida';
-
-  @override
-  String get acceptSubnetRoutes => 'Aceptar rutas de subred';
 
   @override
   String get meshDevices => 'Dispositivos';
@@ -3091,33 +3016,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controlServer => 'Servidor de control';
 
   @override
-  String get authKey => 'Clave de autenticación';
-
-  @override
-  String optionalUsesNamed(Object name) {
-    return 'Opcional, si no, $name';
-  }
-
-  @override
-  String get optionalUsesOfficialControl =>
-      'Opcional, si no, Tailscale oficial';
-
-  @override
-  String get ephemeralDevice => 'Dispositivo efímero';
-
-  @override
-  String get exitNodeLanAccess => 'Permitir acceso a la LAN con nodo de salida';
-
-  @override
   String get signOut => 'Cerrar sesión';
 
   @override
   String get signOutTailscaleTip =>
       'Este dispositivo sale de la tailnet hasta que vuelvas a iniciar sesión.';
-
-  @override
-  String get signOutAuthKeyTip =>
-      'El nodo actual de este dispositivo dejará de utilizar esta clave de autenticación automáticamente.';
 
   @override
   String onlineDevices(Object count) {

@@ -78,11 +78,7 @@ class BackupAction extends _$BackupAction {
       database.profilesDao.query().map((item) => item.id).get(),
       database.scriptsDao.query().map((item) => item.id).get(),
     ).wait;
-    final configMap = ref
-        .read(configProvider)
-        .copyWith
-        .tailscale(authKey: '')
-        .toJson();
+    final configMap = ref.read(configProvider).toJson();
     configMap['version'] = await preferences.getVersion();
     final archivePath = join(workDir, 'backup.zip');
     try {
@@ -138,10 +134,6 @@ class BackupAction extends _$BackupAction {
       ref,
       config.copyWith(
         davProps: config.davProps ?? ref.read(davSettingProvider),
-        // A backup carries no auth key; the one entered here stays.
-        tailscale: config.tailscale.copyWith(
-          authKey: ref.read(tailscaleSettingProvider).authKey,
-        ),
         vpnProps: config.vpnProps.copyWith(
           accessControlProps: accessControlProps,
         ),

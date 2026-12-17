@@ -2270,9 +2270,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get clearText => 'Clear';
-
-  @override
   String get clientPrivateKey => 'Client private key';
 
   @override
@@ -2889,20 +2886,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meshNetworks => 'Mesh network';
 
   @override
-  String get enableTailscale => 'Enable Tailscale';
-
-  @override
-  String get tailnetProxy => 'Upstream proxy';
-
-  @override
-  String tailnetProxyNote(Object name) {
-    return 'Tailscale uses this proxy for its own connections. This setting applies only to “$name”. Each profile has its own setting.';
-  }
-
-  @override
-  String get tailnetProxyNoProfile => 'Select a profile to set a proxy.';
-
-  @override
   String get tailnetSettings => 'Tailscale settings';
 
   @override
@@ -2913,16 +2896,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tailnetEnableHint =>
-      'Enable Tailscale to connect to devices on your network.';
+      'The current profile has no tailscale endpoint.';
 
   @override
   String get tailnetWaiting => 'Waiting for service';
 
   @override
   String get tailnetLoginFailed => 'Sign-in failed';
-
-  @override
-  String get tailnetNewLink => 'Get a new link';
 
   @override
   String get tailnetStartHint =>
@@ -2971,51 +2951,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String tailnetSavedExit(Object name) {
-    return 'Saved exit node: $name';
-  }
-
-  @override
-  String get tailnetCheckExit =>
-      'Check the current exit node before trying again.';
-
-  @override
-  String get tailnetRouting => 'Routing';
-
-  @override
-  String get tailnetOfficial => 'Tailscale';
-
-  @override
-  String get tailnetBrowser => 'Sign in with a browser';
-
-  @override
-  String get tailnetChange => 'Change Tailscale settings?';
-
-  @override
-  String get tailnetTurnOff => 'Turn off Tailscale?';
-
-  @override
-  String get tailnetReconnect => 'Change and reconnect';
-
-  @override
-  String get tailnetReconnectTip => 'Tailscale will disconnect and reconnect.';
-
-  @override
-  String get tailnetMayInterrupt =>
-      'This may interrupt the current Tailscale connection.';
-
-  @override
-  String get tailnetJoinAgain =>
-      'Tailscale will restart the connection process. You may need to sign in or request approval again.';
-
-  @override
-  String get tailnetStopTip =>
-      'Any active Tailscale connection will end. This device won’t reconnect automatically.';
-
-  @override
-  String get tailnetSignInAgain => 'You may need to sign in again.';
-
-  @override
   String get tailnetSend => 'Sent';
 
   @override
@@ -3037,17 +2972,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tailnetFailed => 'Error';
 
   @override
-  String get meshTunOffNote =>
-      'Without TUN, only apps that use the proxy can reach this network.';
-
-  @override
   String get signIn => 'Sign in';
 
   @override
   String get exitNode => 'Exit node';
-
-  @override
-  String get acceptSubnetRoutes => 'Accept subnet routes';
 
   @override
   String get meshDevices => 'Devices';
@@ -3068,33 +2996,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlServer => 'Control server';
 
   @override
-  String get authKey => 'Auth key';
-
-  @override
-  String optionalUsesNamed(Object name) {
-    return 'Optional, empty uses $name';
-  }
-
-  @override
-  String get optionalUsesOfficialControl =>
-      'Optional, empty uses official Tailscale';
-
-  @override
-  String get ephemeralDevice => 'Ephemeral device';
-
-  @override
-  String get exitNodeLanAccess => 'Allow LAN access with an exit node';
-
-  @override
   String get signOut => 'Sign out';
 
   @override
   String get signOutTailscaleTip =>
       'This device leaves the tailnet until you sign in again.';
-
-  @override
-  String get signOutAuthKeyTip =>
-      'This node’s auth key won’t be used automatically again on this device.';
 
   @override
   String onlineDevices(Object count) {

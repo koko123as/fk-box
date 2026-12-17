@@ -224,7 +224,10 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
   Future<void> poll(PollGuard isCurrent) async {
     final MeshStatus status;
     try {
-      status = await ref.read(coreHandlerProvider).api.tailnetStatus();
+      status = await ref
+          .read(coreHandlerProvider)
+          .api
+          .tailnetStatus(widget.status?.endpoint ?? '');
     } catch (error) {
       if (isCurrent()) _unavailable();
       commonPrint.log('tailnet status: ${compactError(error)}');

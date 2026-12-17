@@ -4,7 +4,6 @@ import 'package:prism_ui/color.dart';
 
 import 'clash_config.dart';
 import 'common.dart';
-import 'config.dart';
 import 'core.dart';
 import 'profile.dart';
 
@@ -184,10 +183,8 @@ abstract class SharedState with _$SharedState {
 /// Everything the profile build takes from the settings.
 @freezed
 abstract class ConfigInputs with _$ConfigInputs {
-  const factory ConfigInputs({
-    required PatchClashConfig patchConfig,
-    required Tailscale tailscale,
-  }) = _ConfigInputs;
+  const factory ConfigInputs({required PatchClashConfig patchConfig}) =
+      _ConfigInputs;
 }
 
 @freezed
