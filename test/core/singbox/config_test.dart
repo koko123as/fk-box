@@ -129,6 +129,30 @@ void main() {
   });
 
   group('buildSingBoxConfig', () {
+    test('finds each connection\'s app for traffic statistics unless the '
+        'profile decides', () {
+      SingBoxConfig build(String profile, {bool findProcess = true}) =>
+          buildSingBoxConfig(
+            profile: profile,
+            injection: SingBoxInjection(
+              clashApiPort: 1,
+              clashApiSecret: 's',
+              findProcess: findProcess,
+            ),
+          );
+
+      expect(_decode(build('{}'))['route'], {'find_process': true});
+      expect(
+        _decode(build('{"route": {"final": "proxy"}}'))['route'],
+        {'final': 'proxy', 'find_process': true},
+      );
+      expect(
+        _decode(build('{"route": {"find_process": false}}'))['route'],
+        {'find_process': false},
+      );
+      expect(_decode(build('{}', findProcess: false))['route'], isNull);
+    });
+
     test('injects the Clash API, cache file and log level', () {
       final config = buildSingBoxConfig(
         profile: '{"log": {"timestamp": true}}',

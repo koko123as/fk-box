@@ -459,7 +459,58 @@ void main() {
       api.applyConfig(options: const CoreOptionsArg(testUrl: '')),
       _failsWith('unsupported'),
     );
-    await expectLater(api.takeUsage(), _failsWith('unsupported'));
     expect(api.readySession, isNull);
+  });
+
+  test('usage is what connections moved since the last acked take', () async {
+    api.attach(config());
+    var up = 100;
+    server.on(
+      'GET',
+      '/connections',
+      (_) => (
+        status: 200,
+        body: {
+          'uploadTotal': up,
+          'downloadTotal': 0,
+          'connections': [
+            {
+              'id': 'a',
+              'start': DateTime.now()
+                  .add(const Duration(minutes: 1))
+                  .toIso8601String(),
+              'upload': up,
+              'download': 0,
+              'chains': ['hk', 'Proxy'],
+              'metadata': {
+                'processPath': 'com.example.app (10086)',
+                'host': 'www.example.com',
+              },
+            },
+          ],
+        },
+      ),
+    );
+
+    final first = await api.takeUsage();
+    expect(first.id, isNot(0));
+    expect(first.entries.single.app, 'com.example.app');
+    expect(first.entries.single.up, 100);
+
+    final again = await api.takeUsage();
+    expect(again.id, greaterThan(first.id));
+    expect(again.entries.fold<int>(0, (sum, e) => sum + e.up), 100);
+
+    await api.ackUsage(again.id);
+    expect((await api.takeUsage()).id, 0);
+
+    up = 150;
+    final next = await api.takeUsage();
+    expect(next.entries.single.up, 50);
+    await api.ackUsage(next.id);
+
+    await api.stopUsage();
+    up = 170;
+    expect((await api.takeUsage()).entries.single.up, 170);
   });
 }

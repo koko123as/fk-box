@@ -145,6 +145,13 @@ final _owner = RegExp(r'^(.*) \(([^()]*)\)$');
 
 String _processOf(String path) => path.split(RegExp(r'[/\\]')).last;
 
+/// The app a connection's owner names: its package on Android, its process
+/// elsewhere, or empty when sing-box knows only a uid or nothing.
+String usageAppOf(String processPath) {
+  final path = _ownerOf(processPath).path;
+  return path == null ? '' : _processOf(path);
+}
+
 String? _nonEmpty(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
 

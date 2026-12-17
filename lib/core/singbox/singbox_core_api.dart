@@ -10,6 +10,7 @@ import 'clash_api.dart';
 import 'clash_mapping.dart';
 import 'config.dart';
 import 'run_feed.dart';
+import 'usage_meter.dart';
 
 typedef SingBoxClashApiFactory =
     SingBoxClashApi Function(String controller, String secret);
@@ -101,6 +102,9 @@ final class SingBoxCoreApi implements CoreApi {
   int _seq = 0;
   int? _mixedPort;
   ({int up, int down}) _trafficBase = (up: 0, down: 0);
+  var _usage = ConnectionUsageMeter();
+  var _usageBatch = 0;
+  List<UsageEntry> _usageOwed = const [];
 
   SingBoxCoreApi({
     SingBoxClashApiFactory? clashApi,
@@ -477,17 +481,31 @@ final class SingBoxCoreApi implements CoreApi {
     );
   }
 
+  /// What moved since the last take, with what a take not yet acked held.
   @override
-  Future<UsageBatch> takeUsage() async => throw _unsupported('分应用用量');
+  Future<UsageBatch> takeUsage() async {
+    final now = DateTime.now();
+    final moved = _usage.take(await _clash.connections(), now);
+    if (moved.isEmpty && _usageOwed.isEmpty) return const UsageBatch();
+    _usageOwed = [..._usageOwed, ...moved];
+    _usageBatch = max(_usageBatch + 1, now.millisecondsSinceEpoch);
+    return UsageBatch(id: _usageBatch, entries: _usageOwed);
+  }
 
   @override
   int? get readySession => null;
 
   @override
-  Future<void> ackUsage(int id) async => throw _unsupported('分应用用量');
+  Future<void> ackUsage(int id) async {
+    if (id == _usageBatch) _usageOwed = const [];
+  }
 
+  /// A recording opened again counts from the connections open then.
   @override
-  Future<void> stopUsage() async {}
+  Future<void> stopUsage() async {
+    _usage = ConnectionUsageMeter();
+    _usageOwed = const [];
+  }
 
   /// The whole set as each run starts, then what changed every [maxBatchMs],
   /// which sing-box takes as its interval (a second by default). A stop

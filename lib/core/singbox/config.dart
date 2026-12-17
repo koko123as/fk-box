@@ -28,6 +28,10 @@ final class SingBoxInjection {
   final List<String> includePackages;
   final List<String> excludePackages;
 
+  /// Has sing-box find each connection's app, which traffic statistics count
+  /// by, unless the profile sets `route.find_process` itself.
+  final bool findProcess;
+
   const SingBoxInjection({
     required this.clashApiPort,
     required this.clashApiSecret,
@@ -36,6 +40,7 @@ final class SingBoxInjection {
     this.platformTun = false,
     this.includePackages = const [],
     this.excludePackages = const [],
+    this.findProcess = false,
   });
 }
 
@@ -146,6 +151,13 @@ SingBoxConfig buildSingBoxConfig({
   });
   if (injection.platformTun) {
     config['inbounds'] = _withPlatformTun(config['inbounds'], injection);
+  }
+  final route = config['route'];
+  if (injection.findProcess &&
+      (route is! Map || !route.containsKey('find_process'))) {
+    config = mergeSingBoxJson(config, {
+      'route': {'find_process': true},
+    });
   }
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
