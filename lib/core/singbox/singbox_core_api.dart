@@ -260,9 +260,6 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<WarningInfo>> lastWarnings() async => const [];
 
   @override
-  Future<void> debugCrash() async => throw _unsupported('crash for debugging');
-
-  @override
   Future<EngineStatus> engineStatus() async => _status;
 
   @override

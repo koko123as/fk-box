@@ -4,7 +4,6 @@ import 'package:mew_box/core/error_message.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/ui/ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -46,13 +45,6 @@ class GlobalState {
   late ProviderContainer container;
 
   bool get isPre => appEnv != 'stable';
-
-  bool get canCrashCore => canCrashCoreFor(isDebug: kDebugMode, appEnv: appEnv);
-
-  @visibleForTesting
-  static bool canCrashCoreFor({required bool isDebug, required String appEnv}) {
-    return isDebug || appEnv == 'dev';
-  }
 
   AppliedConfig appliedConfig = const AppliedUnknown();
   bool isAttach = false;

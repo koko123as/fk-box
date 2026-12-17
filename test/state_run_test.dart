@@ -250,28 +250,4 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
-
-  group('canCrashCoreFor', () {
-    test('is allowed in debug builds and on the dev channel', () {
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: true, appEnv: 'stable'),
-        isTrue,
-      );
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: false, appEnv: 'dev'),
-        isTrue,
-      );
-    });
-
-    test('is refused for release stable and pre builds', () {
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: false, appEnv: 'stable'),
-        isFalse,
-      );
-      expect(
-        GlobalState.canCrashCoreFor(isDebug: false, appEnv: 'pre'),
-        isFalse,
-      );
-    });
-  });
 }

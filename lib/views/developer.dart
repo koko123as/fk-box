@@ -44,21 +44,6 @@ class DeveloperView extends ConsumerWidget {
             }
           },
         ),
-        if (globalState.canCrashCore)
-          ListItem(
-            title: Text(appLocalizations.crashTest),
-            onTap: () async {
-              final coreAction = ref.read(coreActionProvider.notifier);
-              final res = await dialogs.showMessage(
-                message: TextSpan(text: appLocalizations.confirmForceCrashCore),
-                destructive: true,
-              );
-              if (res != true) {
-                return;
-              }
-              unawaited(coreAction.crash());
-            },
-          ),
         if (selfUpdateAsset != null)
           ListItem(
             title: Text(appLocalizations.updateDownloadTest),
