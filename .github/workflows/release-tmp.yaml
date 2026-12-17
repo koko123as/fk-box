@@ -55,10 +55,52 @@ jobs:
         run: |
           git config user.name koko123as
           git config user.email 338228400+koko123as@users.noreply.github.com
-          git status --porcelain
-          bash tool/release.sh stable --version 0.9.6 --yes
-          git tag -d v0.9.6
+          test -z "$(git status --porcelain)"
+          # main already holds an untagged chore(release): v0.9.6 from before the
+          # sing-box switch, so release.sh's single pass cannot range v0.9.6.
+          # Derive the newer entries, fold in the earlier notes that still hold,
+          # and verify once this commit is the newest v0.9.6 release commit.
+          dart run tool/changelog.dart release --version 0.9.6
+          python3 - <<'PY'
+          import json, subprocess, sys
+          old = json.loads(subprocess.check_output(['git', 'show', 'HEAD:changelog.json']))
+          new = json.load(open('changelog.json'))
+          old_v = next(v for v in old['versions'] if v['tag'] == 'v0.9.6')
+          new_v = next(v for v in new['versions'] if v['tag'] == 'v0.9.6')
+          omit_ids = ['5e1d1d5', '6542230', '7e648b0']
+          reword = {'503bd17': 'Join a tailnet from the app and see its status'}
+          order = ['breaking', 'feat', 'fix', 'perf', 'revert']
+          groups = {g['type']: list(g['entries']) for g in new_v['groups']}
+          for g in old_v['groups']:
+              for e in g['entries']:
+                  if e['id'] in omit_ids:
+                      continue
+                  e = dict(e)
+                  if e['id'] in reword:
+                      e['text'] = reword[e['id']]
+                  groups.setdefault(g['type'], []).append(e)
+          new_v['groups'] = [{'type': t, 'entries': groups[t]} for t in order if groups.get(t)]
+          new_v['omit'] = sorted(set(new_v.get('omit', []) + omit_ids))
+          text = json.dumps(new_v).lower()
+          if 'concord' in text or 'mitm' in text:
+              sys.exit('v0.9.6 notes still mention Concord or MITM')
+          with open('changelog.json', 'w') as f:
+              json.dump(new, f, indent=2, ensure_ascii=False)
+              f.write('\n')
+          for g in new_v['groups']:
+              for e in g['entries']:
+                  print(g['type'], e['id'], e.get('scope', ''), e['text'])
+          print('omit', new_v['omit'])
+          PY
+          git add CHANGELOG.md changelog.json
+          git commit -m 'chore(release): v0.9.6'
+          dart run tool/changelog.dart build
+          dart run tool/changelog.dart markdown
+          dart run tool/changelog.dart verify
+          git add CHANGELOG.md changelog.json
+          git commit --amend --no-edit
           git show --stat HEAD
+          sed -n '1,80p' CHANGELOG.md
 
       - name: Remove this workflow and push
         run: |
