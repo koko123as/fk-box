@@ -11,7 +11,6 @@ import 'capture_hosts.dart';
 import 'capture_overview.dart';
 import 'requests_connections.dart';
 import 'requests_detail_pane.dart';
-import 'requests_memory.dart';
 
 /// Every connection of this run, open or closed, newest first. The log the
 /// Core's events keep is shown as it changes; polling the open connections
