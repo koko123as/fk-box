@@ -415,7 +415,10 @@ void main() {
         script: 'main',
         runScript: (script, config) async {
           scripts++;
-          return {...config, 'log': {'level': 'warn'}};
+          return {
+            ...config,
+            'log': {'level': 'warn'},
+          };
         },
       );
 

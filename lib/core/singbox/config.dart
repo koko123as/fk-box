@@ -236,7 +236,9 @@ Future<SingBoxConfig> buildSingBoxConfigOffUi({
 }
 
 Future<SingBoxConfig> _buildOff(String profile, SingBoxInjection injection) =>
-    Isolate.run(() => buildSingBoxConfig(profile: profile, injection: injection));
+    Isolate.run(
+      () => buildSingBoxConfig(profile: profile, injection: injection),
+    );
 
 /// A profile as a run takes it.
 typedef SingBoxProfile = ({String json, ConfigCounts counts});

@@ -171,34 +171,37 @@ void main() {
       expect(findProcessOf(engine.runConfigs.last), isTrue);
     });
 
-    test('a long profile is built off the UI isolate as it would be on it', () async {
-      final engine = _FakeEngine(followsVpnService: false);
-      final subject = backend(engine);
-      await subject.start();
-      final long = {
-        ..._profile,
-        'route': {
-          'rules': [
-            for (var i = 0; i < 4000; i++)
-              {'domain': 'host$i.example.com', 'outbound': 'direct'},
-          ],
-        },
-      };
-      final source = jsonEncode(long);
-      expect(source.length, greaterThanOrEqualTo(singBoxOffloadChars));
-      write('config.json', source);
+    test(
+      'a long profile is built off the UI isolate as it would be on it',
+      () async {
+        final engine = _FakeEngine(followsVpnService: false);
+        final subject = backend(engine);
+        await subject.start();
+        final long = {
+          ..._profile,
+          'route': {
+            'rules': [
+              for (var i = 0; i < 4000; i++)
+                {'domain': 'host$i.example.com', 'outbound': 'direct'},
+            ],
+          },
+        };
+        final source = jsonEncode(long);
+        expect(source.length, greaterThanOrEqualTo(singBoxOffloadChars));
+        write('config.json', source);
 
-      await subject.applyProfile(null);
+        await subject.applyProfile(null);
 
-      const injection = SingBoxInjection(
-        clashApiPort: 9090,
-        clashApiSecret: 'secret',
-      );
-      expect(
-        subject.config?.json,
-        buildSingBoxConfig(profile: source, injection: injection).json,
-      );
-    });
+        const injection = SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 'secret',
+        );
+        expect(
+          subject.config?.json,
+          buildSingBoxConfig(profile: source, injection: injection).json,
+        );
+      },
+    );
 
     test('start launches nothing until a profile runs', () async {
       final engine = _FakeEngine(followsVpnService: false);

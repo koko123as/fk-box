@@ -740,9 +740,7 @@ void main() {
     final container = await _pumpConnected(tester, harness);
 
     expect(harness.feeds.logs.hasListener, isFalse);
-    verifyNever(
-      () => harness.mocks.api.watchLogs(level: any(named: 'level')),
-    );
+    verifyNever(() => harness.mocks.api.watchLogs(level: any(named: 'level')));
 
     container
         .read(appSettingProvider.notifier)
@@ -750,9 +748,7 @@ void main() {
     await tester.pump();
 
     expect(harness.feeds.logs.hasListener, isTrue);
-    verify(
-      () => harness.mocks.api.watchLogs(level: LogLevel.error),
-    ).called(1);
+    verify(() => harness.mocks.api.watchLogs(level: LogLevel.error)).called(1);
 
     container
         .read(appSettingProvider.notifier)
@@ -772,18 +768,14 @@ void main() {
         .read(appSettingProvider.notifier)
         .update((state) => state.copyWith(openLogs: true));
     await tester.pump();
-    verify(
-      () => harness.mocks.api.watchLogs(level: LogLevel.error),
-    ).called(1);
+    verify(() => harness.mocks.api.watchLogs(level: LogLevel.error)).called(1);
 
     container
         .read(patchClashConfigProvider.notifier)
         .update((state) => state.copyWith(logLevel: LogLevel.debug));
     await tester.pump();
 
-    verify(
-      () => harness.mocks.api.watchLogs(level: LogLevel.debug),
-    ).called(1);
+    verify(() => harness.mocks.api.watchLogs(level: LogLevel.debug)).called(1);
     expect(harness.feeds.logs.hasListener, isTrue);
 
     await tester.pump(const Duration(seconds: 2));
@@ -799,16 +791,12 @@ void main() {
         .update((state) => state.copyWith(openLogs: true));
     await tester.pump();
 
-    verifyNever(
-      () => harness.mocks.api.watchLogs(level: any(named: 'level')),
-    );
+    verifyNever(() => harness.mocks.api.watchLogs(level: any(named: 'level')));
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
 
-    verify(
-      () => harness.mocks.api.watchLogs(level: LogLevel.error),
-    ).called(1);
+    verify(() => harness.mocks.api.watchLogs(level: LogLevel.error)).called(1);
     expect(harness.feeds.logs.hasListener, isTrue);
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
@@ -816,17 +804,13 @@ void main() {
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
     await tester.pump();
 
-    verifyNever(
-      () => harness.mocks.api.watchLogs(level: any(named: 'level')),
-    );
+    verifyNever(() => harness.mocks.api.watchLogs(level: any(named: 'level')));
     expect(harness.feeds.logs.hasListener, isFalse);
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
 
-    verify(
-      () => harness.mocks.api.watchLogs(level: LogLevel.error),
-    ).called(1);
+    verify(() => harness.mocks.api.watchLogs(level: LogLevel.error)).called(1);
     expect(harness.feeds.logs.hasListener, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1256,9 +1240,7 @@ void main() {
     );
     addTearDown(old.close);
     var feed = old.stream;
-    when(
-      () => harness.mocks.api.watchConnections(),
-    ).thenAnswer((_) => feed);
+    when(() => harness.mocks.api.watchConnections()).thenAnswer((_) => feed);
     final container = await _pumpConnected(tester, harness);
     final book = container.read(connectionBookProvider);
     old.add(ConnectionsReset(ConnectionSnapshot([_connection(1)])));

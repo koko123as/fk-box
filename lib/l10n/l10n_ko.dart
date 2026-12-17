@@ -3049,4 +3049,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scriptMissingTip => '이 프로필이 사용하는 스크립트가 더 이상 없습니다. 다른 스크립트를 선택하세요.';
+
+  @override
+  String get coreStartTimeoutTip =>
+      'sing-box 시작 시간이 초과되었습니다: Clash API가 응답하지 않습니다.';
 }

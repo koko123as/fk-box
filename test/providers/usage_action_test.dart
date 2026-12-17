@@ -288,18 +288,21 @@ void main() {
       expect(service.methods, isEmpty);
     });
 
-    test('turning the recording off takes what was counted and has sing-box '
-        'count from nothing, so the time it was off is never counted', () async {
-      waiting = [_batch(9, up: 6)];
+    test(
+      'turning the recording off takes what was counted and has sing-box '
+      'count from nothing, so the time it was off is never counted',
+      () async {
+        waiting = [_batch(9, up: 6)];
 
-      await action().end();
+        await action().end();
 
-      expect(await stored(), 6);
-      verify(() => mocks.api.stopUsage()).called(1);
-      await action().stop();
-      verify(() => mocks.api.stopUsage()).called(1);
-      expect(service.methods, isEmpty);
-    });
+        expect(await stored(), 6);
+        verify(() => mocks.api.stopUsage()).called(1);
+        await action().stop();
+        verify(() => mocks.api.stopUsage()).called(1);
+        expect(service.methods, isEmpty);
+      },
+    );
 
     test('the last take before an exit asks sing-box', () async {
       waiting = [_batch(9, up: 6)];

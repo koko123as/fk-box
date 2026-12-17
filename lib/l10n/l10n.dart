@@ -5582,6 +5582,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The script this profile uses no longer exists. Choose another one.'**
   String get scriptMissingTip;
+
+  /// No description provided for @coreStartTimeoutTip.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box did not start in time: its Clash API did not answer.'**
+  String get coreStartTimeoutTip;
 }
 
 class _AppLocalizationsDelegate
