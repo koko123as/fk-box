@@ -1544,6 +1544,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get extendScript => '확장 스크립트';
 
   @override
+  String get extendScriptDesc =>
+      'JSON 덮어쓰기 후에 실행됩니다. main(config)는 sing-box 설정을 객체로 받아 이를 대체할 객체를 반환합니다.';
+
+  @override
   String get confirmForceCrashCore => '코어를 강제로 비정상 종료시키시겠습니까?';
 
   @override

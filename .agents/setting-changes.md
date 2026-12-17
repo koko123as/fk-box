@@ -67,8 +67,10 @@ Profile content does not go through `setupPatchProvider`. `setupStateProvider` r
 update and JSON overrides once instead of watching them. Content is applied explicitly by whatever changes it:
 
 - The profile's edit form calls `autoApplyProfile` when it closes.
-- Subscription updates, saving a profile's JSON override and changing or removing the script a profile uses call
-  `applyProfileDebounce` when that profile is the current one.
+- Subscription updates, saving a profile's JSON override, picking a script on the profile detail sheet
+  (`ScriptsAction.useScript`), and editing, re-downloading or deleting the script a profile uses call
+  `applyProfileDebounce` when that profile is the current one; the build reads the script afresh, so its text alone
+  changing the config's MD5 is enough for the apply to go through.
 - A profile switch runs `fullSetup`.
 - A start applies again with `force` unless the last apply saw the same inputs (`inputsApplied`), the `CoreOptions`
   in `SetupParams` included.

@@ -60,8 +60,13 @@ Desktop:
 A profile is a `file` or `url` `ProfileType`, and either way its file on disk holds a native sing-box JSON config.
 `parseSingBoxProfile` (`lib/core/singbox/config.dart`) refuses an empty file, a share link, text that is not a JSON
 object and a Clash config (`proxies`, `proxy-groups`, `proxy-providers` or `rule-providers` at the top level), each with
-its own message. `buildSingBoxConfig` then merges an optional JSON override over the profile (`mergeSingBoxJson`:
-objects merge key by key, anything else replaces, `null` removes) and writes what the app needs over it:
+its own message. `scriptSingBoxProfile` merges an optional JSON override over the profile (`mergeSingBoxJson`:
+objects merge key by key, anything else replaces, `null` removes) and, when the profile has a script selected
+(`Profile.scriptId`, carried in `SetupState.scriptId` and picked on the profile detail sheet), hands the merged config to
+the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). The
+override, the script and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them
+does; editing, deleting or picking a script calls `applyProfileDebounce` for the current profile. `buildSingBoxConfig`
+then writes what the app needs over the result, so neither an override nor a script can move these:
 
 - `log.level`;
 - `experimental.clash_api` with `external_controller` at `127.0.0.1:<port>` and `secret`, a port `pickLoopbackPort`
@@ -2118,8 +2123,14 @@ shows its unavailable state when `RustLib` is not initialized rather than loadin
 
 ## Profile Script Engine
 
-`lib/common/javascript.dart` sends the profile as JSON to `evaluate_script`, which runs `main(config)` on QuickJS and
-returns the JSON the script produced. Nothing about the script runs in Dart.
+`lib/common/javascript.dart` sends the sing-box config, with its JSON override already merged on, to `evaluate_script`,
+which runs `main(config)` on QuickJS and returns the JSON the script produced. Nothing about the script runs in Dart.
+The contract is `function main(config) { return config; }` (an arrow `const main`, or an `async` one, works too):
+`main` must return a JSON object, which replaces the config whole. Anything else, a forgotten `return`, `null`, an
+array or a value whose `toJSON` is not an object included, is refused in Rust (`main() must return a JSON object`)
+rather than guessed at, and `handleEvaluate` rewords that and every engine error in Chinese (`脚本运行失败：…`) as a
+`MessageException`, which fails the apply the same way a bad profile does. The app's own entries (log level, Clash API,
+cache file, TUN, per-app packages) are written after the script, and sing-box's check runs on the result as usual.
 
 - QuickJS is compiled from source for the target being built, which is what removed the prebuilt `quickjs-c-bridge`
   binaries: `flutter_js` shipped x64 Windows and desktop-only libraries, so Windows ARM64 could not start.

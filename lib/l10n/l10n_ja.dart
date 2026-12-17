@@ -1545,6 +1545,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get extendScript => '拡張スクリプト';
 
   @override
+  String get extendScriptDesc =>
+      'JSON 上書きの後に実行されます。main(config) は sing-box の設定をオブジェクトとして受け取り、置き換えるオブジェクトを返します。';
+
+  @override
   String get confirmForceCrashCore => 'コアを強制クラッシュさせてもよろしいですか？';
 
   @override

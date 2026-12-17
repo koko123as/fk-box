@@ -488,6 +488,7 @@
   "connecting": "Connexion…",
   "coreStatus": "État du cœur",
   "extendScript": "Script d’extension",
+  "extendScriptDesc": "S’exécute après la surcharge JSON : main(config) reçoit la configuration sing-box sous forme d’objet et renvoie l’objet qui la remplace.",
   "confirmForceCrashCore": "Voulez-vous vraiment forcer le plantage du cœur ?",
   "confirmClearAllData": "Voulez-vous vraiment effacer toutes les données ?",
   "loading": "Chargement…",

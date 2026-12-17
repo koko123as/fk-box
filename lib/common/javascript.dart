@@ -10,31 +10,39 @@ typedef ScriptEvaluator =
 @visibleForTesting
 ScriptEvaluator scriptEvaluator = evaluateScript;
 
-Future<Map<String, dynamic>> handleEvaluate(
+/// Runs `main(config)` of [scriptContent] on the sing-box [config] and returns
+/// the object it produced, which replaces the config whole.
+Future<Map<String, Object?>> handleEvaluate(
   String scriptContent,
-  Map<String, dynamic> config,
+  Map<String, Object?> config,
 ) async {
   final input = await compute(_encodeConfig, config);
   final String result;
   try {
     result = await scriptEvaluator(script: scriptContent, config: input);
   } catch (e) {
-    throw MessageException(e.toString());
+    final message = e.toString();
+    if (message.contains('must return a JSON object')) {
+      throw const MessageException(_notAnObject);
+    }
+    throw MessageException('脚本运行失败：$message');
   }
   return compute(_decodeConfig, result);
 }
 
-String _encodeConfig(Map<String, dynamic> config) => json.encode({
-  ...config,
-  'proxy-providers': config['proxy-providers'] ?? {},
-});
+const _notAnObject = '脚本的 main(config) 必须返回 JSON 对象';
 
-Map<String, dynamic> _decodeConfig(String result) {
-  final decoded = json.decode(result);
-  if (decoded is! Map<String, dynamic>) {
-    throw const MessageException(
-      'script did not return a configuration object',
-    );
+String _encodeConfig(Map<String, Object?> config) => jsonEncode(config);
+
+Map<String, Object?> _decodeConfig(String result) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(result);
+  } on FormatException catch (error) {
+    throw MessageException('脚本返回的不是有效的 JSON：${error.message}');
+  }
+  if (decoded is! Map<String, Object?>) {
+    throw const MessageException(_notAnObject);
   }
   return decoded;
 }

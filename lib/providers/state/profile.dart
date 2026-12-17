@@ -48,5 +48,6 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     profileLastUpdateDate: profile?.lastUpdateDate?.millisecondsSinceEpoch,
     profileType: profile?.type ?? ProfileType.file,
     overrides: ref.watch(profileOverridesProvider(profileId)),
+    scriptId: profile?.scriptId,
   );
 }

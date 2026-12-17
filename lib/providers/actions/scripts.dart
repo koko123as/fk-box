@@ -47,6 +47,17 @@ class ScriptsAction extends _$ScriptsAction {
     if (inUse) _apply();
   });
 
+  /// Picks the script [profileId] runs over its config; null runs none.
+  void useScript(int profileId, int? scriptId) {
+    ref
+        .read(profilesProvider.notifier)
+        .updateProfile(
+          profileId,
+          (profile) => profile.copyWith(scriptId: scriptId),
+        );
+    if (ref.read(currentProfileProvider)?.id == profileId) _apply();
+  }
+
   void _apply() => ref
       .read(setupActionProvider.notifier)
       .applyProfileDebounce(silence: true);

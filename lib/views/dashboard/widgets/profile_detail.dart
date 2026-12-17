@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
@@ -137,13 +136,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
       return const SizedBox.shrink();
     }
     final isUpdating = ref.watch(isUpdatingProvider(profile.updatingKey));
-    final scriptLabel = ref.watch(
-      scriptsProvider.select(
-        (state) => state.value
-            ?.firstWhereOrNull((item) => item.id == profile.scriptId)
-            ?.label,
-      ),
-    );
+    final scripts = ref.watch(scriptsProvider).value ?? const <Script>[];
     final appLocalizations = context.appLocalizations;
     final subscriptionInfo = profile.subscriptionInfo;
     return Scaffold(
@@ -194,11 +187,9 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                             lastUpdateDate: profile.lastUpdateDate,
                           ),
                         ),
-                        _InfoRow(
-                          label: appLocalizations.extendScript,
-                          value: Text(scriptLabel ?? appLocalizations.none),
-                        ),
+                        _ScriptRow(profile: profile, scripts: scripts),
                       ],
+                      footer: appLocalizations.extendScriptDesc,
                     ),
                   ],
                 ),
@@ -311,6 +302,31 @@ class _InfoRow extends StatelessWidget {
             .copyWith(color: context.colorScheme.onSurfaceVariant),
         child: value,
       ),
+    );
+  }
+}
+
+/// Picks the script the profile's run passes its config through.
+class _ScriptRow extends ConsumerWidget {
+  const _ScriptRow({required this.profile, required this.scripts});
+
+  final Profile profile;
+  final List<Script> scripts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final labels = {for (final script in scripts) script.id: script.label};
+    final current = labels.containsKey(profile.scriptId)
+        ? profile.scriptId
+        : null;
+    return ListItem<int?>.options(
+      title: Text(appLocalizations.extendScript),
+      options: [null, ...labels.keys],
+      value: current,
+      textBuilder: (id) => labels[id] ?? appLocalizations.none,
+      onChanged: (id) =>
+          ref.read(scriptsActionProvider.notifier).useScript(profile.id, id),
     );
   }
 }

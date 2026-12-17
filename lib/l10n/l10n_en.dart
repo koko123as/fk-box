@@ -1572,6 +1572,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extendScript => 'Extend script';
 
   @override
+  String get extendScriptDesc =>
+      'Runs after the JSON override: main(config) receives the sing-box config as an object and returns the object that replaces it.';
+
+  @override
   String get confirmForceCrashCore =>
       'Are you sure you want to force crash the core?';
 

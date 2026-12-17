@@ -488,6 +488,7 @@
   "connecting": "Conectando…",
   "coreStatus": "Estado del núcleo",
   "extendScript": "Script de extensión",
+  "extendScriptDesc": "Se ejecuta tras la sobrescritura JSON: main(config) recibe la configuración de sing-box como objeto y devuelve el objeto que la reemplaza.",
   "confirmForceCrashCore": "¿Seguro que quieres forzar el fallo del núcleo?",
   "confirmClearAllData": "¿Seguro que quieres borrar todos los datos?",
   "loading": "Cargando…",

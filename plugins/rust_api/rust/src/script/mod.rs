@@ -66,8 +66,10 @@ fn evaluate_within(script: &str, config: &str, budget: Budget) -> Result<String,
             })?,
             None => result,
         };
-        if result.is_undefined() || result.is_null() {
-            return Ok(config.to_owned());
+        // The returned object becomes the whole config, so anything else, a
+        // forgotten `return` included, is refused rather than guessed at.
+        if !result.is_object() || result.is_array() || result.is_function() {
+            return Err(format!("{ENTRY}() must return a JSON object"));
         }
         let json = ctx
             .json_stringify(result)
@@ -88,6 +90,10 @@ fn evaluate_within(script: &str, config: &str, budget: Budget) -> Result<String,
                 "{ENTRY}() output exceeds {} MiB",
                 budget.output >> 20
             ));
+        }
+        // An object whose `toJSON` hands back something else still arrives here.
+        if !text.starts_with('{') {
+            return Err(format!("{ENTRY}() must return a JSON object"));
         }
         Ok(text)
     })
@@ -158,10 +164,64 @@ mod tests {
     }
 
     #[test]
-    fn keeps_the_profile_when_main_returns_nothing() {
-        let result = run("function main(config) {}", json!({ "mode": "rule" })).unwrap();
+    fn refuses_a_main_that_returns_nothing() {
+        let error = run("function main(config) {}", json!({ "mode": "rule" })).unwrap_err();
 
-        assert_eq!(result, json!({ "mode": "rule" }));
+        assert_eq!(error, "main() must return a JSON object");
+    }
+
+    #[test]
+    fn refuses_a_main_that_returns_something_other_than_an_object() {
+        for script in [
+            "function main() { return null }",
+            "function main() { return 1 }",
+            "function main() { return 'config' }",
+            "function main(config) { return [config] }",
+            "function main() { return () => ({}) }",
+            "function main() { return { toJSON: () => [1] } }",
+        ] {
+            let error = run(script, json!({})).unwrap_err();
+
+            assert_eq!(error, "main() must return a JSON object", "{script}");
+        }
+    }
+
+    #[test]
+    fn hands_a_sing_box_config_through_unchanged() {
+        let config = json!({
+            "log": { "level": "info" },
+            "outbounds": [{ "type": "direct", "tag": "direct" }],
+            "route": { "rules": [{ "clash_mode": "Direct", "outbound": "direct" }] },
+        });
+
+        let script = "function main(config) { return config }";
+
+        let result = run(script, config.clone()).unwrap();
+
+        assert_eq!(result, config);
+    }
+
+    #[test]
+    fn transforms_a_sing_box_config() {
+        let script = r#"
+            function main(config) {
+              config.outbounds.push({ type: 'block', tag: 'block' });
+              config.route.final = 'direct';
+              return config;
+            }
+        "#;
+
+        let result = run(
+            script,
+            json!({ "outbounds": [{ "type": "direct", "tag": "direct" }], "route": {} }),
+        )
+        .unwrap();
+
+        assert_eq!(
+            result["outbounds"][1],
+            json!({ "type": "block", "tag": "block" })
+        );
+        assert_eq!(result["route"]["final"], json!("direct"));
     }
 
     #[test]
@@ -327,7 +387,7 @@ mod tests {
 
     #[test]
     fn output_follows_the_size_of_the_profile() {
-        let script = "function main(c) { return [c.padding, c.padding.slice(10 << 20)] }";
+        let script = "function main(c) { return { a: c.padding, b: c.padding.slice(10 << 20) } }";
 
         let output = evaluate(script, &padded_profile(40 * MIB)).unwrap();
 
@@ -336,7 +396,11 @@ mod tests {
 
     #[test]
     fn refuses_output_past_the_budget() {
-        let error = run("function main() { return 'a'.repeat(65 << 20) }", json!({})).unwrap_err();
+        let error = run(
+            "function main() { return { a: 'a'.repeat(65 << 20) } }",
+            json!({}),
+        )
+        .unwrap_err();
 
         assert_eq!(error, "main() output exceeds 64 MiB");
     }
@@ -374,7 +438,7 @@ mod tests {
     #[test]
     fn says_memory_ran_out_when_the_result_cannot_be_read_back() {
         let error = evaluate_within(
-            "function main() { globalThis.kept = '中'.repeat(4 << 20); return kept }",
+            "function main() { globalThis.kept = '中'.repeat(4 << 20); return { kept } }",
             "{}",
             with_memory(27 * MIB),
         )

@@ -9,7 +9,8 @@ typedef BuiltProfile = ({
   int ignoredInbounds,
 });
 
-/// sing-box runs the profile's own JSON with its override merged on.
+/// sing-box runs the profile's own JSON with its override merged on and its
+/// script, when it has one, run over that.
 class _SetupProfileBuilder {
   const _SetupProfileBuilder();
 
@@ -27,9 +28,11 @@ class _SetupProfileBuilder {
     }
     final profile = File(await appPath.getProfilePath('$profileId'));
     final override = File(await appPath.getSingBoxOverridePath(profileId));
-    final merged = mergeSingBoxProfile(
+    final merged = await scriptSingBoxProfile(
       profile: await profile.readAsString(),
       override: await override.exists() ? await override.readAsString() : null,
+      script: await _readScript(setupState.scriptId),
+      runScript: handleEvaluate,
     );
     return (
       yaml: merged.json,
@@ -39,5 +42,14 @@ class _SetupProfileBuilder {
       base: null,
       ignoredInbounds: 0,
     );
+  }
+
+  Future<String?> _readScript(int? scriptId) async {
+    if (scriptId == null) return null;
+    final file = File(await appPath.getScriptPath('$scriptId'));
+    if (!await file.exists()) {
+      throw const MessageException('配置选用的脚本不存在，请重新选择');
+    }
+    return file.readAsString();
   }
 }
