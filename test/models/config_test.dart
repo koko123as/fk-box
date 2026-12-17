@@ -488,7 +488,9 @@ void main() {
       () {
         expect(PatchClashConfig.fromJson({}).resourceAutoUpdate, isTrue);
         expect(PatchClashConfig.safeFormJson(null).resourceAutoUpdate, isTrue);
-        final saved = PatchClashConfig.fromJson({'resource-auto-update': false});
+        final saved = PatchClashConfig.fromJson({
+          'resource-auto-update': false,
+        });
         expect(saved.resourceAutoUpdate, isFalse);
         expect(
           roundTrip(saved.toJson, PatchClashConfig.fromJson).resourceAutoUpdate,

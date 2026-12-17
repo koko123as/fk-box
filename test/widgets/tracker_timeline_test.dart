@@ -231,9 +231,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a connection without a DNS mode has no DNS row', (
-    tester,
-  ) async {
+  testWidgets('a connection without a DNS mode has no DNS row', (tester) async {
     await pumpTimeline(tester, _tracker());
 
     expect(kinds(tester), isNot(contains('DNS')));

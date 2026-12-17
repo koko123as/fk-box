@@ -90,7 +90,9 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
 
   Future<void> _updateInterval() async {
     final appLocalizations = context.appLocalizations;
-    final updateInterval = ref.read(patchClashConfigProvider).resourceUpdateInterval;
+    final updateInterval = ref
+        .read(patchClashConfigProvider)
+        .resourceUpdateInterval;
     final value = await dialogs.showCommonDialog<String>(
       child: InputDialog(
         title: appLocalizations.resourceUpdateInterval,
@@ -386,10 +388,7 @@ class _FileInfoBuilderState extends ConsumerState<_FileInfoBuilder> {
   }
 }
 
-typedef _FileInfoQuery = ({
-  String scriptsDir,
-  List<int> scriptIds,
-});
+typedef _FileInfoQuery = ({String scriptsDir, List<int> scriptIds});
 
 /// Paths are built off the UI isolate along with one stat per file.
 Future<Map<String, FileInfo?>> _loadFileInfos(

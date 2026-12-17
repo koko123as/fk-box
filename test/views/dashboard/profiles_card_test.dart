@@ -222,7 +222,11 @@ void main() {
       await file.writeAsString(
         jsonEncode({
           'outbounds': [
-            {'type': 'selector', 'tag': 'g', 'outbounds': ['a']},
+            {
+              'type': 'selector',
+              'tag': 'g',
+              'outbounds': ['a'],
+            },
             for (final tag in ['a', 'b', 'c', 'd', 'e', 'f'])
               {'type': 'shadowsocks', 'tag': tag},
             {'type': 'direct', 'tag': 'direct'},
@@ -233,7 +237,10 @@ void main() {
           'route': {
             'rules': [
               {'clash_mode': 'Direct', 'outbound': 'direct'},
-              {'domain': ['a.com'], 'outbound': 'direct'},
+              {
+                'domain': ['a.com'],
+                'outbound': 'direct',
+              },
               {'rule_set': 'geoip-cn', 'outbound': 'direct'},
             ],
             'rule_set': [
@@ -488,9 +495,7 @@ void main() {
     tester,
   ) async {
     await writeAppliedConfig(tester);
-    setUpProfiles(
-      [_profile(1)],
-    );
+    setUpProfiles([_profile(1)]);
     await pumpDesktopCard(tester);
     await settleCounts(tester, until: find.text('3'));
 
@@ -595,9 +600,7 @@ void main() {
     tester,
   ) async {
     await writeAppliedConfig(tester);
-    setUpProfiles(
-      [_profile(1), _profile(2)],
-    );
+    setUpProfiles([_profile(1), _profile(2)]);
     container.read(currentProfileIdProvider.notifier).value = 1;
     await pumpCard(tester);
 

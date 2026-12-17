@@ -173,4 +173,3 @@ abstract class CoreMemoryStats with _$CoreMemoryStats {
   const factory CoreMemoryStats({@Default(0) int rss, int? connections}) =
       _CoreMemoryStats;
 }
-

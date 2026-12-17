@@ -423,7 +423,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sendFromPhonePageTitle => 'Отправить ссылку в MewBox';
 
   @override
-  String get sendFromPhonePageHint => 'Ссылка на подписку или ссылка на прокси';
+  String get sendFromPhonePageHint => 'Ссылка на подписку';
 
   @override
   String get send => 'Отправить';
@@ -526,7 +526,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get desc =>
-      'Многоплатформенный прокси-клиент на основе ядра Concord: простой и удобный, с открытым исходным кодом и без рекламы.';
+      'Многоплатформенный прокси-клиент на основе ядра sing-box: простой и удобный, с открытым исходным кодом и без рекламы.';
 
   @override
   String get startVpn => 'Запуск VPN…';
@@ -1071,16 +1071,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loopback => 'Снятие ограничения loopback для UWP';
 
   @override
-  String get providers => 'Внешние ресурсы';
-
-  @override
-  String get ruleProviders => 'Провайдеры правил';
-
-  @override
-  String get ruleSetEmptyTip => 'В наборе правил нет пригодных записей';
-
-  @override
-  String get ruleSetInvalidTip => 'Этот файл не читается как набор правил';
+  String get ruleSets => 'Наборы правил';
 
   @override
   String get subscriptionInfo => 'Информация о подписке';
@@ -1484,8 +1475,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip =>
-      'Это не ссылка на подписку и не ссылка на прокси';
+  String get invalidLinkTip => 'Это не ссылка на подписку';
 
   @override
   String numberTip(Object label) {
@@ -1929,12 +1919,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows отказалась запускать MewBoxCore.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите MewBox в этой политике или отключите её и повторите попытку.';
+    return 'Windows отказалась запускать sing-box.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите MewBox в этой политике или отключите её и повторите попытку.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Smart App Control в Windows заблокировал неподписанный MewBoxCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите MewBox. Повторно включить Smart App Control без переустановки Windows нельзя.';
+      'Smart App Control в Windows заблокировал неподписанный sing-box.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите MewBox. Повторно включить Smart App Control без переустановки Windows нельзя.';
 
   @override
   String get basicInfo => 'Основная информация';
@@ -2022,19 +2012,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get minutes => 'минут';
-
-  @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name: уже последняя версия';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name: обновлено';
-  }
 
   @override
   String secondsCount(num count) {
@@ -2294,19 +2271,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get no => 'Нет';
-
-  @override
-  String get shareLinksInvalid => 'Не удалось прочитать прокси из ссылок';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return 'Не удалось прочитать прокси из $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name и другие ($count прокси)';
-  }
 
   @override
   String get username => 'Имя пользователя';
@@ -2600,16 +2564,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get required => 'Обязательно';
-
-  @override
-  String get ageSecretKey => 'Секретный ключ age';
-
-  @override
-  String get ageEncryptedProfile => 'Зашифрованный профиль';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'Профиль зашифрован с помощью age, для расшифровки нужен секретный ключ age';
 
   @override
   String get currentOutboundDesc => 'Содержит кнопку запуска, удалить нельзя';

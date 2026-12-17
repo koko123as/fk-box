@@ -204,10 +204,7 @@ Map<String, dynamic> _$RequestsViewPropsToJson(_RequestsViewProps instance) =>
       ),
     };
 
-const _$RequestsSegmentEnumMap = {
-  RequestsSegment.connections: 'connections',
-  RequestsSegment.dns: 'dns',
-};
+const _$RequestsSegmentEnumMap = {RequestsSegment.connections: 'connections'};
 
 _RecordFilterProps _$RecordFilterPropsFromJson(Map<String, dynamic> json) =>
     _RecordFilterProps(
@@ -281,10 +278,6 @@ const _$RecordFacetKindEnumMap = {
   RecordFacetKind.app: 'app',
   RecordFacetKind.proxy: 'proxy',
   RecordFacetKind.level: 'level',
-  RecordFacetKind.type: 'type',
-  RecordFacetKind.initiator: 'initiator',
-  RecordFacetKind.cache: 'cache',
-  RecordFacetKind.rcode: 'rcode',
 };
 
 _AccessControlProps _$AccessControlPropsFromJson(Map<String, dynamic> json) =>

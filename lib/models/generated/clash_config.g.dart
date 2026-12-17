@@ -47,12 +47,10 @@ _PatchClashConfig _$PatchClashConfigFromJson(Map<String, dynamic> json) =>
       tun: json['tun'] == null
           ? defaultTun
           : Tun.safeFormJson(json['tun'] as Map<String, Object?>?),
-      geoXUrl: json['geox-url'] == null
-          ? defaultGeoXUrl
-          : _geoXUrlFromJson(json['geox-url'] as Map<String, Object?>?),
       globalUa: json['global-ua'] as String?,
-      geoAutoUpdate: json['geo-auto-update'] as bool? ?? true,
-      geoUpdateInterval: (json['geo-update-interval'] as num?)?.toInt() ?? 24,
+      resourceAutoUpdate: json['resource-auto-update'] as bool? ?? true,
+      resourceUpdateInterval:
+          (json['resource-update-interval'] as num?)?.toInt() ?? 24,
       testUrl: json['test-url'] as String? ?? defaultTestUrl,
     );
 
@@ -62,10 +60,9 @@ Map<String, dynamic> _$PatchClashConfigToJson(_PatchClashConfig instance) =>
       'mode': _$ModeEnumMap[instance.mode]!,
       'log-level': _$LogLevelEnumMap[instance.logLevel]!,
       'tun': instance.tun,
-      'geox-url': _geoXUrlToJson(instance.geoXUrl),
       'global-ua': instance.globalUa,
-      'geo-auto-update': instance.geoAutoUpdate,
-      'geo-update-interval': instance.geoUpdateInterval,
+      'resource-auto-update': instance.resourceAutoUpdate,
+      'resource-update-interval': instance.resourceUpdateInterval,
       'test-url': instance.testUrl,
     };
 

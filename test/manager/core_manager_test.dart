@@ -1868,9 +1868,10 @@ void main() {
       dashboard(2, generalSettings(mode: 'global'));
       await pastDebounce(tester);
 
-      expect(patches.map((patch) => (patch.mode, patch.resourceUpdateInterval)), [
-        ('global', 12),
-      ]);
+      expect(
+        patches.map((patch) => (patch.mode, patch.resourceUpdateInterval)),
+        [('global', 12)],
+      );
 
       await tester.pumpWidget(const SizedBox.shrink());
     });

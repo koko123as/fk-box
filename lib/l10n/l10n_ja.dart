@@ -416,7 +416,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sendFromPhonePageTitle => 'MewBox にリンクを送信';
 
   @override
-  String get sendFromPhonePageHint => 'サブスクリプションリンクまたはプロキシ共有リンク';
+  String get sendFromPhonePageHint => 'サブスクリプションリンク';
 
   @override
   String get send => '送信';
@@ -513,7 +513,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get desc =>
-      'Concord コアベースのマルチプラットフォーム対応プロキシクライアント。シンプルで使いやすく、オープンソースで広告もありません。';
+      'sing-box コアベースのマルチプラットフォーム対応プロキシクライアント。シンプルで使いやすく、オープンソースで広告もありません。';
 
   @override
   String get startVpn => 'VPNを起動しています…';
@@ -1045,16 +1045,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loopback => 'UWP ループバック解除';
 
   @override
-  String get providers => '外部リソース';
-
-  @override
-  String get ruleProviders => 'ルールプロバイダー';
-
-  @override
-  String get ruleSetEmptyTip => 'ルールセットに使用できるエントリがありません';
-
-  @override
-  String get ruleSetInvalidTip => 'このファイルはルールセットとして読み込めません';
+  String get ruleSets => 'ルールセット';
 
   @override
   String get subscriptionInfo => 'サブスクリプション情報';
@@ -1454,7 +1445,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => 'サブスクリプションリンクまたはプロキシの共有リンクではありません';
+  String get invalidLinkTip => 'サブスクリプションリンクではありません';
 
   @override
   String numberTip(Object label) {
@@ -1835,12 +1826,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows が MewBoxCore.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで MewBox を許可するか、ポリシーを無効にしてから再試行してください。';
+    return 'Windows が sing-box.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで MewBox を許可するか、ポリシーを無効にしてから再試行してください。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows のスマート アプリ コントロールが、署名されていない MewBoxCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、MewBox を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
+      'Windows のスマート アプリ コントロールが、署名されていない sing-box.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、MewBox を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
 
   @override
   String get basicInfo => '基本情報';
@@ -1927,19 +1918,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get minutes => '分';
-
-  @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name はすでに最新です';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name を更新しました';
-  }
 
   @override
   String secondsCount(num count) {
@@ -2189,19 +2167,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get no => 'いいえ';
-
-  @override
-  String get shareLinksInvalid => 'リンクからプロキシを読み取れませんでした';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return '$link からプロキシを読み取れませんでした';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name など$count件のプロキシ';
-  }
 
   @override
   String get username => 'ユーザー名';
@@ -2486,16 +2451,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get required => '必須';
-
-  @override
-  String get ageSecretKey => 'age 秘密鍵';
-
-  @override
-  String get ageEncryptedProfile => '暗号化されたプロファイル';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'このプロファイルは age で暗号化されており、復号には age 秘密鍵が必要です';
 
   @override
   String get currentOutboundDesc => '起動ボタンがあるため削除できません';

@@ -86,8 +86,12 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @Default(LogLevel.error) @JsonKey(name: 'log-level') LogLevel logLevel,
     @Default(defaultTun) @JsonKey(fromJson: Tun.safeFormJson) Tun tun,
     @JsonKey(name: 'global-ua') String? globalUa,
-    @Default(true) @JsonKey(name: 'resource-auto-update') bool resourceAutoUpdate,
-    @Default(24) @JsonKey(name: 'resource-update-interval') int resourceUpdateInterval,
+    @Default(true)
+    @JsonKey(name: 'resource-auto-update')
+    bool resourceAutoUpdate,
+    @Default(24)
+    @JsonKey(name: 'resource-update-interval')
+    int resourceUpdateInterval,
     @Default(defaultTestUrl) @JsonKey(name: 'test-url') String testUrl,
   }) = _PatchClashConfig;
 

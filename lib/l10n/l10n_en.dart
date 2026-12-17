@@ -421,7 +421,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendFromPhonePageTitle => 'Send a link to MewBox';
 
   @override
-  String get sendFromPhonePageHint => 'Subscription link or proxy share link';
+  String get sendFromPhonePageHint => 'Subscription link';
 
   @override
   String get send => 'Send';
@@ -527,7 +527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desc =>
-      'A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.';
+      'A multi-platform proxy client based on the sing-box core, simple and easy to use, open-source and ad-free.';
 
   @override
   String get startVpn => 'Starting VPN…';
@@ -1070,16 +1070,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loopback => 'UWP loopback exemption';
 
   @override
-  String get providers => 'External resources';
-
-  @override
-  String get ruleProviders => 'Rule providers';
-
-  @override
-  String get ruleSetEmptyTip => 'The rule set has no usable entries';
-
-  @override
-  String get ruleSetInvalidTip => 'This file cannot be read as a rule set';
+  String get ruleSets => 'Rule sets';
 
   @override
   String get subscriptionInfo => 'Subscription info';
@@ -1483,7 +1474,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => 'Not a subscription link or a proxy share link';
+  String get invalidLinkTip => 'Not a subscription link';
 
   @override
   String numberTip(Object label) {
@@ -1930,12 +1921,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows refused to run MewBoxCore.exe (error $code). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.';
+    return 'Windows refused to run sing-box.exe (error $code). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows Smart App Control blocked MewBoxCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.';
+      'Windows Smart App Control blocked sing-box.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.';
 
   @override
   String get basicInfo => 'Basic info';
@@ -2023,19 +2014,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get minutes => 'minutes';
-
-  @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name is already up to date';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name updated';
-  }
 
   @override
   String secondsCount(num count) {
@@ -2292,19 +2270,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no => 'No';
-
-  @override
-  String get shareLinksInvalid => 'No proxy could be read from the links';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return 'No proxy could be read from $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name and others ($count proxies)';
-  }
 
   @override
   String get username => 'Username';
@@ -2595,16 +2560,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get required => 'Required';
-
-  @override
-  String get ageSecretKey => 'Age secret key';
-
-  @override
-  String get ageEncryptedProfile => 'Encrypted profile';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'This profile is encrypted with age and needs an age secret key to decrypt';
 
   @override
   String get currentOutboundDesc =>

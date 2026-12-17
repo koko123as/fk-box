@@ -92,7 +92,8 @@ void main() {
     await pumpUntilFound(tester, find.text(l10n.autoUpdate));
     await tester.pumpAndSettle();
 
-    bool autoUpdate() => container.read(patchClashConfigProvider).resourceAutoUpdate;
+    bool autoUpdate() =>
+        container.read(patchClashConfigProvider).resourceAutoUpdate;
     final interval = find.text(l10n.resourceUpdateInterval);
 
     expect(find.byTooltip(l10n.update), findsOneWidget);
@@ -146,9 +147,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('reads a script file again once its update ends', (
-    tester,
-  ) async {
+  testWidgets('reads a script file again once its update ends', (tester) async {
     const size = Size(1000, 1000);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;

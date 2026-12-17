@@ -167,27 +167,3 @@ Map<String, dynamic> _$ServiceCheckItemToJson(_ServiceCheckItem instance) =>
       'core-epoch': instance.coreEpoch,
       'route-version': instance.routeVersion,
     };
-
-_ExternalProvider _$ExternalProviderFromJson(Map<String, dynamic> json) =>
-    _ExternalProvider(
-      name: json['name'] as String,
-      type: json['type'] as String,
-      path: json['path'] as String?,
-      count: (json['count'] as num).toInt(),
-      subscriptionInfo: subscriptionInfoFormCore(
-        json['subscription-info'] as Map<String, Object?>?,
-      ),
-      vehicleType: json['vehicle-type'] as String,
-      updateAt: DateTime.parse(json['update-at'] as String),
-    );
-
-Map<String, dynamic> _$ExternalProviderToJson(_ExternalProvider instance) =>
-    <String, dynamic>{
-      'name': instance.name,
-      'type': instance.type,
-      'path': instance.path,
-      'count': instance.count,
-      'subscription-info': instance.subscriptionInfo,
-      'vehicle-type': instance.vehicleType,
-      'update-at': instance.updateAt.toIso8601String(),
-    };

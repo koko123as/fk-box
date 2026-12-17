@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'e12cb55bf1b92f4027270ef3d34cb883273b87c7';
+String _$setupActionHash() => r'18f13899a2f53c6c3bc620e5c2f3e94f0bc8082a';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -302,7 +302,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'3ae01be0c617a85b1e23288bbacc196dfc899b1e';
+String _$coreActionHash() => r'8155e91a2c5569556aaba522f14475fb79773968';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -404,7 +404,7 @@ final class StoreActionProvider extends $NotifierProvider<StoreAction, void> {
   }
 }
 
-String _$storeActionHash() => r'f470b7f542c4daeb7c27a778fc5c59c630cfb043';
+String _$storeActionHash() => r'd9c6475eabe637994b721fb3d4389c7ba514b6f9';
 
 abstract class _$StoreAction extends $Notifier<void> {
   void build();
@@ -507,7 +507,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'537f60415c5e59e4d3b8efad05e984a1142d6da7';
+String _$proxiesActionHash() => r'9a1f065614db69af916ee33b507f80b31fc9e13e';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -559,7 +559,7 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'984ac2127f2404bd206bad88762f571b2da9b566';
+String _$profilesActionHash() => r'125f1d7024e2010453fb2fbaa7dae72a716e3e1c';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
   void build();
@@ -683,58 +683,6 @@ abstract class _$IconSetsAction extends $Notifier<void> {
   }
 }
 
-@ProviderFor(GeoResourceAction)
-final geoResourceActionProvider = GeoResourceActionProvider._();
-
-final class GeoResourceActionProvider
-    extends $NotifierProvider<GeoResourceAction, void> {
-  GeoResourceActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'geoResourceActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$geoResourceActionHash();
-
-  @$internal
-  @override
-  GeoResourceAction create() => GeoResourceAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$geoResourceActionHash() => r'7ccdf3803e8221e8c458b952e3059b9baaa1c124';
-
-abstract class _$GeoResourceAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 @ProviderFor(ResourcesAction)
 final resourcesActionProvider = ResourcesActionProvider._();
 
@@ -767,7 +715,7 @@ final class ResourcesActionProvider
   }
 }
 
-String _$resourcesActionHash() => r'3d61033609b3ccc67c737d8525d03367bfe59e78';
+String _$resourcesActionHash() => r'd5f96b72392b6f9c3d215a52aa5cb1c9fa15fe3a';
 
 abstract class _$ResourcesAction extends $Notifier<void> {
   void build();

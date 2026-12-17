@@ -173,10 +173,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
               slivers: [
                 SliverList.list(
                   children: [
-                    _StatsGrid(
-                      stats: configCounts,
-                      failed: configCountsFailed,
-                    ),
+                    _StatsGrid(stats: configCounts, failed: configCountsFailed),
                     if (subscriptionInfo != null && subscriptionInfo.total > 0)
                       generateSection(
                         title: appLocalizations.subscriptionInfo,

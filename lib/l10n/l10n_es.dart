@@ -423,8 +423,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sendFromPhonePageTitle => 'Enviar un enlace a MewBox';
 
   @override
-  String get sendFromPhonePageHint =>
-      'Enlace de suscripción o enlace para compartir un proxy';
+  String get sendFromPhonePageHint => 'Enlace de suscripción';
 
   @override
   String get send => 'Enviar';
@@ -534,7 +533,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get desc =>
-      'Un cliente proxy multiplataforma basado en el núcleo Concord, sencillo de usar, de código abierto y sin anuncios.';
+      'Un cliente proxy multiplataforma basado en el núcleo sing-box, sencillo de usar, de código abierto y sin anuncios.';
 
   @override
   String get startVpn => 'Iniciando VPN…';
@@ -1081,18 +1080,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loopback => 'Exención de loopback de UWP';
 
   @override
-  String get providers => 'Recursos externos';
-
-  @override
-  String get ruleProviders => 'Proveedores de reglas';
-
-  @override
-  String get ruleSetEmptyTip =>
-      'El conjunto de reglas no tiene entradas utilizables';
-
-  @override
-  String get ruleSetInvalidTip =>
-      'Este archivo no se puede leer como conjunto de reglas';
+  String get ruleSets => 'Conjuntos de reglas';
 
   @override
   String get subscriptionInfo => 'Información de la suscripción';
@@ -1500,8 +1488,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip =>
-      'No es un enlace de suscripción ni un enlace para compartir proxies';
+  String get invalidLinkTip => 'No es un enlace de suscripción';
 
   @override
   String numberTip(Object label) {
@@ -1950,12 +1937,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows se negó a ejecutar MewBoxCore.exe (error $code). Una directiva de control de aplicaciones, como Smart App Control o AppLocker, bloquea los programas sin firmar; permite MewBox en esa directiva o desactívala e inténtalo de nuevo.';
+    return 'Windows se negó a ejecutar sing-box.exe (error $code). Una directiva de control de aplicaciones, como Smart App Control o AppLocker, bloquea los programas sin firmar; permite MewBox en esa directiva o desactívala e inténtalo de nuevo.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Smart App Control de Windows bloqueó MewBoxCore.exe porque no está firmado. Abre Seguridad de Windows → Control de aplicaciones y navegador → Configuración de Smart App Control, elige Desactivado y vuelve a iniciar MewBox. Smart App Control no se puede volver a activar sin reinstalar Windows.';
+      'Smart App Control de Windows bloqueó sing-box.exe porque no está firmado. Abre Seguridad de Windows → Control de aplicaciones y navegador → Configuración de Smart App Control, elige Desactivado y vuelve a iniciar MewBox. Smart App Control no se puede volver a activar sin reinstalar Windows.';
 
   @override
   String get basicInfo => 'Información básica';
@@ -2043,19 +2030,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get minutes => 'minutos';
-
-  @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name ya está actualizado';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name actualizado';
-  }
 
   @override
   String secondsCount(num count) {
@@ -2314,19 +2288,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get no => 'No';
-
-  @override
-  String get shareLinksInvalid => 'No se pudo leer ningún proxy de los enlaces';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return 'No se pudo leer ningún proxy de $link';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name y otros ($count proxies)';
-  }
 
   @override
   String get username => 'Usuario';
@@ -2618,16 +2579,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get required => 'Obligatorio';
-
-  @override
-  String get ageSecretKey => 'Clave secreta de age';
-
-  @override
-  String get ageEncryptedProfile => 'Perfil cifrado';
-
-  @override
-  String get ageSecretKeyRequiredTip =>
-      'Este perfil está cifrado con age y necesita una clave secreta de age para descifrarse';
 
   @override
   String get currentOutboundDesc =>

@@ -414,7 +414,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendFromPhonePageTitle => '把链接发送到 MewBox';
 
   @override
-  String get sendFromPhonePageHint => '订阅链接或代理分享链接';
+  String get sendFromPhonePageHint => '订阅链接';
 
   @override
   String get send => '发送';
@@ -510,7 +510,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabAnimation => '选项卡动画';
 
   @override
-  String get desc => '基于 Concord 内核的多平台代理客户端，简单易用，开源无广告。';
+  String get desc => '基于 sing-box 内核的多平台代理客户端，简单易用，开源无广告。';
 
   @override
   String get startVpn => '正在启动VPN…';
@@ -1042,16 +1042,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loopback => 'UWP 回环解锁';
 
   @override
-  String get providers => '外部资源';
-
-  @override
-  String get ruleProviders => '规则集';
-
-  @override
-  String get ruleSetEmptyTip => '规则集中没有可用的条目';
-
-  @override
-  String get ruleSetInvalidTip => '无法将该文件读作规则集';
+  String get ruleSets => '规则集';
 
   @override
   String get subscriptionInfo => '订阅信息';
@@ -1449,7 +1440,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get invalidLinkTip => '不是有效的订阅链接或代理分享链接';
+  String get invalidLinkTip => '不是订阅链接';
 
   @override
   String numberTip(Object label) {
@@ -1824,12 +1815,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows 拒绝运行 MewBoxCore.exe（错误 $code）。智能应用控制、AppLocker 等应用控制策略会拦截未签名程序，请在该策略中放行 MewBox 或关闭策略后重试。';
+    return 'Windows 拒绝运行 sing-box.exe（错误 $code）。智能应用控制、AppLocker 等应用控制策略会拦截未签名程序，请在该策略中放行 MewBox 或关闭策略后重试。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows 智能应用控制拦截了未签名的 MewBoxCore.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 MewBox。智能应用控制关闭后无法再开启，除非重装 Windows。';
+      'Windows 智能应用控制拦截了未签名的 sing-box.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 MewBox。智能应用控制关闭后无法再开启，除非重装 Windows。';
 
   @override
   String get basicInfo => '基础信息';
@@ -1915,19 +1906,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get minutes => '分钟';
-
-  @override
-  String get geoResources => 'Geo';
-
-  @override
-  String geoSkipped(Object name) {
-    return '$name 已是最新版本';
-  }
-
-  @override
-  String geoUpdated(Object name) {
-    return '$name 已更新';
-  }
 
   @override
   String secondsCount(num count) {
@@ -2176,19 +2154,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get no => '否';
-
-  @override
-  String get shareLinksInvalid => '无法从链接中读取代理';
-
-  @override
-  String shareLinkUnreadable(Object link) {
-    return '无法从 $link 中读取代理';
-  }
-
-  @override
-  String proxiesProfileLabel(Object name, Object count) {
-    return '$name 等 $count 个代理';
-  }
 
   @override
   String get username => '用户名';
@@ -2471,15 +2436,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get required => '必填';
-
-  @override
-  String get ageSecretKey => 'age 私钥';
-
-  @override
-  String get ageEncryptedProfile => '配置已加密';
-
-  @override
-  String get ageSecretKeyRequiredTip => '该配置已用 age 加密，需要 age 私钥才能解密';
 
   @override
   String get currentOutboundDesc => '含启动键，不可移除';

@@ -92,8 +92,7 @@ List<TimelineEvent> trackerTimelineEvents(
       end?.reason == ConnectionEndReason.error ||
       end?.reason == ConnectionEndReason.failed;
   return [
-    if (metadata.host.isNotEmpty &&
-        (dnsMode != null || dnsTime != null))
+    if (metadata.host.isNotEmpty && (dnsMode != null || dnsTime != null))
       TimelineEvent(
         kind: 'DNS',
         title: metadata.host,

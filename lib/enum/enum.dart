@@ -109,13 +109,7 @@ enum LogLevel { debug, info, warning, error, silent }
 
 enum RecordTone { neutral, success, warning, error }
 
-enum RecordFacetKind {
-  network,
-  rule,
-  app,
-  proxy,
-  level,
-}
+enum RecordFacetKind { network, rule, app, proxy, level }
 
 extension RecordToneExt on RecordTone {
   Color? accentColor(BuildContext context) {

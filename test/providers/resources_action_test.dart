@@ -18,7 +18,9 @@ void main() {
   setUp(() {
     useTestDatabase();
     container = ProviderContainer(
-      overrides: [coreHandlerProvider.overrideWithValue(coreMocks().controller)],
+      overrides: [
+        coreHandlerProvider.overrideWithValue(coreMocks().controller),
+      ],
     );
     addTearDown(container.dispose);
   });

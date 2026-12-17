@@ -900,7 +900,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendFromPhonePageHint.
   ///
   /// In en, this message translates to:
-  /// **'Subscription link or proxy share link'**
+  /// **'Subscription link'**
   String get sendFromPhonePageHint;
 
   /// No description provided for @send.
@@ -1080,7 +1080,7 @@ abstract class AppLocalizations {
   /// No description provided for @desc.
   ///
   /// In en, this message translates to:
-  /// **'A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.'**
+  /// **'A multi-platform proxy client based on the sing-box core, simple and easy to use, open-source and ad-free.'**
   String get desc;
 
   /// No description provided for @startVpn.
@@ -2103,29 +2103,11 @@ abstract class AppLocalizations {
   /// **'UWP loopback exemption'**
   String get loopback;
 
-  /// No description provided for @providers.
+  /// No description provided for @ruleSets.
   ///
   /// In en, this message translates to:
-  /// **'External resources'**
-  String get providers;
-
-  /// No description provided for @ruleProviders.
-  ///
-  /// In en, this message translates to:
-  /// **'Rule providers'**
-  String get ruleProviders;
-
-  /// No description provided for @ruleSetEmptyTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The rule set has no usable entries'**
-  String get ruleSetEmptyTip;
-
-  /// No description provided for @ruleSetInvalidTip.
-  ///
-  /// In en, this message translates to:
-  /// **'This file cannot be read as a rule set'**
-  String get ruleSetInvalidTip;
+  /// **'Rule sets'**
+  String get ruleSets;
 
   /// No description provided for @subscriptionInfo.
   ///
@@ -2892,7 +2874,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidLinkTip.
   ///
   /// In en, this message translates to:
-  /// **'Not a subscription link or a proxy share link'**
+  /// **'Not a subscription link'**
   String get invalidLinkTip;
 
   /// No description provided for @numberTip.
@@ -3522,13 +3504,13 @@ abstract class AppLocalizations {
   /// No description provided for @coreBlockedByPolicyTip.
   ///
   /// In en, this message translates to:
-  /// **'Windows refused to run MewBoxCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.'**
+  /// **'Windows refused to run sing-box.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow MewBox in that policy or turn it off, then try again.'**
   String coreBlockedByPolicyTip(Object code);
 
   /// No description provided for @coreBlockedBySmartAppControlTip.
   ///
   /// In en, this message translates to:
-  /// **'Windows Smart App Control blocked MewBoxCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.'**
+  /// **'Windows Smart App Control blocked sing-box.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start MewBox again. Smart App Control cannot be turned back on without reinstalling Windows.'**
   String get coreBlockedBySmartAppControlTip;
 
   /// No description provided for @basicInfo.
@@ -3692,24 +3674,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'minutes'**
   String get minutes;
-
-  /// No description provided for @geoResources.
-  ///
-  /// In en, this message translates to:
-  /// **'Geo'**
-  String get geoResources;
-
-  /// No description provided for @geoSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is already up to date'**
-  String geoSkipped(Object name);
-
-  /// No description provided for @geoUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} updated'**
-  String geoUpdated(Object name);
 
   /// No description provided for @secondsCount.
   ///
@@ -4190,24 +4154,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get no;
-
-  /// No description provided for @shareLinksInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'No proxy could be read from the links'**
-  String get shareLinksInvalid;
-
-  /// No description provided for @shareLinkUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'No proxy could be read from {link}'**
-  String shareLinkUnreadable(Object link);
-
-  /// No description provided for @proxiesProfileLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} and others ({count} proxies)'**
-  String proxiesProfileLabel(Object name, Object count);
 
   /// No description provided for @username.
   ///
@@ -4754,24 +4700,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required'**
   String get required;
-
-  /// No description provided for @ageSecretKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Age secret key'**
-  String get ageSecretKey;
-
-  /// No description provided for @ageEncryptedProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted profile'**
-  String get ageEncryptedProfile;
-
-  /// No description provided for @ageSecretKeyRequiredTip.
-  ///
-  /// In en, this message translates to:
-  /// **'This profile is encrypted with age and needs an age secret key to decrypt'**
-  String get ageSecretKeyRequiredTip;
 
   /// No description provided for @currentOutboundDesc.
   ///
