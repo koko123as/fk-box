@@ -229,7 +229,9 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
       return const [];
     } on ProfileConfigException catch (error) {
       return [
-        IssueInfo(message: userFacingErrorMessage(error, currentAppLocalizations)),
+        IssueInfo(
+          message: userFacingErrorMessage(error, currentAppLocalizations),
+        ),
       ];
     }
   }

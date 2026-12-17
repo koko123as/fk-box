@@ -258,9 +258,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get theme => 'Thème';
 
   @override
-  String get extend => 'Extension';
-
-  @override
   String get runtimeConfig => 'Configuration d’exécution';
 
   @override
@@ -3100,22 +3097,61 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get trustSubscription => 'Faire confiance à cet abonnement';
+  String get shareLinkUnsupportedTip =>
+      'Les liens de partage ne sont pas pris en charge. Utilisez une configuration JSON native de sing-box.';
 
   @override
-  String get trustSubscriptionDesc =>
-      'Un abonnement approuvé conserve ses entrées, qui peuvent être ouvertes sur le réseau local sans authentification. N’approuvez que votre propre configuration ou une source fiable.';
-
-  @override
-  String ignoredInbounds(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count entrées de cet abonnement ont été ignorées. Vous pouvez l’approuver dans ses réglages.',
-      one:
-          '1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.',
-    );
-    return '$_temp0';
+  String profileNotJsonTip(Object detail) {
+    return 'Le profil n’est pas un JSON sing-box valide : $detail';
   }
+
+  @override
+  String get profileNotObjectTip =>
+      'Le niveau supérieur d’une configuration sing-box doit être un objet JSON.';
+
+  @override
+  String get clashProfileUnsupportedTip =>
+      'Les configurations Clash ne sont pas prises en charge. Utilisez une configuration JSON native de sing-box.';
+
+  @override
+  String get profileNotUtf8Tip => 'Le profil n’est pas du texte UTF-8.';
+
+  @override
+  String overrideNotJsonTip(Object detail) {
+    return 'La surcharge n’est pas un JSON valide : $detail';
+  }
+
+  @override
+  String get overrideNotObjectTip =>
+      'Le niveau supérieur de la surcharge doit être un objet JSON.';
+
+  @override
+  String get inboundsNotListTip => 'inbounds doit être un tableau.';
+
+  @override
+  String get configCheckFailed =>
+      'La vérification de la configuration a échoué.';
+
+  @override
+  String configCheckFailedTip(Object detail) {
+    return 'La vérification de la configuration a échoué : $detail';
+  }
+
+  @override
+  String scriptFailedTip(Object detail) {
+    return 'Le script a échoué : $detail';
+  }
+
+  @override
+  String get scriptNotObjectTip =>
+      'La fonction main(config) du script doit renvoyer un objet JSON.';
+
+  @override
+  String scriptNotJsonTip(Object detail) {
+    return 'Le script n’a pas renvoyé de JSON valide : $detail';
+  }
+
+  @override
+  String get scriptMissingTip =>
+      'Le script utilisé par ce profil n’existe plus. Choisissez-en un autre.';
 }

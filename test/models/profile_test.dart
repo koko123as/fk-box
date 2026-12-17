@@ -87,7 +87,10 @@ void main() {
       expect(fileProfile.exportFileName, '7.json');
       expect(urlProfile.exportFileName, 'Remote.json');
       expect(urlProfile.copyWith(label: 'a.JSON').exportFileName, 'a.JSON');
-      expect(urlProfile.copyWith(label: 'a.yaml').exportFileName, 'a.yaml.json');
+      expect(
+        urlProfile.copyWith(label: 'a.yaml').exportFileName,
+        'a.yaml.json',
+      );
     });
 
     test('an unnamed profile falls back to its url host, then its id', () {

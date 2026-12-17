@@ -585,12 +585,6 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get theme;
 
-  /// No description provided for @extend.
-  ///
-  /// In en, this message translates to:
-  /// **'Extend'**
-  String get extend;
-
   /// No description provided for @runtimeConfig.
   ///
   /// In en, this message translates to:
@@ -5505,23 +5499,89 @@ abstract class AppLocalizations {
   /// **'Exit node: {name}'**
   String exitNodeNamed(Object name);
 
-  /// No description provided for @trustSubscription.
+  /// No description provided for @shareLinkUnsupportedTip.
   ///
   /// In en, this message translates to:
-  /// **'Trust this subscription'**
-  String get trustSubscription;
+  /// **'Share links are not supported. Use a native sing-box JSON config.'**
+  String get shareLinkUnsupportedTip;
 
-  /// No description provided for @trustSubscriptionDesc.
+  /// No description provided for @profileNotJsonTip.
   ///
   /// In en, this message translates to:
-  /// **'A trusted subscription keeps its inbounds, which may be open to your local network without authentication. Trust only your own config or a source you trust.'**
-  String get trustSubscriptionDesc;
+  /// **'The profile is not valid sing-box JSON: {detail}'**
+  String profileNotJsonTip(Object detail);
 
-  /// No description provided for @ignoredInbounds.
+  /// No description provided for @profileNotObjectTip.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
-  String ignoredInbounds(num count);
+  /// **'The top level of a sing-box config must be a JSON object.'**
+  String get profileNotObjectTip;
+
+  /// No description provided for @clashProfileUnsupportedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clash configs are not supported. Use a native sing-box JSON config.'**
+  String get clashProfileUnsupportedTip;
+
+  /// No description provided for @profileNotUtf8Tip.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile is not UTF-8 text.'**
+  String get profileNotUtf8Tip;
+
+  /// No description provided for @overrideNotJsonTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The override is not valid JSON: {detail}'**
+  String overrideNotJsonTip(Object detail);
+
+  /// No description provided for @overrideNotObjectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The top level of the override must be a JSON object.'**
+  String get overrideNotObjectTip;
+
+  /// No description provided for @inboundsNotListTip.
+  ///
+  /// In en, this message translates to:
+  /// **'inbounds must be an array.'**
+  String get inboundsNotListTip;
+
+  /// No description provided for @configCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Config check failed.'**
+  String get configCheckFailed;
+
+  /// No description provided for @configCheckFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Config check failed: {detail}'**
+  String configCheckFailedTip(Object detail);
+
+  /// No description provided for @scriptFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The script failed: {detail}'**
+  String scriptFailedTip(Object detail);
+
+  /// No description provided for @scriptNotObjectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The script’s main(config) must return a JSON object.'**
+  String get scriptNotObjectTip;
+
+  /// No description provided for @scriptNotJsonTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The script did not return valid JSON: {detail}'**
+  String scriptNotJsonTip(Object detail);
+
+  /// No description provided for @scriptMissingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The script this profile uses no longer exists. Choose another one.'**
+  String get scriptMissingTip;
 }
 
 class _AppLocalizationsDelegate

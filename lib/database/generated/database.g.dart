@@ -68,17 +68,6 @@ class $ProfilesTable extends Profiles
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
-  static const VerificationMeta _extendTypeMeta = const VerificationMeta(
-    'extendType',
-  );
-  @override
-  late final GeneratedColumn<String> extendType = GeneratedColumn<String>(
-    'extend_type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _scriptIdMeta = const VerificationMeta(
     'scriptId',
   );
@@ -90,26 +79,6 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _matchTargetMeta = const VerificationMeta(
-    'matchTarget',
-  );
-  @override
-  late final GeneratedColumn<String> matchTarget = GeneratedColumn<String>(
-    'match_target',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<Map<String, String>?, String>
-  exitTargets = GeneratedColumn<String>(
-    'exit_targets',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  ).withConverter<Map<String, String>?>($ProfilesTable.$converterexitTargetsn);
   static const VerificationMeta _autoUpdateDurationMillisMeta =
       const VerificationMeta('autoUpdateDurationMillis');
   @override
@@ -144,21 +113,6 @@ class $ProfilesTable extends Profiles
       'CHECK ("auto_update" IN (0, 1))',
     ),
   );
-  static const VerificationMeta _trustInboundsMeta = const VerificationMeta(
-    'trustInbounds',
-  );
-  @override
-  late final GeneratedColumn<bool> trustInbounds = GeneratedColumn<bool>(
-    'trust_inbounds',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("trust_inbounds" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
   selectedMap = GeneratedColumn<String>(
@@ -187,15 +141,6 @@ class $ProfilesTable extends Profiles
     requiredDuringInsert: false,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<ProfileOverrides?, String>
-  overrides = GeneratedColumn<String>(
-    'overrides',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  ).withConverter<ProfileOverrides?>($ProfilesTable.$converteroverrides);
-  @override
   List<GeneratedColumn> get $columns => [
     id,
     type,
@@ -203,18 +148,13 @@ class $ProfilesTable extends Profiles
     currentGroupName,
     url,
     lastUpdateDate,
-    extendType,
     scriptId,
-    matchTarget,
-    exitTargets,
     autoUpdateDurationMillis,
     subscriptionInfo,
     autoUpdate,
-    trustInbounds,
     selectedMap,
     unfoldSet,
     order,
-    overrides,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -265,27 +205,10 @@ class $ProfilesTable extends Profiles
         ),
       );
     }
-    if (data.containsKey('extend_type')) {
-      context.handle(
-        _extendTypeMeta,
-        extendType.isAcceptableOrUnknown(data['extend_type']!, _extendTypeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_extendTypeMeta);
-    }
     if (data.containsKey('script_id')) {
       context.handle(
         _scriptIdMeta,
         scriptId.isAcceptableOrUnknown(data['script_id']!, _scriptIdMeta),
-      );
-    }
-    if (data.containsKey('match_target')) {
-      context.handle(
-        _matchTargetMeta,
-        matchTarget.isAcceptableOrUnknown(
-          data['match_target']!,
-          _matchTargetMeta,
-        ),
       );
     }
     if (data.containsKey('auto_update_duration_millis')) {
@@ -306,15 +229,6 @@ class $ProfilesTable extends Profiles
       );
     } else if (isInserting) {
       context.missing(_autoUpdateMeta);
-    }
-    if (data.containsKey('trust_inbounds')) {
-      context.handle(
-        _trustInboundsMeta,
-        trustInbounds.isAcceptableOrUnknown(
-          data['trust_inbounds']!,
-          _trustInboundsMeta,
-        ),
-      );
     }
     if (data.containsKey('order')) {
       context.handle(
@@ -357,23 +271,9 @@ class $ProfilesTable extends Profiles
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_update_date'],
       ),
-      extendType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}extend_type'],
-      )!,
       scriptId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}script_id'],
-      ),
-      matchTarget: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}match_target'],
-      ),
-      exitTargets: $ProfilesTable.$converterexitTargetsn.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}exit_targets'],
-        ),
       ),
       autoUpdateDurationMillis: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -388,10 +288,6 @@ class $ProfilesTable extends Profiles
       autoUpdate: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}auto_update'],
-      )!,
-      trustInbounds: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}trust_inbounds'],
       )!,
       selectedMap: $ProfilesTable.$converterselectedMap.fromSql(
         attachedDatabase.typeMapping.read(
@@ -409,12 +305,6 @@ class $ProfilesTable extends Profiles
         DriftSqlType.int,
         data['${effectivePrefix}order'],
       ),
-      overrides: $ProfilesTable.$converteroverrides.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}overrides'],
-        ),
-      ),
     );
   }
 
@@ -425,18 +315,12 @@ class $ProfilesTable extends Profiles
 
   static JsonTypeConverter2<ProfileType, String, String> $convertertype =
       const EnumNameConverter<ProfileType>(ProfileType.values);
-  static TypeConverter<Map<String, String>, String> $converterexitTargets =
-      const StringMapConverter();
-  static TypeConverter<Map<String, String>?, String?> $converterexitTargetsn =
-      NullAwareTypeConverter.wrap($converterexitTargets);
   static TypeConverter<SubscriptionInfo?, String?> $convertersubscriptionInfo =
       const SubscriptionInfoConverter();
   static TypeConverter<Map<String, String>, String> $converterselectedMap =
       const StringMapConverter();
   static TypeConverter<Set<String>, String> $converterunfoldSet =
       const StringSetConverter();
-  static TypeConverter<ProfileOverrides?, String?> $converteroverrides =
-      const ProfileOverridesConverter();
 }
 
 class RawProfile extends DataClass implements Insertable<RawProfile> {
@@ -446,22 +330,13 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
   final String? currentGroupName;
   final String url;
   final DateTime? lastUpdateDate;
-
-  /// Older builds pick a script or added rules by it; this build runs both.
-  final String extendType;
   final int? scriptId;
-
-  /// Read only by the v25 upgrade, which moves it into [exitTargets].
-  final String? matchTarget;
-  final Map<String, String>? exitTargets;
   final int autoUpdateDurationMillis;
   final SubscriptionInfo? subscriptionInfo;
   final bool autoUpdate;
-  final bool trustInbounds;
   final Map<String, String> selectedMap;
   final Set<String> unfoldSet;
   final int? order;
-  final ProfileOverrides? overrides;
   const RawProfile({
     required this.id,
     required this.type,
@@ -469,18 +344,13 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     this.currentGroupName,
     required this.url,
     this.lastUpdateDate,
-    required this.extendType,
     this.scriptId,
-    this.matchTarget,
-    this.exitTargets,
     required this.autoUpdateDurationMillis,
     this.subscriptionInfo,
     required this.autoUpdate,
-    required this.trustInbounds,
     required this.selectedMap,
     required this.unfoldSet,
     this.order,
-    this.overrides,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -497,17 +367,8 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     if (!nullToAbsent || lastUpdateDate != null) {
       map['last_update_date'] = Variable<DateTime>(lastUpdateDate);
     }
-    map['extend_type'] = Variable<String>(extendType);
     if (!nullToAbsent || scriptId != null) {
       map['script_id'] = Variable<int>(scriptId);
-    }
-    if (!nullToAbsent || matchTarget != null) {
-      map['match_target'] = Variable<String>(matchTarget);
-    }
-    if (!nullToAbsent || exitTargets != null) {
-      map['exit_targets'] = Variable<String>(
-        $ProfilesTable.$converterexitTargetsn.toSql(exitTargets),
-      );
     }
     map['auto_update_duration_millis'] = Variable<int>(
       autoUpdateDurationMillis,
@@ -518,7 +379,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       );
     }
     map['auto_update'] = Variable<bool>(autoUpdate);
-    map['trust_inbounds'] = Variable<bool>(trustInbounds);
     {
       map['selected_map'] = Variable<String>(
         $ProfilesTable.$converterselectedMap.toSql(selectedMap),
@@ -531,11 +391,6 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     }
     if (!nullToAbsent || order != null) {
       map['order'] = Variable<int>(order);
-    }
-    if (!nullToAbsent || overrides != null) {
-      map['overrides'] = Variable<String>(
-        $ProfilesTable.$converteroverrides.toSql(overrides),
-      );
     }
     return map;
   }
@@ -552,30 +407,19 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       lastUpdateDate: lastUpdateDate == null && nullToAbsent
           ? const Value.absent()
           : Value(lastUpdateDate),
-      extendType: Value(extendType),
       scriptId: scriptId == null && nullToAbsent
           ? const Value.absent()
           : Value(scriptId),
-      matchTarget: matchTarget == null && nullToAbsent
-          ? const Value.absent()
-          : Value(matchTarget),
-      exitTargets: exitTargets == null && nullToAbsent
-          ? const Value.absent()
-          : Value(exitTargets),
       autoUpdateDurationMillis: Value(autoUpdateDurationMillis),
       subscriptionInfo: subscriptionInfo == null && nullToAbsent
           ? const Value.absent()
           : Value(subscriptionInfo),
       autoUpdate: Value(autoUpdate),
-      trustInbounds: Value(trustInbounds),
       selectedMap: Value(selectedMap),
       unfoldSet: Value(unfoldSet),
       order: order == null && nullToAbsent
           ? const Value.absent()
           : Value(order),
-      overrides: overrides == null && nullToAbsent
-          ? const Value.absent()
-          : Value(overrides),
     );
   }
 
@@ -593,12 +437,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       currentGroupName: serializer.fromJson<String?>(json['currentGroupName']),
       url: serializer.fromJson<String>(json['url']),
       lastUpdateDate: serializer.fromJson<DateTime?>(json['lastUpdateDate']),
-      extendType: serializer.fromJson<String>(json['extendType']),
       scriptId: serializer.fromJson<int?>(json['scriptId']),
-      matchTarget: serializer.fromJson<String?>(json['matchTarget']),
-      exitTargets: serializer.fromJson<Map<String, String>?>(
-        json['exitTargets'],
-      ),
       autoUpdateDurationMillis: serializer.fromJson<int>(
         json['autoUpdateDurationMillis'],
       ),
@@ -606,13 +445,11 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
         json['subscriptionInfo'],
       ),
       autoUpdate: serializer.fromJson<bool>(json['autoUpdate']),
-      trustInbounds: serializer.fromJson<bool>(json['trustInbounds']),
       selectedMap: serializer.fromJson<Map<String, String>>(
         json['selectedMap'],
       ),
       unfoldSet: serializer.fromJson<Set<String>>(json['unfoldSet']),
       order: serializer.fromJson<int?>(json['order']),
-      overrides: serializer.fromJson<ProfileOverrides?>(json['overrides']),
     );
   }
   @override
@@ -627,10 +464,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       'currentGroupName': serializer.toJson<String?>(currentGroupName),
       'url': serializer.toJson<String>(url),
       'lastUpdateDate': serializer.toJson<DateTime?>(lastUpdateDate),
-      'extendType': serializer.toJson<String>(extendType),
       'scriptId': serializer.toJson<int?>(scriptId),
-      'matchTarget': serializer.toJson<String?>(matchTarget),
-      'exitTargets': serializer.toJson<Map<String, String>?>(exitTargets),
       'autoUpdateDurationMillis': serializer.toJson<int>(
         autoUpdateDurationMillis,
       ),
@@ -638,11 +472,9 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
         subscriptionInfo,
       ),
       'autoUpdate': serializer.toJson<bool>(autoUpdate),
-      'trustInbounds': serializer.toJson<bool>(trustInbounds),
       'selectedMap': serializer.toJson<Map<String, String>>(selectedMap),
       'unfoldSet': serializer.toJson<Set<String>>(unfoldSet),
       'order': serializer.toJson<int?>(order),
-      'overrides': serializer.toJson<ProfileOverrides?>(overrides),
     };
   }
 
@@ -653,18 +485,13 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     Value<String?> currentGroupName = const Value.absent(),
     String? url,
     Value<DateTime?> lastUpdateDate = const Value.absent(),
-    String? extendType,
     Value<int?> scriptId = const Value.absent(),
-    Value<String?> matchTarget = const Value.absent(),
-    Value<Map<String, String>?> exitTargets = const Value.absent(),
     int? autoUpdateDurationMillis,
     Value<SubscriptionInfo?> subscriptionInfo = const Value.absent(),
     bool? autoUpdate,
-    bool? trustInbounds,
     Map<String, String>? selectedMap,
     Set<String>? unfoldSet,
     Value<int?> order = const Value.absent(),
-    Value<ProfileOverrides?> overrides = const Value.absent(),
   }) => RawProfile(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -676,21 +503,16 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     lastUpdateDate: lastUpdateDate.present
         ? lastUpdateDate.value
         : this.lastUpdateDate,
-    extendType: extendType ?? this.extendType,
     scriptId: scriptId.present ? scriptId.value : this.scriptId,
-    matchTarget: matchTarget.present ? matchTarget.value : this.matchTarget,
-    exitTargets: exitTargets.present ? exitTargets.value : this.exitTargets,
     autoUpdateDurationMillis:
         autoUpdateDurationMillis ?? this.autoUpdateDurationMillis,
     subscriptionInfo: subscriptionInfo.present
         ? subscriptionInfo.value
         : this.subscriptionInfo,
     autoUpdate: autoUpdate ?? this.autoUpdate,
-    trustInbounds: trustInbounds ?? this.trustInbounds,
     selectedMap: selectedMap ?? this.selectedMap,
     unfoldSet: unfoldSet ?? this.unfoldSet,
     order: order.present ? order.value : this.order,
-    overrides: overrides.present ? overrides.value : this.overrides,
   );
   RawProfile copyWithCompanion(ProfilesCompanion data) {
     return RawProfile(
@@ -704,16 +526,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       lastUpdateDate: data.lastUpdateDate.present
           ? data.lastUpdateDate.value
           : this.lastUpdateDate,
-      extendType: data.extendType.present
-          ? data.extendType.value
-          : this.extendType,
       scriptId: data.scriptId.present ? data.scriptId.value : this.scriptId,
-      matchTarget: data.matchTarget.present
-          ? data.matchTarget.value
-          : this.matchTarget,
-      exitTargets: data.exitTargets.present
-          ? data.exitTargets.value
-          : this.exitTargets,
       autoUpdateDurationMillis: data.autoUpdateDurationMillis.present
           ? data.autoUpdateDurationMillis.value
           : this.autoUpdateDurationMillis,
@@ -723,15 +536,11 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       autoUpdate: data.autoUpdate.present
           ? data.autoUpdate.value
           : this.autoUpdate,
-      trustInbounds: data.trustInbounds.present
-          ? data.trustInbounds.value
-          : this.trustInbounds,
       selectedMap: data.selectedMap.present
           ? data.selectedMap.value
           : this.selectedMap,
       unfoldSet: data.unfoldSet.present ? data.unfoldSet.value : this.unfoldSet,
       order: data.order.present ? data.order.value : this.order,
-      overrides: data.overrides.present ? data.overrides.value : this.overrides,
     );
   }
 
@@ -744,18 +553,13 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ..write('currentGroupName: $currentGroupName, ')
           ..write('url: $url, ')
           ..write('lastUpdateDate: $lastUpdateDate, ')
-          ..write('extendType: $extendType, ')
           ..write('scriptId: $scriptId, ')
-          ..write('matchTarget: $matchTarget, ')
-          ..write('exitTargets: $exitTargets, ')
           ..write('autoUpdateDurationMillis: $autoUpdateDurationMillis, ')
           ..write('subscriptionInfo: $subscriptionInfo, ')
           ..write('autoUpdate: $autoUpdate, ')
-          ..write('trustInbounds: $trustInbounds, ')
           ..write('selectedMap: $selectedMap, ')
           ..write('unfoldSet: $unfoldSet, ')
-          ..write('order: $order, ')
-          ..write('overrides: $overrides')
+          ..write('order: $order')
           ..write(')'))
         .toString();
   }
@@ -768,18 +572,13 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     currentGroupName,
     url,
     lastUpdateDate,
-    extendType,
     scriptId,
-    matchTarget,
-    exitTargets,
     autoUpdateDurationMillis,
     subscriptionInfo,
     autoUpdate,
-    trustInbounds,
     selectedMap,
     unfoldSet,
     order,
-    overrides,
   );
   @override
   bool operator ==(Object other) =>
@@ -791,18 +590,13 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           other.currentGroupName == this.currentGroupName &&
           other.url == this.url &&
           other.lastUpdateDate == this.lastUpdateDate &&
-          other.extendType == this.extendType &&
           other.scriptId == this.scriptId &&
-          other.matchTarget == this.matchTarget &&
-          other.exitTargets == this.exitTargets &&
           other.autoUpdateDurationMillis == this.autoUpdateDurationMillis &&
           other.subscriptionInfo == this.subscriptionInfo &&
           other.autoUpdate == this.autoUpdate &&
-          other.trustInbounds == this.trustInbounds &&
           other.selectedMap == this.selectedMap &&
           other.unfoldSet == this.unfoldSet &&
-          other.order == this.order &&
-          other.overrides == this.overrides);
+          other.order == this.order);
 }
 
 class ProfilesCompanion extends UpdateCompanion<RawProfile> {
@@ -812,18 +606,13 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
   final Value<String?> currentGroupName;
   final Value<String> url;
   final Value<DateTime?> lastUpdateDate;
-  final Value<String> extendType;
   final Value<int?> scriptId;
-  final Value<String?> matchTarget;
-  final Value<Map<String, String>?> exitTargets;
   final Value<int> autoUpdateDurationMillis;
   final Value<SubscriptionInfo?> subscriptionInfo;
   final Value<bool> autoUpdate;
-  final Value<bool> trustInbounds;
   final Value<Map<String, String>> selectedMap;
   final Value<Set<String>> unfoldSet;
   final Value<int?> order;
-  final Value<ProfileOverrides?> overrides;
   const ProfilesCompanion({
     this.id = const Value.absent(),
     this.type = const Value.absent(),
@@ -831,18 +620,13 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     this.currentGroupName = const Value.absent(),
     this.url = const Value.absent(),
     this.lastUpdateDate = const Value.absent(),
-    this.extendType = const Value.absent(),
     this.scriptId = const Value.absent(),
-    this.matchTarget = const Value.absent(),
-    this.exitTargets = const Value.absent(),
     this.autoUpdateDurationMillis = const Value.absent(),
     this.subscriptionInfo = const Value.absent(),
     this.autoUpdate = const Value.absent(),
-    this.trustInbounds = const Value.absent(),
     this.selectedMap = const Value.absent(),
     this.unfoldSet = const Value.absent(),
     this.order = const Value.absent(),
-    this.overrides = const Value.absent(),
   });
   ProfilesCompanion.insert({
     this.id = const Value.absent(),
@@ -851,22 +635,16 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     this.currentGroupName = const Value.absent(),
     required String url,
     this.lastUpdateDate = const Value.absent(),
-    required String extendType,
     this.scriptId = const Value.absent(),
-    this.matchTarget = const Value.absent(),
-    this.exitTargets = const Value.absent(),
     required int autoUpdateDurationMillis,
     this.subscriptionInfo = const Value.absent(),
     required bool autoUpdate,
-    this.trustInbounds = const Value.absent(),
     required Map<String, String> selectedMap,
     required Set<String> unfoldSet,
     this.order = const Value.absent(),
-    this.overrides = const Value.absent(),
   }) : type = Value(type),
        label = Value(label),
        url = Value(url),
-       extendType = Value(extendType),
        autoUpdateDurationMillis = Value(autoUpdateDurationMillis),
        autoUpdate = Value(autoUpdate),
        selectedMap = Value(selectedMap),
@@ -878,18 +656,13 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Expression<String>? currentGroupName,
     Expression<String>? url,
     Expression<DateTime>? lastUpdateDate,
-    Expression<String>? extendType,
     Expression<int>? scriptId,
-    Expression<String>? matchTarget,
-    Expression<String>? exitTargets,
     Expression<int>? autoUpdateDurationMillis,
     Expression<String>? subscriptionInfo,
     Expression<bool>? autoUpdate,
-    Expression<bool>? trustInbounds,
     Expression<String>? selectedMap,
     Expression<String>? unfoldSet,
     Expression<int>? order,
-    Expression<String>? overrides,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -898,19 +671,14 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
       if (currentGroupName != null) 'current_group_name': currentGroupName,
       if (url != null) 'url': url,
       if (lastUpdateDate != null) 'last_update_date': lastUpdateDate,
-      if (extendType != null) 'extend_type': extendType,
       if (scriptId != null) 'script_id': scriptId,
-      if (matchTarget != null) 'match_target': matchTarget,
-      if (exitTargets != null) 'exit_targets': exitTargets,
       if (autoUpdateDurationMillis != null)
         'auto_update_duration_millis': autoUpdateDurationMillis,
       if (subscriptionInfo != null) 'subscription_info': subscriptionInfo,
       if (autoUpdate != null) 'auto_update': autoUpdate,
-      if (trustInbounds != null) 'trust_inbounds': trustInbounds,
       if (selectedMap != null) 'selected_map': selectedMap,
       if (unfoldSet != null) 'unfold_set': unfoldSet,
       if (order != null) 'order': order,
-      if (overrides != null) 'overrides': overrides,
     });
   }
 
@@ -921,18 +689,13 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Value<String?>? currentGroupName,
     Value<String>? url,
     Value<DateTime?>? lastUpdateDate,
-    Value<String>? extendType,
     Value<int?>? scriptId,
-    Value<String?>? matchTarget,
-    Value<Map<String, String>?>? exitTargets,
     Value<int>? autoUpdateDurationMillis,
     Value<SubscriptionInfo?>? subscriptionInfo,
     Value<bool>? autoUpdate,
-    Value<bool>? trustInbounds,
     Value<Map<String, String>>? selectedMap,
     Value<Set<String>>? unfoldSet,
     Value<int?>? order,
-    Value<ProfileOverrides?>? overrides,
   }) {
     return ProfilesCompanion(
       id: id ?? this.id,
@@ -941,19 +704,14 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
       currentGroupName: currentGroupName ?? this.currentGroupName,
       url: url ?? this.url,
       lastUpdateDate: lastUpdateDate ?? this.lastUpdateDate,
-      extendType: extendType ?? this.extendType,
       scriptId: scriptId ?? this.scriptId,
-      matchTarget: matchTarget ?? this.matchTarget,
-      exitTargets: exitTargets ?? this.exitTargets,
       autoUpdateDurationMillis:
           autoUpdateDurationMillis ?? this.autoUpdateDurationMillis,
       subscriptionInfo: subscriptionInfo ?? this.subscriptionInfo,
       autoUpdate: autoUpdate ?? this.autoUpdate,
-      trustInbounds: trustInbounds ?? this.trustInbounds,
       selectedMap: selectedMap ?? this.selectedMap,
       unfoldSet: unfoldSet ?? this.unfoldSet,
       order: order ?? this.order,
-      overrides: overrides ?? this.overrides,
     );
   }
 
@@ -980,19 +738,8 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     if (lastUpdateDate.present) {
       map['last_update_date'] = Variable<DateTime>(lastUpdateDate.value);
     }
-    if (extendType.present) {
-      map['extend_type'] = Variable<String>(extendType.value);
-    }
     if (scriptId.present) {
       map['script_id'] = Variable<int>(scriptId.value);
-    }
-    if (matchTarget.present) {
-      map['match_target'] = Variable<String>(matchTarget.value);
-    }
-    if (exitTargets.present) {
-      map['exit_targets'] = Variable<String>(
-        $ProfilesTable.$converterexitTargetsn.toSql(exitTargets.value),
-      );
     }
     if (autoUpdateDurationMillis.present) {
       map['auto_update_duration_millis'] = Variable<int>(
@@ -1007,9 +754,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     if (autoUpdate.present) {
       map['auto_update'] = Variable<bool>(autoUpdate.value);
     }
-    if (trustInbounds.present) {
-      map['trust_inbounds'] = Variable<bool>(trustInbounds.value);
-    }
     if (selectedMap.present) {
       map['selected_map'] = Variable<String>(
         $ProfilesTable.$converterselectedMap.toSql(selectedMap.value),
@@ -1023,11 +767,6 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     if (order.present) {
       map['order'] = Variable<int>(order.value);
     }
-    if (overrides.present) {
-      map['overrides'] = Variable<String>(
-        $ProfilesTable.$converteroverrides.toSql(overrides.value),
-      );
-    }
     return map;
   }
 
@@ -1040,18 +779,13 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
           ..write('currentGroupName: $currentGroupName, ')
           ..write('url: $url, ')
           ..write('lastUpdateDate: $lastUpdateDate, ')
-          ..write('extendType: $extendType, ')
           ..write('scriptId: $scriptId, ')
-          ..write('matchTarget: $matchTarget, ')
-          ..write('exitTargets: $exitTargets, ')
           ..write('autoUpdateDurationMillis: $autoUpdateDurationMillis, ')
           ..write('subscriptionInfo: $subscriptionInfo, ')
           ..write('autoUpdate: $autoUpdate, ')
-          ..write('trustInbounds: $trustInbounds, ')
           ..write('selectedMap: $selectedMap, ')
           ..write('unfoldSet: $unfoldSet, ')
-          ..write('order: $order, ')
-          ..write('overrides: $overrides')
+          ..write('order: $order')
           ..write(')'))
         .toString();
   }
@@ -2322,18 +2056,13 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       Value<String?> currentGroupName,
       required String url,
       Value<DateTime?> lastUpdateDate,
-      required String extendType,
       Value<int?> scriptId,
-      Value<String?> matchTarget,
-      Value<Map<String, String>?> exitTargets,
       required int autoUpdateDurationMillis,
       Value<SubscriptionInfo?> subscriptionInfo,
       required bool autoUpdate,
-      Value<bool> trustInbounds,
       required Map<String, String> selectedMap,
       required Set<String> unfoldSet,
       Value<int?> order,
-      Value<ProfileOverrides?> overrides,
     });
 typedef $$ProfilesTableUpdateCompanionBuilder =
     ProfilesCompanion Function({
@@ -2343,18 +2072,13 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<String?> currentGroupName,
       Value<String> url,
       Value<DateTime?> lastUpdateDate,
-      Value<String> extendType,
       Value<int?> scriptId,
-      Value<String?> matchTarget,
-      Value<Map<String, String>?> exitTargets,
       Value<int> autoUpdateDurationMillis,
       Value<SubscriptionInfo?> subscriptionInfo,
       Value<bool> autoUpdate,
-      Value<bool> trustInbounds,
       Value<Map<String, String>> selectedMap,
       Value<Set<String>> unfoldSet,
       Value<int?> order,
-      Value<ProfileOverrides?> overrides,
     });
 
 class $$ProfilesTableFilterComposer
@@ -2397,29 +2121,9 @@ class $$ProfilesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get extendType => $composableBuilder(
-    column: $table.extendType,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<int> get scriptId => $composableBuilder(
     column: $table.scriptId,
     builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get matchTarget => $composableBuilder(
-    column: $table.matchTarget,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<
-    Map<String, String>?,
-    Map<String, String>,
-    String
-  >
-  get exitTargets => $composableBuilder(
-    column: $table.exitTargets,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<int> get autoUpdateDurationMillis => $composableBuilder(
@@ -2435,11 +2139,6 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<bool> get autoUpdate => $composableBuilder(
     column: $table.autoUpdate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get trustInbounds => $composableBuilder(
-    column: $table.trustInbounds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2462,12 +2161,6 @@ class $$ProfilesTableFilterComposer
   ColumnFilters<int> get order => $composableBuilder(
     column: $table.order,
     builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<ProfileOverrides?, ProfileOverrides, String>
-  get overrides => $composableBuilder(
-    column: $table.overrides,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 }
 
@@ -2510,23 +2203,8 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get extendType => $composableBuilder(
-    column: $table.extendType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get scriptId => $composableBuilder(
     column: $table.scriptId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get matchTarget => $composableBuilder(
-    column: $table.matchTarget,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get exitTargets => $composableBuilder(
-    column: $table.exitTargets,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2545,11 +2223,6 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get trustInbounds => $composableBuilder(
-    column: $table.trustInbounds,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get selectedMap => $composableBuilder(
     column: $table.selectedMap,
     builder: (column) => ColumnOrderings(column),
@@ -2562,11 +2235,6 @@ class $$ProfilesTableOrderingComposer
 
   ColumnOrderings<int> get order => $composableBuilder(
     column: $table.order,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get overrides => $composableBuilder(
-    column: $table.overrides,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -2602,24 +2270,8 @@ class $$ProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get extendType => $composableBuilder(
-    column: $table.extendType,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<int> get scriptId =>
       $composableBuilder(column: $table.scriptId, builder: (column) => column);
-
-  GeneratedColumn<String> get matchTarget => $composableBuilder(
-    column: $table.matchTarget,
-    builder: (column) => column,
-  );
-
-  GeneratedColumnWithTypeConverter<Map<String, String>?, String>
-  get exitTargets => $composableBuilder(
-    column: $table.exitTargets,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<int> get autoUpdateDurationMillis => $composableBuilder(
     column: $table.autoUpdateDurationMillis,
@@ -2637,11 +2289,6 @@ class $$ProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<bool> get trustInbounds => $composableBuilder(
-    column: $table.trustInbounds,
-    builder: (column) => column,
-  );
-
   GeneratedColumnWithTypeConverter<Map<String, String>, String>
   get selectedMap => $composableBuilder(
     column: $table.selectedMap,
@@ -2653,9 +2300,6 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<int> get order =>
       $composableBuilder(column: $table.order, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<ProfileOverrides?, String> get overrides =>
-      $composableBuilder(column: $table.overrides, builder: (column) => column);
 }
 
 class $$ProfilesTableTableManager
@@ -2692,19 +2336,14 @@ class $$ProfilesTableTableManager
                 Value<String?> currentGroupName = const Value.absent(),
                 Value<String> url = const Value.absent(),
                 Value<DateTime?> lastUpdateDate = const Value.absent(),
-                Value<String> extendType = const Value.absent(),
                 Value<int?> scriptId = const Value.absent(),
-                Value<String?> matchTarget = const Value.absent(),
-                Value<Map<String, String>?> exitTargets = const Value.absent(),
                 Value<int> autoUpdateDurationMillis = const Value.absent(),
                 Value<SubscriptionInfo?> subscriptionInfo =
                     const Value.absent(),
                 Value<bool> autoUpdate = const Value.absent(),
-                Value<bool> trustInbounds = const Value.absent(),
                 Value<Map<String, String>> selectedMap = const Value.absent(),
                 Value<Set<String>> unfoldSet = const Value.absent(),
                 Value<int?> order = const Value.absent(),
-                Value<ProfileOverrides?> overrides = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
                 type: type,
@@ -2712,18 +2351,13 @@ class $$ProfilesTableTableManager
                 currentGroupName: currentGroupName,
                 url: url,
                 lastUpdateDate: lastUpdateDate,
-                extendType: extendType,
                 scriptId: scriptId,
-                matchTarget: matchTarget,
-                exitTargets: exitTargets,
                 autoUpdateDurationMillis: autoUpdateDurationMillis,
                 subscriptionInfo: subscriptionInfo,
                 autoUpdate: autoUpdate,
-                trustInbounds: trustInbounds,
                 selectedMap: selectedMap,
                 unfoldSet: unfoldSet,
                 order: order,
-                overrides: overrides,
               ),
           createCompanionCallback:
               ({
@@ -2733,19 +2367,14 @@ class $$ProfilesTableTableManager
                 Value<String?> currentGroupName = const Value.absent(),
                 required String url,
                 Value<DateTime?> lastUpdateDate = const Value.absent(),
-                required String extendType,
                 Value<int?> scriptId = const Value.absent(),
-                Value<String?> matchTarget = const Value.absent(),
-                Value<Map<String, String>?> exitTargets = const Value.absent(),
                 required int autoUpdateDurationMillis,
                 Value<SubscriptionInfo?> subscriptionInfo =
                     const Value.absent(),
                 required bool autoUpdate,
-                Value<bool> trustInbounds = const Value.absent(),
                 required Map<String, String> selectedMap,
                 required Set<String> unfoldSet,
                 Value<int?> order = const Value.absent(),
-                Value<ProfileOverrides?> overrides = const Value.absent(),
               }) => ProfilesCompanion.insert(
                 id: id,
                 type: type,
@@ -2753,18 +2382,13 @@ class $$ProfilesTableTableManager
                 currentGroupName: currentGroupName,
                 url: url,
                 lastUpdateDate: lastUpdateDate,
-                extendType: extendType,
                 scriptId: scriptId,
-                matchTarget: matchTarget,
-                exitTargets: exitTargets,
                 autoUpdateDurationMillis: autoUpdateDurationMillis,
                 subscriptionInfo: subscriptionInfo,
                 autoUpdate: autoUpdate,
-                trustInbounds: trustInbounds,
                 selectedMap: selectedMap,
                 unfoldSet: unfoldSet,
                 order: order,
-                overrides: overrides,
               ),
           withReferenceMapper: (p0) => p0
               .map(

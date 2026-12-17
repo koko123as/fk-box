@@ -20,11 +20,7 @@ class _SetupProfileBuilder {
       script: await _readScript(setupState.scriptId),
       runScript: handleEvaluate,
     );
-    return (
-      json: merged.json,
-      md5: merged.json.toMd5(),
-      counts: merged.counts,
-    );
+    return (json: merged.json, md5: merged.json.toMd5(), counts: merged.counts);
   }
 
   Future<String?> _readScript(int? scriptId) async {

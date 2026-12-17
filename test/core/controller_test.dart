@@ -183,10 +183,7 @@ void main() {
 
       test('applies the config with its selection', () async {
         stubApply();
-        const params = SetupParams(
-          selectedMap: {'G': 'P'},
-          options: _options,
-        );
+        const params = SetupParams(selectedMap: {'G': 'P'}, options: _options);
 
         await controller.setupConfig(params: params);
 
@@ -305,7 +302,7 @@ void main() {
           when(
             () => api.applyConfig(
               profilePath: any(named: 'profilePath'),
-                selection: any(named: 'selection'),
+              selection: any(named: 'selection'),
               options: any(named: 'options'),
             ),
           ).thenAnswer(
@@ -344,7 +341,7 @@ void main() {
           when(
             () => api.applyConfig(
               profilePath: any(named: 'profilePath'),
-                selection: any(named: 'selection'),
+              selection: any(named: 'selection'),
               options: any(named: 'options'),
             ),
           ).thenAnswer(

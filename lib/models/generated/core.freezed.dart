@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SetupParams {
 
-@JsonKey(includeToJson: false, includeFromJson: false) SetupBase? get base;@JsonKey(name: 'selection') Map<String, String> get selectedMap; CoreOptions get options;/// As `config.apply` takes it, since Android hands these params on as they are.
+@JsonKey(name: 'selection') Map<String, String> get selectedMap; CoreOptions get options;/// As `config.apply` takes it, since Android hands these params on as they are.
 @JsonKey(includeIfNull: false) Map<String, Object?>? get host;
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
@@ -31,20 +31,20 @@ $SetupParamsCopyWith<SetupParams> get copyWith => _$SetupParamsCopyWithImpl<Setu
 @override
 bool operator ==(Object other) {
   final _this = this as SetupParams;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupParams&&(identical(other.base, _this.base) || other.base == _this.base)&&const DeepCollectionEquality().equals(other.selectedMap, _this.selectedMap)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.host, _this.host));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupParams&&const DeepCollectionEquality().equals(other.selectedMap, _this.selectedMap)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.host, _this.host));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SetupParams;
-  return Object.hash(runtimeType,_this.base,const DeepCollectionEquality().hash(_this.selectedMap),_this.options,const DeepCollectionEquality().hash(_this.host));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.selectedMap),_this.options,const DeepCollectionEquality().hash(_this.host));
 }
 
 @override
 String toString() {
   final _this = this as SetupParams;
-  return 'SetupParams(base: ${_this.base}, selectedMap: ${_this.selectedMap}, options: ${_this.options}, host: ${_this.host})';
+  return 'SetupParams(selectedMap: ${_this.selectedMap}, options: ${_this.options}, host: ${_this.host})';
 }
 
 
@@ -55,11 +55,11 @@ abstract mixin class $SetupParamsCopyWith<$Res>  {
   factory $SetupParamsCopyWith(SetupParams value, $Res Function(SetupParams) _then) = _$SetupParamsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false, includeFromJson: false) SetupBase? base,@JsonKey(name: 'selection') Map<String, String> selectedMap, CoreOptions options,@JsonKey(includeIfNull: false) Map<String, Object?>? host
+@JsonKey(name: 'selection') Map<String, String> selectedMap, CoreOptions options,@JsonKey(includeIfNull: false) Map<String, Object?>? host
 });
 
 
-$SetupBaseCopyWith<$Res>? get base;$CoreOptionsCopyWith<$Res> get options;
+$CoreOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -72,28 +72,15 @@ class _$SetupParamsCopyWithImpl<$Res>
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? host = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? selectedMap = null,Object? options = null,Object? host = freezed,}) {
   return _then(SetupParams(
-base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
-as SetupBase?,selectedMap: null == selectedMap ? _self.selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
+selectedMap: null == selectedMap ? _self.selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as CoreOptions,host: freezed == host ? _self.host : host // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>?,
   ));
 }
 /// Create a copy of SetupParams
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$SetupBaseCopyWith<$Res>? get base {
-    if (_self.base == null) {
-    return null;
-  }
-
-  return $SetupBaseCopyWith<$Res>(_self.base!, (value) {
-    return _then(_self.copyWith(base: value));
-  });
-}/// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -184,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false, includeFromJson: false)  SetupBase? base, @JsonKey(name: 'selection')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'selection')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
-return $default(_that.base,_that.selectedMap,_that.options,_that.host);case _:
+return $default(_that.selectedMap,_that.options,_that.host);case _:
   return orElse();
 
 }
@@ -205,10 +192,10 @@ return $default(_that.base,_that.selectedMap,_that.options,_that.host);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false, includeFromJson: false)  SetupBase? base, @JsonKey(name: 'selection')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'selection')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host)  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams():
-return $default(_that.base,_that.selectedMap,_that.options,_that.host);case _:
+return $default(_that.selectedMap,_that.options,_that.host);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -225,10 +212,10 @@ return $default(_that.base,_that.selectedMap,_that.options,_that.host);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false, includeFromJson: false)  SetupBase? base, @JsonKey(name: 'selection')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'selection')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host)?  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
-return $default(_that.base,_that.selectedMap,_that.options,_that.host);case _:
+return $default(_that.selectedMap,_that.options,_that.host);case _:
   return null;
 
 }
@@ -240,10 +227,9 @@ return $default(_that.base,_that.selectedMap,_that.options,_that.host);case _:
 @JsonSerializable()
 
 class _SetupParams implements SetupParams {
-  const _SetupParams({@JsonKey(includeToJson: false, includeFromJson: false) this.base, @JsonKey(name: 'selection') required  Map<String, String> selectedMap, required this.options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host}): _selectedMap = selectedMap,_host = host;
+  const _SetupParams({@JsonKey(name: 'selection') required  Map<String, String> selectedMap, required this.options, @JsonKey(includeIfNull: false)  Map<String, Object?>? host}): _selectedMap = selectedMap,_host = host;
   factory _SetupParams.fromJson(Map<String, dynamic> json) => _$SetupParamsFromJson(json);
 
-@override@JsonKey(includeToJson: false, includeFromJson: false) final  SetupBase? base;
  final  Map<String, String> _selectedMap;
 @override@JsonKey(name: 'selection') Map<String, String> get selectedMap {
   if (_selectedMap is EqualUnmodifiableMapView) return _selectedMap;
@@ -277,18 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.host, _host));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.host, _host));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,base,const DeepCollectionEquality().hash(_selectedMap),options,const DeepCollectionEquality().hash(_host));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_selectedMap),options,const DeepCollectionEquality().hash(_host));
 }
 
 @override
 String toString() {
-    return 'SetupParams(base: $base, selectedMap: $selectedMap, options: $options, host: $host)';
+    return 'SetupParams(selectedMap: $selectedMap, options: $options, host: $host)';
 }
 
 
@@ -299,11 +285,11 @@ abstract mixin class _$SetupParamsCopyWith<$Res> implements $SetupParamsCopyWith
   factory _$SetupParamsCopyWith(_SetupParams value, $Res Function(_SetupParams) _then) = __$SetupParamsCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false, includeFromJson: false) SetupBase? base,@JsonKey(name: 'selection') Map<String, String> selectedMap, CoreOptions options,@JsonKey(includeIfNull: false) Map<String, Object?>? host
+@JsonKey(name: 'selection') Map<String, String> selectedMap, CoreOptions options,@JsonKey(includeIfNull: false) Map<String, Object?>? host
 });
 
 
-@override $SetupBaseCopyWith<$Res>? get base;@override $CoreOptionsCopyWith<$Res> get options;
+@override $CoreOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -316,10 +302,9 @@ class __$SetupParamsCopyWithImpl<$Res>
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? host = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? selectedMap = null,Object? options = null,Object? host = freezed,}) {
   return _then(_SetupParams(
-base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
-as SetupBase?,selectedMap: null == selectedMap ? _self._selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
+selectedMap: null == selectedMap ? _self._selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as CoreOptions,host: freezed == host ? _self._host : host // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>?,
@@ -327,18 +312,6 @@ as Map<String, Object?>?,
 }
 
 /// Create a copy of SetupParams
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$SetupBaseCopyWith<$Res>? get base {
-    if (_self.base == null) {
-    return null;
-  }
-
-  return $SetupBaseCopyWith<$Res>(_self.base!, (value) {
-    return _then(_self.copyWith(base: value));
-  });
-}/// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -620,279 +593,6 @@ testUrl: null == testUrl ? _self.testUrl : testUrl // ignore: cast_nullable_to_n
 as String,skipCertVerify: null == skipCertVerify ? _self.skipCertVerify : skipCertVerify // ignore: cast_nullable_to_non_nullable
 as bool,delayTestTimeout: null == delayTestTimeout ? _self.delayTestTimeout : delayTestTimeout // ignore: cast_nullable_to_non_nullable
 as int,
-  ));
-}
-
-
-}
-
-/// @nodoc
-mixin _$SetupBase {
-
- String get path; Map<String, dynamic> get overlay;
-/// Create a copy of SetupBase
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$SetupBaseCopyWith<SetupBase> get copyWith => _$SetupBaseCopyWithImpl<SetupBase>(this as SetupBase, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as SetupBase;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupBase&&(identical(other.path, _this.path) || other.path == _this.path)&&const DeepCollectionEquality().equals(other.overlay, _this.overlay));
-}
-
-
-@override
-int get hashCode {
-  final _this = this as SetupBase;
-  return Object.hash(runtimeType,_this.path,const DeepCollectionEquality().hash(_this.overlay));
-}
-
-@override
-String toString() {
-  final _this = this as SetupBase;
-  return 'SetupBase(path: ${_this.path}, overlay: ${_this.overlay})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $SetupBaseCopyWith<$Res>  {
-  factory $SetupBaseCopyWith(SetupBase value, $Res Function(SetupBase) _then) = _$SetupBaseCopyWithImpl;
-@useResult
-$Res call({
- String path, Map<String, dynamic> overlay
-});
-
-
-
-
-}
-/// @nodoc
-class _$SetupBaseCopyWithImpl<$Res>
-    implements $SetupBaseCopyWith<$Res> {
-  _$SetupBaseCopyWithImpl(this._self, this._then);
-
-  final SetupBase _self;
-  final $Res Function(SetupBase) _then;
-
-/// Create a copy of SetupBase
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? path = null,Object? overlay = null,}) {
-  return _then(SetupBase(
-path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
-as String,overlay: null == overlay ? _self.overlay : overlay // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [SetupBase].
-extension SetupBasePatterns on SetupBase {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SetupBase value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _SetupBase() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SetupBase value)  $default,){
-final _that = this;
-switch (_that) {
-case _SetupBase():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SetupBase value)?  $default,){
-final _that = this;
-switch (_that) {
-case _SetupBase() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String path,  Map<String, dynamic> overlay)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _SetupBase() when $default != null:
-return $default(_that.path,_that.overlay);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String path,  Map<String, dynamic> overlay)  $default,) {final _that = this;
-switch (_that) {
-case _SetupBase():
-return $default(_that.path,_that.overlay);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String path,  Map<String, dynamic> overlay)?  $default,) {final _that = this;
-switch (_that) {
-case _SetupBase() when $default != null:
-return $default(_that.path,_that.overlay);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-
-class _SetupBase implements SetupBase {
-  const _SetupBase({required this.path, required  Map<String, dynamic> overlay}): _overlay = overlay;
-  
-
-@override final  String path;
- final  Map<String, dynamic> _overlay;
-@override Map<String, dynamic> get overlay {
-  if (_overlay is EqualUnmodifiableMapView) return _overlay;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_overlay);
-}
-
-
-/// Create a copy of SetupBase
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$SetupBaseCopyWith<_SetupBase> get copyWith => __$SetupBaseCopyWithImpl<_SetupBase>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupBase&&(identical(other.path, path) || other.path == path)&&const DeepCollectionEquality().equals(other.overlay, _overlay));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,path,const DeepCollectionEquality().hash(_overlay));
-}
-
-@override
-String toString() {
-    return 'SetupBase(path: $path, overlay: $overlay)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$SetupBaseCopyWith<$Res> implements $SetupBaseCopyWith<$Res> {
-  factory _$SetupBaseCopyWith(_SetupBase value, $Res Function(_SetupBase) _then) = __$SetupBaseCopyWithImpl;
-@override @useResult
-$Res call({
- String path, Map<String, dynamic> overlay
-});
-
-
-
-
-}
-/// @nodoc
-class __$SetupBaseCopyWithImpl<$Res>
-    implements _$SetupBaseCopyWith<$Res> {
-  __$SetupBaseCopyWithImpl(this._self, this._then);
-
-  final _SetupBase _self;
-  final $Res Function(_SetupBase) _then;
-
-/// Create a copy of SetupBase
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? path = null,Object? overlay = null,}) {
-  return _then(_SetupBase(
-path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
-as String,overlay: null == overlay ? _self._overlay : overlay // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
   ));
 }
 

@@ -16,55 +16,52 @@ void main() {
     await database.close();
   });
 
-  test(
-    'profiles DAO round-trips fields, ordering, ids, and setAll',
-    () async {
-      final first = Profile(
-        id: 1,
-        label: 'First',
-        currentGroupName: 'Selector',
-        url: 'https://first.example',
-        lastUpdateDate: DateTime(2026, 1, 2),
-        autoUpdateDuration: const Duration(hours: 6),
-        subscriptionInfo: const SubscriptionInfo(
-          upload: 1,
-          download: 2,
-          total: 3,
-          expire: 4,
-        ),
-        autoUpdate: false,
-        selectedMap: const {'Selector': 'Proxy'},
-        unfoldSet: const {'Selector'},
-        type: ProfileType.url,
-        scriptId: 7,
-        order: 1,
-      );
-      const second = Profile(
-        id: 2,
-        label: 'Second',
-        autoUpdateDuration: Duration.zero,
-        order: 0,
-      );
+  test('profiles DAO round-trips fields, ordering, ids, and setAll', () async {
+    final first = Profile(
+      id: 1,
+      label: 'First',
+      currentGroupName: 'Selector',
+      url: 'https://first.example',
+      lastUpdateDate: DateTime(2026, 1, 2),
+      autoUpdateDuration: const Duration(hours: 6),
+      subscriptionInfo: const SubscriptionInfo(
+        upload: 1,
+        download: 2,
+        total: 3,
+        expire: 4,
+      ),
+      autoUpdate: false,
+      selectedMap: const {'Selector': 'Proxy'},
+      unfoldSet: const {'Selector'},
+      type: ProfileType.url,
+      scriptId: 7,
+      order: 1,
+    );
+    const second = Profile(
+      id: 2,
+      label: 'Second',
+      autoUpdateDuration: Duration.zero,
+      order: 0,
+    );
 
-      await database.profilesDao.putAll([
-        first.toCompanion(),
-        second.toCompanion(),
-      ]);
+    await database.profilesDao.putAll([
+      first.toCompanion(),
+      second.toCompanion(),
+    ]);
 
-      final profiles = await database.profilesDao.query().get();
-      expect(profiles.map((profile) => profile.id), [2, 1]);
-      expect(profiles.last, first);
-      expect(await database.profilesDao.ids().get(), [1, 2]);
-      expect(await database.profiles.count.getSingle(), 2);
+    final profiles = await database.profilesDao.query().get();
+    expect(profiles.map((profile) => profile.id), [2, 1]);
+    expect(profiles.last, first);
+    expect(await database.profilesDao.ids().get(), [1, 2]);
+    expect(await database.profiles.count.getSingle(), 2);
 
-      final replacement = first.copyWith(label: 'Replaced', order: 0);
-      await database.profilesDao.setAll([replacement]);
+    final replacement = first.copyWith(label: 'Replaced', order: 0);
+    await database.profilesDao.setAll([replacement]);
 
-      expect(await database.profilesDao.query().get(), [replacement]);
-      expect(await database.profiles.remove((table) => table.id.equals(1)), 1);
-      expect(await database.profiles.count.getSingle(), 0);
-    },
-  );
+    expect(await database.profilesDao.query().get(), [replacement]);
+    expect(await database.profiles.remove((table) => table.id.equals(1)), 1);
+    expect(await database.profiles.count.getSingle(), 0);
+  });
 
   test('profiles query skips a row it cannot read and keeps it', () async {
     const readable = Profile(

@@ -506,65 +506,6 @@ final class LiveConfigWarningGroupsProvider
 String _$liveConfigWarningGroupsHash() =>
     r'd894e0431159c18090bd8edd330a8cd4b51ad844';
 
-/// What the last config built to be applied left out of its subscription.
-
-@ProviderFor(IgnoredInbounds)
-final ignoredInboundsProvider = IgnoredInboundsProvider._();
-
-/// What the last config built to be applied left out of its subscription.
-final class IgnoredInboundsProvider
-    extends $NotifierProvider<IgnoredInbounds, IgnoredInboundsNotice?> {
-  /// What the last config built to be applied left out of its subscription.
-  IgnoredInboundsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'ignoredInboundsProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$ignoredInboundsHash();
-
-  @$internal
-  @override
-  IgnoredInbounds create() => IgnoredInbounds();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(IgnoredInboundsNotice? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<IgnoredInboundsNotice?>(value),
-    );
-  }
-}
-
-String _$ignoredInboundsHash() => r'75ed0f0f08fd0516aca2c0bd2ad78e7908e9e686';
-
-/// What the last config built to be applied left out of its subscription.
-
-abstract class _$IgnoredInbounds extends $Notifier<IgnoredInboundsNotice?> {
-  IgnoredInboundsNotice? build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<IgnoredInboundsNotice?, IgnoredInboundsNotice?>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<IgnoredInboundsNotice?, IgnoredInboundsNotice?>,
-              IgnoredInboundsNotice?,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 @ProviderFor(CoreStopReason)
 final coreStopReasonProvider = CoreStopReasonProvider._();
 

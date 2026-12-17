@@ -27,14 +27,6 @@ Map<String, dynamic> _$TunToJson(_Tun instance) => <String, dynamic>{
   'enable': instance.enable,
 };
 
-_ProfileOverrides _$ProfileOverridesFromJson(Map<String, dynamic> json) =>
-    _ProfileOverrides(
-      tailscaleDialerProxy: json['tailscale-dialer-proxy'] as String?,
-    );
-
-Map<String, dynamic> _$ProfileOverridesToJson(_ProfileOverrides instance) =>
-    <String, dynamic>{'tailscale-dialer-proxy': ?instance.tailscaleDialerProxy};
-
 _PatchClashConfig _$PatchClashConfigFromJson(Map<String, dynamic> json) =>
     _PatchClashConfig(
       mixedPort: json['mixed-port'] == null

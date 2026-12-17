@@ -42,7 +42,10 @@ void main() {
     });
 
     test('rejects an empty profile', () {
-      expect(() => parseSingBoxProfile('  '), throwsA(_kind(ProfileConfigError.empty)));
+      expect(
+        () => parseSingBoxProfile('  '),
+        throwsA(_kind(ProfileConfigError.empty)),
+      );
     });
 
     test('rejects a share link', () {
@@ -67,7 +70,10 @@ void main() {
     });
 
     test('rejects a JSON value that is not an object', () {
-      expect(() => parseSingBoxProfile('[]'), throwsA(_kind(ProfileConfigError.notObject)));
+      expect(
+        () => parseSingBoxProfile('[]'),
+        throwsA(_kind(ProfileConfigError.notObject)),
+      );
     });
   });
 

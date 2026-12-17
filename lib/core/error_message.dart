@@ -62,8 +62,7 @@ String _profileConfigMessage(
   ProfileConfigError.overrideNotJson => appLocalizations.overrideNotJsonTip(
     detail,
   ),
-  ProfileConfigError.overrideNotObject =>
-    appLocalizations.overrideNotObjectTip,
+  ProfileConfigError.overrideNotObject => appLocalizations.overrideNotObjectTip,
   ProfileConfigError.inboundsNotList => appLocalizations.inboundsNotListTip,
   ProfileConfigError.checkFailed =>
     detail.isEmpty

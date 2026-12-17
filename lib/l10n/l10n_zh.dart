@@ -257,9 +257,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get theme => '主题';
 
   @override
-  String get extend => '扩展';
-
-  @override
   String get runtimeConfig => '运行时配置';
 
   @override
@@ -2906,19 +2903,55 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trustSubscription => '信任此订阅';
+  String get shareLinkUnsupportedTip => '不支持分享链接，请使用 sing-box 原生 JSON 配置';
 
   @override
-  String get trustSubscriptionDesc =>
-      '信任后保留订阅里的入站，它们可能对局域网开放且没有认证。仅建议信任自己的配置或可信的订阅。';
-
-  @override
-  String ignoredInbounds(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忽略此订阅的 $count 个入站，可在订阅设置中信任',
-    );
-    return '$_temp0';
+  String profileNotJsonTip(Object detail) {
+    return '配置不是有效的 sing-box JSON：$detail';
   }
+
+  @override
+  String get profileNotObjectTip => 'sing-box 配置的顶层必须是 JSON 对象';
+
+  @override
+  String get clashProfileUnsupportedTip =>
+      '不支持 Clash 配置，请使用 sing-box 原生 JSON 配置';
+
+  @override
+  String get profileNotUtf8Tip => '配置不是 UTF-8 文本';
+
+  @override
+  String overrideNotJsonTip(Object detail) {
+    return '覆写不是有效的 JSON：$detail';
+  }
+
+  @override
+  String get overrideNotObjectTip => '覆写的顶层必须是 JSON 对象';
+
+  @override
+  String get inboundsNotListTip => 'inbounds 必须是数组';
+
+  @override
+  String get configCheckFailed => '配置检查失败';
+
+  @override
+  String configCheckFailedTip(Object detail) {
+    return '配置检查失败：$detail';
+  }
+
+  @override
+  String scriptFailedTip(Object detail) {
+    return '脚本运行失败：$detail';
+  }
+
+  @override
+  String get scriptNotObjectTip => '脚本的 main(config) 必须返回 JSON 对象';
+
+  @override
+  String scriptNotJsonTip(Object detail) {
+    return '脚本返回的不是有效的 JSON：$detail';
+  }
+
+  @override
+  String get scriptMissingTip => '配置选用的脚本不存在，请重新选择';
 }
