@@ -8,7 +8,6 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
-import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
 import 'package:mew_box/views/dashboard/status_settings.dart';
 import 'package:mew_box/views/dashboard/widgets/card.dart';
@@ -456,7 +455,7 @@ void main() {
       final mocks = coreMocks();
       when(
         () => mocks.api.stats(view: StatsView.detail),
-      ).thenAnswer((_) async => const CoreStats(rss: 10, sharedIdleBytes: 512));
+      ).thenAnswer((_) async => const CoreStats(rss: 10, connections: 512));
       when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
       final container = _containerWith(mocks.controller, CoreStatus.connected);
       addTearDown(container.dispose);
@@ -478,7 +477,7 @@ void main() {
       await tester.tap(find.byType(MemoryInfo));
       await tester.pumpAndSettle();
       verify(() => mocks.api.stats(view: StatsView.detail)).called(1);
-      expect(find.text('512 B'), findsOneWidget);
+      expect(find.text('512'), findsOneWidget);
       await tester.tap(find.byTooltip('Release memory'));
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump();
@@ -1967,16 +1966,7 @@ void main() {
   });
 
   group('MemorySnapshot.resolve', () {
-    const core = CoreMemoryStats(
-      rss: 4096,
-      captureBytes: (used: 1000, limit: 2000),
-      mainTableBytes: 500,
-      sharedIdleBytes: 200,
-      goBytes: 100,
-      bodyBytes: (used: 300, limit: 500),
-      quickJsBytes: (used: 600, limit: 700),
-      jqTreeBytes: (used: 500, limit: 700),
-    );
+    const core = CoreMemoryStats(rss: 4096, connections: 3);
 
     test('adds a separate Core process on top of the app', () {
       final snapshot = MemorySnapshot.resolve(
@@ -1990,17 +1980,8 @@ void main() {
     });
 
     test('shared RSS ignores component estimates and retains diagnostics', () {
-      for (final program in [null, 0, 800, 0x7fffffffffffffff]) {
-        final sample = core.copyWith(
-          programEstimatedBytes: program,
-          providerEstimatedBytes: 1000,
-          rssAnonBytes: 9000,
-          recordEstimatedBytes: 300,
-          cacheStorageEstimatedBytes: 400,
-          cachedLeafDerBytes: 200,
-          siteEstimatedBytes: 700,
-          fakeIpV4: (used: 8, limit: 16),
-        );
+      for (final connections in [null, 0, 800]) {
+        final sample = core.copyWith(connections: connections);
         final shared = MemorySnapshot.resolve(
           rss: 10000,
           core: sample,
@@ -2043,17 +2024,7 @@ void main() {
   });
 
   group('memory detail sheet', () {
-    const goNote =
-        'The Go runtime reports this Tailscale value. The system measures memory differently.';
-    const stats = CoreMemoryStats(
-      rss: 4 * 1024 * 1024,
-      captureBytes: (used: 2 * 1024 * 1024, limit: 8 * 1024 * 1024),
-      quickJsSlots: (used: 0, limit: 4),
-      mainTableBytes: 1024 * 1024,
-      sharedIdleBytes: 512 * 1024,
-      goBytes: 256 * 1024,
-      runtime: (workers: 2, aliveTasks: 300, globalQueueDepth: 0),
-    );
+    const stats = CoreMemoryStats(rss: 4 * 1024 * 1024, connections: 3);
 
     Future<void> openSheet(
       WidgetTester tester, {
@@ -2113,129 +2084,6 @@ void main() {
           .data;
     }
 
-    void expectOverview(WidgetTester tester, int totalMb, List<int> segments) {
-      expect(inSheet('Total'), findsOneWidget);
-      expect(inSheet('$totalMb'), findsOneWidget);
-      expect(inSheet('MB'), findsOneWidget);
-      final bar = tester.widget<ProportionBar>(
-        find.descendant(
-          of: find.byType(MemoryDetailSheet),
-          matching: find.byType(ProportionBar),
-        ),
-      );
-      expect(bar.segments.map((part) => part.value), segments);
-      expect(inSheet('App'), findsNothing);
-      expect(inSheet('Core'), findsNothing);
-      expect(inSheet('Other'), findsNothing);
-    }
-
-    testWidgets('tapping the card lists the Core breakdown', (tester) async {
-      await openSheet(
-        tester,
-        height: 3000,
-        reader: () async => MemorySnapshot.resolve(
-          rss: 12 * 1024 * 1024,
-          core: stats,
-          coreInProcess: false,
-        ),
-      );
-
-      expect(find.byType(MemoryDetailSheet), findsOneWidget);
-      expectOverview(tester, 16, [12 * 1024 * 1024, 4 * 1024 * 1024]);
-      expect(inSheet('12 MB'), findsNothing);
-      expect(inSheet('4 MB'), findsNothing);
-      expect(inSheet('Captures'), findsOneWidget);
-      expect(inSheet('2 / 8 MB'), findsOneWidget);
-      expect(inSheet('Main rule table'), findsOneWidget);
-      expect(inSheet('Idle shared buffers'), findsOneWidget);
-      expect(inSheet('Tailscale (including Go runtime)'), findsOneWidget);
-      expect(inSheet(goNote), findsNothing);
-      expect(inSheet('Global ready queue'), findsNothing);
-      await tester.ensureVisible(inSheet('Diagnostics'));
-      await tester.pumpAndSettle();
-      await tester.tap(inSheet('Diagnostics'));
-      await tester.pumpAndSettle();
-      expect(inSheet(goNote), findsOneWidget);
-      expect(inSheet('Global ready queue'), findsNothing);
-      expect(inSheet('0 / 4'), findsOneWidget);
-      expect(inSheet(_estimateDesc), findsOneWidget);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets(
-      'resident size alone updates the bar without settling pending rows',
-      (tester) async {
-        await openSheet(
-          tester,
-          reader: () async => MemorySnapshot.resolve(
-            rss: 12 * 1024 * 1024,
-            core: const CoreMemoryStats(rss: 4 * 1024 * 1024),
-            coreInProcess: false,
-          ),
-        );
-
-        expectOverview(tester, 16, [12 * 1024 * 1024, 4 * 1024 * 1024]);
-        expect(inSheet('Diagnostics'), findsOneWidget);
-        expect(rowValue(tester, 'Idle shared buffers'), '—');
-        expect(inSheet('Captures'), findsNothing);
-
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
-
-    testWidgets('a shared RSS fallback preserves the pending rows', (
-      tester,
-    ) async {
-      await openSheet(
-        tester,
-        coreInProcess: true,
-        reader: () async => MemorySnapshot.resolve(
-          rss: 12 * 1024 * 1024,
-          core: const CoreMemoryStats(rss: 12 * 1024 * 1024),
-          coreInProcess: true,
-        ),
-      );
-
-      expect(inSheet('12'), findsOneWidget);
-      expect(inSheet('Diagnostics'), findsOneWidget);
-      expect(rowValue(tester, 'Idle shared buffers'), '—');
-      expect(inSheet(_estimateDesc), findsNothing);
-      expect(find.byType(ProportionBar), findsNothing);
-      expect(find.text('Core is not running'), findsNothing);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets(
-      'shared detail refreshes RSS independently of diagnostic bytes',
-      (tester) async {
-        var rss = 12;
-        var measured = 1536 * 1024;
-        await openSheet(
-          tester,
-          coreInProcess: true,
-          reader: () async => MemorySnapshot.resolve(
-            rss: rss << 20,
-            core: CoreMemoryStats(sharedIdleBytes: measured),
-            coreInProcess: true,
-          ),
-        );
-        expect(inSheet('12'), findsOneWidget);
-        expect(inSheet('1.5 MB'), findsOneWidget);
-        expect(find.byType(ProportionBar), findsNothing);
-        expect(find.textContaining('Other process memory'), findsNothing);
-        expect(inSheet(_estimateDesc), findsNothing);
-        measured = 0;
-        rss = 15;
-        await tester.pump(const Duration(seconds: 30));
-        await tester.pump();
-        expect(inSheet('15'), findsOneWidget);
-        expect(inSheet('0 B'), findsOneWidget);
-        expect(find.byType(ProportionBar), findsNothing);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
-
     Future<void> setStatus(WidgetTester tester, CoreStatus status) async {
       final ctx = tester.element(find.byType(MemoryDetailSheet));
       ProviderScope.containerOf(
@@ -2244,51 +2092,6 @@ void main() {
       ).read(coreStatusProvider.notifier).value = status;
       await tester.pump();
     }
-
-    testWidgets('optional detail values refresh and clear on disconnect', (
-      tester,
-    ) async {
-      var sample = stats.copyWith(
-        programEstimatedBytes: 0,
-        providerCount: 0,
-        fakeIpV4: (used: 1, limit: 4),
-        nativeHeapInUseBytes: 56,
-      );
-      await openSheet(
-        tester,
-        height: 3000,
-        coreInProcess: true,
-        reader: () async => MemorySnapshot.resolve(
-          rss: 12 * 1024 * 1024,
-          core: sample,
-          coreInProcess: true,
-        ),
-      );
-      expect(rowValue(tester, 'Rule program (incl. table)'), '0 B');
-      expect(inSheet('Main rule table'), findsNothing);
-      expect(inSheet('Process memory'), findsNothing);
-      await tester.tap(inSheet('Diagnostics'));
-      await tester.pumpAndSettle();
-      expect(rowValue(tester, 'Rule sets'), '0');
-      expect(rowValue(tester, 'Fake-IP (IPv4)'), '1 / 4');
-      expect(inSheet('Fake-IP (IPv6)'), findsNothing);
-      expect(rowValue(tester, 'Native heap in use'), '56 B');
-      sample = sample.copyWith(
-        nativeHeapInUseBytes: null,
-        providerCount: 2,
-        programEstimatedBytes: null,
-      );
-      await tester.pump(const Duration(seconds: 30));
-      await tester.pump();
-      expect(inSheet('Process memory'), findsNothing);
-      expect(rowValue(tester, 'Rule sets'), '2');
-      expect(inSheet('Rule program (incl. table)'), findsNothing);
-      expect(rowValue(tester, 'Main rule table'), '1 MB');
-      await setStatus(tester, CoreStatus.disconnected);
-      expect(inSheet('Rule sets'), findsNothing);
-      expect(inSheet('Rule program (incl. table)'), findsNothing);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
 
     testWidgets('the Core status, not the sample, says whether the Core runs', (
       tester,
@@ -2315,24 +2118,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(inSheet('Starting core'), findsNothing);
       expect(inSheet('Core is not running'), findsNothing);
-      await tester.tap(inSheet('Diagnostics'));
-      await tester.pumpAndSettle();
       expect(rowValue(tester, 'Connections'), '—');
-      expect(rowValue(tester, 'UDP flows'), '—');
 
       next.complete(
         const MemorySnapshot(
           app: 8 * 1024 * 1024,
-          core: CoreMemoryStats(
-            sharedIdleBytes: 0,
-            connections: (open: 4, udpFlows: 2, natSlots: 1),
-            runtime: (workers: 1, aliveTasks: 9, globalQueueDepth: 0),
-          ),
+          core: CoreMemoryStats(connections: 4),
         ),
       );
       await tester.pumpAndSettle();
       expect(rowValue(tester, 'Connections'), '4');
-      expect(rowValue(tester, 'UDP flows'), '2');
 
       await setStatus(tester, CoreStatus.disconnected);
       expect(inSheet('Core is not running'), findsOneWidget);
@@ -2344,195 +2139,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(inSheet('Starting core'), findsOneWidget);
       expect(inSheet('Core is not running'), findsNothing);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    for (final shared in [true, false]) {
-      testWidgets(
-        'slow detail keeps its rows through failure and reopen (shared=$shared)',
-        (tester) async {
-          var reads = 0;
-          var next = Completer<MemorySnapshot>();
-          final summary = MemorySnapshot.resolve(
-            rss: 32 << 20,
-            core: shared ? null : const CoreMemoryStats(rss: 4096),
-            coreInProcess: shared,
-          );
-          final detail = MemorySnapshot.resolve(
-            rss: 64 << 20,
-            core: const CoreMemoryStats(
-              rss: 4096,
-              mainTableBytes: 1 << 20,
-              sharedIdleBytes: 512 << 10,
-              connections: (open: 4, udpFlows: 1, natSlots: 2),
-              mainCache: (used: 5, limit: 10),
-              mainCount: 28,
-            ),
-            coreInProcess: shared,
-          );
-          await openSheet(
-            tester,
-            coreInProcess: shared,
-            reader: () async {
-              reads++;
-              if (reads == 1 || reads == 5) return summary;
-              return next.future;
-            },
-          );
-          expect(reads, 2);
-          const rules = 'Main rule table';
-          const buffers = 'Idle shared buffers';
-          const rows = ['Total', rules, buffers, 'Diagnostics'];
-          List<Rect> positions() => [
-            for (final name in rows)
-              tester.getRect(
-                name == 'Total'
-                    ? inSheet(name)
-                    : find.ancestor(
-                        of: inSheet(name),
-                        matching: find.byType(ListItem),
-                      ),
-              ),
-          ];
-          for (final name in [rules, buffers]) {
-            expect(rowValue(tester, name), '—', reason: name);
-            final item = find.ancestor(
-              of: inSheet(name),
-              matching: find.byType(ListItem),
-            );
-            expect(tester.widget<ListItem>(item).leading, isA<GlyphIcon>());
-          }
-          final initial = positions();
-          Future<void> frames() async {
-            for (var i = 0; i < 5; i++) {
-              await tester.pump(const Duration(milliseconds: 16));
-              expect(positions(), initial, reason: 'frame $i');
-            }
-          }
-
-          await frames();
-          next.complete(detail);
-          await frames();
-          expect(rowValue(tester, rules), '1 MB');
-          expect(rowValue(tester, buffers), '512 KB');
-          next = Completer<MemorySnapshot>();
-          await tester.pump(const Duration(seconds: 1));
-          next.completeError(StateError('unavailable'));
-          await frames();
-          expect(
-            inSheet('Update failed. Showing the last reading.'),
-            findsOneWidget,
-          );
-          expect(rowValue(tester, buffers), '512 KB');
-          final beforeRecover = reads;
-          next = Completer<MemorySnapshot>();
-          await tester.pump(const Duration(seconds: 1));
-          next.complete(detail);
-          await frames();
-          expect(reads, beforeRecover + 1);
-          final beforeClose = reads;
-          Navigator.of(tester.element(find.byType(MemoryDetailSheet))).pop();
-          await tester.pumpAndSettle();
-          expect(reads, greaterThanOrEqualTo(beforeClose + 1));
-          final beforeReopen = reads;
-          next = Completer<MemorySnapshot>();
-          await tester.tap(find.byType(MemoryInfo));
-          await tester.pumpAndSettle();
-          expect(reads, beforeReopen + 1);
-          expect(rowValue(tester, rules), '1 MB');
-          expect(rowValue(tester, buffers), '512 KB');
-          expect(positions(), initial);
-          await tester.tap(inSheet('Diagnostics'));
-          await tester.pumpAndSettle();
-          expect(rowValue(tester, 'Connections'), '4');
-          await setStatus(tester, CoreStatus.disconnected);
-          expect(inSheet(rules), findsNothing);
-          await setStatus(tester, CoreStatus.connected);
-          expect(rowValue(tester, buffers), '—');
-          expect(rowValue(tester, 'Connections'), '—');
-          await tester.pumpWidget(const SizedBox.shrink());
-        },
-      );
-    }
-
-    testWidgets('a first failure keeps pending rows until support is known', (
-      tester,
-    ) async {
-      final start = tester.binding.clock.now();
-      final first = Completer<MemorySnapshot>();
-      var reads = 0;
-      await openSheet(
-        tester,
-        coreInProcess: true,
-        reader: () async {
-          if (++reads <= 2) return first.future;
-          return const MemorySnapshot(
-            app: 1024,
-            core: CoreMemoryStats(rss: 1024),
-          );
-        },
-      );
-      final before = tester.getTopLeft(inSheet('Diagnostics'));
-      first.completeError(StateError('unavailable'));
-      await tester.pump();
-      await tester.pump();
-      expect(inSheet('Update failed'), findsOneWidget);
-      expect(rowValue(tester, 'Idle shared buffers'), '—');
-      expect(tester.getTopLeft(inSheet('Diagnostics')), before);
-      final retryAt = start.add(const Duration(seconds: 1));
-      final wait = retryAt.difference(tester.binding.clock.now());
-      if (wait > const Duration(milliseconds: 1)) {
-        await tester.pump(wait - const Duration(milliseconds: 1));
-        expect(reads, 2);
-        await tester.pump(const Duration(milliseconds: 1));
-      } else {
-        await tester.pump(const Duration(seconds: 1));
-      }
-      await tester.pump();
-      await tester.pump();
-      expect(inSheet('Update failed'), findsNothing);
-      expect(inSheet('Diagnostics'), findsOneWidget);
-      expect(rowValue(tester, 'Idle shared buffers'), '—');
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets('resident size alone cannot settle diagnostic support', (
-      tester,
-    ) async {
-      await openSheet(
-        tester,
-        reader: () async =>
-            const MemorySnapshot(app: 1024, core: CoreMemoryStats(rss: 1)),
-      );
-
-      expect(inSheet('Connections'), findsNothing);
-      expect(inSheet('Diagnostics'), findsOneWidget);
-      expect(rowValue(tester, 'Idle shared buffers'), '—');
-      expect(inSheet('Core is not running'), findsNothing);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets('the sheet follows later polls', (tester) async {
-      var mainTableBytes = 1536 * 1024;
-      await openSheet(
-        tester,
-        reader: () async => MemorySnapshot.resolve(
-          rss: 8 * 1024 * 1024,
-          core: stats.copyWith(mainTableBytes: mainTableBytes),
-          coreInProcess: false,
-        ),
-      );
-
-      expect(inSheet('1.5 MB'), findsOneWidget);
-      expect(inSheet('3 MB'), findsNothing);
-
-      mainTableBytes = 3 * 1024 * 1024;
-      await tester.pump(const Duration(seconds: 3));
-      await tester.pump();
-
-      expect(inSheet('3 MB'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -2580,7 +2186,7 @@ void main() {
           await tester.pump();
           await tester.pump();
           if (cover == 'popup') {
-            expect(inSheet('Captures'), findsOneWidget);
+            expect(rowValue(tester, 'Connections'), '3');
           }
           await tester.pump(const Duration(seconds: 6));
           expect(reads, beforePending + 1);
@@ -2596,34 +2202,6 @@ void main() {
         },
       );
     }
-
-    testWidgets('zero Tailscale memory is shown and missing memory is hidden', (
-      tester,
-    ) async {
-      int? bytes = 0;
-      await openSheet(
-        tester,
-        reader: () async => MemorySnapshot(
-          core: CoreMemoryStats(
-            goBytes: bytes,
-            runtime: (workers: 1, aliveTasks: 0, globalQueueDepth: 0),
-          ),
-        ),
-      );
-      expect(inSheet('Tailscale (including Go runtime)'), findsOneWidget);
-      expect(inSheet('Tailscale'), findsNothing);
-      expect(inSheet(goNote), findsNothing);
-      await tester.tap(inSheet('Diagnostics'));
-      await tester.pumpAndSettle();
-      expect(inSheet(goNote), findsOneWidget);
-      bytes = null;
-      await tester.pump(const Duration(seconds: 30));
-      await tester.pump();
-      expect(inSheet('Tailscale (including Go runtime)'), findsNothing);
-      expect(inSheet(goNote), findsNothing);
-      expect(inSheet('Diagnostics'), findsNothing);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
 
     testWidgets('a failed first read has no previous sample or stopped state', (
       tester,
@@ -2652,7 +2230,7 @@ void main() {
       fail = true;
       await tester.pump(const Duration(seconds: 3));
       await tester.pump();
-      expect(inSheet('Captures'), findsOneWidget);
+      expect(rowValue(tester, 'Connections'), '3');
       expect(
         inSheet('Update failed. Showing the last reading.'),
         findsOneWidget,
@@ -2868,11 +2446,11 @@ void main() {
       expect(find.text('400 MB'), findsNothing);
       await tester.tap(find.byType(MemoryInfo));
       await tester.pumpAndSettle();
-      expect(inSheet('Captures'), findsNothing);
+      expect(rowValue(tester, 'Connections'), isNot('3'));
       expect(inSheet('Core is not running'), findsNothing);
       waiting.complete(const MemorySnapshot(app: 2, core: stats));
       await tester.pumpAndSettle();
-      expect(inSheet('Captures'), findsOneWidget);
+      expect(rowValue(tester, 'Connections'), '3');
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -2906,7 +2484,7 @@ void main() {
       await tester.pump();
       pending.complete(const MemorySnapshot(app: 0));
       await tester.pump();
-      expect(inSheet('Captures'), findsOneWidget);
+      expect(rowValue(tester, 'Connections'), '3');
       final container = ProviderScope.containerOf(
         tester.element(find.byType(MemoryDetailSheet)),
         listen: false,
@@ -2937,7 +2515,7 @@ void main() {
         ).thenAnswer((_) async => const CoreStats(rss: 10));
         when(
           () => mocks.api.stats(view: StatsView.detail),
-        ).thenAnswer((_) async => const CoreStats(rss: 20, sharedIdleBytes: 5));
+        ).thenAnswer((_) async => const CoreStats(rss: 20, connections: 5));
         final container = _containerWith(
           mocks.controller,
           CoreStatus.connected,
@@ -3013,7 +2591,7 @@ void main() {
         MemorySnapshot make(int app) => MemorySnapshot(
           app: app,
           coreTotal: 50,
-          core: const CoreMemoryStats(rss: 50, mainTableBytes: 20),
+          core: const CoreMemoryStats(rss: 50, connections: 20),
         );
         final a = make(100);
         final b = make(100);
@@ -3510,17 +3088,12 @@ void main() {
     testWidgets(
       'queued delayed publish on card and detail drops stale reading across session change',
       (tester) async {
-        const staleStats = CoreMemoryStats(
-          rss: 4 << 20,
-          mainTableBytes: 77 << 20,
-        );
-        const freshStats = CoreMemoryStats(
-          rss: 4 << 20,
-          mainTableBytes: 4 << 20,
-        );
+        const staleStats = CoreMemoryStats(rss: 4 << 20, connections: 7700);
+        const freshStats = CoreMemoryStats(rss: 4 << 20, connections: 4321);
 
-        // 1. Home card: TrafficBeatMixin.showOnBeat queues stale publish (77 MB),
-        // then detail opens on a new session (4 MB) before showOnBeat flushes.
+        // 1. Home card: TrafficBeatMixin.showOnBeat queues a stale publish
+        // (7,700 connections), then detail opens on a new session (4,321)
+        // before showOnBeat flushes.
         final cardContainer = _containerWith(
           coreMocks().controller,
           CoreStatus.connected,
@@ -3564,7 +3137,7 @@ void main() {
         await tester.pump();
         expect(find.text('260 MB', findRichText: true), findsOneWidget);
 
-        // Read #2 (77 MB stale) completes and queues in MemoryInfo.showOnBeat.
+        // Read #2 (7,700 stale) completes and queues in MemoryInfo.showOnBeat.
         await tester.pump(const Duration(seconds: 1));
         await tester.pump();
         expect(cardCall, 2);
@@ -3574,21 +3147,21 @@ void main() {
         await tester.tap(find.byType(MemoryInfo));
         await tester.pumpAndSettle();
 
-        // Switch Core session inside detail so new session publishes 120 MB / 4 MB.
+        // Switch Core session inside detail so new session publishes 120 MB / 4,321 connections.
         cardContainer.read(coreStatusProvider.notifier).value =
             CoreStatus.disconnected;
         cardContainer.read(coreStatusProvider.notifier).value =
             CoreStatus.connected;
         await tester.pump();
         await tester.pump();
-        expect(find.text('4 MB', findRichText: true), findsOneWidget);
+        expect(find.text('4,321', findRichText: true), findsOneWidget);
 
         // Flush MemoryInfo's stale queued showOnBeat callback -> must be dropped!
         cardContainer.read(runTimeProvider.notifier).value = null;
         await tester.pump();
         await tester.pump();
-        expect(find.text('77 MB', findRichText: true), findsNothing);
-        expect(find.text('4 MB', findRichText: true), findsOneWidget);
+        expect(find.text('7,700', findRichText: true), findsNothing);
+        expect(find.text('4,321', findRichText: true), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
 
         // 2. Detail sheet: RouteMotionHoldMixin queues stale failed read while opening,
@@ -4844,10 +4417,6 @@ void main() {
     );
   });
 }
-
-const _estimateDesc =
-    'Estimated from process resident memory; it may differ from what the '
-    'system reports.';
 
 Finder _graphRange(String start) => find.byWidgetPredicate(
   (w) => w is Semantics && w.properties.label == '$start – Now',

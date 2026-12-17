@@ -39,8 +39,9 @@ the Core skips TUN, so a `tun` update reaches the VPN only through a restart.
 
 To move a setting onto this path:
 
-1. Add it to `ConfigPatch` (`lib/core/api/core_api.dart`) and `configPatchOf` (`lib/core/api/mapping.dart`), and to
-   `ConfigPatchParams` in `concord/crates/proto/src/types/config.rs`, and apply it in the Core's `config_patch`.
+1. Add it to `ConfigPatch` (`lib/core/api/core_api.dart`) and `configPatchOf` (`lib/core/api/mapping.dart`), and map it
+   onto sing-box's Clash API in `lib/core/singbox/` (`SingBoxCoreApi.patchConfig`); a key sing-box cannot patch
+   live is left to a restart.
 2. Reset it in `PatchClashConfig.setupOnly`. If you skip this, every change also reloads the profile. The
    `PatchClashConfig.setupOnly` test in `test/models/config_test.dart` fails until its fixture changes the field and
    `setupOnly` resets it.

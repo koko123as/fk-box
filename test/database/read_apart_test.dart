@@ -7,24 +7,24 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<List<Rule>> _readGlobalRules(Database db) =>
-    db.rulesDao.queryGlobalRules().get();
+Future<List<Script>> _readScripts(Database db) => db.scriptsDao.query().get();
 
-Future<List<ProxyGroup>> Function(Database) _readGroups(int profileId) =>
-    (db) => db.proxyGroupsDao.query(profileId).get();
+Future<List<Profile>> _readProfiles(Database db) =>
+    db.profilesDao.query().get();
 
-Future<List<Rule>> _readGlobalRulesSlowly(Database db) async {
-  final rules = await db.rulesDao.queryGlobalRules().get();
+Future<List<Script>> _readScriptsSlowly(Database db) async {
+  final scripts = await db.scriptsDao.query().get();
   await Future<void>.delayed(const Duration(milliseconds: 300));
-  return rules;
+  return scripts;
 }
 
-Rule _rule(int id) => Rule(
-  id: id,
-  ruleAction: RuleAction.DOMAIN,
-  content: '$id.example.com',
-  ruleTarget: 'DIRECT',
-);
+Script _script(int id) =>
+    Script(id: id, label: 'Script $id', lastUpdateTime: DateTime(2026));
+
+Future<void> _putScript(Database db, Script script) =>
+    db.scripts.put(script.toCompanion());
+
+Set<int> _ids(List<Script> scripts) => {for (final s in scripts) s.id};
 
 void main() {
   test(
@@ -33,16 +33,10 @@ void main() {
       final db = Database(NativeDatabase.memory());
       addTearDown(db.close);
 
-      const rule = Rule(
-        id: 1,
-        ruleAction: RuleAction.DOMAIN,
-        content: 'example.com',
-        ruleTarget: 'DIRECT',
-      );
-      await db.rulesDao.putRule(rule);
+      await _putScript(db, _script(1));
 
-      final loaded = await db.readApart(_readGlobalRules);
-      expect(loaded, [rule]);
+      final loaded = await db.readApart(_readScripts);
+      expect(_ids(loaded), {1});
     },
   );
 
@@ -58,20 +52,14 @@ void main() {
       final mode = await db.customSelect('PRAGMA journal_mode').getSingle();
       expect(mode.data.values.first.toString().toLowerCase(), 'wal');
 
-      const firstRule = Rule(
-        id: 10,
-        ruleAction: RuleAction.DOMAIN,
-        content: 'a.example.com',
-        ruleTarget: 'DIRECT',
-      );
-      await db.rulesDao.putRule(firstRule);
+      await _putScript(db, _script(10));
 
-      final readOnce = await db.readApart(_readGlobalRules);
-      expect(readOnce, [firstRule]);
+      final readOnce = await db.readApart(_readScripts);
+      expect(_ids(readOnce), {10});
 
-      final emissions = <List<Rule>>[];
+      final emissions = <List<Script>>[];
       final secondArrived = Completer<void>();
-      final sub = db.watchApart([db.rules], _readGlobalRules).listen((rows) {
+      final sub = db.watchApart([db.scripts], _readScripts).listen((rows) {
         emissions.add(rows);
         if (rows.length == 2 && !secondArrived.isCompleted) {
           secondArrived.complete();
@@ -80,67 +68,54 @@ void main() {
       addTearDown(sub.cancel);
 
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(emissions.last, [firstRule]);
+      expect(_ids(emissions.last), {10});
 
-      const secondRule = Rule(
-        id: 11,
-        ruleAction: RuleAction.DOMAIN,
-        content: 'b.example.com',
-        ruleTarget: 'REJECT',
-      );
-      await db.rulesDao.putRule(secondRule);
+      await _putScript(db, _script(11));
       await secondArrived.future.timeout(const Duration(seconds: 5));
 
-      expect(emissions.last.map((r) => r.id).toSet(), {10, 11});
+      expect(_ids(emissions.last), {10, 11});
     },
   );
 
-  test(
-    'readApart maps proxy groups with JSON definitions on file DB',
-    () async {
-      final dir = await Directory.systemTemp.createTemp('mewbox_groups_apart_');
-      addTearDown(() => dir.delete(recursive: true));
-      final file = File('${dir.path}/test.sqlite');
-      final db = Database.onFile(file);
-      addTearDown(db.close);
+  test('readApart maps profiles with JSON overrides on file DB', () async {
+    final dir = await Directory.systemTemp.createTemp('mewbox_profiles_apart_');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/test.sqlite');
+    final db = Database.onFile(file);
+    addTearDown(db.close);
 
-      await db.profiles.put(
-        const Profile(
-          id: 7,
-          label: 'Custom',
-          type: ProfileType.custom,
-          autoUpdateDuration: Duration.zero,
-        ).toCompanion(),
-      );
-      const group = ProxyGroup(
-        id: 42,
-        profileId: 7,
-        name: 'Auto',
-        type: GroupType.URLTest,
-        proxies: ['NodeA', 'NodeB'],
-        url: 'https://www.gstatic.com/generate_204',
-        interval: 300,
-      );
-      await db.proxyGroups.put(group.toCompanion(7));
+    const overrides = ProfileOverrides(
+      dns: Dns(nameserver: ['1.1.1.1']),
+      dnsOverrideKeys: {DnsOverrideKey.nameserver},
+    );
+    await db.profiles.put(
+      const Profile(
+        id: 7,
+        label: 'Home',
+        type: ProfileType.url,
+        url: 'https://example.com/sub',
+        autoUpdateDuration: Duration.zero,
+        overrides: overrides,
+      ).toCompanion(),
+    );
 
-      final loaded = await db.readApart(_readGroups(7));
-      expect(loaded, [group]);
-    },
-  );
+    final loaded = (await db.readApart(_readProfiles)).single;
+    expect(loaded.id, 7);
+    expect(loaded.type, ProfileType.url);
+    expect(loaded.overrides, overrides);
+  });
 
   test('watchApart drops a read that a later change overtook', () async {
     final dir = await Directory.systemTemp.createTemp('mewbox_read_apart_');
     addTearDown(() => dir.delete(recursive: true));
     final db = Database.onFile(File('${dir.path}/test.sqlite'));
     addTearDown(db.close);
-    await db.rulesDao.putRule(_rule(1));
+    await _putScript(db, _script(1));
 
     final emitted = <Set<int>>[];
     final all = Completer<void>();
-    final sub = db.watchApart([db.rules], _readGlobalRulesSlowly).listen((
-      rows,
-    ) {
-      emitted.add({for (final rule in rows) rule.id});
+    final sub = db.watchApart([db.scripts], _readScriptsSlowly).listen((rows) {
+      emitted.add(_ids(rows));
       if (rows.length == 3) {
         all.complete();
       }
@@ -150,9 +125,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
 
-    await db.rulesDao.putRule(_rule(2));
+    await _putScript(db, _script(2));
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    await db.rulesDao.putRule(_rule(3));
+    await _putScript(db, _script(3));
     await all.future.timeout(const Duration(seconds: 10));
 
     expect(emitted, [

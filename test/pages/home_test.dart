@@ -1933,62 +1933,6 @@ void main() {
         expect(controller.text == '$initial\n# first', isTrue);
       }
 
-      for (final result in ['success', 'failure']) {
-        testWidgets('saving blocks an existing completion on $result', (
-          tester,
-        ) async {
-          const prefix = '$source\nrules:\n  - MATCH,';
-          const draft = '${prefix}REJECT';
-          file.writeAsStringSync('${prefix}DIRECT');
-          final pending = Completer<String?>();
-          final validation = _ProfileValidation()
-            ..validate = () => pending.future;
-          final controller = await openDraft(tester, validation);
-          controller.selection = TextSelection(
-            baseOffset: prefix.length,
-            extentOffset: controller.length,
-          );
-          await tester.pump();
-          await typeText(tester, controller, 'REJECT');
-          await settle(tester, 8);
-          expect(controller.text, draft);
-          const label = 'REJECT-DROP';
-          expect(find.text(label), findsOneWidget);
-          final choices = controller.suggestions!;
-          final index = choices.indexWhere((entry) => entry.label == label);
-          expect(index, isNonNegative);
-          for (var i = 0; i < index; i++) {
-            await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-          }
-          expect(controller.selectedSuggestionNotifier.value, index);
-          await shortcut(tester);
-          await settle(tester, 12);
-          expect(validation.attempts, [draft]);
-          expect(controller.readOnly, isTrue);
-          expect(controller.focusNode!.hasFocus, isTrue);
-          expect(controller.suggestions![index].label, label);
-          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-          expect(controller.text, draft);
-          pending.complete(result == 'success' ? null : 'invalid');
-          await settle(tester, 16);
-          if (result == 'success') {
-            await openFile(tester);
-            expect(editor(tester).text, draft);
-          } else {
-            await tester.tap(find.text(currentAppLocalizations.confirm));
-            await settle(tester, 12);
-            controller.focusNode!.requestFocus();
-            await tester.pump();
-            await typeText(tester, controller, '-D');
-            expect(controller.text, '$draft-D');
-            await settle(tester, 8);
-            expect(find.text(label), findsOneWidget);
-            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-            expect(controller.text, '$draft-DROP');
-          }
-        }, variant: const TargetPlatformVariant({TargetPlatform.linux}));
-      }
-
       Future<String> startBackgroundReplace(
         WidgetTester tester,
         _ProfileValidation validation,

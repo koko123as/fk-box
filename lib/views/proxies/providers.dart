@@ -109,11 +109,10 @@ class ProviderItem extends ConsumerStatefulWidget {
 
 class _ProviderItemState extends ConsumerState<ProviderItem> {
   _ProviderFile _file = _ProviderFile.binary;
-  bool _isAppRuleSet = false;
 
   ExternalProvider get provider => widget.provider;
 
-  bool get _isSyncable => provider.vehicleType == 'HTTP' || _isAppRuleSet;
+  bool get _isSyncable => provider.vehicleType == 'HTTP';
 
   @override
   void initState() {
@@ -131,18 +130,12 @@ class _ProviderItemState extends ConsumerState<ProviderItem> {
   }
 
   Future<void> _probeFile() async {
-    final clashProvidersAction = ref.read(
-      clashProvidersActionProvider.notifier,
-    );
     final file = await _probeProviderFile(provider.path);
-    final isAppRuleSet =
-        await clashProvidersAction.remoteProviderOf(provider) != null;
-    if (!mounted || (file == _file && isAppRuleSet == _isAppRuleSet)) {
+    if (!mounted || file == _file) {
       return;
     }
     setState(() {
       _file = file;
-      _isAppRuleSet = isAppRuleSet;
     });
   }
 
@@ -188,7 +181,6 @@ class _ProviderItemState extends ConsumerState<ProviderItem> {
               ? () async =>
                     CodeForgeDocument.fromText(await core.api.dumpRules(path))
               : () => _openProviderText(path),
-          schema: EditorSchema.provider,
         ),
       ),
     );
@@ -437,7 +429,6 @@ class _EditProviderViewState extends ConsumerState<_EditProviderView> {
     return EditorPage(
       title: widget.provider.name,
       load: () => _openProviderText(widget.path),
-      schema: EditorSchema.provider,
       confirmSave: () => dialogs.showSaveChanges(title: widget.provider.name),
       onSave: (_, content) => globalState.safeRun(() async {
         final bytes = await content.readBytes();

@@ -5,7 +5,6 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/pages/editor.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/database.dart';
-import 'package:mew_box/providers/state.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/ntp.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -24,10 +23,7 @@ void main() {
 
   late ProviderContainer container;
 
-  Future<void> pumpView(
-    WidgetTester tester, {
-    CustomProfileIssues issues = const CustomProfileIssues(),
-  }) async {
+  Future<void> pumpView(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -39,12 +35,11 @@ void main() {
           () => TestProfiles([
             const Profile(
               id: _profileId,
-              type: ProfileType.custom,
+              type: ProfileType.file,
               autoUpdateDuration: Duration.zero,
             ),
           ]),
         ),
-        customProfileIssuesProvider(_profileId).overrideWithValue(issues),
       ],
     );
     addTearDown(container.dispose);
@@ -93,25 +88,6 @@ void main() {
 
     expect(config().ntpOverrideKeys, isEmpty);
     expect(find.text(emptyLabel()), findsOneWidget);
-  });
-
-  testWidgets('flags a dialer the profile does not have above its entries', (
-    tester,
-  ) async {
-    await pumpView(
-      tester,
-      issues: const CustomProfileIssues(
-        ntp: [CustomIssue.missingDialer('Gone')],
-      ),
-    );
-
-    setKeys({NtpOverrideKey.dialerProxy});
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text(currentAppLocalizations.customIssueMissingDialer('Gone')),
-      findsOneWidget,
-    );
   });
 
   testWidgets('lists a key picked from the sheet at its default', (

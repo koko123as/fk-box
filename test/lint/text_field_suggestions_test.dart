@@ -8,10 +8,7 @@ final _passwordInputType = RegExp(
   r'\benableSuggestions:(?!\s*true\b)|\bTextInputType\.visiblePassword\b',
 );
 
-const _secretFields = {
-  'lib/features/form/form_row.dart',
-  'lib/views/profiles/custom/custom_proxy_pem_field.dart',
-};
+const _secretFields = {'lib/features/form/form_row.dart'};
 
 void main() {
   test('only secret fields ask Android for a password keyboard', () {

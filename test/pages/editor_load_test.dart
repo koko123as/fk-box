@@ -814,18 +814,6 @@ void main() {
     expect(find.byType(EditorPage), findsNothing);
   }, variant: _desktop);
 
-  testWidgets('the YAML editor completes Clash keys with their separator', (
-    tester,
-  ) async {
-    final controller = await pumpTyped(tester, Language.yaml, 'mixed-p');
-
-    await tester.tap(find.text('mixed-port'));
-    await settle(tester, 8);
-
-    expect(controller.text, 'mixed-port: ');
-    expect(controller.selection.extentOffset, controller.length);
-  });
-
   testWidgets('the script editor completes script words', (tester) async {
     await pumpTyped(tester, Language.javaScript, 'cons');
 

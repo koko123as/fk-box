@@ -49,15 +49,11 @@ void main() {
 
   ProviderContainer createContainer({
     List<IconSet> iconSets = const [],
-    List<ClashProvider> ruleProviders = const [],
     List<Script> scripts = const [],
   }) {
     final container = ProviderContainer(
       overrides: [
         iconSetsProvider.overrideWith(() => TestIconSets(iconSets)),
-        clashProvidersProvider.overrideWith(
-          () => TestClashProviders(ruleProviders),
-        ),
         scriptsProvider.overrideWith(() => TestScripts(scripts)),
       ],
     );
@@ -368,13 +364,6 @@ void main() {
       lastUpdateTime: DateTime.now(),
     );
     const localIconSet = IconSet(id: 2, name: 'Local icons');
-    const remoteProvider = ClashProvider(
-      id: 3,
-      label: 'Remote set',
-      url: 'https://example.com/set.yaml',
-      behavior: RuleProviderBehavior.domain,
-    );
-    const localProvider = ClashProvider(id: 4, label: 'Local set');
     final remoteScript = Script(
       id: 5,
       label: 'Remote script',
@@ -389,7 +378,6 @@ void main() {
 
     final container = createContainer(
       iconSets: [remoteIconSet, localIconSet],
-      ruleProviders: [remoteProvider, localProvider],
       scripts: [remoteScript, localScript],
     );
     container.read(viewSizeProvider.notifier).update((_) => size);
@@ -403,13 +391,13 @@ void main() {
     await pumpUntilFound(tester, find.text('Remote script'));
 
     final l10n = currentAppLocalizations;
-    for (final title in [l10n.iconSets, l10n.ruleProviders, l10n.script]) {
+    for (final title in [l10n.iconSets, l10n.script]) {
       expect(find.text(title), findsOneWidget);
     }
-    for (final label in ['Remote icons', 'Remote set', 'Remote script']) {
+    for (final label in ['Remote icons', 'Remote script']) {
       expect(find.text(label), findsOneWidget);
     }
-    for (final label in ['Local icons', 'Local set', 'Local script']) {
+    for (final label in ['Local icons', 'Local script']) {
       expect(find.text(label), findsNothing);
     }
     final iconSetItem = find.ancestor(
@@ -426,16 +414,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(remoteIconSet.url), findsNothing);
-    await pumpUntilFound(
-      tester,
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Remote set'),
-          matching: find.byType(DecorationListItem),
-        ),
-        matching: find.text(l10n.unknown),
-      ),
-    );
     await tester.pumpAndSettle();
     expect(find.byType(ActivityIndicator), findsNothing);
     expect(find.byGlyph(AppGlyphs.sync), findsOneWidget);

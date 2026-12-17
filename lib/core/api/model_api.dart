@@ -1,4 +1,3 @@
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 
 import 'core_api.dart';
@@ -20,14 +19,6 @@ extension ModelApi on CoreApi {
   Future<ExternalProvider?> getExternalProvider(String name) async {
     final info = await provider(name);
     return info == null ? null : providerOf(info);
-  }
-
-  Future<RuleSetInfo> inspectRules(String name, {String? url}) async {
-    final info = await inspectRuleSet(name, url: url);
-    return (
-      behavior: RuleProviderBehavior.values.byName(info.behavior),
-      format: RuleProviderFormat.values.byName(info.format),
-    );
   }
 
   Future<String> dumpRules(String profilePath) async =>

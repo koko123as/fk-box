@@ -3,7 +3,6 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
-import 'package:mew_box/pages/editor.dart';
 import 'package:mew_box/views/config/override.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -75,9 +74,6 @@ class _SnifferOverrideSpec extends OverrideSpec<SnifferOverrideKey, Sniffer>
     final result = model.applyOverrideYaml(content);
     return (model: result.sniffer, keys: result.keys);
   }
-
-  @override
-  EditorSchema get schema => EditorSchema.sniffer;
 
   @override
   NullStatusIllustration get illustration => NullStatusIllustration.sniffer;

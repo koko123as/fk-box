@@ -34,7 +34,7 @@ void main() {
           () => TestProfiles([
             const Profile(
               id: _profileId,
-              type: ProfileType.custom,
+              type: ProfileType.file,
               autoUpdateDuration: Duration.zero,
             ),
           ]),
@@ -192,7 +192,6 @@ void main() {
     await tester.pumpAndSettle();
     final editor = tester.widget<EditorPage>(find.byType(EditorPage));
     expect(editor.content, contains('parse-pure-ip: true'));
-    expect(editor.schema, EditorSchema.sniffer);
 
     final context = tester.element(find.byType(EditorPage));
     final popped = await editor.onPop!(

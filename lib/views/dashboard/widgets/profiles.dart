@@ -8,7 +8,6 @@ import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/dashboard/layout.dart';
 import 'package:mew_box/views/dashboard/style.dart';
-import 'package:mew_box/views/profiles/custom/custom.dart';
 import 'package:mew_box/views/profiles/profiles.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -45,13 +44,10 @@ String _expiryText(BuildContext context, DateTime expiry) =>
     context.appLocalizations.profileExpiresIn(expiry.show, _daysLeft(expiry));
 
 void _openProfile(BuildContext context, Profile? profile) {
-  switch (profile) {
-    case null:
-      showProfilesSheet(context);
-    case Profile(type: ProfileType.custom, :final id):
-      showCustomProfileSheet(context, id);
-    case _:
-      showProfileDetailSheet(context);
+  if (profile == null) {
+    showProfilesSheet(context);
+  } else {
+    showProfileDetailSheet(context);
   }
 }
 
@@ -62,7 +58,6 @@ String _percentOf(double share) => '${(share * 100).round()}%';
 String _sourceOf(BuildContext context, ProfileType type) => switch (type) {
   ProfileType.url => context.appLocalizations.remote,
   ProfileType.file => context.appLocalizations.local,
-  ProfileType.custom => context.appLocalizations.custom,
 };
 
 class ProfilesCard extends ConsumerWidget {

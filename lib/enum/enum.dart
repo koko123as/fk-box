@@ -2,7 +2,6 @@
 
 import 'dart:io';
 
-import 'package:mew_box/common/context.dart';
 import 'package:mew_box/common/system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -79,37 +78,6 @@ enum GroupType {
       String() => throw UnimplementedError(),
     };
   }
-
-  /// The core refuses a relay group, so it stays parseable but unofferable.
-  static List<GroupType> get selectableValues =>
-      values.where((item) => item != Relay).toList();
-}
-
-enum LoadBalanceStrategy {
-  @JsonValue('consistent-hashing')
-  consistentHashing('consistent-hashing'),
-  @JsonValue('round-robin')
-  roundRobin('round-robin'),
-  @JsonValue('sticky-sessions')
-  stickySessions('sticky-sessions');
-
-  final String value;
-
-  const LoadBalanceStrategy(this.value);
-}
-
-enum IpVersion {
-  dual('dual'),
-  ipv4('ipv4'),
-  ipv6('ipv6'),
-  @JsonValue('ipv4-prefer')
-  ipv4Prefer('ipv4-prefer'),
-  @JsonValue('ipv6-prefer')
-  ipv6Prefer('ipv6-prefer');
-
-  final String value;
-
-  const IpVersion(this.value);
 }
 
 extension GroupTypeExtension on GroupType {
@@ -195,7 +163,7 @@ enum AccessControlMode { acceptSelected, rejectSelected }
 
 enum AccessSortType { none, name, time }
 
-enum ProfileType { file, url, custom }
+enum ProfileType { file, url }
 
 enum ResultType {
   @JsonValue(0)
@@ -624,71 +592,6 @@ extension RuleActionExt on RuleAction {
     RuleAction.IP_SUFFIX,
     RuleAction.RULE_SET,
   ].contains(this);
-
-  bool get nestsRules => [
-    RuleAction.AND,
-    RuleAction.OR,
-    RuleAction.NOT,
-    RuleAction.SUB_RULE,
-  ].contains(this);
-
-  bool get hasCommaPayload => [
-    RuleAction.AND,
-    RuleAction.OR,
-    RuleAction.NOT,
-    RuleAction.SUB_RULE,
-    RuleAction.DOMAIN_REGEX,
-    RuleAction.PROCESS_NAME_REGEX,
-    RuleAction.PROCESS_PATH_REGEX,
-  ].contains(this);
-
-  String getDesc(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    return switch (this) {
-      RuleAction.DOMAIN => appLocalizations.ruleActionDomainDesc,
-      RuleAction.DOMAIN_SUFFIX => appLocalizations.ruleActionDomainSuffixDesc,
-      RuleAction.DOMAIN_KEYWORD => appLocalizations.ruleActionDomainKeywordDesc,
-      RuleAction.DOMAIN_REGEX => appLocalizations.ruleActionDomainRegexDesc,
-      RuleAction.DOMAIN_WILDCARD =>
-        appLocalizations.ruleActionDomainWildcardDesc,
-      RuleAction.GEOSITE => appLocalizations.ruleActionGeositeDesc,
-      RuleAction.IP_CIDR => appLocalizations.ruleActionIpCidrDesc,
-      RuleAction.IP_CIDR6 => appLocalizations.ruleActionIpCidr6Desc,
-      RuleAction.IP_SUFFIX => appLocalizations.ruleActionIpSuffixDesc,
-      RuleAction.IP_ASN => appLocalizations.ruleActionIpAsnDesc,
-      RuleAction.GEOIP => appLocalizations.ruleActionGeoipDesc,
-      RuleAction.SRC_GEOIP => appLocalizations.ruleActionSrcGeoipDesc,
-      RuleAction.SRC_IP_ASN => appLocalizations.ruleActionSrcIpAsnDesc,
-      RuleAction.SRC_IP_CIDR => appLocalizations.ruleActionSrcIpCidrDesc,
-      RuleAction.SRC_IP_SUFFIX => appLocalizations.ruleActionSrcIpSuffixDesc,
-      RuleAction.DST_PORT => appLocalizations.ruleActionDstPortDesc,
-      RuleAction.SRC_PORT => appLocalizations.ruleActionSrcPortDesc,
-      RuleAction.IN_PORT => appLocalizations.ruleActionInPortDesc,
-      RuleAction.IN_TYPE => appLocalizations.ruleActionInTypeDesc,
-      RuleAction.IN_USER => appLocalizations.ruleActionInUserDesc,
-      RuleAction.IN_NAME => appLocalizations.ruleActionInNameDesc,
-      RuleAction.REMATCH_NAME => appLocalizations.ruleActionRematchNameDesc,
-      RuleAction.PROCESS_PATH => appLocalizations.ruleActionProcessPathDesc,
-      RuleAction.PROCESS_PATH_REGEX =>
-        appLocalizations.ruleActionProcessPathRegexDesc,
-      RuleAction.PROCESS_PATH_WILDCARD =>
-        appLocalizations.ruleActionProcessPathWildcardDesc,
-      RuleAction.PROCESS_NAME => appLocalizations.ruleActionProcessNameDesc,
-      RuleAction.PROCESS_NAME_REGEX =>
-        appLocalizations.ruleActionProcessNameRegexDesc,
-      RuleAction.PROCESS_NAME_WILDCARD =>
-        appLocalizations.ruleActionProcessNameWildcardDesc,
-      RuleAction.UID => appLocalizations.ruleActionUidDesc,
-      RuleAction.NETWORK => appLocalizations.ruleActionNetworkDesc,
-      RuleAction.DSCP => appLocalizations.ruleActionDscpDesc,
-      RuleAction.RULE_SET => appLocalizations.ruleActionRuleSetDesc,
-      RuleAction.AND => appLocalizations.ruleActionAndDesc,
-      RuleAction.OR => appLocalizations.ruleActionOrDesc,
-      RuleAction.NOT => appLocalizations.ruleActionNotDesc,
-      RuleAction.SUB_RULE => appLocalizations.ruleActionSubRuleDesc,
-      RuleAction.MATCH => appLocalizations.ruleActionMatchDesc,
-    };
-  }
 }
 
 enum ProxyFieldKind {
@@ -1047,19 +950,6 @@ enum ProxyField {
     : onDemand = true;
 }
 
-enum RulePayloadError { network, numberRange, dscpRange }
-
-extension RulePayloadErrorExt on RulePayloadError {
-  String getMessage(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    return switch (this) {
-      RulePayloadError.network => appLocalizations.invalidNetworkContent,
-      RulePayloadError.numberRange => appLocalizations.invalidRangeContent,
-      RulePayloadError.dscpRange => appLocalizations.invalidDscpContent,
-    };
-  }
-}
-
 enum TailnetPhase {
   off,
 
@@ -1099,12 +989,6 @@ enum RuleTarget {
 
   static final Set<String> ruleTargets = Set.unmodifiable(ruleTargetNames);
 }
-
-enum ProviderKind { proxy, rule }
-
-enum RuleProviderBehavior { domain, ipcidr, classical }
-
-enum RuleProviderFormat { yaml, text, mrs }
 
 enum RestoreStrategy { compatible, override }
 

@@ -194,40 +194,6 @@ abstract class ConfigInputs with _$ConfigInputs {
 }
 
 @freezed
-abstract class MakeRealProfileState with _$MakeRealProfileState {
-  const factory MakeRealProfileState({
-    required String profilesPath,
-    required int? profileId,
-    required Map<String, dynamic> rawConfig,
-    required PatchClashConfig realPatchConfig,
-    @Default(ProfileOverrides()) ProfileOverrides overrides,
-    @Default(false) bool bypassPrivateRoute,
-    required bool appendSystemDns,
-
-    /// `Platform.operatingSystem` of the Core the config is for; null is this one.
-    String? os,
-    required List<ProxyGroup> proxyGroups,
-    required List<Rule> rules,
-    required List<Rule> addedRules,
-    required String defaultUA,
-    @Default([]) List<String> authentication,
-
-    /// Keeps the built config as an object beside its text, for a profile
-    /// whose Core merges it over the profile's own file.
-    @Default(false) bool keepOverlay,
-    @Default({}) Map<String, dynamic> injectedProxyProviders,
-    @Default({}) Map<String, dynamic> injectedRuleProviders,
-    @Default({}) Map<String, String> exitTargets,
-
-    /// The profile's own outbounds when [rawConfig] does not carry them.
-    Set<String>? outboundNames,
-    String? defaultExitTarget,
-    @Default(false) bool safeMode,
-    @Default(defaultTailscale) Tailscale tailscale,
-  }) = _MakeRealProfileState;
-}
-
-@freezed
 abstract class MigrationData with _$MigrationData {
   const factory MigrationData({
     Map<String, Object?>? configMap,
@@ -239,14 +205,8 @@ abstract class MigrationData with _$MigrationData {
 abstract class DatabaseSnapshot with _$DatabaseSnapshot {
   const factory DatabaseSnapshot({
     required bool complete,
-    @Default([]) List<Rule> rules,
     @Default([]) List<Script> scripts,
     @Default([]) List<Profile> profiles,
-    @Default([]) List<DisabledRule> disabledRules,
-    @Default([]) List<ProxyGroup> proxyGroups,
-    @Default([]) List<ClashProvider> clashProviders,
-    @Default([]) List<CustomProxy> customProxies,
-    @Default([]) List<ProxyDialer> proxyDialers,
     List<IconSet>? iconSets,
   }) = _DatabaseSnapshot;
 }
@@ -257,16 +217,6 @@ abstract class SetupState with _$SetupState {
     required int? profileId,
     required int? profileLastUpdateDate,
     required ProfileType profileType,
-    required List<Rule> rules,
-    required List<ProxyGroup> proxyGroups,
-    required List<Rule> addedRules,
-    required Script? script,
     required ProfileOverrides overrides,
-    @Default(false) bool trustInbounds,
-    @Default([]) List<ClashProvider> clashProviders,
-    @Default({}) Map<String, int> profileProviders,
-    @Default([]) List<CustomProxy> appProxies,
-    @Default({}) Map<int, String> proxyDialers,
-    @Default({}) Map<String, String> exitTargets,
   }) = _SetupState;
 }

@@ -33,7 +33,7 @@ void main() {
           () => TestProfiles([
             const Profile(
               id: _profileId,
-              type: ProfileType.custom,
+              type: ProfileType.file,
               autoUpdateDuration: Duration.zero,
             ),
           ]),
@@ -151,7 +151,7 @@ void main() {
     expect(find.text(l.excludeInterface), findsNothing);
   });
 
-  testWidgets('a custom profile says its keys win over the app-wide ones', (
+  testWidgets('a profile says its keys win over the app-wide ones', (
     tester,
   ) async {
     await pumpView(tester);

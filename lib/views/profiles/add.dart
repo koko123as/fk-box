@@ -5,7 +5,6 @@ import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/pages/scan.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/ui/icons/icons.dart';
-import 'package:mew_box/views/profiles/custom/custom.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +40,6 @@ class AddProfileMenu extends ConsumerWidget {
   Future<void> _toAdd(BuildContext context, WidgetRef ref) async {
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final appLocalizations = context.appLocalizations;
-    final clashProfiles = ref.read(coreFeaturesProvider).clashProfiles;
     final res = await showNamedUrlsForm(
       context,
       title: appLocalizations.importFromLink,
@@ -51,7 +49,7 @@ class AddProfileMenu extends ConsumerWidget {
         if (value == null || value.isEmpty) {
           return appLocalizations.emptyTip(appLocalizations.link);
         }
-        if (!value.isUrl && !(clashProfiles && value.isShareLink)) {
+        if (!value.isUrl) {
           return appLocalizations.invalidLinkTip;
         }
         return null;
@@ -60,7 +58,6 @@ class AddProfileMenu extends ConsumerWidget {
         for (final profile in ref.read(profilesProvider))
           if (profile.url.isNotEmpty) profile.url,
       },
-      withAgeSecretKey: clashProfiles,
     );
     switch (res) {
       case null:
@@ -109,22 +106,9 @@ class AddProfileMenu extends ConsumerWidget {
     }
   }
 
-  void _toAddCustom(BuildContext context, WidgetRef ref) {
-    final profileId = ref
-        .read(profilesActionProvider.notifier)
-        .addCustomProfile(context.appLocalizations.unnamed);
-    unawaited(
-      BaseNavigator.push(
-        context,
-        CustomProfileView(profileId: profileId, isNew: true),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final clashProfiles = ref.watch(coreFeaturesProvider).clashProfiles;
     return PopupAnchor(
       targetBuilder: builder,
       popupBuilder: (_) => PopupMenu(
@@ -149,13 +133,6 @@ class AddProfileMenu extends ConsumerWidget {
               glyph: AppGlyphs.devices,
               label: appLocalizations.sendFromPhone,
               onPressed: () => _toSendFromPhone(ref),
-            ),
-          if (clashProfiles)
-            PopupMenuItem(
-              section: const PopupMenuSection(),
-              glyph: AppGlyphs.customize,
-              label: appLocalizations.customProfile,
-              onPressed: () => _toAddCustom(context, ref),
             ),
         ],
       ),

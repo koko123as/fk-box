@@ -74,10 +74,9 @@ class BackupAction extends _$BackupAction {
   Future<String> _createArchive(String workDir) async {
     final databaseSnapshotPath = join(workDir, backupDatabaseName);
     await database.customStatement('VACUUM INTO ?', [databaseSnapshotPath]);
-    final (profileIds, scriptIds, providers) = await (
+    final (profileIds, scriptIds) = await (
       database.profilesDao.query().map((item) => item.id).get(),
       database.scriptsDao.query().map((item) => item.id).get(),
-      database.clashProvidersDao.query().get(),
     ).wait;
     final configMap = ref
         .read(configProvider)
@@ -92,11 +91,7 @@ class BackupAction extends _$BackupAction {
         configMap: configMap,
         databaseSnapshotPath: databaseSnapshotPath,
         homeDirPath: await appPath.homeDirPath,
-        entries: BackupEntries.of(
-          profileIds: profileIds,
-          scriptIds: scriptIds,
-          providers: providers,
-        ),
+        entries: BackupEntries.of(profileIds: profileIds, scriptIds: scriptIds),
       ));
     } on BackupException catch (e) {
       throw _backupError(e);
@@ -116,7 +111,6 @@ class BackupAction extends _$BackupAction {
         : Config.fromJson(configMap);
     if (data.snapshot case final snapshot?) {
       final strategy = ref.read(appSettingProvider).restoreStrategy;
-      final previousProviders = await database.clashProvidersDao.query().get();
       final putBack = stagingDirPath == null
           ? null
           : await _copyStagedFiles(snapshot, stagingDirPath);
@@ -129,7 +123,6 @@ class BackupAction extends _$BackupAction {
         await putBack?.call();
         rethrow;
       }
-      await _clearReplacedProviderCaches(previousProviders);
     }
     if (config != null) {
       _restoreSettings(config, configMap?['patchClashConfig']);
@@ -205,18 +198,5 @@ class BackupAction extends _$BackupAction {
       rethrow;
     }
     return putBack;
-  }
-
-  Future<void> _clearReplacedProviderCaches(
-    List<ClashProvider> previousProviders,
-  ) async {
-    final kept = (await database.clashProvidersDao.fileNames().get()).toSet();
-    for (final provider in previousProviders) {
-      if (kept.contains(provider.fileName)) {
-        continue;
-      }
-      await File(await provider.path).safeDelete();
-      await File(await provider.legacyCompiledPath).safeDelete();
-    }
   }
 }

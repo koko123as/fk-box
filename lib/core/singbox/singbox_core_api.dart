@@ -167,7 +167,7 @@ final class SingBoxCoreApi implements CoreApi {
     final open = snapshot['connections'] as List? ?? const [];
     return CoreStats(
       rss: snapshot['memory'] as int? ?? 0,
-      connections: (open: open.length, udpFlows: null, natSlots: null),
+      connections: open.length,
     );
   }
 
@@ -504,10 +504,6 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<Object?> ruleList() async => throw _unsupported('Clash 规则列表');
-
-  @override
-  Future<RuleSetInfoDto> inspectRuleSet(String name, {String? url}) async =>
-      throw _unsupported('检查规则集');
 
   @override
   Future<void> updateGeo(String kind) async =>

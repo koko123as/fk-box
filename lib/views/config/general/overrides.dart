@@ -24,9 +24,7 @@ String _generalOverrideDescription(AppLocalizations l) => l.generalOverrideDesc;
 String? _validateTestUrl(String? value, AppLocalizations l) =>
     value?.isUrl == true ? null : l.urlTip(l.testUrl);
 
-const _generalOverrideSpec = _GeneralOverrideSpec(GeneralOverrideKey.values);
-
-/// What a core without Concord's tuning keys overrides.
+/// The keys the core settings override.
 const _coreOverrideSpec = _GeneralOverrideSpec([
   GeneralOverrideKey.testUrl,
   GeneralOverrideKey.ipv6,

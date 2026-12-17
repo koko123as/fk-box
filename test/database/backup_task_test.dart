@@ -7,7 +7,6 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/database/backup.dart';
 import 'package:mew_box/database/migration.dart';
 import 'package:mew_box/database/database.dart' as db;
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
@@ -61,7 +60,6 @@ void main() {
         profilesDirPath: profiles.path,
         providersDirPath: providers.path,
         scriptsDirPath: scripts.path,
-        providerFileNames: const [],
         providerCacheDirPath: join(root.path, 'missing'),
       );
 
@@ -84,7 +82,6 @@ void main() {
         profilesDirPath: join(root.path, 'missing'),
         providersDirPath: providers.path,
         scriptsDirPath: join(root.path, 'missing'),
-        providerFileNames: const [],
         providerCacheDirPath: join(root.path, 'missing'),
       );
 
@@ -107,7 +104,6 @@ void main() {
         profilesDirPath: profiles.path,
         providersDirPath: join(root.path, 'missing'),
         scriptsDirPath: join(root.path, 'missing'),
-        providerFileNames: const [],
         providerCacheDirPath: join(root.path, 'missing'),
       );
 
@@ -126,29 +122,33 @@ void main() {
         profilesDirPath: profiles.path,
         providersDirPath: join(root.path, 'missing'),
         scriptsDirPath: join(root.path, 'missing'),
-        providerFileNames: const [],
         providerCacheDirPath: join(root.path, 'missing'),
       );
 
       expect(orphans, isEmpty);
     });
 
-    test('reports a provider cache file no row names any more', () {
+    test('reports every rule set the provider cache still holds', () {
       final cache = makeDir('provider_cache');
-      writeFile(join(cache.path, 'rules', 'live'), 'keep');
+      writeFile(join(cache.path, 'rules', 'old'), 'drop');
       writeFile(join(cache.path, 'rules', 'stale'), 'drop');
 
       final orphans = shakeOrphanFiles(
         profileIds: const [],
         scriptIds: const [],
-        providerFileNames: const ['live'],
         profilesDirPath: join(root.path, 'missing'),
         providersDirPath: join(root.path, 'missing'),
         providerCacheDirPath: cache.path,
         scriptsDirPath: join(root.path, 'missing'),
       );
 
-      expect(orphans, [join(cache.path, 'rules', 'stale')]);
+      expect(
+        orphans,
+        unorderedEquals([
+          join(cache.path, 'rules', 'old'),
+          join(cache.path, 'rules', 'stale'),
+        ]),
+      );
     });
 
     test('ignores directories that do not exist', () {
@@ -159,7 +159,6 @@ void main() {
           profilesDirPath: join(root.path, 'nope'),
           providersDirPath: join(root.path, 'nope'),
           scriptsDirPath: join(root.path, 'nope'),
-          providerFileNames: const [],
           providerCacheDirPath: join(root.path, 'missing'),
         ),
         isEmpty,
@@ -168,12 +167,6 @@ void main() {
   });
 
   group('backup and restore', () {
-    const localProvider = ClashProvider(
-      id: 4,
-      label: 'Local rules',
-      behavior: RuleProviderBehavior.classical,
-      format: RuleProviderFormat.yaml,
-    );
     late Directory home;
     late Directory staging;
     late String databasePath;
@@ -196,11 +189,6 @@ void main() {
       await database.scriptsDao.setAll([
         Script(id: 2, label: 'Script', lastUpdateTime: DateTime(2026)),
       ]);
-      await database.rulesDao.putRule(
-        const Rule(id: 3, content: 'example.com', order: 'a'),
-        profileId: 1,
-      );
-      await database.clashProvidersDao.putAll([localProvider.toCompanion()]);
       await database.close();
     }
 
@@ -208,11 +196,7 @@ void main() {
       Map<String, Object?> configMap = const {'version': 1},
       List<String>? entries,
     }) async {
-      entries ??= BackupEntries.of(
-        profileIds: const [1],
-        scriptIds: const [2],
-        providers: const [localProvider],
-      );
+      entries ??= BackupEntries.of(profileIds: const [1], scriptIds: const [2]);
       final archivePath = join(root.path, 'archive', '$uniqueId.zip');
       await writeBackupArchive(
         archivePath: archivePath,
@@ -275,19 +259,12 @@ void main() {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.yaml'), 'proxies: []');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
-      writeFile(
-        join(home.path, 'providers', 'rules', localProvider.fileName),
-        'payload: []',
-      );
       final archivePath = await backup();
 
       final data = await restore(archivePath);
 
       expect(data.snapshot!.profiles.single.label, 'Backed up');
       expect(data.snapshot!.scripts.single.label, 'Script');
-      expect(data.snapshot!.rules.single.content, 'example.com');
-      expect(data.snapshot!.rules.single.profileId, 1);
-      expect(data.snapshot!.clashProviders.single.label, 'Local rules');
       expect(data.configMap?['version'], 1);
       expect(
         BackupEntries.ofData(data.snapshot!).map(
@@ -295,7 +272,7 @@ void main() {
             BackupEntries.resolve(staging.path, entry),
           ).readAsStringSync(),
         ),
-        ['proxies: []', 'body', 'payload: []'],
+        ['proxies: []', 'body'],
       );
     });
 

@@ -27,7 +27,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../helpers/app_paths.dart';
 import '../helpers/core_mocks.dart';
 import '../helpers/preferences.dart';
-import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 import '../helpers/test_app.dart';
 
@@ -35,10 +34,6 @@ const _nullProfileSetupState = SetupState(
   profileId: null,
   profileLastUpdateDate: null,
   profileType: ProfileType.file,
-  rules: [],
-  proxyGroups: [],
-  addedRules: [],
-  script: null,
   overrides: ProfileOverrides(),
 );
 
@@ -69,10 +64,6 @@ ProxyGroupsDto _proxyListing(String name) => ProxyGroupsDto(
 class _ApplyRecordingSetupAction extends SetupAction {
   int updates = 0;
   int applies = 0;
-  int globalRulesApplies = 0;
-
-  @override
-  void applyIfGlobalRulesUsed() => globalRulesApplies++;
 
   @override
   Future<void> updateConfigDebounce() async {
@@ -860,30 +851,6 @@ void main() {
 
     expect(setupAction.updates, 1);
     expect(setupAction.applies, 0);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('a change to the global added rules, not their first load, '
-      'asks for an apply', (tester) async {
-    final setupAction = _ApplyRecordingSetupAction();
-    final container = await _pumpCoreManager(
-      tester,
-      _harness().mocks.controller,
-      overrides: [
-        setupActionProvider.overrideWith(() => setupAction),
-        globalRulesProvider.overrideWith(() => TestGlobalRules()),
-      ],
-    );
-    await tester.pump();
-    expect(setupAction.globalRulesApplies, 0);
-
-    container.read(globalRulesProvider.notifier).value = [
-      const Rule(id: 1, content: 'a.test', ruleTarget: 'DIRECT'),
-    ];
-    await tester.pump();
-
-    expect(setupAction.globalRulesApplies, 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -2875,6 +2842,11 @@ void main() {
           isEmpty,
         );
 
+        await tester.runAsync(() async {
+          final file = File(await appPath.getProfilePath('${broken.id}'));
+          await file.parent.create(recursive: true);
+          await file.writeAsString('{}');
+        });
         when(() => secondHarness.mocks.api.inspectProfile(any())).thenAnswer(
           (_) async => const ProfileInspect(
             config: {},

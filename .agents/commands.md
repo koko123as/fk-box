@@ -2,21 +2,23 @@
 
 `make` is the entry point on macOS and Linux: `make help` lists every target with its variables, generated from the
 `##` comments in the `Makefile`, and `test/tool/makefile_test.dart` keeps the two in step. Each target only calls the
-command this file documents, so the logic stays in `tool/` and `xtask`; `make doctor` names a missing toolchain,
-`make check` is CI's `dart` job, `make core-gate` the Concord gate (without the `check-go`, `test-h2`, `test-vendor`,
-`check-vendor-advisories`, `cargo doc` and `check-commits` steps of Concord's full gate), and `make run` starts the safe
+command this file documents, so the logic stays in `tool/`; `make doctor` names a missing toolchain,
+`make check` is CI's `dart` job, `make singbox-fetch` stages the desktop sing-box release, and `make run` starts the safe
 mode build, the only kind a shared host may run.
 
 ## Building
 
-Update submodules first. The Core is Concord in the `concord/` submodule, which needs `cargo` and
-the toolchain pinned in `concord/rust-toolchain.toml`.
+Update submodules first, then stage the desktop Core. The Core is the official sing-box release; the build hook only
+publishes what `tool/singbox/fetch.sh` staged in `.singbox/<target>/` and fails naming that command when nothing is
+staged:
 
 ```bash
 git submodule update --init --recursive
+make singbox-fetch                              # this host; ARCH=x64 or arm64
+bash tool/singbox/fetch.sh windows arm64        # any <linux|windows|macos> <x64|arm64>
 ```
 
-Full package build, including the Concord core, Flutter, and packaging, runs through `tool/package.dart` (`make package`,
+Full package build, including the staged sing-box Core, Flutter, and packaging, runs through `tool/package.dart` (`make package`,
 `make package-android`, with `ARCH=`, `FORM=` and `DRY=1`). Run it with `dart`, not `dart run`, which first runs
 every build hook for the host:
 
@@ -30,22 +32,19 @@ dart tool/package.dart linux --dry-run --arch arm64   # names and steps only, an
 Artifacts land in `dist/` as `MewBox-<version>-<os>-<arch>[-<form>].<ext>`, with `manifest.json` and
 `MewBox-<version>-SHA256SUMS`; see Packaging in `architecture.md`.
 
-The desktop Concord core and the Rust helper build automatically: Flutter runs
-`plugins/setup/hook/build.dart` on every `flutter build` and `flutter test`,
-and the hook drives `CoreBuilder` from the `setup_hooks` package in
-`plugins/setup/setup_hooks/`, which runs Concord's `cargo run -p xtask -- dist` for the Core and the Tailscale
-library and `cargo build` for the Helper. Each build publishes one set of artifacts into `libclash/<target>/`: `macos`,
-or Flutter's target platform such as `linux-x64` or `windows-arm64`; `libclash/<target>/current` names the set the
-platform build copies. Android's Core is `libconcord.so` with the JNI glue `libcore_jni.so`,
-which the `:core` Gradle module builds with its `cargoCore` task (dist per ABI, then the glue) before anything compiles
-against it; that needs `cargo` and `go` on `PATH` and the NDK from AGP. Flutter reruns the hook only when a file or
-directory the last dist read, the Helper, `setup_hooks` or the published set changes, and Cargo then decides what to
-rebuild. A build never removes a set, so every Core you build stays under `libclash/<target>/`, 45 to 60 MB a set;
-`flutter clean` leaves `libclash/` alone. Delete `libclash/<target>/` while no build runs to free the
-space or to clear a set the hook reports as changed; the next build publishes again.
+The desktop Core is published automatically: Flutter runs `plugins/setup/hook/build.dart` on every `flutter build` and
+`flutter test`, and the hook drives `CoreBuilder` from the `setup_hooks` package in `plugins/setup/setup_hooks/`, which
+publishes the staged sing-box files as one set of artifacts into `libclash/<target>/`: `macos`, or Flutter's target
+platform such as `linux-x64` or `windows-arm64`; `libclash/<target>/current` names the set the platform build copies.
+Android takes sing-box from libbox in the `:singbox` Gradle module, which is included only when
+`android/singbox/libs/maven` holds a `libbox.aar` (CI's `libbox` job builds it with gomobile from the official tag);
+without it the app builds with no proxy core. Flutter reruns the hook only when a staged file, `setup_hooks` or the
+published set changes. A build never removes a set; `flutter clean` leaves `libclash/` and `.singbox/` alone. Delete
+`libclash/<target>/` while no build runs to free the space or to clear a set the hook reports as changed, or run
+`make clean-core`; the next build publishes again.
 
 Flutter hides the hook's output on success, so to see why the Core was or was
-not rebuilt read `.dart_tool/setup_build_cache/hook.log`; each invocation starts
+not republished read `.dart_tool/setup_build_cache/hook.log`; each invocation starts
 with a `===` line carrying its timestamp and target.
 
 Both Rust builds, the Helper and `rust_api`, pass `--remap-path-prefix` so no
@@ -58,30 +57,28 @@ a space, sends
 the flags through `CARGO_ENCODED_RUSTFLAGS` instead, and Cargo then reads no
 rustflags from its config.
 
-The hook runs for `flutter test` and for `dart run` of any root-package script
-too, so a pure Dart test run needs `cargo` and `rustc` — the fingerprints shell out to
-both even on a cache hit. The hook protocol carries no build mode and no caller, so the only
+The hooks run for `flutter test` and for `dart run` of any root-package script
+too; `rust_api`'s hook compiles the Rust library, so a pure Dart test run needs `cargo` and `rustc`. The hook protocol carries no build mode and no caller, so the only
 switch is the user-define in the root `pubspec.yaml`:
 
 ```yaml
 hooks:
   user_defines:
     setup:
-      build_assets: true   # false turns the Core and Helper hook into a no-op
+      build_assets: true   # false turns the sing-box hook into a no-op
     rust_api:
       build_assets: true   # false does the same for the Rust library
 ```
 
 CI flips `setup` to `false` with `yq` in its throwaway checkout before
 `dart run tool/changelog.dart` and `dart run tool/test.dart`; no test loads the Core. `rust_api`
-stays on there because the editor tests in `test/plugins/code_forge/` and the socket
-test in `test/core/desktop/ipc_native_test.dart` load the Rust library the hook
+stays on there because the editor tests in `test/plugins/code_forge/` load the Rust library the hook
 builds; the release-notes job, which runs no tests, flips both.
 Never commit `false`: a build with it set stages whatever `libclash/` already
 holds and bundles no Rust library, which is why `tool/package.dart` refuses to package
 while it is set. Locally, `false` is worth setting for a Dart-only test loop,
 but the hook cache keys on the user-define, so the first build afterwards runs
-the hooks again. The editor and IPC socket tests still need the Rust library: keep `rust_api`
+the hooks again. The editor tests still need the Rust library: keep `rust_api`
 on, or point `FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR` at a directory that
 holds a `rust_api` library built from the same sources.
 
@@ -232,8 +229,8 @@ Root `flutter test` only discovers the root package's `test/` directory by defau
 For the current Core/service architecture, useful focused checks are:
 
 ```bash
+flutter test test/core/singbox/
 flutter test test/core/desktop/
-flutter test test/core/service_test.dart
 flutter test test/core/api/
 flutter test test/manager/core_manager_test.dart
 flutter test test/providers/action_test.dart test/providers/system_action_test.dart
@@ -242,13 +239,11 @@ flutter test test/views/dashboard/live_status_test.dart
 
 What those suites own:
 
-- `test/core/desktop/`: replaceable IPC transport, direct/Helper process leases, and
-  latest-intent desktop lifecycle convergence. `ipc_native_test.dart` runs the transport over a real socket through
-  the Rust `IpcServer`; the server's own behavior is covered by `cargo test` in `plugins/rust_api/rust`.
-- `test/core/service_test.dart`: `CoreService` composition and terminal close behavior.
-- `test/core/api/`: `CoreClient` framing, streams, credit and cancellation against a fake channel, and `contract_test.dart`,
-  which checks every `CoreApi` call and DTO against `concord/schema/api.json`; a new schema method must be called there or
-  listed as not called by Dart.
+- `test/core/singbox/`: the sing-box integration: config building and merging (`config_test.dart`), the Clash API
+  client and its mapping, the desktop runner, the Android bridge, the engines, the backend lifecycle and
+  `SingBoxCoreApi`.
+- `test/core/desktop/`: the Helper client and its service key, launch policy, launcher leases and process probes.
+- `test/core/api/`: the connection and proxy books, the proxy worker and DTO decoding.
 - `test/providers/action_test.dart`: Core start/restart orchestration and overlapping restart requests.
 - `test/providers/system_action_test.dart`: ordered, idempotent exit cleanup and watchdog behavior.
 - `test/views/dashboard/live_status_test.dart`: 1,500-millisecond starting presentation hold
@@ -258,7 +253,7 @@ What those suites own:
 ## Native Component Verification
 
 `plugins/rust_api/rust` is checked the same way as the Helper below; `make rust-check` runs the format checks and
-tests of both and of the Android JNI glue in `android/core/jni`, as CI does. Tests under `cfg(target_os = "linux")`
+tests of both, as CI does. Tests under `cfg(target_os = "linux")`
 compile and run only on Linux:
 
 ```bash
@@ -283,14 +278,13 @@ registered with `java_home`, so export it by prefix:
 ```bash
 cd android
 export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"   # elsewhere: any JDK 17
-./gradlew :core:compileDebugKotlin -Ptarget-platform=android-arm64   # builds the Core and JNI glue for one ABI
+./gradlew :singbox:compileDebugKotlin   # needs libbox in android/singbox/libs/maven
 ./gradlew :service:compileDebugKotlin
 ./gradlew :app:compileDebugKotlin
 ```
 
-Run the JVM unit tests of `:common`, `:service`, `:app` and `:core` as the CI `android` job does. No test loads the
-Core or the Flutter build, but `:core` builds the Concord library, so `cargo`, the pinned toolchain and the NDK are
-needed and one ABI is built. `android/gradlew` and `android/local.properties` are ignored by git; CI copies the
+Run the JVM unit tests of `:common`, `:service`, `:app` and `:singbox` as the CI `android` job does. No test loads the
+Flutter build; `:singbox` needs the `libbox.aar` CI's `libbox` job builds, published into `android/singbox/libs/maven`. `android/gradlew` and `android/local.properties` are ignored by git; CI copies the
 wrapper from Flutter's cache and writes the SDK paths, and a checkout without them needs the same:
 
 ```bash
@@ -299,8 +293,8 @@ flutter_root="$(flutter --version --machine | jq -r .flutterRoot)"
 test -f gradlew || { cp -R "$flutter_root/bin/cache/artifacts/gradle_wrapper/." . && chmod +x gradlew; }
 test -f local.properties ||
   printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$flutter_root" "${ANDROID_HOME:?the Android SDK}" > local.properties
-./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest :core:testDebugUnitTest \
-  -Ptarget-platform=android-arm64 -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
+./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest \
+  :singbox:testDebugUnitTest :singbox:assembleDebug -Ptarget-platform=android-arm64 -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
 ```
 
 Always-on VPN entry, system VPN revoke, actual permission UI, and rapid device start/stop still require Android device or
@@ -414,7 +408,7 @@ counting only releases whose checksum file is uploaded. Once the API's unauthent
 back to `releases.atom`, which is not counted but carries no notes and lists bare tags too, so a tag counts there only
 after a HEAD request finds its checksum file.
 
-The `-rs.N` releases the Concord preview published stay on GitHub. Semver ranks `rs` above `pre`, so the update check,
+The `-rs.N` releases an earlier preview published stay on GitHub. Semver ranks `rs` above `pre`, so the update check,
 the packager and the prerelease prune skip every prerelease that is not `pre.N` (`ReleaseVersion.isPublished`).
 
 ### Release File Names
@@ -543,10 +537,10 @@ Run `flutter analyze --no-fatal-infos` before committing; CI runs the same comma
 Release builds run only for `v*` tag pushes; pull requests trigger nothing.
 Root analysis excludes `plugins/**`, and root tests do not discover nested
 plugin packages, so parallel jobs validate the rest from their own package
-directories: `plugins` (local Flutter packages and the setup build tool), `android` (JVM unit tests
-for `:common`, `:service`, `:app` and `:core`, with the Flutter compile tasks
-excluded and the Core built for one ABI), `rust` (the Helper, `rust_api` and the
-JNI glue), `rust-core` (the Concord workspace), and a
+directories: `plugins` (local Flutter packages and the setup build tool), `libbox` (the Android `libbox.aar`,
+built with gomobile from the official sing-box tag), `android` (JVM unit tests
+for `:common`, `:service`, `:app` and `:singbox`, with the Flutter compile tasks
+excluded), `rust` (the Helper and `rust_api`), and a
 Windows runner for the helper's `windows-service` feature. On branch pushes a
 `desktop` job also compiles a debug build per desktop platform; a tag skips it,
 since its release matrix compiles the same native code. Release builds run only
@@ -574,16 +568,13 @@ reads from, so `BRANCH_CACHE` turns caching off in tag runs, whose entries would
 builds therefore start cold; branch runs, chiefly `main`, keep the caches.
 
 The release matrix has no `Swatinem/rust-cache` even to restore: it could only read what `main` saved, which GitHub
-drops after seven days unused; no job on `main` saves a release build of most of its targets, among them all three ABIs
-of the Android job, which takes longest; entries for every target would not fit beside the others in the 10 GB; and the
-Core's fat LTO link runs again whatever is cached.
+drops after seven days unused; no job on `main` saves a release build of most of its targets; and entries for every
+target would not fit beside the others in the 10 GB.
 
 - `Swatinem/rust-cache` keys each entry on its `workspaces` and `key`, and the branch jobs save only when
   `BRANCH_CACHE` is on; `desktop` adds a per-platform `key` to get an entry of its own.
 - setup-gradle writes only on the default branch unless told otherwise, so `android` lets `pre` write as well. Its
   entries are keyed by job, which is one more reason the release build gains nothing from caching.
-- setup-go caches the Go build and module caches by default; its shared step passes `cache: BRANCH_CACHE`, so a
-  release builds the Tailscale library from an empty cache.
 
 ## Worktree Tooling
 

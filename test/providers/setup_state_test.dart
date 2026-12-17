@@ -1,4 +1,3 @@
-import 'package:mew_box/database/database.dart' as db;
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/database.dart';
@@ -11,56 +10,18 @@ import '../helpers/database.dart';
 import '../helpers/test_profiles.dart';
 
 void main() {
-  late db.Database testDatabase;
+  setUp(useTestDatabase);
 
-  setUp(() {
-    testDatabase = useTestDatabase();
-  });
-
-  testWidgets('a custom setup disposed before its queries return resolves', (
+  testWidgets('a setup reads the type and last update of its profile', (
     tester,
   ) async {
-    const profile = Profile(
-      id: 1,
-      label: 'Home',
-      type: ProfileType.custom,
-      autoUpdateDuration: Duration.zero,
-    );
-    const subscription = Profile(
-      id: 2,
-      label: 'Sub',
-      type: ProfileType.url,
-      url: 'https://example.com/sub',
-      autoUpdateDuration: Duration.zero,
-    );
-    final container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(
-          () => TestProfiles([profile, subscription]),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const SizedBox.shrink(),
-      ),
-    );
-
-    final state = await container.read(setupStateProvider(profile.id).future);
-
-    expect(state.profileType, ProfileType.custom);
-    expect(state.profileProviders, {'Sub': subscription.id});
-  });
-
-  testWidgets('a setup follows the trust of its subscription', (tester) async {
-    const profile = Profile(
+    final updated = DateTime.utc(2026, 7, 26, 10);
+    final profile = Profile(
       id: 1,
       type: ProfileType.url,
       url: 'https://example.com/sub',
+      lastUpdateDate: updated,
       autoUpdateDuration: Duration.zero,
-      trustInbounds: true,
     );
     final container = ProviderContainer(
       overrides: [
@@ -77,38 +38,16 @@ void main() {
 
     final state = await container.read(setupStateProvider(profile.id).future);
 
-    expect(state.trustInbounds, isTrue);
+    expect(state.profileId, profile.id);
+    expect(state.profileType, ProfileType.url);
+    expect(state.profileLastUpdateDate, updated.millisecondsSinceEpoch);
   });
 
-  testWidgets('a custom setup leaves the extension out but keeps its exits', (
+  testWidgets('a setup without a profile builds a file profile', (
     tester,
   ) async {
-    const profile = Profile(
-      id: 1,
-      type: ProfileType.custom,
-      autoUpdateDuration: Duration.zero,
-      scriptId: 5,
-      exitTargets: {'PROXY': 'Proxy'},
-    );
-    await testDatabase.profilesDao.putAll([profile.toCompanion()]);
-    await testDatabase.scripts.put(
-      Script(
-        id: 5,
-        label: 'Script',
-        lastUpdateTime: DateTime(2026),
-      ).toCompanion(),
-    );
-    await testDatabase.rulesDao.putRule(
-      Rule.parse('DOMAIN,global.com,DIRECT', id: 10),
-    );
-    await testDatabase.rulesDao.putRule(
-      Rule.parse('DOMAIN,own.com,DIRECT', id: 11),
-      profileId: profile.id,
-    );
     final container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(() => TestProfiles([profile])),
-      ],
+      overrides: [profilesProvider.overrideWith(() => TestProfiles())],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -118,52 +57,10 @@ void main() {
       ),
     );
 
-    final state = await container.read(setupStateProvider(profile.id).future);
+    final state = await container.read(setupStateProvider(null).future);
 
-    expect(state.script, isNull);
-    expect(state.exitTargets, {'PROXY': 'Proxy'});
-    expect(state.addedRules, isEmpty);
-    expect(state.rules.map((rule) => rule.id), [11]);
-  });
-
-  testWidgets('a custom setup carries the dialers of its own profile', (
-    tester,
-  ) async {
-    const profile = Profile(
-      id: 1,
-      label: 'Home',
-      type: ProfileType.custom,
-      autoUpdateDuration: Duration.zero,
-    );
-    const other = Profile(
-      id: 2,
-      type: ProfileType.custom,
-      autoUpdateDuration: Duration.zero,
-    );
-    await testDatabase.profilesDao.putAll([
-      profile.toCompanion(),
-      other.toCompanion(),
-    ]);
-    await testDatabase.customProxies.put(
-      const CustomProxy(id: 30, definition: {'name': 'Home'}).toCompanion(),
-    );
-    await testDatabase.proxyDialersDao.set(profile.id, 30, 'Relay');
-    await testDatabase.proxyDialersDao.set(other.id, 30, 'Other');
-    final container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(() => TestProfiles([profile, other])),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const SizedBox.shrink(),
-      ),
-    );
-
-    final state = await container.read(setupStateProvider(profile.id).future);
-
-    expect(state.proxyDialers, {30: 'Relay'});
+    expect(state.profileId, isNull);
+    expect(state.profileType, ProfileType.file);
+    expect(state.profileLastUpdateDate, isNull);
   });
 }

@@ -4,51 +4,6 @@ import 'package:mew_box/enum/enum.dart';
 
 import 'app.dart';
 
-/// What the app offers on top of the core it runs. sing-box runs its own
-/// JSON as written, so what only edits a Clash config, or only Concord
-/// does, has no place to show.
-final class CoreFeatures {
-  /// Clash YAML, share links, age-encrypted configs and profiles the app
-  /// builds from its own database.
-  final bool clashProfiles;
-
-  /// The editors that rewrite a Clash config: added rules, scripts, DNS and
-  /// rule providers.
-  final bool clashEditors;
-
-  /// Unified delay, TCP concurrency and the find-process mode.
-  final bool concordTuning;
-
-  /// The mode switch offers only the modes the profile's `clash_mode` rules
-  /// match, rather than all three.
-  final bool modesFromProfile;
-
-  const CoreFeatures._({
-    required this.clashProfiles,
-    required this.clashEditors,
-    required this.concordTuning,
-    required this.modesFromProfile,
-  });
-
-  static const concord = CoreFeatures._(
-    clashProfiles: true,
-    clashEditors: true,
-    concordTuning: true,
-    modesFromProfile: false,
-  );
-
-  static const singBox = CoreFeatures._(
-    clashProfiles: false,
-    clashEditors: false,
-    concordTuning: false,
-    modesFromProfile: true,
-  );
-}
-
-final coreFeaturesProvider = Provider<CoreFeatures>(
-  (ref) => CoreFeatures.singBox,
-);
-
 /// The `clash_mode` values the applied sing-box profile's rules match.
 final clashModesProvider = Provider<List<String>>((ref) {
   final backend = singBoxBackend;
@@ -66,7 +21,6 @@ List<Mode> outboundModesOf(List<String> clashModes) => [
 
 /// The modes the mode switch offers; none hides it.
 final outboundModesProvider = Provider<List<Mode>>((ref) {
-  if (!ref.watch(coreFeaturesProvider).modesFromProfile) return Mode.values;
   return outboundModesOf(ref.watch(clashModesProvider));
 });
 

@@ -822,56 +822,6 @@ extension ScriptExt on Script {
 }
 
 @freezed
-abstract class ClashProvider with _$ClashProvider {
-  const factory ClashProvider({
-    required int id,
-    required String label,
-    @Default('') String url,
-    @Default(RuleProviderBehavior.classical) RuleProviderBehavior behavior,
-    @Default(RuleProviderFormat.yaml) RuleProviderFormat format,
-    int? order,
-  }) = _ClashProvider;
-
-  factory ClashProvider.create({required String label, String url = ''}) {
-    return ClashProvider(id: snowflake.id, label: label, url: url);
-  }
-}
-
-typedef RuleSetInfo = ({
-  RuleProviderBehavior behavior,
-  RuleProviderFormat format,
-});
-
-extension ClashProviderExt on ClashProvider {
-  /// Keyed by url so an edited url downloads afresh instead of reusing the
-  /// cached body the old one left behind.
-  String get fileName => '$id@$url'.toMd5();
-
-  bool get isRemote => url.isNotEmpty;
-
-  String get updatingKey => 'rule_provider_$id';
-
-  /// An mrs set is a zstd stream, which no text editor can round-trip.
-  bool get isTextContent => format != RuleProviderFormat.mrs;
-
-  Future<String> get path => appPath.getProviderCachePath(fileName);
-
-  /// Where older builds compiled the copy they handed the Core.
-  Future<String> get legacyCompiledPath async => '${await path}.mrs';
-
-  Future<FileInfo?> get fileInfo async => File(await path).getFileInfo();
-
-  ClashProvider withInfo(RuleSetInfo info) {
-    return copyWith(behavior: info.behavior, format: info.format);
-  }
-
-  /// The Core reads behavior and format from the content.
-  Map<String, dynamic> definition(String path) {
-    return {'type': 'file', 'path': path};
-  }
-}
-
-@freezed
 abstract class IconSetIcon with _$IconSetIcon {
   const factory IconSetIcon({required String name, required String url}) =
       _IconSetIcon;

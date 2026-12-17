@@ -143,13 +143,6 @@ class ProfilesDao extends DatabaseAccessor<Database> with _$ProfilesDaoMixin {
     return query.map((row) => row.read(profiles.id)!);
   }
 
-  Selectable<int> customIds() {
-    final query = profiles.selectOnly()
-      ..addColumns([profiles.id])
-      ..where(profiles.type.equalsValue(ProfileType.custom));
-    return query.map((row) => row.read(profiles.id)!);
-  }
-
   Future<Profile?> get(int id) => profiles
       .readable((row) => row.toProfile(), where: (t) => t.id.equals(id))
       .getSingleOrNull();

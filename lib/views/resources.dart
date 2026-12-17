@@ -17,15 +17,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' hide context;
 
-typedef _RemoteResources = ({
-  List<IconSet> iconSets,
-  List<ClashProvider> ruleProviders,
-  List<Script> scripts,
-});
+typedef _RemoteResources = ({List<IconSet> iconSets, List<Script> scripts});
 
 const _RemoteResources _noResources = (
   iconSets: <IconSet>[],
-  ruleProviders: <ClashProvider>[],
   scripts: <Script>[],
 );
 
@@ -44,7 +39,6 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
   void initState() {
     super.initState();
     ref.listenManual(iconSetsProvider, (_, _) => _refreshResources());
-    ref.listenManual(clashProvidersProvider, (_, _) => _refreshResources());
     ref.listenManual(scriptsProvider, (_, _) => _refreshResources());
     unawaited(_load());
   }
@@ -52,7 +46,6 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
   Future<void> _load() async {
     await Future.wait<Object>([
       ref.read(iconSetsProvider.future),
-      ref.read(clashProvidersProvider.future),
       ref.read(scriptsProvider.future),
     ]).catchError((Object _) => const <Object>[]);
     if (!mounted) {
@@ -75,11 +68,6 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     iconSets: [
       for (final iconSet in ref.read(iconSetsProvider).value ?? <IconSet>[])
         if (iconSet.isRemote) iconSet,
-    ],
-    ruleProviders: [
-      for (final provider
-          in ref.read(clashProvidersProvider).value ?? <ClashProvider>[])
-        if (provider.isRemote) provider,
     ],
     scripts: [
       for (final script in ref.read(scriptsProvider).value ?? <Script>[])
@@ -157,11 +145,10 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
       patchClashConfigProvider.select((state) => state.geoUpdateInterval),
     );
     final resources = _resources;
-    final (:iconSets, :ruleProviders, :scripts) = resources ?? _noResources;
+    final (:iconSets, :scripts) = resources ?? _noResources;
     final resourceKeys = [
       for (final geoResource in GeoResource.values) geoResource.updatingKey,
       for (final iconSet in iconSets) iconSet.updatingKey,
-      for (final provider in ruleProviders) provider.updatingKey,
       for (final script in scripts) script.updatingKey,
     ];
     final isUpdating = ref.watch(
@@ -224,15 +211,6 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
                     items: iconSets,
                     itemBuilder: (iconSet) =>
                         _IconSetItem(iconSet, key: ValueKey(iconSet.id)),
-                  ),
-                  generateSliverSection(
-                    title: appLocalizations.ruleProviders,
-                    items: ruleProviders,
-                    itemBuilder: (provider) => _RuleProviderItem(
-                      provider,
-                      preloaded: _fileInfos,
-                      key: ValueKey(provider.id),
-                    ),
                   ),
                   generateSliverSection(
                     title: appLocalizations.script,
@@ -432,28 +410,22 @@ Future<FileInfo?> _geoFileInfo(GeoResource type) async {
 
 typedef _FileInfoQuery = ({
   String homeDir,
-  String providersDir,
   String scriptsDir,
-  List<ClashProvider> providers,
   List<int> scriptIds,
 });
 
-/// Rule set file names are md5 hashes, so paths are built off the UI isolate
-/// along with one stat per file.
+/// Paths are built off the UI isolate along with one stat per file.
 Future<Map<String, FileInfo?>> _loadFileInfos(
   _RemoteResources resources,
 ) async {
   final query = (
     homeDir: await appPath.homeDirPath,
-    providersDir: await appPath.ruleProviderCacheDirPath,
     scriptsDir: await appPath.scriptsDirPath,
-    providers: resources.ruleProviders,
     scriptIds: [for (final script in resources.scripts) script.id],
   );
   final fileInfos = await _readFileInfosInIsolate(query);
   return Map.fromIterables([
     for (final type in GeoResource.values) type.updatingKey,
-    for (final provider in resources.ruleProviders) provider.updatingKey,
     for (final script in resources.scripts) script.updatingKey,
   ], fileInfos);
 }
@@ -474,8 +446,6 @@ List<FileInfo?> _readFileInfos(_FileInfoQuery query) {
   return [
     for (final type in GeoResource.values)
       read(join(query.homeDir, _geoFileName(type))),
-    for (final provider in query.providers)
-      read(join(query.providersDir, provider.fileName)),
     for (final id in query.scriptIds)
       read(AppPath.scriptPathIn(query.scriptsDir, id.toString())),
   ];
@@ -557,35 +527,6 @@ class _IconSetItem extends ConsumerWidget {
       isUpdating: ref.watch(isUpdatingProvider(iconSet.updatingKey)),
       onSync: () =>
           ref.read(resourcesActionProvider.notifier).updateIconSet(iconSet),
-    );
-  }
-}
-
-class _RuleProviderItem extends ConsumerWidget {
-  final ClashProvider provider;
-  final Map<String, FileInfo?> preloaded;
-
-  const _RuleProviderItem(this.provider, {required this.preloaded, super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isUpdating = ref.watch(isUpdatingProvider(provider.updatingKey));
-    return _FileInfoBuilder(
-      source: provider,
-      updatingKey: provider.updatingKey,
-      preloaded: preloaded,
-      load: () => provider.fileInfo,
-      builder: (context, fileInfo, pending) => _ResourceItem(
-        title: provider.label,
-        url: provider.url,
-        chip: fileInfo?.size.traffic.show,
-        lastUpdateTime: fileInfo?.lastModified,
-        pending: pending,
-        isUpdating: isUpdating,
-        onSync: () => ref
-            .read(resourcesActionProvider.notifier)
-            .updateRuleProvider(provider),
-      ),
     );
   }
 }

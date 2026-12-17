@@ -2,200 +2,87 @@
 
 ## Core Integration
 
-The Core is Concord, the Rust core in the `concord/` submodule (see Concord Core below).
+The Core is the official sing-box release (1.14.9), run unmodified. MewBox keeps no core sources: desktop bundles the
+`sing-box` binary from the release archive, and Android links libbox (`io.nekohasekai:libbox`) through the `:singbox`
+Gradle module. `lib/core/singbox/` is the whole integration:
 
-Android lib mode:
+- `platform.dart` builds `singBoxBackend`, the only `CoreBackend` (`lib/core/backend.dart`). `CoreController`
+  (`lib/core/controller.dart`) always runs it; there is no core selection.
+- `backend.dart` (`SingBoxBackend`) owns the lifecycle. `start`, `restart` and `close` are serialized behind one
+  queue and carry a lifecycle revision. `applyProfile` reads the profile file, builds the run config
+  (`buildSingBoxConfig`, see Profile Config Pipeline) and hands it to the engine; an empty profile stops sing-box.
+  `startEngine`/`stopEngine` say whether the app listens: on desktop sing-box runs only while it does, on Android it
+  follows the VPN service. A run that ends without being asked to reaches `CoreManager` through `crashes`.
+- `engine.dart` is the platform seam. `DesktopSingBoxEngine` runs the bundled binary through
+  `SingBoxDesktopRunner` (`desktop_runner.dart`): one child process at a time, the config written to `config.json` in
+  the sing-box directory, a reload by SIGHUP where there is one (a restart on Windows), stop by SIGTERM and a kill past
+  the timeout, and `sing-box check` for validation, whose last output line is the reported error.
+  `AndroidSingBoxEngine` goes through `SingBoxAndroidBridge` (`android_bridge.dart`, the `com.season.box/singbox`
+  MethodChannel: `checkConfig`, `start`, `reload`, `stop`, `status`), and sing-box runs inside the VPN service on the
+  tunnel descriptor it opens.
+- `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
+  (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
+  app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
+  while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
+  Tailscale, per-app usage, outbound IP and service checks, rule set dumps or Clash profile inspection, throws a
+  `CoreMethodException` with code `unsupported`; streams sing-box never reports (DNS queries, route counters, core
+  events) stay open and quiet.
+- `clash_mapping.dart` turns Clash API answers into app models: selectors are select groups, urltest outbounds url-test
+  groups, sing-box's `GLOBAL` stand-in is no outbound, and `ConnectionIds` gives sing-box's connection UUIDs the int ids
+  the app keys connections by.
+- `run_feed.dart` re-opens a feed for each run, so a stream opened before sing-box starts follows it instead of
+  failing.
 
-- `cargoCore` in the `:core` Gradle module builds Concord's `libconcord.so`, which speaks only C, and MewBox's
-  JNI glue `libcore_jni.so` (`android/core/jni`) over it, per ABI. The JNI surface is the five entries of `Mobile`
-  (`android/core/src/main/java/com/season/box/core/mobile/Mobile.kt`: `openSession`, `sendFrame`, `closeSession`,
-  `setPlatformHost`, `adoptFd`). `NativeCore` is its only caller, and
-  `CoreClient` and `Core.kt` speak the typed JSON-RPC session over it.
-- Dart reaches the session through `FfiFrameChannel`, and lifecycle commands cross the `${packageName}/service`
-  MethodChannel through `lib/plugins/service.dart` and Android's `ServicePlugin`.
-- Flutter runs the UI isolate on Android's main thread (3.47 merges the two and ignores the opt-out in release), so
-  main-thread work anywhere in the process, the Core's included, costs frames. Only sending to Dart needs that thread;
-  a `MethodChannel.Result` may be answered from any thread. `Core.forceGC` (called from
-  `onLowMemory`/`onTrimMemory`) sends `core.releaseMemory` on its own call, and `NetworkObserver` refreshes DNS on its
-  own looper.
-- `lib/core/lib.dart` (`CoreLib`) implements the shared Core interface, initializes and synchronizes Android shared
-  state, and closes its Core session exactly once. Method calls wait for the session in `CoreClient.ready`, and a
-  session that ends under a connected Core reaches `CoreManager` through `crashes`, as a desktop disconnect does.
-- Because Core is in the application process on Android, application RSS already includes Core memory.
+Android:
 
-Desktop core mode:
+- The `:singbox` module (`android/singbox`) holds `BoxService`, which runs one sing-box instance from JSON through
+  libbox's `CommandServer`, and `LibboxPlatform`, the platform interface libbox calls back for the tunnel, socket
+  protection, the default network and package lookups. `SingBoxEngine` and `SingBoxPlugin` in
+  `android/app/src/singbox/` drive it; `SingBoxEngine` keeps the config Dart last sent in the app's files, so a run the
+  system starts after the process restarted (boot, the quick settings tile, always-on VPN) runs sing-box from it too.
+- CI builds `libbox.aar` from the official sing-box tag with gomobile (`.github/actions/build-libbox`) and publishes it
+  to `android/singbox/libs/maven`; `settings.gradle.kts` includes `:singbox` only when it is there. Without it the app
+  builds `src/nosingbox/`, whose plugin answers that sing-box is unavailable.
+- Lifecycle commands still cross the `${packageName}/service` MethodChannel through `lib/plugins/service.dart` and
+  `ServicePlugin`. sing-box runs in the application process, so application RSS includes it.
+- Flutter runs the UI isolate on Android's main thread, so main-thread work anywhere in the process costs frames. Only
+  sending to Dart needs that thread; a `MethodChannel.Result` may be answered from any thread.
 
-- The Concord core (`MewBoxCore`) runs as a separate process.
-- `rust_api`'s `ipc` module provides the native local-IPC primitives: a Unix domain socket on macOS/Linux and a named pipe
-  on Windows, served by an `IpcServer` handle. Dart owns the transport state, RPC correlation, process ownership, and
-  lifecycle convergence above those primitives. The server is a byte pipe: the mutual HMAC that proves both ends hold
-  the session token (`lib/core/desktop/ipc_auth.dart`, `IpcHandshake`) runs in Dart before `TransportConnected`, and the
-  Core side is `concord_ipc::initiate`. Unix sockets live in `<base>/MewBox/<128-bit hex>.sock`, where `<base>` is `$XDG_RUNTIME_DIR` on Linux only if it is `/run/user/<uid>` (otherwise `/tmp`, which the Helper's strict namespace requires) and `$XDG_RUNTIME_DIR` or the system temp directory on macOS;
-  `ipc/access.rs` creates that directory `0700` and refuses one that is not the app user's alone.
-- `lib/core/service.dart` (`CoreService`) is the composition root. It wires the IPC transport, launcher selection,
-  lifecycle controller, RPC client, and crash-event bridge, and holds no lifecycle logic of its own.
-- `lib/core/desktop/transport.dart` binds an `IpcServer` and turns its events into ready, connected, disconnected, and
-  failed transport events plus a frame stream. A connection that ends on an I/O error is a disconnect carrying that
-  error; failed means the server itself is gone. One `IpcCoreTransport` lives as long as the lifecycle: `open()` after
-  a failure binds a new server, and `reset()` drops the server and with it the connected peer, which the server cannot
-  drop on its own. Subscribers therefore never resubscribe, and a connection generation is never reused.
-  `connection` is the single answer to "which peer is connected now". A write for a given generation (`sendTo`)
-  carries the native id its connected event named, and the server refuses it unsent once another peer has taken
-  the outbox, though Dart has not yet seen that peer's events.
-- `lib/core/api/core_client.dart` owns request IDs, pending completers, subscriptions with credit and the cancel frame
-  (`$/cancel`); it waits for a connection, applies per-call timeouts and fails all pending calls when the channel closes.
-  `RpcCoreApi` maps it to the typed `CoreApi`; a frame channel is `SocketFrameChannel` (desktop) or, on Android,
-  `FfiFrameChannel` (`dart:ffi` calls in, `ReceivePort` messages out).
-- `lib/core/desktop/lifecycle.dart` serializes process intents and owns the authoritative desktop state machine.
-- `lib/core/desktop/launcher.dart` abstracts direct child-process and privileged Helper ownership through idempotent process
-  leases. `lib/core/desktop/helper_client.dart` is the typed local HTTP client for the privileged Helper.
+Desktop:
 
-`lib/core/controller.dart` (`CoreController`) selects the implementation based on platform. `lib/core/backend.dart` defines `CoreBackend`, which carries a `CoreApi` (`lib/core/api/core_api.dart`) plus lifecycle and crash reports.
+- `sing-box` runs as an unprivileged child process of the app, from `appPath.singBoxPath` beside the executable, with
+  its working directory, `config.json` and `cache.db` under `<home>/sing-box`.
+- The setup build hook stages the binary (see Build System); `tool/singbox/fetch.sh` downloads and checksums the
+  release first.
 
-The Core's methods, events and crate layout are in Concord Core below.
+## Profile Config Pipeline
 
-## DNS, NTP and Sniffer Overrides
+A profile is a `file` or `url` `ProfileType`, and either way its file on disk holds a native sing-box JSON config.
+`parseSingBoxProfile` (`lib/core/singbox/config.dart`) refuses an empty file, a share link, text that is not a JSON
+object and a Clash config (`proxies`, `proxy-groups`, `proxy-providers` or `rule-providers` at the top level), each with
+its own message. `buildSingBoxConfig` then merges an optional JSON override over the profile (`mergeSingBoxJson`:
+objects merge key by key, anything else replaces, `null` removes) and writes what the app needs over it:
 
-A URL or file profile brings its own sections; a custom profile brings none. The app's DNS page
-(`PatchClashConfig.dns` with `dnsOverrideKeys`) is written over the DNS of every URL and file profile, and offers only
-`DnsOverrideKey.normalProfileKeys`: keys that name nothing of a profile's own, because a subscription's groups and rule
-sets change with every update. A custom profile keeps all three sections in `Profile.overrides`, a `ProfileOverrides`
-stored as JSON in the `profiles.overrides` column, with every key available, and NTP and sniffer exist nowhere else.
-`setupState` resolves `SetupState.overrides` by profile type, intersecting the app-wide keys with the normal set, and
-`_makeRealProfileTask` merges whatever it is handed; there is no on/off toggle, a picked key is the override.
+- `log.level`;
+- `experimental.clash_api` with `external_controller` at `127.0.0.1:<port>` and `secret`, a port `pickLoopbackPort`
+  chose and a secret `newClashApiSecret` made for this app run, so a profile can never choose the controller address or
+  its secret;
+- `experimental.cache_file`, enabled with `store_selected`, at `<home>/sing-box/cache.db`, so a selector's pick
+  survives a restart;
+- on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none, with the included and excluded
+  packages of access control.
 
-Each `*OverrideKey` names one Clash key, with `parent.field` paths for nested maps, and covers every yaml key of the
-matching Concord section; `test/models/{dns,ntp,sniffer}_override_test.dart` read `concord/schema/config-schema.json`
-and fail when a core bump adds or drops one. `overrideJson` builds the fragment in model order and writes every picked
-key as it is, empty included, for every profile type: an emptied entry clears the profile's value, and a key the core
-refuses empty, such as `nameserver`, or `proxy-server-nameserver` under `respect-rules`, fails the config in the core.
-Only removing an entry, or dropping its line in quick edit, takes a key off.
-`mergeDnsOverride` merges one level deep so a partial fallback filter keeps the profile's other filter keys; NTP spreads
-over the profile's flat `ntp` map. For a profile whose `dns.enable` is not true, the task first fills `baselineDns` for
-`baselineDnsOverrideKeys` (`enable`, `enhanced-mode: fake-ip`, `nameserver`), the one thing the core is never without:
-with DNS off, mihomo answers every TUN-hijacked query with an error. The baseline stays apart from the model defaults,
-which carry no preset of the app.
-
-An added key starts from the spec's `defaults` through its `OverrideField.reset`, and those defaults are mihomo's: a key
-starts at the value mihomo parses without it, presets included, such as the nameservers, fake-IP range and filter, and
-NTP server of `DefaultRawConfig`. A key mihomo leaves unset, such as `listen` or a sniff protocol's ports, starts empty,
-which the core reads the same as the key being absent. The fallback filter's GeoIP code also starts empty, for the user
-to choose, but there an empty value replaces mihomo's `CN`. mihomo sniffs a protocol listed without ports on that protocol's standard port, which the page shows as
-the default. The tests above pin the defaults against `DefaultRawConfig`. A spec that mixes in `OverrideQuickEdit` gets
-quick edit, which opens `overrideYaml` in an `EditorPage` and rebuilds the key set from the document through
-`applyOverrideYaml`, rejecting keys outside the section and values the model cannot hold.
-
-mihomo upper-cases sniff protocol names and ignores the deprecated `sniffing` list once `sniff` holds anything, so
-`mergeSnifferOverride` drops the profile's entry for an overridden protocol in any case and first carries `sniffing`
-into `sniff`. A `rule-set:` key of a custom profile's DNS policy counts as a use of that rule provider, so
-`_resolveInjectedProviders` injects it like one a rule names. Safe mode forces `write-to-system` off on whatever `ntp`
-section reaches the core, because setting the system clock is a host change; the Concord engine also drops
-it on Android, where the seccomp policy kills the process for `settimeofday`.
-
-TUN is the exception to covering the raw struct. The network settings own only `Tun.coreJson` (`enable`, `device`
-and `auto-route` always on), spread last over the profile's section and patched again on every
-`updateConfig`, so `TunOverrideKey` offers only keys outside it that work in MewBox's TUN. Its keys exist app-wide
-(`PatchClashConfig.tunOverride` with `tunOverrideKeys`, listed in the network page's TUN section as `OverrideEntry`
-rows and added from its last row, as a custom group's options are) for every profile, and per custom profile, whose own keys `ProfileOverrides.overAppTun` lays over the app-wide ones. MTU,
-congestion control, strict route and the route lists are such keys on desktop, so a profile's own values apply unless
-picked; Android's TUN rows keep them in `Tun`, which its VPN service starts from, and a config saved before the move
-carries values changed from their defaults into picked keys. `bypassPrivateRoute` stays a network setting: the task
-appends the private ranges to whatever `route-exclude-address` results. `dns-hijack` is a key too: the task writes
-`any:53` beneath the overrides, so a profile's own value never applies, a picked key replaces it, and the key starts at
-that value. A key sing-tun reads on some platforms only is listed only there
-(`_isRead` in `lib/views/config/tun.dart`): strict route on Linux and Windows, the interface, user ID and port filters
-on Linux. Concord runs one userspace stack, takes Linux offload whenever it can and loads no geodata files, so
-MewBox offers no TUN stack, GSO or `geodata-loader` and drops them from a saved config. Route address sets are left out: sing-tun applies them only through `auto-redirect`.
-`test/models/tun_override_test.dart` fails if a key comes to overlap `Tun.coreJson`. Android starts its VPN without
-the section, so TUN is listed on desktop only. Being a part of the section, the page has no quick
-edit; see Quick Edit.
-
-A custom profile's overview keeps rows for rules, providers and DNS, which every custom profile runs on, and puts the
-dialer proxies, NTP, sniffer and TUN behind a single "more" row, which opens a page listing them with their states.
-Both lists are the same grouped rows, glyph, title and state, ending in a chevron. Another rarely changed section joins
-the "more" list rather than taking a row of its own.
-
-Every page is an `OverrideView` over an `OverrideSpec` from `lib/views/config/override.dart`. The spec supplies the
-section's keys, labels and fields; its `OverrideTarget` is where the model and keys live, `PatchOverrideTarget` for the
-app-wide DNS and `ProfileOverrideTarget` for a profile. Another overridable section is a spec, not a copy of a page.
-
-A config from a release that still had the `overrideDns` toggle keeps, through `Config.fromJson`, the normal keys of
-an on toggle and none of an off one. That release had no custom profiles, so its app-wide NTP override is dropped.
-
-## Listener Exposure
-
-`_makeRealProfileTask` in `lib/common/task.dart` writes `mixed-port`, `allow-lan`, and `external-controller` into every
-generated profile. With `allow-lan` off, mihomo's `genAddr` binds each listener to `127.0.0.1`; the external controller is
-`ExternalControllerStatus.close` by default and never binds anywhere but loopback. The task also clears
-`external-controller-tls`, `-unix` and `-pipe` in every mode: the unix and pipe controllers answer without a secret, and
-the unix one unlinks whatever file sits at its path before opening it to everyone, so a profile may not choose them.
-A URL subscription is sanitized before anything else (`sanitizeSubscriptionConfig`): it loses the extra inbounds
-`listeners`, `tunnels`, `ss-config`, `vmess-config` and `tuic-server`, and also `iptables`, its NTP system time write
-and `tls.custom-certificates`, but keeps `dns.listen`, which a `proxy-server-nameserver` of the same profile may point
-at. The user can trust one subscription (`Profile.trustInbounds`, off for new and existing profiles), which keeps its
-five inbound keys and nothing else of that list. When an apply drops inbounds, `ignoredInboundsProvider` carries their
-count to a banner that opens the profile's settings.
-
-A local file or custom profile is not sanitized: outside safe mode it keeps those inbound keys, `iptables`,
-`dns.listen` and `ntp.write-to-system`. Extra inbounds can bypass the app's LAN and authentication settings, and a TUN
-listener can change routing independently of the app's TUN toggle. These network and clock effects are an accepted
-boundary for a config the user wrote or trusted; they are not treated as arbitrary filesystem modification. The task
-disables `iptables` when its `inbound-interface` contains a space, because mihomo interpolates it into commands and
-splits their arguments on spaces. Safe mode clears the extra inbounds and iptables of every profile, trusted or not,
-closes DNS listening and disables NTP system time writes even after local overrides.
-
-The editor completes a key, proxy type, group type or rule type only where Concord applies it (T0 or
-T1): `lib/features/editor/generated/concord_tiers.dart` carries the tiers of `concord/schema/config-schema.json`, and
-after a Concord bump `dart run tool/generate_concord_tiers.dart` rewrites it, which `test/features/clash_schema_test.dart`
-checks. Fields the schema has no tiers for, inside proxies and listeners, are listed by hand.
-
-An open external controller always has a secret, because mihomo serves a controller with an empty one to every local
-user and, through CORS, to any page the user visits. `PatchClashConfig.secret` is that secret and it belongs to MewBox,
-as the address does: the task writes it over whatever the profile carries, and `ConfigPatch.host` hands the same value
-to a running Core, which restarts the controller when it changes. `ensureControllerSecret` keeps the pair consistent
-(an open controller gets a generated secret, a closed one drops it, so every opening rotates it) and runs where a
-config enters the app: the settings toggle, startup, and `writeConfig` for a restored backup. `effectiveConfigOf`
-reports a controller without a secret as closed, and `_makeRealProfileTask` independently closes it without a secret
-or in safe mode, so a writer that skips `ensureControllerSecret` opens nothing. The settings page shows the secret in
-an editable row, which refuses an empty value.
-
-The loopback listener takes local connections without authentication by default: mandatory credentials would lock out
-every external local consumer a proxy client exists for. The binding only guarantees traffic originates on the device;
-it does not isolate programs already running there, so on Android any app holding `INTERNET` can use the proxy and learn
-the outbound IP. The opt-in answer is the local authentication setting (`NetworkProps.authentication`), which spans
-four paths that must stay in sync: `_makeRealProfileTask` writes the credentials into `authentication` and force-clears
-`skip-auth-prefixes` so a profile cannot silently exempt loopback; `ConfigPatch.authentication` applies the same list
-to a running core; `MewBoxHttpOverrides` sends the credentials with the app's own proxied requests; and `sharedState`
-withholds the Android VPN system proxy declaration because `ProxyInfo` cannot carry credentials (TUN still captures that
-traffic). Desktop system proxy is deliberately not gated — dropping it would leak traffic direct, so the setting's
-description tells users to supply credentials manually instead.
+`findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
+the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the
+same parse and then sing-box's own check (`sing-box check` on desktop, libbox on Android). The counts the profile list
+shows come from the config itself: groups are selector and urltest outbounds, proxies every other outbound except
+direct, block and dns.
 
 ### Local Trust Boundary
 
-The Windows Helper answers only a connection whose client process runs under the owner SID it was installed for;
-the Linux Helper only the owner uid. A setuid Core is executable by `root:admin` (macOS) or the installing user's primary
-group, so its boundary also includes every member of that group, not just the installing account. Profiles cannot choose
-a controller address, a secret or alternate controllers. Another account outside those permissions, a subscription,
-or a remote party reaching the privileged Core's control or filesystem APIs is a vulnerability.
-
-A process running as the same account is not stopped. It can ask the Helper to start the Core
-against a socket or pipe it owns, or run a setuid Core against a port it listens on, and so become the host that drives
-a privileged Core: `core.init` chooses the home directory every path check anchors on, and `config.read`,
-`profile.base`, `profile.outbounds` and a `config.setup` or `profile.build` base read any path.
-The Core connects to whatever address it is given and cannot tell that host from MewBox. An account check cannot
-distinguish it from a same-account process that can already read MewBox's memory and files. This remains a user-to-root
-or user-to-SYSTEM privilege escalation, not a complete security fix. An open external
-controller is inside the same boundary: its secret is stored under the account, and `/upgrade` stays mounted (it fetches
-fixed MetaCubeX release URLs, not caller-chosen code). mihomo's `IsSafePath` compares paths lexically, so a symlink inside
-the home directory escapes it; that fix belongs upstream, not in the submodule.
-
-Closing the same-account case requires limiting what a hijacked Core can do. Keeping the main Core unprivileged and
-moving host changes into narrow platform helpers requires architectural work, but need not introduce repeated prompts
-or remove ordinary proxy functionality. Features that require additional privileges, such as identifying other users'
-processes, need platform-specific handling. Descriptor-based filesystem confinement can preserve ordinary managed
-paths; intentional external symlink targets need explicit allowed roots. These changes have not been implemented.
-Account authentication, a private socket directory or a symlink check at configuration time does not remove the
-privileged filesystem operations available to the host. Changes must not widen access to those operations.
+The Clash API listens on loopback only, behind a secret that changes every app run and never reaches the profile. Any
+other inbound a profile declares is the profile's own: a config the user wrote or subscribed to may open listeners or
+change routing, and that is an accepted boundary for a config the user chose, not a vulnerability.
 
 One platform surface is deliberately left as a documented exception rather than gated out:
 
@@ -203,35 +90,6 @@ One platform surface is deliberately left as a documented exception rather than 
   permission or per-install secret so third-party automation tools (Tasker, MacroDroid, external shortcut launchers) can
   start, stop or toggle the tunnel. Its reach is bounded to toggling the user's own configured profile through
   `ServiceState`; it carries no configuration input and exposes no app data.
-
-### Interface Name Modes
-
-The same task also writes `interface-name` per `PatchClashConfig.interfaceNameMode`: `clear` (default) forces it empty so a
-subscription's value cannot survive into the generated profile, `follow` leaves whatever the profile YAML already has, and
-`custom` writes the user's `interfaceName`. The Core ignores `interface-name` on Android, so `NetworkListView` in `lib/views/config/network.dart`
-shows the mode picker and text field only on desktop.
-
-### Network Settings
-
-`Tun` holds what Android's VPN service starts from: the switch, device, `mtu`, the `congestion-controller` of
-Concord's userspace stack and the route lists. The desktop TUN takes only `Tun.coreJson` from it, written over the
-profile's `tun` section; MTU, congestion control, strict route and the
-route lists reach it as TUN override keys (see DNS, NTP and Sniffer Overrides). `test/models/tun_test.dart` keeps every
-`Tun` key a key of the Core's `tun` section (`concordKeys('tun')`) and pins what `coreJson` sends.
-
-`NetworkProps.bypassPrivateRoute` adds `privateRouteAddress` to the excluded routes, through `TunExt.excludedRoutes` on
-Android and `_makeRealProfileTask` on desktop. VpnService can only add routes before Android 13, so
-`Tun.vpnRouteAddress` cuts the exclusions out of the routes with `subtractCidrs` and lists every family it routes;
-`VpnOptions.addRoutes` installs the final prefixes, so an empty list adds no routes and two /0s route both
-families. A config saved with the old `routeMode` keeps its
-choice: `bypassPrivate`, which ignored the route list, loads with the flag on and the list cleared, and `config` with
-the flag off. No stack in the vendored sing-tun reads `endpoint-independent-nat`, so it is not offered. Android builds
-its TUN from the VpnService descriptor, so only MTU and the congestion controller reach it,
-through `VpnOptions` and the `mtu` and `congestionController` of `tun.start`; the VpnService builder takes the same MTU.
-
-The TUN fields start at mihomo's own defaults, and a saved zero MTU or empty congestion controller, which mihomo reads
-as those defaults, decodes to them. The outbound rows are plain settings written over every profile, and changing one
-re-applies the profile; keep-alive is forced off on Android, and only Linux honours `routing-mark`.
 
 ## Lifecycle Ownership And Convergence
 
@@ -304,42 +162,20 @@ choose one for a new setting.
 
 ### Desktop Lifecycle
 
-`DesktopCoreLifecycle` is a latest-desired-intent reconciler, not a queue that blindly executes every request:
+`SingBoxBackend` is the desktop lifecycle owner: every start, restart, close, apply and listener change runs in order
+behind its one queue, and each public lifecycle call takes a new revision.
 
-- Public intents receive monotonically increasing revisions and want the Core running, stopped, or closed. A restart
-  is a running intent that only a session newer than itself satisfies.
-- The lifecycle owns at most one Core, in one of three forms: none, a live session, or a leftover lease, which is a
-  process still to be stopped. One worker reads the latest intent, takes one step toward it, and repeats until the
-  owned Core matches; every lease is stopped through the same release step. A crash only marks the session as a
-  leftover, and the worker cleans it up.
-- A `DesktopCoreFailure` names the phase it arose in: `idle`, `starting`, `running`, `stopping`, or `closed`.
-- A completed command reports `applied`, `coalesced`, or `superseded`, allowing callers and tests to distinguish a command
-  that won from one satisfied or replaced by a newer compatible intent.
-- Startup generates a 128-bit lowercase hexadecimal session ID and resolves a launcher, which may wait on the Helper's
-  readiness probe; only then does it reset a transport that still holds a peer nobody owns and open it, so a peer that
-  connects while the launcher is resolved is never taken for the Core. It then hands the session ID to the transport
-  (`expectSession`, one use), launches Core with it on the child's standard input, and accepts the authenticated peer
-  the transport holds once the launcher has returned. The connection timeout starts there, so a slow launch does not
-  use it up, and a Core that connected and died during the launch is never accepted. Windows additionally verifies that
-  the named-pipe peer PID equals the process PID returned by the Helper lease. The session becomes `running` only once
-  the Core answers hello (`greet`), and is committed in one step only if the intent still keeps it and the transport
-  still holds the same connection.
-- Each running session retains its process owner, lease, PID, session ID, and transport connection generation. Stop
-  needs the process exit confirmed; if the transport still holds a peer one event-loop turn later, the lifecycle resets
-  the transport rather than wait for a disconnect that may never come.
-- A lease whose exit is unconfirmed stays the leftover Core. Every later intent releases it first and fails until that
-  succeeds, preventing two Core instances from being treated as the active session. Terminal close may continue on a
-  best-effort basis because the application is exiting, but only after a forced stop: `stop(closing)` that does not
-  confirm the exit, or throws, is followed by `stop(kill, force: true)`, which a direct lease turns into SIGKILL by the
-  recorded `Process`. The two budgets (`DesktopCoreTimeouts.closing`, `kill`) add to 2.5 s from the start of the Core
-  step; `SystemAction.exitWatchdogDuration` counts 3 s from the start of the whole exit and ends the application
-  regardless, so the steps before the Core's decide how much of the second stop it leaves. A Helper-owned Core is not killed from
-  the UI; it ends with its IPC host, its Job Object or cgroup, or the Helper's next `/start`.
-- An unexpected disconnect or transport failure while running is converted to `DesktopCoreFailure`, the owned process is
-  cleaned up, and `CoreService` emits a Core crash event for the normal UI recovery path.
+- A start prepares the engine and reports `applied`, or `coalesced` when the backend is already started. sing-box
+  itself runs only once a profile is applied while the app listens (`startEngine`); `stopEngine` and a restart stop
+  the process.
+- `SingBoxDesktopRunner` owns at most one process. A config change while it runs is a reload: SIGHUP on macOS and
+  Linux, a stop and start on Windows. A stop sends SIGTERM and kills the process past the runner's timeout; a stop that
+  cannot confirm the exit throws `SingBoxStopException`.
+- An exit nobody asked for detaches the Clash API and reports the exit code through `crashes`, which takes the normal
+  UI recovery path.
+- `close()` is terminal: it stops sing-box, drops the engine's listener and closes the backend's streams.
 
-Direct launch is used on macOS, inside an AppImage, and as the Windows/Linux fallback when the privileged Helper is not
-ready. When the Helper is ready, it owns the Core child and Dart owns it through a session-scoped lease.
+sing-box runs as the user on every desktop platform; nothing launches it elevated.
 
 ### Android Service Lifecycle
 
@@ -394,7 +230,7 @@ Android publishes the service state to Flutter on the service observation EventC
 - Both services keep their run in `ManagedRuns`. `end()` (a stop, a revoke, `onDestroy`) ends the run at once,
   without waiting for a start in flight, and then releases only what that run took: its modules and the tunnel the
   Core holds. A tunnel opened for a run ended or no longer wanted meanwhile is discarded, never handed to the Core.
-  Closing `CoreLib` only ends Dart's own Core session: Android keeps an
+  Closing Dart's side never ends the run: Android keeps an
   established `VpnService` alive through its own connection, so a binding dropped on exit left a tunnel that was
   reported as running but that neither a stop nor a revoke could reach.
 - `quickSetup` applies the config. Only `ServiceRunner` explicitly opens the Core's listeners, after the service
@@ -434,16 +270,12 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
 - Boot restoration uses the final options to check VPN permission silently before native setup. That operation
   follows the offer through its first policy pause. An ordinary start can replace it and ask for permission.
   A boot broadcast never replaces an existing request. Committing the first run ends boot preparation.
-  Such a start only runs the takeover on the config last applied, host settings included, and checks the MITM CA
-  against the device's stores itself (`withTrustedCa`), so a CA the user removed is not decrypted under; what
-  needs the app, such as pausing on an excluded Wi-Fi or updating subscriptions, rule sets and modules, waits until
-  it opens.
+  Such a start runs sing-box from the config Dart last sent, which `SingBoxEngine` keeps in the app's files; what
+  needs the app, such as pausing on an excluded Wi-Fi or updating subscriptions, waits until it opens.
 - An engine that attaches to a run the service already has, started that way or outliving the last engine, adopts it:
-  `SetupAction.initStatus` restores the md5 of the config.yaml the Core last accepted and pushes the profile only when it
-  now builds differently. Pushing the same config again rebuilds every proxy group, and a url-test group starts over on
-  an unmeasured pick, so the dashboard's exit and service checks ran a second time once it moved. A fork patch holds
-  such a pick for one second instead of mihomo's ten-second cache, which outlasted the exit IP's timeout, and moves on
-  as soon as a member is measured.
+  `SetupAction.initStatus` pushes the profile only when it now builds differently from the config the running
+  sing-box took, because pushing the same config again reloads sing-box and every url-test group starts over on an
+  unmeasured pick.
 - A stop never needs Flutter. `handleStopAction()` stops the service natively whether or not an engine is attached, so
   the tile, the notification action and a revoke work even when Flutter's own idea of the state is wrong.
 - The machine associates the current request with its service channel and Flutter revision. A native stop,
@@ -477,85 +309,30 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   watchdog calls `PendingResult.finish()` exactly once; the watchdog releases Android's broadcast lease and does not
   cancel or redefine the underlying lifecycle intent.
 
-### Concord Core
-
-`concord/` is the Rust core: its own git repository (remote `concord-net/concord`), checked out in the MewBox root and not
-tracked by it. It reads Clash YAML and speaks JSON-RPC 2.0 on every platform. `concord_dir` in `build_config.yaml` names
-the workspace (default `concord`). Both platforms build the Core with Concord's `cargo run -p xtask -- dist`: on desktop
-`plugins/setup/setup_hooks/lib/src/dist.dart` runs it and the hook publishes the `concord` it builds as `MewBoxCore`; on Android the `:core` module's `cargoCore` task runs it per ABI for `libconcord.so` and builds the JNI
-glue in `android/core/jni` over its C ABI. Both builds set `CONCORD_PRODUCT_NAME` from `product_name`, the name Concord gives the MITM CA and the
-Android TUN device. `concord-api` (`concord/crates/api`) is the typed service crate over `concord-rpc`.
-
-The Dart side speaks one protocol, JSON-RPC 2.0 with subscriptions, described by `concord/schema/api.json`
-(`cargo run -p xtask -- schema` regenerates it, `schema --check` fails when it is stale). `test/core/api/contract_test.dart`
-checks every `CoreApi` call's parameters and every DTO's reads against that file, so a method added on the Rust side must be
-called there or listed as not called by Dart.
-
-The behaviors Dart depends on without the method signatures showing them are listed with their tests in
-`concord/.agents/behaviour-checklist.md`. Concord's internals (crate layers, data path, performance standard, benchmarks,
-known gaps against Go) are documented in the Concord repository itself, from `concord/AGENTS.md`; this file keeps only
-how MewBox builds, hosts and talks to it.
-
 ## Core Protocol And Event Delivery
 
-A method's wire name is `area.verb`, declared once in the `concord-api` method table; arguments are a JSON object in
-camelCase. `CoreApi` returns the decoded result or throws a `CoreMethodException` (`lib/core/api/errors.dart`): `code` is
-the error's `kind`, or its `reason` when the Core gives one (`rule_set_*` arrive as `rejected` with a `reason`). A Core out of
-reach is `core_unavailable` or `transport_*`, and `isUnansweredCoreError` tells a Core that never answered from one that
-refused. A response over 50 KB is decoded in an isolate, as is an event over 1 MiB, with the frame subscription paused
-so what follows is taken in the order sent. A batch closes at 50 KB, so only one large event gets that big.
-The answer that opens `proxy.watch` is not decoded there at all: the UI isolate reads its subscription id off the
-head and hands the bytes to the proxy worker, ahead of the deltas on the same port. A listing the worker cannot
-decode fails the worker, which reopens the watch.
-Streams (`traffic`, `connection`, `log`, `dns`, `route`, `events`, `proxy`) replace polling;
-`CoreManager` opens them when the Core is connected, `ConnectionBook` folds `connection.watch` into the open set and
-`ProxyBook` folds `proxy.watch` into the proxy listing. `ProxiesAction` owns that last watch, and the groups shown are
-built from its listing alone. The watch reports a change only after the Core's 250 ms of batching, so an apply reopens
-it once `config.apply` has answered and ends when the new snapshot is in; an apply that pushed nothing waits for the
-open watch's first one. `initProvider` turns true after that, and until it does the screens treat the groups as not yet
-known rather than absent: the dock goes by the saved profiles, the group cards draw skeletons and the proxies page
-loads. A Core with no config lists nothing, which leaves the groups already shown.
-Keep arguments, results and event data as structured JSON values rather than pre-encoded JSON strings; plain domain
-strings, such as country codes or provider contents, remain strings.
+The app reaches sing-box only through its Clash API, over HTTP and WebSocket at the controller and secret the config
+pipeline injected (`SingBoxClashApi`). `CoreApi` returns the decoded result or throws a `CoreMethodException`
+(`lib/core/api/errors.dart`); a Clash API answer other than 2xx is mapped to the app's error, a Core out of reach is
+`core_unavailable`, and `isUnansweredCoreError` tells a Core that never answered from one that refused.
 
-A profile file's proxies, groups and rules never cross the bridge. `profile.inspect` returns the config without
-`proxies`, `proxy-groups`, `sub-rules` and `rules`, with their counts, the profile's MATCH rules and a sha256 digest.
-`SetupAction.getProfile` patches it as before and sends the result as `SetupParams.base.overlay`. The Core puts the
-profile's bulk sections into the overlay, appends the profile's rules after the overlay's, writes `config.yaml` for the
-Android service and the controller's reload, and parses it. The preview reads the YAML `profile.build` returns, and the
-extend page only the names and types `profile.outbounds` lists; a script extension still needs the whole config from
-`config.read`. A method that can return tens of megabytes (`profile.build`, `config.read`) takes `output: {file}` naming
-a file inside the Core's home; a result above the message limit is `payload_too_large`.
+Streams replace polling where sing-box offers them, and `CoreManager` opens them when the Core is connected:
 
-Event delivery is intentionally non-blocking. Each stream declares one policy (`latest`, `drop_oldest` or `resync`),
-the consumer grants credit, and a batch closes at `maxBatchMs` or `maxBatchBytes`:
+- `traffic`, `connections`, `logs` and `memory` are Clash API WebSocket feeds. `watchConnections` sends the whole set
+  as each run starts and then what changed every `maxBatchMs`, which sing-box takes as its interval (a second by
+  default); a stop empties the set. `ConnectionBook` folds it into the open set.
+- Logs carry only what the config's `log.level` lets through, and nothing while sing-box is stopped.
+- The proxy listing is `GET /proxies`, read on listening, after a pick, a delay test or an attach, and every
+  `proxyPollInterval`, and sent only when it differs; it is empty while sing-box is stopped. `ProxyBook` folds it into
+  what `ProxiesAction` shows.
+- A delay test is the Clash API's delay endpoint; sing-box reads `timeout` as int16, which caps a single test.
+- `closeConnections` with no ids closes all, which also resets sing-box's network as its Clash API does;
+  `clearDnsCache` and `flushFakeIp` are the Clash API's flush endpoints.
 
-- `events` is a `resync` stream: an overflow ends it with a resync and never drops an event silently. Desktop process
-  crashes are generated locally by `CoreService` from lifecycle failures rather than sent by the Core. The rules for it
-  are under Core API Safety in `.agents/rules.md`.
-- A slow consumer of `drop_oldest` streams (log, connection, DNS) loses its oldest events and is told how many; a
-  `latest` stream keeps only the newest value. Core work never blocks on event delivery.
-- A stream with no credit is not polled at all, so after the Flutter engine detaches on Android while the service keeps
-  the Core running, nothing is produced for the closed streams.
+Keep arguments, results and event data as structured JSON values rather than pre-encoded JSON strings.
 
-DNS query events (`concord/crates/dns/src/record.rs`) are one record per resolution that reaches the resolver, cache hits
-included (`cached`), carrying the upstream that answered and the `initiator` (`app`, `rule`, `direct`, `proxy` or
-`other`). Fake-IP and hosts answers never reach a resolver and are not recorded.
-
-A dial that asks for the same `dialer-proxy` it is already dialing through would loop, so the resolver's tunnel refuses
-it with `DialerLoop` and the Core raises a `dialerLoop` event, which the app shows as an error notice whether or not logs
-are captured. The custom profile pages flag only the loops MewBox can follow on its own, through a group's own list or
-an `include-all-proxies` that no filter, exclude filter or exclude type narrows; what filters and providers pick,
-including provider proxies that carry their own `dialer-proxy`, is left to this guard.
-
-`ProxyGroup.fromJson` reads `include-all` as both `include-all-proxies` and `include-all-providers`, as the core does, so
-import and quick edit keep it. They take in only what the config declares, which is what some group of the profile
-names: its local proxies and the file or url profiles in a `use`. Setting one declares nothing more, so the app's other
-proxies and subscriptions stay out, and the core picks from the declared ones by the group's filters. Groups saved by
-v0.9.0 kept `include-all-proxies` in their stored `definition`, and it takes effect again.
-
-Desktop RPC accepts both a single event object and batched event lists. Android and desktop listener dispatch isolate
-listener exceptions so one faulty observer does not prevent the remaining events/listeners from running.
+Android and desktop listener dispatch isolate listener exceptions so one faulty observer does not prevent the remaining
+events/listeners from running.
 
 ## User-Facing Core And Delay Feedback
 
@@ -619,21 +396,12 @@ the cards from moving as an edit begins; the gap between boxes and the page's pa
 A probe result on the dashboard — the exit IP, a node's exit IP, a service check — either describes the route in
 force or is being asked again. The mechanism has three parts.
 
-- The Core is the source of truth for the route. `RouteCounters` (`concord/crates/engine/src/route.rs`) keeps two
-  counters. The epoch is a reset, which no answer outlives: a config apply, an IPv6 switch, a start and a stop (the
-  listeners, and on Android the TUN with them), and a network change the host reports with `interfaceChanged`, which
-  closes every connection. The epoch moves once that work is done, so a probe that left while the listeners or the
-  TUN were changing, or over the network just left, carries the older epoch and its failure goes with it. The route
-  version is a move, which may send a host to another exit: a Selector, URLTest or Fallback pick changing, a proxy
-  provider that updated, a rule set that loaded new content, a GeoIP or GeoSite update, and a mode switch. The groups
-  move the version themselves, a health check's pick included, so nothing is polled. `proxy.select` answers `changed`,
-  so the connection reset only runs when the pick moved. `route.watch` returns the current counters and, while the
-  host holds the watch, every later advance arrives as a `routeChanged` event; both carry `running`, whether the
-  listeners were up as of the last reset. It is read only as the epoch moves, so the host never pairs it with an
-  epoch from before a start or a stop finished. Every probe answer carries the counters it started under. Outbound
-  IP lookups are cancelled
-  by the first lookup under a newer epoch, which frees their probe slots; lookups under one epoch are left alone,
-  since the routed target while stopped and a pinned `DIRECT` send the same request.
+- The Core API is the source of truth for the route: `CoreApi.watchRoute` carries an epoch, a reset no answer
+  outlives (a config apply, a start or a stop, a network change), and a route version, a move that may send a host to
+  another exit (a pick changing, a mode switch), each with `running`, whether the Core was up as of the last reset.
+  Every probe answer carries the counters it started under. sing-box's Clash API reports no such counters, so
+  `SingBoxCoreApi.watchRoute` stays open and quiet, and its outbound IP and service checks answer `unsupported`; the
+  host-side epoch and `markPicked` below are what move the cache.
 - `routeTrackerProvider` in `lib/providers/route_state.dart` merges that with the host's side: a host epoch that a
   connectivity event moves, and `synced`, which is false until `route.watch` has returned a snapshot and again after
   a Core disconnect. `proxied`, which decides whether the routed target is asked through the rules or pinned to
@@ -1558,10 +1326,7 @@ Provider files in `lib/providers/`:
   - `state/navigation.dart`: navigation items, current page, dashboard, more tools.
   - `state/system.dart`: tray, VPN params, access control, hot keys, shared state.
   - `state/theme.dart`: dynamic color, color scheme, brightness.
-  - `state/profile.dart`: profiles, current profile, clash config, setup state.
-  - `state/custom.dart`: custom profile validity and the staged group/rule notifiers. What they compute, with no
-    `Ref`, is in `lib/models`: `custom_proxy_names.dart`, `custom_profile_issues.dart` and
-    `custom_profile_import.dart`.
+  - `state/profile.dart`: profiles, current profile, setup state.
 - `action.dart`: business logic notifiers, setup, backup, core lifecycle, proxy selection.
 - `core.dart`: `coreHandlerProvider`, the container-scoped handle on `CoreController`.
 - `route_state.dart` and `routed_probe.dart`: the route tracker and the probe cache; see Route Consistency above.
@@ -1736,9 +1501,8 @@ On Android the Core does not react to the screen or to Doze. Doze's firewall kee
 network before their traffic reaches the TUN, so what still arrives is traffic Doze allows, FCM among it; suspending the
 tunnel rejects exactly that and stalls push reconnects until their backoff runs out. The VPN service keeps its own
 network as a foreground service (`dumpsys netpolicy` shows its `DOZE` block allowed by `FOREGROUND`), so health checks
-keep producing real results: holding them blocks the re-check mihomo runs after repeated dial failures, which is how a
-`url-test` group leaves a dead node, and hiding their failures hides the truth. Nothing re-probes on resume either:
-every proxy group is a provider, `select` groups included, and checking one tests every node in it. Should a ROM be
+keep producing real results: holding them blocks the re-test a `urltest` outbound runs, which is how it leaves a dead
+node, and hiding their failures hides the truth. Nothing re-probes on resume either. Should a ROM be
 shown to cut the VPN's own network while the screen is off, holding back failures measured then needs only a screen
 on/off signal.
 
@@ -1809,43 +1573,12 @@ Tables:
 
 - `Profiles`
 - `Scripts`
-- `Rules`
-- `DisabledRules` (`disabled_rules`)
-- `ProxyGroups` (`proxy_groups`)
-- `CustomProxies` (`custom_proxies`)
-- `ProxyDialers` (`proxy_dialers`)
 - `IconRecords` (`icon_records`)
 - `IconSets` (`icon_sets`)
-- `ClashProviders` (`clash_providers`)
 - `IpQualities` (`ip_qualities`): a cache of IP quality lookups that backups carry and a restore never reads.
 
-`Profiles.type` is `file`, `url` or `custom`, fixed when the profile is created. A rule belongs to whoever its
-`profile_id` names: no profile makes it global, a file or url profile's rules are what its standard extension adds, and
-a custom profile's rules are all the rules it has. `DisabledRules` lets a profile leave out a global rule. Proxy groups
-and dialers exist only on custom profiles. Every one of these rows cascades with its profile. Rule and proxy-group
-ordering use fractional indexing.
-
-A custom profile has no file and no extension: `SetupAction.getProfile` builds its config from an empty map plus its
-groups and rules, and `clashConfigProvider` answers an empty `ClashConfig` for it. Its groups name app-level custom
-proxies directly, and the config declares only the ones some group names; they take nodes from every file or url
-profile too, each a file proxy provider under its label. A custom profile is never a provider itself. App-level
-`ClashProviders` rows are rule providers only, and only custom profiles are offered them.
-
-A custom profile names groups, local proxies, provider profiles and rule sets by name, mihomo's own strings included
-(a DNS server's `#proxy`, a `rule-set:` policy key, the sniffer's lists). `lib/models/references.dart` reads and
-renames every such place, and renames, delete prompts, provider injection and the profile checks all go through it;
-`test/models/references_test.dart` fails when `config.go` reads a name somewhere it does not. A rename is detected
-where the row is written, so every path carries it. A local proxy may not share a name with any custom profile's
-group, as both live in mihomo's one namespace; where older data has both, the name means the group in that profile
-and a proxy rename leaves it alone. `Profiles` writes rows one at a time from the state as it then stands, so a rename
-rewriting custom profiles is never written over by a put issued before it landed.
-
-An app-level rule set's behavior and format are what the Core's `inspectRuleSet` found in its source, never a user
-choice, and are stored only to show them. The config names the source at `getProviderCachePath(fileName)` and neither
-type, so the Core reads both from the content at every load. The Core downloads a remote set too and mihomo sees it as a
-`file` provider, so a sync goes through `ClashProvidersAction`, not mihomo's HTTP vehicle.
-`ClashProvidersAction.prepare` downloads a missing remote source while the config is built, since backups carry only
-local sources, and removes the `.mrs` older builds compiled beside a source.
+`Profiles.type` is `file` or `url`, fixed when the profile is created; either way the profile's file on disk holds the
+sing-box JSON a run reads (see Profile Config Pipeline).
 
 `IconSets` and `IconRecords` only feed the proxy-group icon picker. A set is an icon gallery in the format Quantumult X
 and Loon subscribe to, kept whole as one JSON column; a record is an icon the user saved on a group, written on save and
@@ -1867,10 +1600,8 @@ fails startup or a whole restore.
 - DAO entity queries read through `TableInfo.readable`, which skips a row it cannot map and leaves it in the table. A
   profile's JSON columns that hold selection state, subscription info or overrides fall back to empty instead, so the
   profile stays listed.
-- Rules, disabled rules and proxy groups are the exception and read strictly, in the app and from a backup alike:
-  skipping one would quietly change how traffic is routed, so a damaged row fails loudly instead.
 - Code that deletes files or rows by comparing against what a query listed must use raw ids (`ProfilesDao.ids`,
-  `ScriptsDao.ids`, `ClashProvidersDao.fileNames`), or it deletes what a skipped row owns. Startup reorders profiles
+  `ScriptsDao.ids`), or it deletes what a skipped row owns. Startup reorders profiles
   with `Profiles.reorder`, which writes rows but never deletes them.
 
 ## Manager Stack
@@ -1911,7 +1642,7 @@ updating both this diagram and that test.
 
 ## Core Controller and Actions
 
-`lib/core/controller.dart` (`CoreController`) is a singleton facade over `CoreBackend`. Public methods delegate to its `CoreApi`, over the Android service channel (`CoreLib`) or the desktop socket (`CoreService`). It has an `@visibleForTesting` `CoreController.scoped` constructor for test injection via `coreHandlerProvider`.
+`lib/core/controller.dart` (`CoreController`) is a singleton facade over `CoreBackend`. Public methods delegate to its `CoreApi`, which is always `SingBoxCoreApi` over sing-box's Clash API, and its lifecycle to `SingBoxBackend`. It has an `@visibleForTesting` `CoreController.scoped` constructor for test injection via `coreHandlerProvider`.
 
 Wire types become app models only through the functions of `lib/core/api/mapping.dart` (`ModelApi` and `CoreController`
 call them and define none), and app models become wire arguments there too (`configPatchOf`, `coreOptionsArgOf`);
@@ -1960,28 +1691,17 @@ for the process-wide handles that exist before the provider container, and `safe
 `lib/providers/app.dart` for everything reached through Riverpod, which is also what tests override. Settings are never
 rewritten; each owner reads the flag where it would otherwise act:
 
-- Core config: `effectiveConfigOf` is the one place the profile path and `updateConfig` derive what
-  the Core receives from the user's `PatchClashConfig`. In safe mode it reports `tun.enable: false` and
-  `ExternalControllerStatus.close`, so the generated profile and every `updateConfig` carry no TUN and an empty
-  `external-controller` (the Core's `route.ReCreateServer` binds no RESTful API port) while the settings keep the
-  user's values and the installed app keeps `127.0.0.1:9090`. `SetupAction.requestAdmin` skips authorization.
-- System clock: `_makeRealProfileTask` sets `write-to-system: false` on whatever `ntp` section the generated profile
-  ends up with, so neither the user's override nor the profile's own NTP config can move the host's time.
-- Profile listeners and firewall rules: `_makeRealProfileTask` clears `listeners`, `tunnels`, `ss-config`,
-  `vmess-config`, `tuic-server` and `iptables`, and closes `dns.listen`, preventing profile-only changes during apply.
+- sing-box: `SetupAction` never calls `startEngine` or `stopEngine`, for a run or for an on-demand suspension, so on
+  desktop sing-box never runs and nothing a profile declares (a TUN inbound, listeners, DNS) reaches the host, while
+  `isStartProvider` and `applyProfile` behave as usual. `SetupAction.requestAdmin` skips authorization.
 - System proxy: `systemProxyQueue` in `lib/common/proxy.dart` is `null`, so `ProxyManager` and exit cleanup never
   write the OS setting, not even the stop that would clear what the installed app configured.
-- System DNS: with no TUN in the generated profile the Core registers no resolver, and `restoreLegacySystemDns` does
+- System DNS: with sing-box not running nothing registers a resolver, and `restoreLegacySystemDns` does
   not run. The restore matters because a profile or release build shares the preferences of the installed app (only a
   macOS or Android debug build has its own bundle id) and would restore from its record.
 - Login item: the `autoLaunch` handle in `lib/common/launch.dart` is `null`, so neither the boot sync nor the setting
   listener registers the build's executable or removes the installed app's entry, which on Windows is the same
   `MewBox` value in the user's Run key.
-- Privileged Core: `CoreService` resolves the launcher with `hasHelper: false`, which is the direct child-process path
-  on every desktop platform; the Helper keeps managing the installed app's Core.
-- Core listeners: `SetupAction` never calls `startEngine` or `stopEngine`, for a run or for an on-demand
-  suspension, so the Core's `isRunning` stays false and `updateListeners` binds nothing, while `isStartProvider`
-  and `applyProfile` behave as usual. The installed app keeps the mixed, DNS and other loopback ports.
 - Android: `sharedStateProvider` hands the service `VpnOptions.enable: false` and `systemProxy: false`, so the
   foreground service runs without a `VpnService`.
 - Wi-Fi SSID: `ConnectivityManager` never reads the SSID and `LocationPermissions.refresh` neither checks
@@ -2004,36 +1724,28 @@ that asks the OS for a permission, a global shortcut or a registration, must con
 ## Build System
 
 `tool/package.dart` is the release build orchestrator (see Packaging below): it writes `env.json` (`APP_ENV`, and
-`RELEASE_TAG` for a tagged build), runs
-`flutter build`, and leaves the Core artifacts to the build hook.
+`RELEASE_TAG` for a tagged build), runs `flutter build`, and leaves the Core artifacts to the build hook.
 
-The desktop Concord core and the Rust helper are built by a Dart build hook; Android's Core is built by Gradle (see Android
-Core Build). `plugins/setup/hook/build.dart` only constructs
-`CoreBuilder`, a `package:hooks` `Builder` in `plugins/setup/setup_hooks/`, the same shape `rust_api` uses. Flutter
-runs it for every platform build and for `flutter test`, once per target architecture. `CoreBuilder` turns the hook
-input into a `BuildRequest` (repository root, `Target`) and hands it to `buildPlatform`. It lives in
-`setup_hooks` so `dart test` there can cover it; a test run of `plugins/setup` itself would execute the hook. Failures
-reach the runner as `BuildError` (Cargo failed, no Core for the architecture) or `InfraError` (a toolchain could
-not start, the package is not at `plugins/setup`).
+The desktop Core is the official sing-box release, staged by `tool/singbox/fetch.sh <linux|windows|macos> <x64|arm64>`
+(`make singbox-fetch` for the host): it downloads the release archive from GitHub, checks it against
+`tool/singbox/sing-box-<version>.sha256`, and unpacks it into `.singbox/<target>/` without the license file.
+`plugins/setup/hook/build.dart` only constructs `CoreBuilder`, a `package:hooks` `Builder` in
+`plugins/setup/setup_hooks/`, the same shape `rust_api` uses. Flutter runs it for every platform build and for
+`flutter test`, once per target architecture. `CoreBuilder` turns the hook input into a `BuildRequest` (repository
+root, `Target`) and hands it to `buildPlatform`, which publishes the staged files and fails naming the fetch command
+when nothing is staged. It lives in `setup_hooks` so `dart test` there can cover it; a test run of `plugins/setup`
+itself would execute the hook. Android returns without building: libbox comes from the `:singbox` module (see Android
+Core Build).
 
 What the hook protocol forces:
 
-- `PATH` arrives unextended, so `runCommand` appends the Homebrew and `~/.cargo/bin` locations that Xcode's and Gradle's
-  stripped `PATH` hides.
-- `SDKROOT` does not arrive either, and inside Xcode's build phases `clang` on `PATH` is the toolchain's own, which
-  finds no system header without it. The hook gives the `cargo` that runs dist `SDKROOT` from `xcrun`, and dist hands
-  it on to the Core's and the Tailscale library's compiles. A `flutter test` whose `PATH` picks `/usr/bin/clang`, which supplies an SDK itself, can fill the cache and
-  hide a missing one, so only a cold build proves it.
 - The hook does not know the build mode: the protocol carries none and `linkingEnabled` only says whether link hooks
   run, so nothing in the hook branches on debug versus release. It cannot tell `flutter test` from a build either; the
   `build_assets: false` user-define in the root `pubspec.yaml` is the one switch (see `.agents/commands.md`), and
   `tool/package.dart` refuses to package while it is set.
-- The hook declares the files it read, the *directory* it published and the `current` file: `hooks_runner` hashes a
-  file by content and a directory by child names, so the set directory catches a removed member without MD5-ing a
-  55 MB Core on every build, and `current`, which installers read to choose the set, reruns the hook when it is
-  removed or changed. A rebuild touches those directories after the runner's cutoff, so the next build runs the hook once more and
-  Cargo answers it; that extra run is expected. It also declares every directory dist lists as read, so a source file
-  added to one, such as a new `.go` file in a vendored package, reruns the hook.
+- The hook declares the files it read, the staging directory, the *directory* it published and the `current` file:
+  `hooks_runner` hashes a file by content and a directory by child names, so the set directory catches a removed
+  member, and `current`, which installers read to choose the set, reruns the hook when it is removed or changed.
 - The runner discards hook output on success, even under `-v`, so the hook mirrors it into
   `.dart_tool/setup_build_cache/hook.log` (rotated at 512 KB), one `===` header per invocation.
 
@@ -2041,105 +1753,22 @@ Platform projects copy the artifacts out of `libclash/`; application code must n
 publishes each target's artifacts as one set: a directory under `libclash/<target>/` named by the files' content and
 modes, written in full under `.partial/` and renamed into place, then a one-line `current` naming it, renamed over the
 old one. The set's `manifest.json` lists its members; CMake's `install(CODE)` (CMake 3.19 or later, for
-`string(JSON)`; it says so and stops on an older one) and Xcode's `Stage Core` read `current` once and copy exactly
-those members, failing on a missing one and leaving anything else in the directory behind. An interrupted publish or a
-failed Helper build therefore leaves the last whole set installed. The rename is `MoveFileExW` with
+`string(JSON)`) and Xcode's `Stage Core` read `current` once and copy exactly those members, failing on a missing one.
+An interrupted publish therefore leaves the last whole set installed. The rename is `MoveFileExW` with
 `MOVEFILE_REPLACE_EXISTING` on Windows, which fails while an install holds `current` open; the hook then fails and the
 build is rerun. The hook never changes or removes a published set, since nothing knows when the last install reading
-it is done: it reuses a set whose members still have their bytes and permissions, as Concord's dist reuses its own
-output, and fails naming the directory to delete when they do not. Old sets stay until someone deletes
-`libclash/<target>/` (`.agents/commands.md`). The file names are fixed: `MewBoxCore` (`coreFileName` in
-`lib/common/release_asset.dart`) and `MewBoxHelperService` (`appHelperService`), which `artifact_set.dart` repeats;
-`test/core/desktop/helper_service_key_test.dart` checks them, the layout root, `current` and `manifest.json` against
-the fields CMake, Xcode and the installer actually use. Every
-desktop platform also gets Concord's Tailscale library (`libconcord_tsnet.dylib`, `libconcord_tsnet.so`,
-`concord_tsnet.dll`). dist builds it through the Core's build script, the Core compiles in its SHA-256 and loads it only
-when the bytes match, and `dist.json` names both files, their hashes and every file and directory the build read;
-packaging checks the bundled Core still names the bundled library's hash:
+it is done: it reuses a set whose members still have their bytes and permissions, and fails naming the directory to
+delete when they do not. Old sets stay until someone deletes `libclash/<target>/` (`.agents/commands.md`).
 
-- Android: nothing. The hook returns without building, because the `:core` Gradle module runs dist for every ABI in
-  one `cargoCore` task, builds `libcore_jni.so` against it, and copies exactly the three named files of this run's ABIs
-  into its cleared output, failing on a missing one, so an ABI left out of a later build leaves nothing behind. The library is unpinned there: the APK
-  signature and the app-private library directory protect it.
-- macOS: a standalone `MewBoxCore` and the library, both in `Contents/MacOS`, from the set `libclash/macos/current`
-  names; its `manifest.json` lists the two and stays out of the bundle. dist signs the
-  library ad hoc before the Core hashes it, and `Copy Core` copies it without re-signing, so the bytes the Core pins are the ones it loads
-  when TUN mode makes it setuid root. `Release.xcconfig` pins release and profile `ARCHS` to the host because
-  flutter_tools otherwise builds a universal binary and every artifact ships one slice. The packager overrides it with
-  `FLUTTER_XCODE_ARCHS`, which reaches xcodebuild's command line and so the Swift packages too, and one Mac builds either
-  package. It also sets `FLUTTER_MACOS_ARM64_ONLY=false`, because flutter_tools puts its own `ARCHS=arm64` after that one
-  when the feature is on; a global `flutter config` outranks the variable, so the packager reads the slice back from the
-  app and the Core. The hook builds the Core and library for whichever slice Flutter asks for, into the same
-  `libclash/macos/`. The `Stage Core` phase copies the set after the hook may have published a new one and fails when none
-  is published or a file lacks a slice for `ARCHS`, so a skipped hook cannot stage a stale Core silently.
-- Linux and Windows: `MewBoxCore`, the library, the Rust `MewBoxHelperService`, and a `manifest.json` holding
-  `coreSha256` and listing all four, in one set under `libclash/<Flutter target platform>/` (`libclash/windows-arm64/`), which CMake reads as
-  `libclash/${FLUTTER_TARGET_PLATFORM}`, so building one architecture never rewrites another's artifacts and a skipped
-  hook still finds its own; the Core builds before the Helper because the Helper embeds its hash, and the set is
-  published only after both. The Windows bundle places `manifest.json` beside the executable. A Helper running from a Debug build keeps its exe open and the install
-  fails behind an opaque `MSB3073`, so `windows/CMakeLists.txt` stops it from an `install(CODE)` step for the `Debug`
-  configuration only, and only when the staged Helper differs from the installed one; that step is where the
-  configuration is known, and a Release install never stops a registered service. The step matches the process by
-  executable path rather than image name, so a Helper registered from an installed release keeps running.
+- macOS: `sing-box` in `Contents/MacOS`, from the set `libclash/macos/current` names. `Release.xcconfig` pins release
+  and profile `ARCHS` to the host because flutter_tools otherwise builds a universal binary; the packager overrides it
+  with `FLUTTER_XCODE_ARCHS` and sets `FLUTTER_MACOS_ARM64_ONLY=false`, and reads the slice back from the app and the
+  Core. The `Stage Core` phase copies the set and fails when none is published or a file lacks a slice for `ARCHS`, so
+  a skipped hook cannot stage a stale Core silently.
+- Linux and Windows: the set under `libclash/<Flutter target platform>/` (`libclash/windows-arm64/`), which CMake reads
+  as `libclash/${FLUTTER_TARGET_PLATFORM}`, so building one architecture never rewrites another's artifacts.
 
-The Core and the library have no cache of setup's own: Cargo decides what is stale, and the Core's build script reruns
-Go when any file Go reads changes, a local `replace` target included. The hook runs dist on every call, under the
-target's lock in `.dart_tool/setup_build_cache/v1/`:
-
-- dist publishes into `.dart_tool/setup_build_cache/dist/<target>/`. The set's name hashes each file's SHA-256 and
-  permissions, so an unchanged build finds `current` already naming it and writes nothing.
-- A failed dist leaves no `dist.json`; the hook fails and the published set stays as it was.
-- On Windows and Linux the Helper keeps a fingerprint cache under the same directory. Its fingerprints cover its Rust
-  sources and manifests, Cargo/Rust toolchains and flags, and the expected Core SHA256. A hit requires the fingerprint
-  and every recorded output's path, size and modification state to match; records are written only after a successful
-  build.
-- `flutter clean` removes `.dart_tool` and forces one full rebuild.
-
-Windows helper integrity/version check:
-
-- `setup_hooks` builds the Core before the Helper and always builds the Rust Helper with release hardening and the
-  Core SHA256 that `dist.json` records.
-- Flutter reads the Core SHA256 from the bundled `manifest.json` and sends it with `/ping`. Debug, Profile, and Release
-  builds use the same Helper protocol and may use TUN through the same flow.
-- `/ping` is loopback-only and requires no request token. The Helper compares the requested SHA256 with its embedded value
-  and checks that the fixed `MewBoxCore.exe` beside it exists; `/start` performs the actual Core SHA256 verification before
-  every launch. The response includes the running Helper path and protocol header; Dart checks both against the current
-  installation (on Windows the path of the copy under Program Files, and that its bytes equal the packaged Helper's).
-  The launcher selects the Helper only when `/ping` reports ready; any other readiness (missing manifest,
-  unavailable Helper, or a Helper built for a different Core) falls back to the direct Core without requesting elevation.
-  If `/start` reports a pre-spawn failure — `coreVerificationFailed` (the on-disk Core no longer matches the SHA the
-  Helper and manifest agree on) or `processLaunchFailed` (the Core process could not be spawned) — the launcher degrades
-  to the direct Core rather than failing the launch. `/start` releases the previously managed Core before it verifies,
-  so the Helper owns no Core when either code is reported and the direct retry cannot race a Helper-managed Core.
-  A mismatched Helper is reinstalled through the explicit TUN authorization flow, not at startup.
-- TUN is not a required run condition. A direct Core runs unelevated and cannot bring up TUN, so any degrade to the
-  direct Core — an unready Helper at resolve time, or a pre-spawn `/start` failure — silently drops TUN and keeps the
-  Core running. Degrading is preferred over failing the launch: an unverified Core carries no privilege the direct
-  launch path did not already have. `manifestMissing` is the one readiness that is surfaced to the user, because it
-  means the installation itself is incomplete.
-- Flutter creates a 128-bit lowercase-hex session ID and uses it as the random named-pipe suffix. `/start` receives only
-  that address and session ID, validates the fixed `MewBoxCore_<session>` namespace, starts the fixed Core beside the
-  Helper, and returns the same session ID plus the spawned PID. Flutter verifies both the session and named-pipe peer PID.
-- `/stop` requires the same session ID. A missing process returns `notRunning`; a different owner returns
-  `sessionMismatch` without terminating that process. Session IDs are ownership tokens for lifecycle safety, not a claim
-  that the loopback HTTP endpoints are authenticated.
-- The Core must not outlive the Helper. On Linux the systemd unit's cgroup and `Restart=on-failure` cover that. On
-  Windows the Helper creates the Core suspended and resumes its main thread only after assigning it to a Job Object
-  with `KILL_ON_JOB_CLOSE`. The kernel then kills the Core when the Helper process ends for any reason.
-  The `install` subcommand configures SCM failure actions (three restarts, 5 s apart,
-  reset after 24 h). Stopping a Core sends SIGTERM first on Linux, because only a shutdown removes the policy routes
-  sing-tun installed; the Core runs the same teardown itself when its IPC host disconnects or it receives a termination
-  signal. `HelperClient.stopTimeout` must stay above the Helper's graceful-plus-kill budget.
-- Never take `MANAGED_CORE` or `LOGS` with `lock().unwrap()`. The Helper is a long-lived service running as SYSTEM, so a
-  single panic while a lock is held would poison it and turn every later request into another panic — the service stays
-  dead until Windows restarts it. `lock_surviving_poison` recovers the guard through `PoisonError::into_inner` instead.
-  `hub.rs` uses it at every lock site, tests included, and two tests in that file pin the behaviour.
-
-Build configuration defaults live in `plugins/setup/setup_hooks/lib/src/options.dart` and can be overridden via the root
-`build_config.yaml`, which holds `concord_dir`, `core_bundle_id`, `product_name` and `helper_dir`. On macOS the hook hands dist a plist with `core_bundle_id`, which it links into the Core as its
-`__info_plist`, so codesign signs the
-Core under that identifier instead of `MewBoxCore-<hash>`; macOS 27 shows a Core that is not root the sockets of other
-processes, which `PROCESS-NAME` rules need, only when its identifier contains a dot.
+`flutter clean` removes `.dart_tool` but leaves `libclash/` and `.singbox/` alone.
 
 ### Packaging
 
@@ -2165,58 +1794,20 @@ and step without building, for any platform.
   on and appends to `LD_LIBRARY_PATH`; and an AppImage that leaves `libstdc++`, glibc, the GL stack and the other
   libraries in `appImageSystemLibraries` to the host, since a bundled `libstdc++` older than the host's breaks Mesa.
 
-#### Android Core Sessions
-
-`libconcord.so` holds one Core per process, and every client reaches it through a session of its JSON-RPC server, opened in
-`concord-ffi` (`crates/ffi`; its C ABI is `concord_open`, `concord_send`, `concord_close`,
-`concord_adopt_fd`, `concord_init_dart_api`). A session lives until its owner closes it or its receiver reports the host
-gone, and ending one cancels every subscription it started. Two clients hold one each, independently:
-
-- The Flutter engine's. `FfiFrameChannel` opens it on `Dart_PostCObject` to its own `ReceivePort`; a post to a
-  port that no longer exists returns false, which ends the session, so an isolate that dies without closing it still
-  releases its subscriptions. Dart also reports the session id to `ServicePlugin` (`session`), which closes it when the
-  engine detaches. Never reach the Core from Dart through `NativeCallable.listener`: calling it after its isolate is gone is
-  undefined behavior, and the VPN service outlives the engine.
-- The service's own, `CoreClient` in `:core` over `NativeCore`, opened on first use. The VPN service, `NetworkObserver`,
-  the notification (a `traffic.watch`) and the memory callbacks reach the Core through `Core.kt`'s typed calls on it, so none
-  needs a Flutter engine. Its callbacks run on the Core's threads and must not block.
-
-`PlatformHost` (`protect`, `resolveUid`, `resolvePackage`) is no session: it is registered through JNI beside `tun.start`,
-whose `inherited` source names the descriptor `concord_adopt_fd` took over. `Core.startTun` registers the host before the call
-and `stopTun` clears it after; a start that fails clears it too.
-
-Loading follows one rule: Kotlin's `System.loadLibrary("core_jni")` loads `libconcord.so` with it and runs the
-glue's `JNI_OnLoad`, which starts the Core with `concord_start` and attaches every Core thread to the JVM, and Dart's
-`DynamicLibrary.open('libconcord.so')` then finds the same image. `ServicePlugin`'s `init` therefore answers only after the
-load when the frames are FFI, and Dart opens the library only after `init`.
-
 #### Android Core Build
 
-`android/core/build.gradle.kts` registers `cargoCore`, which per ABI runs Concord's `xtask dist` for the Android triple
-into the task's temporary directory, then builds `android/core/jni` against the Core dist published there
-(`CONCORD_LIB_DIR`) in the same target directory. It then clears `build/cargo/jniLibs` and copies, by name, each ABI's
-Core and Tailscale library as `dist.json` names them (`libconcord.so`, `libconcord_tsnet.so`) and its
-`libcore_jni.so`; a source missing by then fails the task, and an ABI this run did not build leaves nothing behind.
-The directory reaches every variant through `variant.sources.jniLibs.addGeneratedSourceDirectory`. The glue pins its own toolchain and lockfile; only `open.rs`, which says what `openSession` answers from what Concord
-answered at load (0 only for a core known not to have started), builds on the host, where `cargo test --lib` runs it; the Kotlin
-sources, `Mobile` included, are in `android/core/src/main/java`. Gradle runs the cargo build before any task that needs the
-library, in every variant and whether or not Flutter started the build. The task is never up to date
-(`outputs.upToDateWhen { false }`): dist and Cargo decide what to rebuild, as they do for the hook.
-
-- `cargo` is found on `PATH` or in `~/.cargo/bin`, `/opt/homebrew/bin` and `/usr/local/bin`, which Android Studio's GUI
-  `PATH` leaves out; the build fails with a message when it is missing.
-- The ABIs come from the `target-platform` property Flutter passes, and default to all three for a Gradle build Flutter
-  did not start. The NDK is AGP's `ndkVersion` NDK, so the Core and the app share one NDK, and the clang API level is the
-  app's `minSdk`.
-- The task points the C and C++ compilers, `ar`, the linker and a CMake toolchain file at that NDK for `boring-sys`, and
-  links libc++ statically because the APK ships no `libc++_shared.so`.
-- `android/core/consumer-rules.pro` keeps `com.season.box.core.mobile.**`, `FrameReceiver` and `PlatformHost`, the
-  classes JNI looks up by name.
-- The CI `android` job compiles `:core` without Flutter, so it passes `-Ptarget-platform=android-arm64` to build one ABI.
+The Gradle build compiles no core. The `:singbox` module (`android/singbox/build.gradle.kts`) depends on
+`io.nekohasekai:libbox` at the version in `android/gradle/libs.versions.toml`, which must match the desktop release in
+`tool/singbox/`. CI's `libbox` job builds `libbox.aar` from that official sing-box tag with gomobile
+(`.github/actions/build-libbox`) and publishes it into `android/singbox/libs/maven`, and
+`android/settings.gradle.kts` includes the module only when that directory exists; the app then compiles
+`src/singbox/kotlin`, and otherwise `src/nosingbox/kotlin`, whose plugin reports sing-box as unavailable. The module's
+unit tests live in `android/tests/singbox`.
 
 ## Local Plugins
 
-- `setup`: build-time harness for the Concord core and the Rust helper, driven by a Dart build hook; no runtime Dart API.
+- `setup`: build-time harness that publishes the staged sing-box release for desktop, driven by a Dart build hook; no
+  runtime Dart API.
 - `proxy`: system proxy configuration. On Windows the package installer and uninstaller kill the app, and then run
   `MewBox.exe --clear-stale-proxy`, the installer once the new files are in place; the runner hands it to the plugin
   before any engine starts, and it turns off only a proxy still set to MewBox's `127.0.0.1:<port>` with nothing
@@ -2561,9 +2152,10 @@ returns the JSON the script produced. Nothing about the script runs in Dart.
 
 ## Rust Helper Service
 
-`services/helper/` is the privileged helper that starts the core elevated so TUN works. It ships on Windows and Linux
-and is built by the setup build hook alongside the Core, which always compiles the Helper in Rust release mode
-after calculating the SHA256 of the Core produced for the active Flutter configuration.
+`services/helper/` is the privileged helper that started the previous core elevated so TUN worked on Windows and Linux.
+The setup build hook no longer builds or publishes it, and sing-box runs unprivileged as the app's child process (see
+Desktop Lifecycle); the sections below describe the Helper's own code in `services/helper/` and
+`lib/core/desktop/`, which nothing on the sing-box path launches.
 
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 
@@ -2625,9 +2217,7 @@ A setuid Core is a root process for whoever gives it an address to dial (`argv[1
 execute it: macOS runs `chown root:admin` and `chmod 4750` (and refuses an account outside the `admin` group, which
 could not run the result), and a Linux host without systemd hands it to the primary group of the user that
 `PKEXEC_UID` or `SUDO_UID` names. `CorePrivilege.isPrivilegedStatOutput` reads a Core that others can execute as unauthorized, so one that an earlier
-version marked `+sx` is re-authorized on the next TUN enable. Such a Core also loads Concord's Tailscale library
-from beside it, a file the installing user can replace, so it loads the library only when the bytes match the SHA-256
-it was built with, and from a copy staged in its effective user's own temporary directory, not the caller's `TMPDIR`.
+version marked `+sx` is re-authorized on the next TUN enable.
 
 In every Flutter build mode `/start` opens the fixed Core executable beside the Helper without write/delete sharing,
 validates it against the SHA256 embedded only in the Helper, and keeps that handle open through process creation.
@@ -2644,8 +2234,7 @@ older Helper must be reinstalled) uses 32-character lowercase-hex session owners
   Core whose exit cannot be confirmed stays the managed Core: a later `/start` releases it first and, while its exit
   stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. Once the Core is confined, the
   Helper passes `sessionId` to it as one line on its standard input, then closes it; it is the Core's IPC token and
-  appears in no argument list, environment, or log. On Windows, `/start` also sets `CONCORD_HOME_OWNER_SID` in the
-  Core's environment to the service's registered owner SID so the elevated Core can verify home-directory ownership.
+  appears in no argument list, environment, or log.
 - `POST /stop` validates `{sessionId}` and only acts on the matching session; another one is HTTP 409
   `sessionMismatch`, and an empty slot is `notRunning`. When `/start` fails for any reason, `HelperLauncher` sends one
   best-effort `/stop` and rethrows the failure. The app keeps no record of that session, so only the Helper's slot keeps

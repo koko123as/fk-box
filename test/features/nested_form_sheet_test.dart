@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/features/form/form.dart';
-import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/widgets/widgets.dart';
@@ -14,7 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/test_app.dart';
 import '../helpers/host_scaffold.dart';
 
-const _group = ProxyGroup(id: 1, name: 'g', type: GroupType.Selector);
+class _Name extends Notifier<String> {
+  @override
+  String build() => 'g';
+
+  void set(String value) => state = value;
+}
+
+final _nameProvider = NotifierProvider<_Name, String>(_Name.new);
 
 class _ProbeForm extends ConsumerStatefulWidget {
   final void Function(BuildContext context) onSave;
@@ -36,7 +41,7 @@ class _ProbeFormState extends ConsumerState<_ProbeForm> {
   Widget build(BuildContext context) {
     final isBottomSheet =
         SheetProvider.of(context)?.type == SheetType.bottomSheet;
-    final name = ref.watch(proxyGroupProvider.select((state) => state.name));
+    final name = ref.watch(_nameProvider);
     final height = isBottomSheet
         ? ref.read(viewSizeProvider).height * 0.6
         : double.maxFinite;
@@ -52,9 +57,7 @@ class _ProbeFormState extends ConsumerState<_ProbeForm> {
             Text(name),
             FilledButton(
               onPressed: () {
-                ref.read(proxyGroupProvider.notifier).update((state) {
-                  return state.copyWith(name: 'changed');
-                });
+                ref.read(_nameProvider.notifier).set('changed');
               },
               child: const Text('mutate'),
             ),
@@ -90,10 +93,7 @@ class _NestedSheetHarness {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     container = ProviderContainer(
-      overrides: [
-        viewSizeProvider.overrideWithBuild((_, _) => size),
-        proxyGroupProvider.overrideWithBuild((_, _) => _group),
-      ],
+      overrides: [viewSizeProvider.overrideWithBuild((_, _) => size)],
     );
     addTearDown(container.dispose);
     globalState.container = container;
@@ -108,8 +108,8 @@ class _NestedSheetHarness {
                   showSheet(
                     context: context,
                     props: nestedPagedSheetProps,
-                    builder: (_) => NestedFormSheet<ProxyGroup>(
-                      currentOf: (ref) => ref.read(proxyGroupProvider),
+                    builder: (_) => NestedFormSheet<String>(
+                      currentOf: (ref) => ref.read(_nameProvider),
                       formBuilder: (_) => _ProbeForm(
                         onSave: (context) {
                           saveCalls++;
@@ -149,12 +149,12 @@ void main() {
     final harness = _NestedSheetHarness();
     await harness.pump(tester);
 
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsOneWidget);
+    expect(find.byType(NestedFormSheet<String>), findsOneWidget);
 
     await harness.closeBySystemBack(tester);
 
     expect(harness.saveCalls, 0);
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsNothing);
+    expect(find.byType(NestedFormSheet<String>), findsNothing);
   });
 
   testWidgets('system back pops a nested page before closing the sheet', (
@@ -172,7 +172,7 @@ void main() {
     await harness.closeBySystemBack(tester);
 
     expect(find.text('nested page'), findsNothing);
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsOneWidget);
+    expect(find.byType(NestedFormSheet<String>), findsOneWidget);
     expect(harness.saveCalls, 0);
   });
 
@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.saveCalls, 1);
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsNothing);
+    expect(find.byType(NestedFormSheet<String>), findsNothing);
   });
 
   testWidgets('declining the save closes without saving', (tester) async {
@@ -206,7 +206,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.saveCalls, 0);
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsNothing);
+    expect(find.byType(NestedFormSheet<String>), findsNothing);
   });
 
   testWidgets('dismissing the save prompt keeps the form open', (tester) async {
@@ -222,7 +222,7 @@ void main() {
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(harness.saveCalls, 0);
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsOneWidget);
+    expect(find.byType(NestedFormSheet<String>), findsOneWidget);
   });
 
   testWidgets('a tap outside a nested page with changes asks only to save', (
@@ -232,9 +232,7 @@ void main() {
     await harness.pump(tester, size: const Size(400, 800));
     final l = currentAppLocalizations;
 
-    harness.container
-        .read(proxyGroupProvider.notifier)
-        .update((state) => state.copyWith(name: 'changed'));
+    harness.container.read(_nameProvider.notifier).set('changed');
     unawaited(
       Navigator.of(
         tester.element(find.text('row 0')),
@@ -263,7 +261,7 @@ void main() {
 
     expect(harness.saveCalls, 1);
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(NestedFormSheet<ProxyGroup>), findsOneWidget);
+    expect(find.byType(NestedFormSheet<String>), findsOneWidget);
   });
 
   testWidgets('an alert from a page inside a form sheet opens where the '

@@ -11,45 +11,17 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-part 'clash_providers.dart';
 part 'converter.dart';
-part 'custom_proxies.dart';
-part 'dialers.dart';
 part 'generated/database.g.dart';
-part 'groups.dart';
 part 'icons.dart';
 part 'ip_qualities.dart';
 part 'profiles.dart';
-part 'rules.dart';
 part 'scripts.dart';
 part 'table_ext.dart';
 
 @DriftDatabase(
-  tables: [
-    Profiles,
-    Scripts,
-    Rules,
-    DisabledRules,
-    ProxyGroups,
-    IconRecords,
-    IconSets,
-    ClashProviders,
-    CustomProxies,
-    ProxyDialers,
-    IpQualities,
-  ],
-  daos: [
-    ProfilesDao,
-    ScriptsDao,
-    RulesDao,
-    ProxyGroupsDao,
-    IconRecordsDao,
-    IconSetsDao,
-    ClashProvidersDao,
-    CustomProxiesDao,
-    ProxyDialersDao,
-    IpQualitiesDao,
-  ],
+  tables: [Profiles, Scripts, IconRecords, IconSets, IpQualities],
+  daos: [ProfilesDao, ScriptsDao, IconRecordsDao, IconSetsDao, IpQualitiesDao],
 )
 class Database extends _$Database {
   Database([QueryExecutor? executor])
@@ -182,28 +154,6 @@ class Database extends _$Database {
     return DatabaseSnapshot(
       profiles: await read(profilesDao.query()),
       scripts: await read(scriptsDao.query()),
-      rules:
-          await (select(rules)..orderBy([
-                (t) =>
-                    OrderingTerm(expression: t.order, nulls: NullsOrder.last),
-              ]))
-              .map((item) => item.toRule())
-              .get(),
-      disabledRules: await select(
-        disabledRules,
-      ).map((item) => item.toDisabledRule()).get(),
-      proxyGroups:
-          await (select(proxyGroups)..orderBy([
-                (t) =>
-                    OrderingTerm(expression: t.order, nulls: NullsOrder.last),
-              ]))
-              .map((item) => item.toProxyGroup())
-              .get(),
-      clashProviders: await read(clashProvidersDao.query()),
-      customProxies: await read(customProxiesDao.query()),
-      proxyDialers: await read(
-        proxyDialers.readable((row) => row.toProxyDialer()),
-      ),
       iconSets: includeIconSets ? await read(iconSetsDao.query()) : null,
       complete: complete,
     );
@@ -228,12 +178,6 @@ class Database extends _$Database {
         if (replace) {
           profilesDao.setAllWithBatch(b, snapshot.profiles);
           scriptsDao.setAllWithBatch(b, snapshot.scripts);
-          rulesDao.setAllWithBatch(b, snapshot.rules, snapshot.disabledRules);
-          proxyGroupsDao.setAllWithBatch(b, snapshot.proxyGroups);
-          customProxiesDao.setAllWithBatch(b, snapshot.customProxies);
-          clashProvidersDao.setAllWithBatch(b, snapshot.clashProviders);
-          // Rewriting profiles or custom proxies cascades into these.
-          proxyDialersDao.setAllWithBatch(b, snapshot.proxyDialers);
           return;
         }
         profilesDao.putAllWithBatch(
@@ -241,38 +185,12 @@ class Database extends _$Database {
           snapshot.profiles.map((item) => item.toCompanion()),
         );
         scriptsDao.putAllWithBatch(b, snapshot.scripts);
-        rulesDao.putAllWithBatch(b, snapshot.rules, snapshot.disabledRules);
-        proxyGroupsDao.putAllWithBatch(b, snapshot.proxyGroups);
-        customProxiesDao.putAllWithBatch(b, snapshot.customProxies);
-        clashProvidersDao.putAllWithBatch(b, snapshot.clashProviders);
-        proxyDialersDao.putAllWithBatch(b, snapshot.proxyDialers);
       });
-      await _purgeOrphans();
     });
   }
 
   Future<void> deleteProfile(int profileId) {
     return profiles.remove((t) => t.id.equals(profileId));
-  }
-
-  Future<void> _purgeOrphans() async {
-    final profileIds = selectOnly(profiles)..addColumns([profiles.id]);
-    final ruleIds = selectOnly(rules)..addColumns([rules.id]);
-    final customProxyIds = selectOnly(customProxies)
-      ..addColumns([customProxies.id]);
-    await rules.remove(
-      (t) => t.profileId.isNotNull() & t.profileId.isNotInQuery(profileIds),
-    );
-    await disabledRules.remove(
-      (t) =>
-          t.profileId.isNotInQuery(profileIds) | t.ruleId.isNotInQuery(ruleIds),
-    );
-    await proxyGroups.remove((t) => t.profileId.isNotInQuery(profileIds));
-    await proxyDialers.remove(
-      (t) =>
-          t.profileId.isNotInQuery(profileIds) |
-          t.proxyId.isNotInQuery(customProxyIds),
-    );
   }
 }
 
