@@ -488,6 +488,7 @@
   "connecting": "连接中…",
   "coreStatus": "核心状态",
   "extendScript": "扩展脚本",
+  "extendScriptDesc": "在 JSON 覆写之后运行：main(config) 接收 sing-box 配置对象，返回的对象将替换原配置。",
   "confirmForceCrashCore": "确定要强制崩溃核心？",
   "confirmClearAllData": "确定要清除所有数据？",
   "loading": "加载中…",

@@ -488,6 +488,7 @@
   "connecting": "接続中…",
   "coreStatus": "コアの状態",
   "extendScript": "拡張スクリプト",
+  "extendScriptDesc": "JSON 上書きの後に実行されます。main(config) は sing-box の設定をオブジェクトとして受け取り、置き換えるオブジェクトを返します。",
   "confirmForceCrashCore": "コアを強制クラッシュさせてもよろしいですか？",
   "confirmClearAllData": "すべてのデータを消去してもよろしいですか？",
   "loading": "読み込み中…",

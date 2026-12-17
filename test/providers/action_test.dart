@@ -196,6 +196,38 @@ void main() {
       },
     );
 
+    test('useScript picks the script and re-applies only the current profile', () async {
+      final current = Profile.normal(label: 'current');
+      final other = Profile.normal(label: 'other');
+      final setupAction = _ApplyRecordingSetupAction();
+      final container = scriptsContainer(current, setupAction);
+      container.read(profilesProvider.notifier).put(other);
+      final action = container.read(scriptsActionProvider.notifier);
+      final appliesBefore = setupAction.applyCount;
+
+      action.useScript(other.id, 2);
+      expect(setupAction.applyCount, appliesBefore);
+
+      action.useScript(current.id, 1);
+      expect(setupAction.applyCount, appliesBefore + 1);
+      expect(
+        {
+          for (final profile in container.read(profilesProvider))
+            profile.label: profile.scriptId,
+        },
+        {'current': 1, 'other': 2},
+      );
+
+      action.useScript(current.id, null);
+      expect(
+        container
+            .read(profilesProvider)
+            .firstWhere((profile) => profile.id == current.id)
+            .scriptId,
+        isNull,
+      );
+    });
+
     test(
       'deleteScript takes the script off every profile running it',
       () async {

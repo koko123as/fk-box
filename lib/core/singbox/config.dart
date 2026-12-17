@@ -158,21 +158,46 @@ SingBoxConfig buildSingBoxConfig({
 /// A profile as a run takes it.
 typedef SingBoxProfile = ({String json, ConfigCounts counts});
 
+/// Runs a profile's script on the config and returns what replaces it.
+typedef SingBoxScriptRunner =
+    Future<Map<String, Object?>> Function(
+      String script,
+      Map<String, Object?> config,
+    );
+
 /// The profile with its override merged on, as a run takes it, and what it
 /// holds.
 SingBoxProfile mergeSingBoxProfile({
   required String profile,
   String? override,
-}) {
+}) => _profileOf(_mergedConfig(profile, override));
+
+/// [mergeSingBoxProfile], then the profile's [script] given the merged config,
+/// whose returned object is what the run takes. The app's own entries are
+/// written over that afterwards, so a script cannot move the controller.
+Future<SingBoxProfile> scriptSingBoxProfile({
+  required String profile,
+  String? override,
+  String? script,
+  required SingBoxScriptRunner runScript,
+}) async {
+  final config = _mergedConfig(profile, override);
+  if (script == null) return _profileOf(config);
+  return _profileOf(await runScript(script, config));
+}
+
+Map<String, Object?> _mergedConfig(String profile, String? override) {
   var config = parseSingBoxProfile(profile);
   if (override != null && override.trim().isNotEmpty) {
     config = mergeSingBoxJson(config, parseSingBoxOverride(override));
   }
-  return (
-    json: const JsonEncoder.withIndent('  ').convert(config),
-    counts: configCountsOf(config),
-  );
+  return config;
 }
+
+SingBoxProfile _profileOf(Map<String, Object?> config) => (
+  json: const JsonEncoder.withIndent('  ').convert(config),
+  counts: configCountsOf(config),
+);
 
 Map<String, Object?> parseSingBoxOverride(String source) {
   final Object? value;

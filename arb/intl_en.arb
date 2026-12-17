@@ -534,6 +534,7 @@
   "connecting": "Connecting…",
   "coreStatus": "Core status",
   "extendScript": "Extend script",
+  "extendScriptDesc": "Runs after the JSON override: main(config) receives the sing-box config as an object and returns the object that replaces it.",
   "confirmForceCrashCore": "Are you sure you want to force crash the core?",
   "confirmClearAllData": "Are you sure you want to clear all data?",
   "loading": "Loading…",
