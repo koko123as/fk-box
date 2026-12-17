@@ -253,18 +253,6 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   @override
-  Future<CapabilitiesInfo> capabilities() async => CapabilitiesInfo(
-    implementation: 'sing-box',
-    version: await _clash.version(),
-    proxyTypes: const [],
-    transports: const [],
-    ruleTypes: const [],
-    ssPlugins: const [],
-    congestionControllers: const [],
-    features: const Features(),
-  );
-
-  @override
   Future<List<WarningInfo>> lastWarnings() async => const [];
 
   @override

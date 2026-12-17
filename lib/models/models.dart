@@ -1,9 +1,9 @@
 export 'app.dart';
-export 'capabilities.dart';
 export 'changelog.dart';
 export 'clash_config.dart';
 export 'common.dart';
 export 'config.dart';
+export 'config_warning.dart';
 export 'connection_log.dart';
 export 'connection_query.dart';
 export 'core.dart';

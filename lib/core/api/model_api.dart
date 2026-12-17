@@ -6,9 +6,6 @@ import 'mapping.dart';
 
 /// [CoreApi] answers in wire types; these read them as the app's models.
 extension ModelApi on CoreApi {
-  Future<CoreCapabilities> getCapabilities() async =>
-      capabilitiesOf(await capabilities());
-
   Future<CoreMemoryStats> getMemoryStats({StatsView? view}) async =>
       memoryOf(await stats(view: view));
 

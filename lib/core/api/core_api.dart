@@ -114,12 +114,6 @@ abstract base class ProxiesReset extends ProxyUpdate {
   ProxyGroupsDto get groups;
 }
 
-final class ProxiesChanged extends ProxyUpdate {
-  final ProxyDelta delta;
-
-  const ProxiesChanged(this.delta);
-}
-
 typedef SelectResult = ({bool changed, int seq});
 
 /// The Core as the app sees it: typed methods and streams, no transport.
@@ -132,8 +126,6 @@ abstract interface class CoreApi {
   Future<void> init({required String home, int? sdkInt});
 
   Future<CoreStats> stats({StatsView? view});
-
-  Future<CapabilitiesInfo> capabilities();
 
   Future<List<WarningInfo>> lastWarnings();
 

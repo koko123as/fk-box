@@ -8,7 +8,6 @@ import 'package:mew_box/models/models.dart'
         ConnectionEnd,
         ConnectionFailure,
         ConnectionTiming,
-        CoreCapabilities,
         CoreMemoryStats,
         Delay,
         Group,
@@ -37,16 +36,6 @@ ConfigWarning warningOf(WarningInfo warning) => ConfigWarning(
   code: warning.code,
   key: warning.key,
   subject: warning.subject,
-);
-
-CoreCapabilities capabilitiesOf(CapabilitiesInfo info) => CoreCapabilities(
-  implementation: info.implementation,
-  version: info.version,
-  proxyTypes: info.proxyTypes.toSet(),
-  transports: info.transports.toSet(),
-  ruleTypes: info.ruleTypes.toSet(),
-  ssPlugins: info.ssPlugins.toSet(),
-  congestionControllers: info.congestionControllers.toSet(),
 );
 
 CoreMemoryStats memoryOf(CoreStats stats) =>
