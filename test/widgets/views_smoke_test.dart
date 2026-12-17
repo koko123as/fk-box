@@ -11,11 +11,8 @@ import 'package:mew_box/views/config/advanced.dart';
 import 'package:mew_box/views/config/general.dart';
 import 'package:mew_box/views/config/icon_sets.dart';
 import 'package:mew_box/views/config/network.dart';
-import 'package:mew_box/views/config/ntp.dart';
 import 'package:mew_box/views/config/on_demand.dart';
 import 'package:mew_box/views/config/scripts.dart';
-import 'package:mew_box/views/config/sniffer.dart';
-import 'package:mew_box/views/config/tun.dart';
 import 'package:mew_box/views/config/user_agents.dart';
 import 'package:mew_box/views/hotkey.dart';
 import 'package:mew_box/views/proxies/list.dart';
@@ -49,9 +46,6 @@ void main() {
     'logs': const LogsView(),
     'tools': const ToolsView(),
     'general settings': const GeneralView(),
-    'ntp config': NtpView(1),
-    'sniffer config': SnifferView(1),
-    'tun config': TunView(1),
     'network config': const HostScaffold(body: NetworkListView()),
     'advanced config': const AdvancedConfigView(),
     'on demand config': const OnDemandView(),

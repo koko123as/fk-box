@@ -760,7 +760,7 @@ void main() {
             // Bypassing private addresses computes the routes in an isolate,
             // which outlasts the zero delay below.
             networkSettingProvider.overrideWithBuild(
-              (_, _) => const NetworkProps(bypassPrivateRoute: false),
+              (_, _) => const NetworkProps(),
             ),
           ],
         );

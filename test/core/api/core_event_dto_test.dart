@@ -5,11 +5,7 @@ void main() {
   const settings = {
     'mode': 'global',
     'logLevel': 'info',
-    'allowLan': true,
-    'ipv6': false,
     'mixedPort': 7890,
-    'tcpConcurrent': true,
-    'findProcessMode': 'strict',
   };
 
   test('GeneralStateDto reads fellBack and defaults it to false', () {
@@ -49,7 +45,7 @@ void main() {
             as StateChangedEvent;
     final state = event.change as GeneralStateDto;
     expect((event.seq, event.origin), (7, ChangeOrigin.controller));
-    expect((state.general.mode, state.general.allowLan), ('global', true));
+    expect((state.general.mode, state.general.mixedPort), ('global', 7890));
     expect(state.fellBack, isFalse);
   });
 }

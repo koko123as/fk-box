@@ -159,8 +159,7 @@ void writeConfig(Ref ref, Config config) {
   ref.read(hotKeyActionsProvider.notifier).value = config.hotKeyActions;
   ref.read(proxiesStyleSettingProvider.notifier).value =
       config.proxiesStyleProps;
-  ref.read(patchClashConfigProvider.notifier).value = config.patchClashConfig
-      .ensureControllerSecret();
+  ref.read(patchClashConfigProvider.notifier).value = config.patchClashConfig;
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
   ref.read(tailscaleSettingProvider.notifier).value = config.tailscale;
 }

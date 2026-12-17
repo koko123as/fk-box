@@ -277,8 +277,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
           break;
         case final StateChangedEvent event:
           _writeState(_sync.take(event));
-        case DialerLoopEvent(:final name):
-          _onDialerLoop(name);
         case EventsResynced():
           unawaited(_onResynced());
           unawaited(_resyncState());
@@ -435,17 +433,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         );
   }
 
-  void _onDialerLoop(String proxyName) {
-    throttler.call(
-      FunctionTag.dialerLoopNotifier,
-      () => dialogs.showBanner(
-        currentAppLocalizations.dialerProxyLoopStopped(proxyName),
-        level: BannerLevel.error,
-      ),
-      duration: const Duration(seconds: 3),
-      fire: true,
-    );
-  }
 
   void _onCrash(String message) {
     if (ref.read(coreStatusProvider) != CoreStatus.connected) {

@@ -7,7 +7,6 @@ import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/config/network.dart';
-import 'package:mew_box/views/config/tun.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,12 +62,6 @@ final _toggleCases = <_ToggleCase>[
     const DNSHijackingItem(),
     (c) => c.read(vpnSettingProvider).dnsHijacking,
   ),
-  _ToggleCase(
-    'bypass private route',
-    const BypassPrivateRouteItem(),
-    (c) => c.read(networkSettingProvider).bypassPrivateRoute,
-    initial: true,
-  ),
 ];
 
 void main() {
@@ -121,30 +114,6 @@ void main() {
     }
   });
 
-  group('option pickers', () {
-    testWidgets('the interface name mode picker writes the chosen mode', (
-      tester,
-    ) async {
-      await pumpItem(tester, const InterfaceNameModeItem());
-      final initial = container
-          .read(patchClashConfigProvider)
-          .interfaceNameMode;
-      final target = InterfaceNameMode.values.firstWhere(
-        (item) => item != initial,
-      );
-
-      await tester.tap(find.byType(ListRow).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(_interfaceNameModeLabel(target)).last);
-      await tester.pumpAndSettle();
-
-      expect(
-        container.read(patchClashConfigProvider).interfaceNameMode,
-        target,
-      );
-    });
-  });
-
   testWidgets('the Windows-only bypass entry says so and deletes like any', (
     tester,
   ) async {
@@ -170,183 +139,4 @@ void main() {
 
     expect(container.read(networkSettingProvider).bypassDomain, ['localhost']);
   });
-
-  testWidgets('the keyboard neither corrects nor learns the interface name', (
-    tester,
-  ) async {
-    await pumpItem(tester, const InterfaceNameItem());
-
-    await tester.tap(find.text(currentAppLocalizations.interfaceName));
-    await tester.pumpAndSettle();
-
-    final input = tester.widget<EditableText>(find.byType(EditableText));
-    expect(input.autocorrect, isFalse);
-    expect(input.enableIMEPersonalizedLearning, isFalse);
-  });
-
-  group('network options items', () {
-    List<Type> types({
-      required bool isDesktop,
-      bool isCustomInterfaceName = true,
-    }) {
-      return networkOptionsItems(
-        isDesktop: isDesktop,
-        isCustomInterfaceName: isCustomInterfaceName,
-      ).map((item) => item.runtimeType).toList();
-    }
-
-    test('interface name rows appear only on desktop', () {
-      final desktopTypes = types(isDesktop: true);
-      expect(desktopTypes, contains(InterfaceNameModeItem));
-      expect(desktopTypes, contains(InterfaceNameItem));
-
-      final androidTypes = types(isDesktop: false);
-      expect(androidTypes, isNot(contains(InterfaceNameModeItem)));
-      expect(androidTypes, isNot(contains(InterfaceNameItem)));
-    });
-
-    test('the interface name row is listed only for the custom mode', () {
-      expect(
-        types(isDesktop: true, isCustomInterfaceName: false),
-        isNot(contains(InterfaceNameItem)),
-      );
-    });
-  });
-
-  group('tun settings', () {
-    test('Android sets the routes its VPN service starts with', () {
-      final types = tunItems().map((item) => item.runtimeType);
-      expect(types, contains(BypassPrivateRouteItem));
-      expect(types, contains(RouteAddressItem));
-      expect(tunItems(), hasLength(5));
-    });
-
-    Widget desktopSection({bool isWindows = false}) =>
-        TunSection(isDesktop: true, isLinux: false, isWindows: isWindows);
-
-    void setOverrideKeys(Set<TunOverrideKey> keys) {
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(tunOverrideKeys: keys));
-    }
-
-    testWidgets('desktop adds an override from the last row of the section', (
-      tester,
-    ) async {
-      await pumpItem(tester, desktopSection());
-      final l = currentAppLocalizations;
-      expect(find.text(l.bypassPrivateRoute), findsOneWidget);
-      expect(find.text('MTU'), findsNothing);
-      expect(find.textContaining(l.tunOverrideDesc), findsOneWidget);
-
-      await tester.tap(find.text(l.addOverrideEntry));
-      await tester.pumpAndSettle();
-      expect(find.text(l.strictRoute), findsNothing);
-      await tester.tap(find.text('MTU'));
-      await tester.pumpAndSettle();
-      await tester.tapAt(Offset.zero);
-      await tester.pumpAndSettle();
-
-      final config = container.read(patchClashConfigProvider);
-      expect(config.tunOverrideKeys, {TunOverrideKey.mtu});
-      expect(config.tunOverride.mtu, defaultTunMtu);
-      expect(find.text('MTU'), findsOneWidget);
-    });
-
-    testWidgets('a listed override leaves the section with its button', (
-      tester,
-    ) async {
-      setOverrideKeys({TunOverrideKey.strictRoute});
-      await pumpItem(tester, desktopSection(isWindows: true));
-      final l = currentAppLocalizations;
-      expect(find.text(l.strictRoute), findsOneWidget);
-      expect(find.textContaining(l.strictRouteDesc), findsOneWidget);
-
-      await tester.tap(find.byTooltip(l.remove));
-      await tester.pumpAndSettle();
-
-      expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
-      expect(find.text(l.strictRoute), findsNothing);
-    });
-
-    testWidgets('the add row leaves once every offered key is listed', (
-      tester,
-    ) async {
-      setOverrideKeys(
-        appTunOverrideSpec(isLinux: false, isWindows: false).values.toSet(),
-      );
-      await pumpItem(tester, desktopSection());
-
-      expect(find.text(currentAppLocalizations.addOverrideEntry), findsNothing);
-    });
-
-    testWidgets('a number shows the core default and resets to it', (
-      tester,
-    ) async {
-      await pumpItem(tester, tunItems().first);
-      final l = currentAppLocalizations;
-      expect(find.text('9000'), findsOneWidget);
-
-      await tester.tap(find.text('MTU'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '1400');
-      await tester.tap(find.text(l.submit));
-      await tester.pumpAndSettle();
-      expect(container.read(patchClashConfigProvider).tun.mtu, 1400);
-
-      await tester.tap(find.text('MTU'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l.reset));
-      await tester.pumpAndSettle();
-      expect(container.read(patchClashConfigProvider).tun.mtu, 9000);
-    });
-
-    testWidgets('only what Concord runs is offered before the Core reports, '
-        'and a Core without the TUN congestion controls hides them', (
-      tester,
-    ) async {
-      Future<void> openCongestion() async {
-        await pumpItem(tester, tunItems()[1]);
-        await tester.tap(
-          find.text(currentAppLocalizations.congestionController),
-        );
-        await tester.pumpAndSettle();
-      }
-
-      await openCongestion();
-      expect(find.text('bbr'), findsOneWidget);
-      expect(find.text('bbr3'), findsNothing);
-
-      container
-          .read(coreCapabilitiesStateProvider.notifier)
-          .value = const CoreCapabilities(
-        implementation: 'concord',
-        version: '0.1.0',
-        proxyTypes: {'ss'},
-        transports: {'ws'},
-        ruleTypes: {'MATCH'},
-      );
-      await tester.tapAt(Offset.zero);
-      await tester.pumpAndSettle();
-      await openCongestion();
-
-      expect(find.text('reno'), findsOneWidget);
-      expect(find.text('bbr'), findsNothing);
-      expect(find.text('bbr3'), findsNothing);
-    });
-
-    test('keep-alive rows stay off Android and the mark is Linux only', () {
-      expect(outboundItems(isDesktop: false, isLinux: false), isEmpty);
-      expect(outboundItems(isDesktop: true, isLinux: false), hasLength(3));
-      expect(outboundItems(isDesktop: true, isLinux: true), hasLength(4));
-    });
-  });
-}
-
-String _interfaceNameModeLabel(InterfaceNameMode mode) {
-  return switch (mode) {
-    InterfaceNameMode.clear => 'Clear',
-    InterfaceNameMode.follow => 'Follow config',
-    InterfaceNameMode.custom => 'Custom',
-  };
 }

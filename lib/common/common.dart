@@ -2,7 +2,6 @@ export 'app_localizations.dart';
 export 'app_ports.dart';
 export 'app_update.dart';
 export 'changelog.dart';
-export 'cidr.dart';
 export 'compute.dart';
 export 'constant.dart';
 export 'context.dart';

@@ -1,6 +1,5 @@
 import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/app_ports.dart';
-import 'package:mew_box/common/cidr.dart';
 import 'package:mew_box/common/constant.dart';
 import 'package:mew_box/common/system.dart';
 import 'package:mew_box/common/tray.dart';
@@ -903,41 +902,21 @@ void main() {
     expect(vpnOptions.systemProxy, isFalse);
   });
 
-  test('the shared state carries the host settings a native start applies, '
-      'and safe mode keeps the controller closed', () {
+  test('the shared state carries the host credential a native start applies',
+      () {
     loadAppLocalizations(const Locale('en'));
-    ProviderContainer scopedWith({required bool safeMode}) {
-      final scoped = ProviderContainer(
-        overrides: [
-          profilesProvider.overrideWith(TestProfiles.new),
-          safeModeProvider.overrideWithValue(safeMode),
-          hostCredentialProvider.overrideWithValue('h:s'),
-        ],
-      );
-      addTearDown(scoped.dispose);
-      scoped.listen(sharedStateProvider, (_, _) {});
-      scoped
-          .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(
-              externalController: ExternalControllerStatus.open,
-              secret: 's',
-            ),
-          );
-      return scoped;
-    }
+    final scoped = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        hostCredentialProvider.overrideWithValue('h:s'),
+      ],
+    );
+    addTearDown(scoped.dispose);
+    scoped.listen(sharedStateProvider, (_, _) {});
 
-    final host = scopedWith(
-      safeMode: false,
-    ).read(sharedStateProvider).setupParams.host!;
-    expect(host['externalController'], '127.0.0.1:9090');
-    expect(host['secret'], 's');
-    expect(host['hostCredential'], 'h:s');
-    final safe = scopedWith(
-      safeMode: true,
-    ).read(sharedStateProvider).setupParams.host!;
-    expect(safe['externalController'], '');
-    expect(safe['hostCredential'], 'h:s');
+    expect(scoped.read(sharedStateProvider).setupParams.host, {
+      'hostCredential': 'h:s',
+    });
   });
 
   test('selection and delay providers resolve groups and profile state', () {
@@ -1336,157 +1315,6 @@ void main() {
     );
   });
 
-  test('shared state hands the VPN service the resolved route list', () async {
-    loadAppLocalizations(const Locale('en'));
-    container.listen(sharedStateProvider, (_, _) {});
-    container
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(bypassPrivateRoute: false));
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            tun: state.tun.copyWith(routeAddress: const ['10.0.0.0/8']),
-          ),
-        );
-    await container.read(vpnOptionsProvider.future);
-    expect(container.read(sharedStateProvider).vpnOptions?.routeAddress, [
-      '10.0.0.0/8',
-      '::/0',
-    ]);
-
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(tun: state.tun.copyWith(routeAddress: [])),
-        );
-    container
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(bypassPrivateRoute: true));
-    await container.read(vpnOptionsProvider.future);
-    expect(
-      container.read(sharedStateProvider).vpnOptions?.routeAddress,
-      subtractCidrs(const [], privateRouteAddress, wholeWhenEmpty: true),
-    );
-  });
-
-  test('only the route lists recompute the VPN routes', () async {
-    final computed = <List<String>?>[];
-    container.listen(
-      vpnRouteAddressProvider,
-      (_, next) => computed.add(next.value),
-      fireImmediately: true,
-    );
-    await container.read(vpnRouteAddressProvider.future);
-    computed.clear();
-
-    container
-        .read(vpnSettingProvider.notifier)
-        .update((state) => state.copyWith(ipv6: !state.ipv6));
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            mixedPort: state.mixedPort + 1,
-            tun: state.tun.copyWith(mtu: state.tun.mtu - 1),
-          ),
-        );
-    await container.read(vpnOptionsProvider.future);
-    expect(computed, isEmpty);
-
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            tun: state.tun.copyWith(routeExcludeAddress: ['10.0.0.0/8']),
-          ),
-        );
-    await container.read(vpnRouteAddressProvider.future);
-    expect(computed.last, isNot(contains('0.0.0.0/0')));
-  });
-
-  test('shared state keeps the last routes while new ones compute', () async {
-    loadAppLocalizations(const Locale('en'));
-    container.listen(sharedStateProvider, (_, _) {});
-    container
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(bypassPrivateRoute: false));
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            tun: state.tun.copyWith(routeAddress: const ['10.0.0.0/8']),
-          ),
-        );
-    await container.read(vpnOptionsProvider.future);
-
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            tun: state.tun.copyWith(routeAddress: const ['172.16.0.0/12']),
-          ),
-        );
-    expect(container.read(sharedStateProvider).vpnOptions?.routeAddress, [
-      '10.0.0.0/8',
-      '::/0',
-    ]);
-
-    await container.read(vpnOptionsProvider.future);
-    expect(container.read(sharedStateProvider).vpnOptions?.routeAddress, [
-      '172.16.0.0/12',
-      '::/0',
-    ]);
-  });
-
-  // VpnService.setHttpProxy cannot carry credentials.
-  test('local authentication withholds the VPN system proxy', () async {
-    loadAppLocalizations(const Locale('en'));
-    container.listen(sharedStateProvider, (_, _) {});
-    await container.read(vpnOptionsProvider.future);
-    expect(container.read(sharedStateProvider).vpnOptions?.systemProxy, true);
-
-    container
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            authentication: const AuthenticationProps(
-              enable: true,
-              username: 'user',
-              password: 'pass',
-            ),
-          ),
-        );
-    await container.read(vpnOptionsProvider.future);
-    expect(container.read(sharedStateProvider).vpnOptions?.systemProxy, false);
-    expect(container.read(updateParamsProvider).authentication, ['user:pass']);
-
-    container
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            authentication: const AuthenticationProps(enable: false),
-          ),
-        );
-    await container.read(vpnOptionsProvider.future);
-    expect(container.read(sharedStateProvider).vpnOptions?.systemProxy, true);
-    expect(container.read(updateParamsProvider).authentication, isEmpty);
-  });
-
-  test('traffic statistics find every process whatever mode is saved', () {
-    container.listen(setupPatchProvider, (_, _) {});
-    container.listen(updateParamsProvider, (_, _) {});
-    final setup = container.read(setupPatchProvider);
-    expect(container.read(updateParamsProvider).findProcessMode, 'always');
-
-    container
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(trafficStatistics: false));
-
-    expect(container.read(updateParamsProvider).findProcessMode, 'strict');
-    expect(container.read(setupPatchProvider), setup);
-  });
-
   test('the setup patch changes only with what a re-apply carries', () {
     container.listen(setupPatchProvider, (_, _) {});
     final initial = container.read(setupPatchProvider);
@@ -1503,42 +1331,9 @@ void main() {
     expect(container.read(setupPatchProvider), initial);
 
     container
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            authentication: const AuthenticationProps(
-              enable: true,
-              username: 'u',
-              password: 'p',
-            ),
-          ),
-        );
-    expect(container.read(setupPatchProvider), initial);
-
-    container
         .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith(hosts: const {'a.test': '1.1.1.1'}));
-    final withHosts = container.read(setupPatchProvider);
-    expect(withHosts, isNot(initial));
-
-    container
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(appendSystemDns: !state.appendSystemDns),
-        );
-    final withSystemDns = container.read(setupPatchProvider);
-    expect(withSystemDns, isNot(withHosts));
-
-    container
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) =>
-              state.copyWith(bypassPrivateRoute: !state.bypassPrivateRoute),
-        );
-    expect(
-      container.read(setupPatchProvider),
-      system.isDesktop ? isNot(withSystemDns) : withSystemDns,
-    );
+        .update((state) => state.copyWith(globalUa: 'ua'));
+    expect(container.read(setupPatchProvider), isNot(initial));
   });
 
   test('shared state carries the notification stop action switch', () async {

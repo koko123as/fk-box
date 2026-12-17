@@ -16,66 +16,35 @@ reads takes no path.
 ## Update
 
 `CoreManager` hands each change of `updateParamsProvider` to `SetupAction.updateConfigDebounce`. `updateConfig` then sends
-`configPatchOf(PatchClashConfig, ...)` to the Core's `config.patch`. It writes the fields into the
-running config and calls the runtime setter for each one, or rebinds the inbounds. Nothing is re-parsed.
+`configPatchOf(PatchClashConfig, ...)` (`lib/core/api/mapping.dart`) as a `ConfigPatch` to the Core, which
+`SingBoxCoreApi.patchConfig` maps onto sing-box's Clash API. A key sing-box cannot change live is left to a restart.
 
-The update path carries these fields:
+The update path carries `mixed-port`, `mode`, `log-level`, `geo-auto-update`, `geo-update-interval`, `geox-url`, the
+TUN switch (`Tun.enable`, sent with the app's device name and `autoRoute` on), the host credential (`HostSettings`), and
+`coreOptionsProvider`'s `CoreOptions` (`testUrl`, `skipCertVerify` from `AppSettingProps.checkCertificate`,
+`delayTestTimeout`). `SetupParams.options` carries the same `CoreOptions`, so a Core holds them from its first config.
 
-- From `PatchClashConfig`: `mode`, `log-level`, `mixed-port`, `allow-lan`, `find-process-mode`, `external-controller`,
-  `secret`, `geo-auto-update`, `geo-update-interval`, `geox-url`, and the `tun` keys of `Tun.coreJson`: `enable`,
-  `device`, `stack`, and `auto-route`, always on.
-- From `PatchClashConfig`, only while picked in `generalOverrideKeys`: `ipv6`, `tcp-concurrent` and `unified-delay`.
-  Unpicked, they go as null and the Core leaves the profile's value running.
-- `AppSettingProps.trafficStatistics`, which sends `find-process-mode` as `always` while on and leaves the saved
-  mode as picked.
-- `NetworkProps.authentication`, and `coreOptionsProvider`'s `CoreOptions`, sent as `options`:
-  `PatchClashConfig.testUrl`, `AppSettingProps.checkCertificate` as `skip-cert-verify`, and `Mitm.capture` as
-  `mitm-capture`, which `setupOnly` resets and `coreJson` leaves out of the `mitm` section.
-  `SetupParams.options` carries the same object, so a Core holds them from its first config.
-
-On desktop, the Core rebuilds the TUN from the patched `tun`. Enabling TUN may need authorization first. When
-`requestAdmin` gets it newly granted, `updateConfig` restarts the Core instead of patching it. On Android,
-the Core skips TUN, so a `tun` update reaches the VPN only through a restart.
+On desktop, enabling TUN may need authorization first. When `requestAdmin` gets it newly granted, `updateConfig`
+restarts the Core instead of patching it. On Android the Core skips TUN, so the switch reaches the VPN only through a
+restart.
 
 To move a setting onto this path:
 
-1. Add it to `ConfigPatch` (`lib/core/api/core_api.dart`) and `configPatchOf` (`lib/core/api/mapping.dart`), and map it
-   onto sing-box's Clash API in `lib/core/singbox/` (`SingBoxCoreApi.patchConfig`); a key sing-box cannot patch
-   live is left to a restart.
-2. Reset it in `PatchClashConfig.setupOnly`. If you skip this, every change also reloads the profile. The
-   `PatchClashConfig.setupOnly` test in `test/models/config_test.dart` fails until its fixture changes the field and
-   `setupOnly` resets it.
-3. Keep writing it in `_makeRealProfileTask`, so a full apply hands the Core the same value. A general override is
-   written there through `generalOverrideJson` and sent by `configPatchOf` only while picked, so both paths leave an
-   unpicked one to the profile. `external-controller` and `secret` are the exception: a hosted Core takes them,
-   with the host credential, only from its host and warns about any it finds in a config, so the task writes them
-   empty. Every apply carries them as `config.apply`'s `host` (`HostSettings`), `SharedState` keeps the same
-   object so a native start on Android applies them too, and a resume that applies nothing patches them in.
+1. Add it to `ConfigPatch` (`lib/core/api/core_api.dart`) and `configPatchOf`, and map it in `lib/core/singbox/`.
+2. Reset it in `PatchClashConfig.setupOnly`, or every change also reloads the profile. The `setupOnly` test in
+   `test/models/config_test.dart` fails until its fixture changes the field and `setupOnly` resets it.
 
-Prefer update whenever the Core has a setter for the setting, because an apply reloads the whole config.
+Prefer update whenever the Core can change the setting in place, because an apply reloads the whole config.
 
 ## Apply
 
 `CoreManager` answers each change of `setupPatchProvider` with `applyProfileDebounce(silence: true)`. That call
-rebuilds the profile YAML and hands it to the Core's `config.apply` through `setupConfig`.
+rebuilds the sing-box config (`buildSingBoxConfig`) and hands it to the Core through `setupConfig`.
 
-`ConfigInputs` is everything the profile build takes from the settings. The build gets it as its argument,
-`inputsApplied` compares it, and `setupPatchProvider` is it with what update carries reset, `authentication`
-included. That leaves:
-
-- `PatchClashConfig.setupOnly`: the config with every field that update carries reset to its default.
-- `NetworkProps.appendSystemDns`.
-- `Config.tailscale`. The task writes it as the whole `mesh` section, or removes the section while it is off, whatever
-  the profile says, so only the app joins a network. A backup carries no auth key.
-- `NetworkProps.bypassPrivateRoute` on desktop, where the task adds the private ranges to the TUN's final
-  `route-exclude-address`.
-
-A change to anything else in `PatchClashConfig` therefore reaches it. Today that is the DNS, TUN and general overrides
-(`dns`, `dnsOverrideKeys`, `tunOverride`, `tunOverrideKeys`, `generalOverrideKeys`), `hosts`, the
-extra inbound ports (`port`, `socks-port`, `redir-port`, `tproxy-port`), the dialer options (`keep-alive-*`,
-`disable-keep-alive`, `interface-name`, its mode, `routing-mark`), `global-ua` and `mitm` but its `capture`, which the
-task writes over the profile's own section. A new `PatchClashConfig` field written by `_makeRealProfileTask` lands here without further
-work. A value the profile build takes from another settings object is added to `ConfigInputs`.
+`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig` and `Config.tailscale`.
+`inputsApplied` compares it, and `setupPatchProvider` is it with `PatchClashConfig.setupOnly`, so only what update does
+not carry is left: today `global-ua` and the Tailscale settings. A value the build takes from another settings object is
+added to `ConfigInputs`.
 
 `applyProfileDebounce` waits for the changes to stop for at least 2 s, and no less than the last push to the Core
 took, up to 10 s. The floor takes in a few switches flipped in a row and keeps a change made just before leaving a page
@@ -87,7 +56,7 @@ subscription updates and the start's catch-up apply included, would otherwise wa
 Core a little after it is changed, not at once; until then the Core keeps running what it had.
 
 A page waits for its own close to apply only behind a save or an apply-now button. The list editors
-(`EditViewState`: Hosts, bypass domains, route addresses, DNS lists and policies, sniff ports) hand their entries back
+(`EditViewState`, such as bypass domains) hand their entries back
 through their save button alone, and leaving with unsaved entries asks first.
 
 An apply without `force` sends nothing when the md5 of the generated YAML has not changed. A value that only
@@ -115,7 +84,6 @@ database once instead of watching them. Content is applied explicitly by whateve
 
 `vpnOptionsProvider` derives the options the service would start with now. The last service observation in
 `androidServiceViewProvider` pairs the held run's ID with its actual options.
-`vpnRouteAddressProvider` subtracts the route list in an isolate when the lists or `bypassPrivateRoute` change.
 A start awaits the options before sync. The shared state keeps the previous options during computation.
 Only a service observation changes the displayed running options and run clock.
 
@@ -134,9 +102,9 @@ A current successful restart receipt resets traffic unless a terminal report alr
 | `systemProxy`          | `VpnProps.systemProxy`, off under local auth or safe mode     | with the VPN                           |
 | `port`                 | `PatchClashConfig.mixedPort`                                  | with `systemProxy`                     |
 | `bypassDomain`         | `NetworkProps.bypassDomain`                                   | with `systemProxy`                     |
-| `routeAddress`         | `Tun.routeAddress` and `bypassPrivateRoute`                   | with the VPN                           |
-| `mtu`                  | `Tun`                                                         | with the VPN                           |
-| `congestionController` | `Tun`                                                         | with the VPN                           |
+
+`routeAddress`, `mtu` and `congestionController` remain in `VpnOptions` at their defaults; nothing sets them since the
+TUN settings went away.
 
 The service never reads the access list's sort and filter fields. `effective` resets them, along with every field
 the table does not mark as read, so changing them does not ask for a restart.
@@ -156,13 +124,7 @@ the service reports its state again.
 Each path watches its own provider, so a single setting can take more than one of them:
 
 - `mixedPort`: update moves the Core's listener; under the VPN system proxy, the restart notice follows.
-- TUN switch and stack: update rebuilds the desktop TUN. On Android the update reaches no TUN, and the restart notice
-  carries the stack.
-- MTU, congestion control and routes: Android's rows take the restart path; on desktop they are TUN overrides, applied
-  with the profile.
-- `bypassPrivateRoute`: apply on desktop, restart on Android.
-- Local authentication: update applies it to the inbounds. It also switches the VPN system proxy, which needs a
-  restart.
+- TUN switch: update rebuilds the desktop TUN. On Android the update reaches no TUN; the VPN switch is a restart.
 
 ## Choosing The Path
 
@@ -176,9 +138,7 @@ For a new or moved setting, answer each question. More than one answer can be ye
 
 Tests that hold these rules:
 
-- `test/models/config_test.dart` (`PatchClashConfig.setupOnly`, the general overrides and their migration).
-- `test/common/task_general_override_test.dart` (only picked general overrides reach the generated config).
-- `test/views/general_config_test.dart` (removing an override resets its value).
+- `test/models/config_test.dart` (`PatchClashConfig.setupOnly`).
 - `test/models/core_test.dart` (`VpnOptions.effective`).
 - `test/providers/state_derived_test.dart` (the setup patch).
 - `test/manager/core_manager_test.dart` (update against apply).

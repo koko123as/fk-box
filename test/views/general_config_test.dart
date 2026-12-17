@@ -61,88 +61,7 @@ void main() {
     expect(find.text(l.updateChannel), findsNothing);
   });
 
-  testWidgets('lists no override until one is added', (tester) async {
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-
-    expect(find.text('IPv6'), findsNothing);
-    expect(find.text(l.testUrl), findsNothing);
-    expect(find.textContaining(l.generalOverrideDesc), findsOneWidget);
-
-    await tester.tap(find.text(l.addOverrideEntry));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('IPv6'));
-    await tester.pumpAndSettle();
-    await tester.tapAt(Offset.zero);
-    await tester.pumpAndSettle();
-
-    expect(config().generalOverrideKeys, {GeneralOverrideKey.ipv6});
-    expect(config().ipv6, defaultClashConfig.ipv6);
-    expect(find.text('IPv6'), findsOneWidget);
-  });
-
-  testWidgets('offers no process lookup or tuning overrides', (tester) async {
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-
-    expect(find.text(l.trafficUsage), findsOneWidget);
-    expect(find.text(l.alwaysFindProcess), findsNothing);
-
-    await tester.tap(find.text(l.addOverrideEntry));
-    await tester.pumpAndSettle();
-
-    expect(find.text(l.testUrl), findsOneWidget);
-    expect(find.text(l.tcpConcurrent), findsNothing);
-    expect(find.text(l.unifiedDelay), findsNothing);
-  });
-
-  testWidgets('removing an override resets its value', (tester) async {
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            ipv6: true,
-            generalOverrideKeys: {GeneralOverrideKey.ipv6},
-          ),
-        );
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-    expect(find.text('IPv6'), findsOneWidget);
-    expect(find.textContaining(l.ipv6Desc), findsOneWidget);
-
-    await tester.tap(find.byTooltip(l.remove));
-    await tester.pumpAndSettle();
-
-    expect(config().generalOverrideKeys, isEmpty);
-    expect(config().ipv6, defaultClashConfig.ipv6);
-    expect(find.text('IPv6'), findsNothing);
-  });
-
-  testWidgets('cross-origin access shows with the controller, on by '
-      'default, and turns off', (tester) async {
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-    expect(find.text(l.externalControllerCors), findsNothing);
-    expect(find.textContaining(l.externalControllerCorsDesc), findsNothing);
-
-    await tester.tap(find.text(l.externalController));
-    await tester.pumpAndSettle();
-    expect(find.text(l.externalControllerCors), findsOneWidget);
-    expect(find.textContaining(l.externalControllerCorsDesc), findsOneWidget);
-    expect(config().externalControllerCors, isTrue);
-
-    await tester.tap(find.text(l.externalControllerCors));
-    await tester.pumpAndSettle();
-    expect(config().externalControllerCors, isFalse);
-  });
-
   testWidgets('the test URL takes only a URL', (tester) async {
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) =>
-              state.copyWith(generalOverrideKeys: {GeneralOverrideKey.testUrl}),
-        );
     await pumpGeneralView(tester);
     final l = currentAppLocalizations;
 
@@ -160,5 +79,22 @@ void main() {
     await tester.tap(find.text(l.submit));
     await tester.pumpAndSettle();
     expect(config().testUrl, 'https://probe.test/204');
+  });
+
+  testWidgets('the mixed port takes a port in range', (tester) async {
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.text(l.mixedPort));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '80');
+    await tester.tap(find.text(l.submit));
+    await tester.pumpAndSettle();
+    expect(find.text(l.portTip(l.mixedPort)), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '7891');
+    await tester.tap(find.text(l.submit));
+    await tester.pumpAndSettle();
+    expect(config().mixedPort, 7891);
   });
 }

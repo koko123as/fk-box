@@ -316,48 +316,6 @@ class TextOutput {
   );
 }
 
-@immutable
-class ConfigReadOutput {
-  final JsonMap? config;
-  final String? file;
-  final int? size;
-
-  const ConfigReadOutput({this.config, this.file, this.size});
-
-  factory ConfigReadOutput.fromJson(JsonMap json) => ConfigReadOutput(
-    config: _optionalMap(json['config']),
-    file: json['file'] as String?,
-    size: json['size'] as int?,
-  );
-}
-
-@immutable
-class ProfileInspect {
-  final JsonMap config;
-  final String digest;
-  final List<String> matchRules;
-  final int proxies;
-  final int proxyGroups;
-  final int rules;
-
-  const ProfileInspect({
-    required this.config,
-    required this.digest,
-    required this.matchRules,
-    required this.proxies,
-    required this.proxyGroups,
-    required this.rules,
-  });
-
-  factory ProfileInspect.fromJson(JsonMap json) => ProfileInspect(
-    config: _map(json['config']),
-    digest: json['digest'] as String,
-    matchRules: _strings(json['matchRules']),
-    proxies: json['proxies'] as int,
-    proxyGroups: json['proxyGroups'] as int,
-    rules: json['rules'] as int,
-  );
-}
 
 @immutable
 class OutboundRef {

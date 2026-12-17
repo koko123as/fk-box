@@ -820,16 +820,10 @@ void main() {
 
     container
         .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith(hosts: const {'a.test': '1.1.1.1'}));
-    await tester.pump();
-    container
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(appendSystemDns: !state.appendSystemDns),
-        );
+        .update((state) => state.copyWith(globalUa: 'ua'));
     await tester.pump();
 
-    expect(setupAction.applies, 2);
+    expect(setupAction.applies, 1);
     expect(setupAction.updates, 0);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1978,11 +1972,11 @@ void main() {
       await tester.pump();
       container
           .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(allowLan: true));
+          .update((state) => state.copyWith(logLevel: LogLevel.debug));
       await pastDebounce(tester);
 
-      expect(patches.map((patch) => (patch.mode, patch.allowLan)), [
-        ('global', true),
+      expect(patches.map((patch) => (patch.mode, patch.logLevel)), [
+        ('global', LogLevel.debug),
       ]);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -2047,23 +2041,6 @@ void main() {
     ]);
 
     await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('a dialer loop event surfaces the proxy name', (tester) async {
-    final harness = _harness();
-    await _pumpConnected(tester, harness);
-
-    harness.feeds.events.add(const [DialerLoopEvent('loop-node')]);
-    await tester.pump();
-    await tester.pump();
-
-    expect(
-      find.text(currentAppLocalizations.dialerProxyLoopStopped('loop-node')),
-      findsOneWidget,
-    );
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('services that did not start are kept until they start', (
@@ -2262,16 +2239,6 @@ void main() {
         ],
       );
       when(() => api.validateConfig(any())).thenAnswer((_) async => const []);
-      when(() => api.inspectProfile(any())).thenAnswer(
-        (_) async => const ProfileInspect(
-          config: {},
-          digest: 'imported',
-          matchRules: [],
-          proxies: 2,
-          proxyGroups: 0,
-          rules: 0,
-        ),
-      );
       var setupCalls = 0;
       when(() => _applied(api)).thenAnswer((_) async {
         setupCalls++;
@@ -2323,7 +2290,7 @@ void main() {
     final portZero = generalSettings(
       mixedPort: 0,
       mode: 'global',
-      allowLan: true,
+      logLevel: 'debug',
     );
     late Profile previous;
     late Profile next;
@@ -2485,7 +2452,7 @@ void main() {
               general: generalSettings(
                 mixedPort: 7890,
                 mode: 'global',
-                allowLan: true,
+                logLevel: 'debug',
               ),
             );
           }
@@ -2495,7 +2462,7 @@ void main() {
                   general: generalSettings(
                     mixedPort: 0,
                     mode: 'rule',
-                    allowLan: false,
+                    logLevel: 'error',
                   ),
                 )
               : generalState(
@@ -2503,7 +2470,7 @@ void main() {
                   general: generalSettings(
                     mixedPort: 7890,
                     mode: 'global',
-                    allowLan: true,
+                    logLevel: 'debug',
                   ),
                 );
         });
@@ -2540,7 +2507,7 @@ void main() {
               (_, _) => const PatchClashConfig(
                 mixedPort: 7890,
                 mode: Mode.global,
-                allowLan: true,
+                logLevel: LogLevel.debug,
               ),
             ),
           ],
@@ -2576,7 +2543,7 @@ void main() {
         final kept = container.read(patchClashConfigProvider);
         expect(kept.mixedPort, 7890);
         expect(kept.mode, Mode.global);
-        expect(kept.allowLan, isTrue);
+        expect(kept.logLevel, LogLevel.debug);
 
         harness.feeds.events.add(const [EventsResynced()]);
         await tester.pump();
@@ -2643,7 +2610,7 @@ void main() {
             general: generalSettings(
               mixedPort: 0,
               mode: 'rule',
-              allowLan: false,
+              logLevel: 'error',
             ),
             fellBack: true,
           );
@@ -2669,7 +2636,7 @@ void main() {
               (_, _) => const PatchClashConfig(
                 mixedPort: 7890,
                 mode: Mode.global,
-                allowLan: true,
+                logLevel: LogLevel.debug,
               ),
             ),
           ],
@@ -2686,7 +2653,7 @@ void main() {
         final kept = container.read(patchClashConfigProvider);
         expect(kept.mixedPort, 7890);
         expect(kept.mode, Mode.global);
-        expect(kept.allowLan, isTrue);
+        expect(kept.logLevel, LogLevel.debug);
 
         harness.feeds.events.add(const [EventsResynced()]);
         await tester.pump();
@@ -2729,9 +2696,6 @@ void main() {
         final firstHarness = _harness();
         _endProxyWatch(firstHarness);
         when(
-          () => firstHarness.mocks.api.inspectProfile(any()),
-        ).thenThrow(Exception('script threw'));
-        when(
           () => _applied(firstHarness.mocks.api),
         ).thenAnswer((_) async => const []);
         final firstContainer = await _pumpConnected(
@@ -2749,7 +2713,7 @@ void main() {
               (_, _) => const PatchClashConfig(
                 mixedPort: 7890,
                 mode: Mode.global,
-                allowLan: true,
+                logLevel: LogLevel.debug,
               ),
             ),
           ],
@@ -2778,7 +2742,7 @@ void main() {
             general: generalSettings(
               mixedPort: 0,
               mode: 'rule',
-              allowLan: false,
+              logLevel: 'error',
             ),
           );
         });
@@ -2806,7 +2770,7 @@ void main() {
               (_, _) => const PatchClashConfig(
                 mixedPort: 7890,
                 mode: Mode.global,
-                allowLan: true,
+                logLevel: LogLevel.debug,
               ),
             ),
           ],
@@ -2823,7 +2787,7 @@ void main() {
         final kept = secondContainer.read(patchClashConfigProvider);
         expect(kept.mixedPort, 7890);
         expect(kept.mode, Mode.global);
-        expect(kept.allowLan, isTrue);
+        expect(kept.logLevel, LogLevel.debug);
 
         secondHarness.feeds.events.add(const [EventsResynced()]);
         await tester.pump();
@@ -2847,16 +2811,6 @@ void main() {
           await file.parent.create(recursive: true);
           await file.writeAsString('{}');
         });
-        when(() => secondHarness.mocks.api.inspectProfile(any())).thenAnswer(
-          (_) async => const ProfileInspect(
-            config: {},
-            digest: 'fixed',
-            matchRules: [],
-            proxies: 0,
-            proxyGroups: 0,
-            rules: 0,
-          ),
-        );
         when(
           () => _applied(secondHarness.mocks.api),
         ).thenAnswer((_) async => const []);
@@ -2867,7 +2821,7 @@ void main() {
             general: generalSettings(
               mixedPort: 7890,
               mode: 'rule',
-              allowLan: false,
+              logLevel: 'error',
             ),
           );
         });
@@ -2897,7 +2851,7 @@ void main() {
             general: generalSettings(
               mixedPort: 7890,
               mode: 'rule',
-              allowLan: false,
+              logLevel: 'error',
             ),
           ),
         );
@@ -2909,7 +2863,7 @@ void main() {
               (_, _) => const PatchClashConfig(
                 mixedPort: 7890,
                 mode: Mode.global,
-                allowLan: true,
+                logLevel: LogLevel.debug,
               ),
             ),
           ],
@@ -2919,7 +2873,10 @@ void main() {
 
         expect(thirdContainer.read(coreStateSyncProvider).rejected, isFalse);
         expect(thirdContainer.read(patchClashConfigProvider).mode, Mode.rule);
-        expect(thirdContainer.read(patchClashConfigProvider).allowLan, isFalse);
+        expect(
+          thirdContainer.read(patchClashConfigProvider).logLevel,
+          LogLevel.error,
+        );
         debouncer.cancel(FunctionTag.updateConfig);
         debouncer.cancel(FunctionTag.updateGroups);
 

@@ -200,14 +200,6 @@ models.ServiceCheckItem serviceCheckItemOf(ServiceItem item) =>
       routeVersion: item.stamp.version,
     );
 
-models.ProfileBase profileBaseOf(ProfileInspect inspect) => models.ProfileBase(
-  config: inspect.config,
-  digest: inspect.digest,
-  matchRules: inspect.matchRules,
-  proxies: inspect.proxies,
-  proxyGroups: inspect.proxyGroups,
-  rules: inspect.rules,
-);
 
 CoreOptionsArg coreOptionsArgOf(models.CoreOptions options) => CoreOptionsArg(
   testUrl: options.testUrl,
@@ -217,75 +209,28 @@ CoreOptionsArg coreOptionsArgOf(models.CoreOptions options) => CoreOptionsArg(
 
 models.PatchClashConfig effectiveConfigOf(
   models.PatchClashConfig config, {
-  required bool trafficStatistics,
   required bool tunAllowed,
   required bool safeMode,
-}) {
-  final base = config.forTrafficStatistics(trafficStatistics);
-  return base.copyWith(
-    tun: base.tun.copyWith(enable: base.tun.enable && tunAllowed && !safeMode),
-    externalController: _effectiveControllerOf(base, safeMode: safeMode),
-  );
-}
-
-ExternalControllerStatus _effectiveControllerOf(
-  models.PatchClashConfig config, {
-  required bool safeMode,
-}) => safeMode || config.secret.isEmpty
-    ? ExternalControllerStatus.close
-    : config.externalController;
-
-HostSettings hostSettingsOf(
-  models.PatchClashConfig config, {
-  required String credential,
-  required bool safeMode,
-}) => HostSettings(
-  externalController: _effectiveControllerOf(config, safeMode: safeMode).value,
-  secret: config.secret,
-  // Off is an empty list: a patch without the field keeps the grant in force.
-  externalControllerCors: ControllerCorsArg(
-    allowOrigins: config.externalControllerCors ? const ['*'] : const [],
-    allowPrivateNetwork: config.externalControllerCors,
-  ),
-  hostCredential: credential,
+}) => config.copyWith(
+  tun: config.tun.copyWith(enable: config.tun.enable && tunAllowed && !safeMode),
 );
 
-/// What the general overrides leave of [config], which [effectiveConfigOf] made,
-/// as the live patch. A field the user did not pick for override is left null so
-/// the profile keeps its own.
+/// The live patch of [config], which [effectiveConfigOf] made.
 ConfigPatch configPatchOf(
   models.PatchClashConfig config, {
-  required List<String> authentication,
   required String hostCredential,
   required models.CoreOptions options,
-}) {
-  T? picked<T>(GeneralOverrideKey key, T value) =>
-      config.generalOverrideKeys.contains(key) ? value : null;
-  return ConfigPatch(
-    tun: TunPatchArg(
-      enable: config.tun.enable,
-      device: config.tun.device,
-      autoRoute: true,
-    ),
-    allowLan: config.allowLan,
-    mixedPort: config.mixedPort,
-    findProcessMode: config.findProcessMode.name,
-    mode: config.mode.name,
-    logLevel: config.logLevel,
-    ipv6: picked(GeneralOverrideKey.ipv6, config.ipv6),
-    tcpConcurrent: picked(
-      GeneralOverrideKey.tcpConcurrent,
-      config.tcpConcurrent,
-    ),
-    host: hostSettingsOf(config, credential: hostCredential, safeMode: false),
-    unifiedDelay: picked(GeneralOverrideKey.unifiedDelay, config.unifiedDelay),
-    authentication: authentication,
-    geoAutoUpdate: config.geoAutoUpdate,
-    geoUpdateInterval: config.geoUpdateInterval,
-    geoxUrl: config.geoXUrl.raw,
-    options: coreOptionsArgOf(options),
-  );
-}
+}) => ConfigPatch(
+  tun: TunPatchArg(enable: config.tun.enable, device: appName, autoRoute: true),
+  mixedPort: config.mixedPort,
+  mode: config.mode.name,
+  logLevel: config.logLevel,
+  host: HostSettings(hostCredential: hostCredential),
+  geoAutoUpdate: config.geoAutoUpdate,
+  geoUpdateInterval: config.geoUpdateInterval,
+  geoxUrl: config.geoXUrl.raw,
+  options: coreOptionsArgOf(options),
+);
 
 Group? groupOf(GroupInfo info, Proxy? Function(String name) memberOf) {
   final GroupType type;

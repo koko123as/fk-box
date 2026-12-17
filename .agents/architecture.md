@@ -999,12 +999,9 @@ select key lifts a handle's row for the up and down keys to move through the enc
 ## Quick Edit
 
 Quick edit, the compose button that opens what a page edits as text in an `EditorPage`, appears only where that text is
-the whole of it: a full list or section, such as a custom profile's rules, its proxies as share links, or its DNS, NTP
-and sniffer sections, or one isolated item, such as the definition of the proxy group or proxy a form edits. A page
-that edits only part of something other settings also write offers none, since its document would show a fragment and
-reject what it leaves out. The app-wide DNS page is that case, a few keys laid over the DNS of every URL and file
-profile, so only the profile's DNS spec mixes in `OverrideQuickEdit`. So is the custom profile's TUN page: it picks a
-few keys of a `tun` section the network settings own, so its spec does not mix in `OverrideQuickEdit`.
+the whole of it: a full list or section, or one isolated item, such as the definition of the proxy group or proxy a form
+edits. A page that edits only part of something other settings also write offers none, since its document would show a
+fragment and reject what it leaves out.
 
 ## Where A Route Opens
 

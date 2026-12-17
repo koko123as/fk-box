@@ -59,7 +59,7 @@ void main() {
         // Bypassing private addresses computes the routes in Isolate.run, which
         // the fake clock never lets finish.
         networkSettingProvider.overrideWithBuild(
-          (_, _) => const NetworkProps(bypassPrivateRoute: false),
+          (_, _) => const NetworkProps(),
         ),
       ],
     );

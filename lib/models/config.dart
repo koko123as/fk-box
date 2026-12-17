@@ -59,57 +59,10 @@ const defaultPacScript = '''function FindProxyForURL(url, host) {
 
 const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
 
-const defaultFilters = [
-  Filter(
-    label: 'Hong Kong',
-    regex: r'(?i)🇭🇰|港|(?<![a-z])hk(?![a-z])|hong\s*kong',
-  ),
-  Filter(
-    label: 'Taiwan',
-    regex: r'(?i)🇹🇼|台湾|台灣|台北|新北|彰化|(?<![a-z])tw(?![a-z])|taiwan',
-  ),
-  Filter(
-    label: 'Japan',
-    regex: r'(?i)🇯🇵|日本|东京|東京|大阪|埼玉|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka',
-  ),
-  Filter(
-    label: 'Singapore',
-    regex: r'(?i)🇸🇬|新加坡|狮城|獅城|(?<![a-z])sg(?![a-z])|singapore',
-  ),
-  Filter(
-    label: 'United States',
-    regex:
-        r'(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|圣何塞|西雅图|硅谷|纽约'
-        r'|(?<![a-z])usa?(?![a-z])|united\s*states',
-  ),
-  Filter(
-    label: 'South Korea',
-    regex: r'(?i)🇰🇷|韩国|韓國|首尔|首爾|(?<![a-z])kr(?![a-z])|korea|seoul',
-  ),
-  Filter(
-    label: 'United Kingdom',
-    regex:
-        r'(?i)🇬🇧|英国|英國|伦敦|倫敦|(?<![a-z])(uk|gb)(?![a-z])'
-        r'|united\s*kingdom|britain|london',
-  ),
-  Filter(
-    label: 'Remaining Traffic',
-    regex: r'(?i)剩余|剩餘|已用|流量\s*[:：]|traffic|remaining',
-  ),
-  Filter(label: 'Expiry Date', regex: r'(?i)到期|过期|過期|有效期|expir'),
-  Filter(label: 'Traffic Reset', regex: r'(?i)重置|reset'),
-  Filter(
-    label: 'Website & Notices',
-    regex:
-        r'(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道'
-        r'|website|telegram|(?<![a-z])tg(?![a-z])',
-  ),
-];
 
 const defaultAppSettingProps = AppSettingProps();
 const defaultVpnProps = VpnProps();
 const defaultTailscale = Tailscale();
-const defaultAuthenticationProps = AuthenticationProps();
 const defaultNetworkProps = NetworkProps();
 const defaultProxiesStyleProps = ProxiesStyleProps();
 const defaultWindowProps = WindowProps();
@@ -255,13 +208,6 @@ List<DashboardWidget> dashboardWidgetsFromJson(
   return {DashboardWidget.currentOutbound, ...kept}.toList();
 }
 
-@freezed
-abstract class Filter with _$Filter {
-  const factory Filter({required String label, required String regex}) =
-      _Filter;
-
-  factory Filter.fromJson(Map<String, Object?> json) => _$FilterFromJson(json);
-}
 
 @freezed
 abstract class AppSettingProps with _$AppSettingProps {
@@ -298,7 +244,6 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool monochromeTrayIcon,
     @Default(true) bool checkCertificate,
     @Default(defaultUserAgents) List<String> userAgents,
-    @Default(defaultFilters) List<Filter> filters,
     @Default(false) bool hideIp,
     @Default(false) bool editorLineWrap,
     @Default(EditorFontSize.standard) EditorFontSize editorFontSize,
@@ -447,24 +392,6 @@ abstract class VpnProps with _$VpnProps {
       json == null ? defaultVpnProps : _$VpnPropsFromJson(json);
 }
 
-@freezed
-abstract class AuthenticationProps with _$AuthenticationProps {
-  const factory AuthenticationProps({
-    @Default(false) bool enable,
-    @Default('') String username,
-    @Default('') String password,
-  }) = _AuthenticationProps;
-
-  factory AuthenticationProps.fromJson(Map<String, Object?>? json) =>
-      json == null
-      ? defaultAuthenticationProps
-      : _$AuthenticationPropsFromJson(json);
-}
-
-extension AuthenticationPropsExt on AuthenticationProps {
-  List<String> get credentials =>
-      enable && username.isNotEmpty ? ['$username:$password'] : [];
-}
 
 @freezed
 abstract class NetworkProps with _$NetworkProps {
@@ -473,9 +400,6 @@ abstract class NetworkProps with _$NetworkProps {
     @Default(defaultBypassDomain) List<String> bypassDomain,
     @Default(false) bool pacMode,
     @Default(defaultPacScript) String pacScript,
-    @Default(true) bool bypassPrivateRoute,
-    @Default(false) bool appendSystemDns,
-    @Default(defaultAuthenticationProps) AuthenticationProps authentication,
   }) = _NetworkProps;
 
   factory NetworkProps.fromJson(Map<String, Object?>? json) =>
@@ -640,10 +564,7 @@ abstract class Config with _$Config {
       decodeSalvaging('config', json, Config.strictFromJson);
 
   factory Config.strictFromJson(Map<String, Object?> json) =>
-      _withLegacyOverrideDns(
-        _$ConfigFromJson(_withLegacyTestUrl(_withLegacyRouteMode(json))),
-        json,
-      );
+      _$ConfigFromJson(json);
 
   factory Config.realFromJson(Map<String, Object?>? json) {
     if (json == null) {
@@ -660,61 +581,3 @@ abstract class Config with _$Config {
   }
 }
 
-const _legacyOverrideDnsKey = 'overrideDns';
-
-/// An off `overrideDns` left a profile's own DNS section alone.
-Config _withLegacyOverrideDns(Config config, Map<String, Object?> json) {
-  if (!json.containsKey(_legacyOverrideDnsKey)) {
-    return config;
-  }
-  final keys = json[_legacyOverrideDnsKey] == true
-      ? config.patchClashConfig.dnsOverrideKeys.intersection(
-          DnsOverrideKey.normalProfileKeys,
-        )
-      : <DnsOverrideKey>{};
-  return config.copyWith.patchClashConfig(dnsOverrideKeys: keys);
-}
-
-/// The test URL moved from the app settings into the general overrides.
-Map<String, Object?> _withLegacyTestUrl(Map<String, Object?> json) {
-  final app = json['appSettingProps'];
-  final testUrl = app is Map ? app['testUrl'] : null;
-  final clash = json['patchClashConfig'] ?? const <String, Object?>{};
-  if (testUrl is! String ||
-      testUrl.isEmpty ||
-      clash is! Map ||
-      clash.containsKey(GeneralOverrideKey.testUrl.path)) {
-    return json;
-  }
-  return {
-    ...json,
-    'patchClashConfig': {
-      ...Map<String, Object?>.from(clash),
-      GeneralOverrideKey.testUrl.path: testUrl,
-    },
-  };
-}
-
-Map<String, Object?> _withLegacyRouteMode(Map<String, Object?> json) {
-  final network = json['networkProps'];
-  if (network is! Map ||
-      !network.containsKey('routeMode') ||
-      network.containsKey('bypassPrivateRoute')) {
-    return json;
-  }
-  final bypassPrivate = network['routeMode'] == 'bypassPrivate';
-  final clash = json['patchClashConfig'];
-  final tun = clash is Map ? clash['tun'] : null;
-  return {
-    ...json,
-    'networkProps': {
-      ...Map<String, Object?>.from(network),
-      'bypassPrivateRoute': bypassPrivate,
-    },
-    if (bypassPrivate && clash is Map && tun is Map)
-      'patchClashConfig': {
-        ...Map<String, Object?>.from(clash),
-        'tun': {...Map<String, Object?>.from(tun), 'route-address': <String>[]},
-      },
-  };
-}

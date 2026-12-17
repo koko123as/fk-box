@@ -155,16 +155,8 @@ class TailscaleView extends StatelessWidget {
           ),
           Consumer(
             builder: (context, ref, _) {
-              final note =
-                  ref.watch(
-                    networkSettingProvider.select((s) => s.bypassPrivateRoute),
-                  ) &&
-                  ref.watch(
-                    tailscaleSettingProvider.select((s) => s.acceptRoutes),
-                  );
               return generateSection(
                 title: l.tailnetRouting,
-                footer: note ? l.meshSubnetBypassNote : null,
                 items: [
                   _tailscaleToggle(
                     title: (l) => l.acceptSubnetRoutes,

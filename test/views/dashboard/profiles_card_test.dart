@@ -12,7 +12,6 @@ import 'package:mew_box/views/dashboard/widgets/card.dart';
 import 'package:mew_box/views/dashboard/widgets/profile_detail.dart';
 import 'package:mew_box/views/dashboard/widgets/profiles.dart';
 import 'package:mew_box/views/profiles/profiles.dart';
-import 'package:mew_box/views/proxies/providers.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -293,9 +292,6 @@ void main() {
         ),
         ConfigInputs(
           patchConfig: PatchClashConfig(),
-          appendSystemDns: false,
-          bypassPrivateRoute: false,
-          authentication: AuthenticationProps(),
           tailscale: Tailscale(),
         ),
         SetupParams(
@@ -618,14 +614,6 @@ void main() {
     expect(find.byType(ProfileDetailSheet), findsOneWidget);
     expect(find.byTooltip('Runtime config'), findsOneWidget);
     expect(find.byTooltip('Edit'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(ExternalProvidersSliver),
-        matching: find.byType(ProviderItem),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byTooltip('Update'), findsOneWidget);
     for (final (title, value) in [
       ('Proxy group', '1'),
       ('Proxies', '7'),

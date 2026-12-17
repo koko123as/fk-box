@@ -41,20 +41,6 @@ abstract class SetupBase with _$SetupBase {
   }) = _SetupBase;
 }
 
-@freezed
-abstract class ProfileBase with _$ProfileBase {
-  const factory ProfileBase({
-    required Map<String, dynamic> config,
-    required String digest,
-    @Default([]) List<String> matchRules,
-    @Default(0) int proxies,
-    @Default(0) int proxyGroups,
-    @Default(0) int rules,
-  }) = _ProfileBase;
-
-  factory ProfileBase.fromJson(Map<String, dynamic> json) =>
-      _$ProfileBaseFromJson(json);
-}
 
 @freezed
 abstract class VpnOptions with _$VpnOptions {

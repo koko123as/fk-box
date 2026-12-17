@@ -186,9 +186,6 @@ abstract class SharedState with _$SharedState {
 abstract class ConfigInputs with _$ConfigInputs {
   const factory ConfigInputs({
     required PatchClashConfig patchConfig,
-    required bool appendSystemDns,
-    required bool bypassPrivateRoute,
-    required AuthenticationProps authentication,
     required Tailscale tailscale,
   }) = _ConfigInputs;
 }

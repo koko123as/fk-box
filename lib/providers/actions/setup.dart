@@ -528,10 +528,6 @@ class SetupAction extends _$SetupAction
           ref.read(patchClashConfigProvider),
           session,
         ),
-        authentication: ref
-            .read(networkSettingProvider)
-            .authentication
-            .credentials,
         hostCredential: ref.read(hostCredentialProvider),
         options: ref.read(coreOptionsProvider),
       ),

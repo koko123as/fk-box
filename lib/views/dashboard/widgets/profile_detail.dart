@@ -10,7 +10,6 @@ import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/views/profiles/preview.dart';
 import 'package:mew_box/views/profiles/profiles.dart';
-import 'package:mew_box/views/proxies/providers.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -227,8 +226,6 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                     ),
                   ],
                 ),
-                if (providers.isNotEmpty)
-                  ExternalProvidersSliver(providers: providers),
               ],
             ),
           ),

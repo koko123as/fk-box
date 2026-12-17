@@ -38,56 +38,21 @@ final class TunPatchArg {
   };
 }
 
-final class ControllerCorsArg {
-  final List<String> allowOrigins;
-  final bool allowPrivateNetwork;
-
-  const ControllerCorsArg({
-    required this.allowOrigins,
-    required this.allowPrivateNetwork,
-  });
-
-  JsonMap toJson() => {
-    'allowOrigins': allowOrigins,
-    'allowPrivateNetwork': allowPrivateNetwork,
-  };
-}
-
-/// What a host-driven Core takes only from its host, never from a profile.
 final class HostSettings {
-  final String externalController;
-  final String secret;
-  final ControllerCorsArg externalControllerCors;
   final String hostCredential;
 
-  const HostSettings({
-    required this.externalController,
-    required this.secret,
-    required this.externalControllerCors,
-    required this.hostCredential,
-  });
+  const HostSettings({required this.hostCredential});
 
-  JsonMap toJson() => {
-    'externalController': externalController,
-    'secret': secret,
-    'externalControllerCors': externalControllerCors.toJson(),
-    'hostCredential': hostCredential,
-  };
+  JsonMap toJson() => {'hostCredential': hostCredential};
 }
 
 /// A field left null keeps the value in force.
 final class ConfigPatch {
   final TunPatchArg? tun;
-  final bool? allowLan;
   final int? mixedPort;
-  final String? findProcessMode;
   final String? mode;
   final LogLevel? logLevel;
-  final bool? ipv6;
-  final bool? tcpConcurrent;
   final HostSettings? host;
-  final bool? unifiedDelay;
-  final List<String>? authentication;
   final bool? geoAutoUpdate;
   final int? geoUpdateInterval;
   final Map<String, String>? geoxUrl;
@@ -95,16 +60,10 @@ final class ConfigPatch {
 
   const ConfigPatch({
     this.tun,
-    this.allowLan,
     this.mixedPort,
-    this.findProcessMode,
     this.mode,
     this.logLevel,
-    this.ipv6,
-    this.tcpConcurrent,
     this.host,
-    this.unifiedDelay,
-    this.authentication,
     this.geoAutoUpdate,
     this.geoUpdateInterval,
     this.geoxUrl,
@@ -113,16 +72,10 @@ final class ConfigPatch {
 
   JsonMap toJson() => {
     'tun': ?tun?.toJson(),
-    'allowLan': ?allowLan,
     'mixedPort': ?mixedPort,
-    'findProcessMode': ?findProcessMode,
     'mode': ?mode,
     'logLevel': ?logLevel?.name,
-    'ipv6': ?ipv6,
-    'tcpConcurrent': ?tcpConcurrent,
     ...?host?.toJson(),
-    'unifiedDelay': ?unifiedDelay,
-    'authentication': ?authentication,
     'geoAutoUpdate': ?geoAutoUpdate,
     'geoUpdateInterval': ?geoUpdateInterval,
     if (geoxUrl != null && geoxUrl!.isNotEmpty) 'geoxUrl': geoxUrl,
@@ -219,7 +172,7 @@ abstract interface class CoreApi {
   Future<void> stopEngine();
 
   /// A null [profilePath] applies the config.yaml already in the home directory.
-  /// A null [host] keeps the host settings in force; [hostSettingsOf] makes one.
+  /// A null [host] keeps the host settings in force.
   /// With [generation], the apply is for that connection only.
   Future<List<WarningInfo>> applyConfig({
     String? profilePath,
@@ -243,10 +196,6 @@ abstract interface class CoreApi {
     String key, {
     String? outputFile,
   });
-
-  Future<ConfigReadOutput> readConfig(String profilePath, {String? outputFile});
-
-  Future<ProfileInspect> inspectProfile(String profilePath);
 
   Future<ProfileOutbounds> profileOutbounds(String profilePath);
 

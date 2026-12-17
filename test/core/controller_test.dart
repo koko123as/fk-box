@@ -259,7 +259,7 @@ void main() {
     });
 
     test('updateConfig hands the patch to the Core', () async {
-      const patch = ConfigPatch(mixedPort: 7890, allowLan: true);
+      const patch = ConfigPatch(mixedPort: 7890, mode: 'global');
       when(() => api.patchConfig(any())).thenAnswer((_) async => 1);
 
       await controller.updateConfig(patch);
@@ -592,23 +592,6 @@ void main() {
 
     Future<String> profilePath(int id) => appPath.getProfilePath('$id');
 
-    test('readConfig reads the profile of the id', () async {
-      final path = await profilePath(7);
-      when(
-        () => api.readConfig(path),
-      ).thenAnswer((_) async => const ConfigReadOutput(config: {'port': 1}));
-
-      expect(await controller.readConfig(7), {'port': 1});
-    });
-
-    test('readConfig is empty when the Core returns no config', () async {
-      when(
-        () => api.readConfig(any()),
-      ).thenAnswer((_) async => const ConfigReadOutput());
-
-      expect(await controller.readConfig(7), isEmpty);
-    });
-
     test('getProfileOutbounds lists names and types', () async {
       final path = await profilePath(7);
       when(() => api.profileOutbounds(path)).thenAnswer(
@@ -650,31 +633,6 @@ void main() {
       );
     });
 
-    test('getProfileBase drops the rules from the config', () async {
-      final path = await profilePath(7);
-      when(() => api.inspectProfile(path)).thenAnswer(
-        (_) async => const ProfileInspect(
-          config: {
-            'port': 1,
-            'rule': ['MATCH,DIRECT'],
-          },
-          digest: 'd',
-          matchRules: ['MATCH,DIRECT'],
-          proxies: 2,
-          proxyGroups: 1,
-          rules: 3,
-        ),
-      );
-
-      final result = await controller.getProfileBase(7);
-
-      expect(result.path, path);
-      expect(result.base.config, {'port': 1});
-      expect(result.base.digest, 'd');
-      expect(result.base.proxies, 2);
-      expect(result.base.proxyGroups, 1);
-      expect(result.base.rules, 3);
-    });
   });
 
   group('model views of the API', () {
