@@ -294,10 +294,7 @@ void _applyTunConfig(
   rawConfig['tun'] = tun;
 }
 
-void _applySniffer(
-  Map<dynamic, dynamic> rawConfig,
-  MakeRealProfileState data,
-) {
+void _applySniffer(Map<dynamic, dynamic> rawConfig, MakeRealProfileState data) {
   final realPatchConfig = data.realPatchConfig;
   rawConfig['geo-auto-update'] = realPatchConfig.geoAutoUpdate;
   rawConfig['geo-update-interval'] = realPatchConfig.geoUpdateInterval;

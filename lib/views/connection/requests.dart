@@ -26,11 +26,7 @@ class RequestsView extends ConsumerStatefulWidget {
   /// What the page opens on, in place of what was last picked on it.
   final RequestsEntry? entry;
 
-  const RequestsView({
-    super.key,
-    this.scrollController,
-    this.entry,
-  });
+  const RequestsView({super.key, this.scrollController, this.entry});
 
   @override
   ConsumerState<RequestsView> createState() => _RequestsViewState();

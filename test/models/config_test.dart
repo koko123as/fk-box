@@ -167,7 +167,6 @@ void main() {
         'delayTestTimeout': 5000,
       });
     });
-
   });
 
   group('AppSettingProps JSON round-trip', () {

@@ -69,17 +69,12 @@ void main() {
     },
   );
 
-  test(
-    'DNS quality distinguishes zero delay from absent data',
-    () {
-      final dns = FixedList<DnsQuery>(2);
-      expect(dnsQuality(dns).meanMs, isNull);
-      dns.add(
-        DnsQuery(domain: 'a.test', time: _start, type: 'A', cached: true),
-      );
-      expect(dnsQuality(dns), (count: 1, meanMs: 0, fraction: 1.0));
-    },
-  );
+  test('DNS quality distinguishes zero delay from absent data', () {
+    final dns = FixedList<DnsQuery>(2);
+    expect(dnsQuality(dns).meanMs, isNull);
+    dns.add(DnsQuery(domain: 'a.test', time: _start, type: 'A', cached: true));
+    expect(dnsQuality(dns), (count: 1, meanMs: 0, fraction: 1.0));
+  });
 
   late ProviderContainer container;
   late ValueNotifier<bool> visible;
@@ -102,10 +97,7 @@ void main() {
   void seed(List<TrackerInfo> entries) =>
       container.read(requestsProvider.notifier).addRequests(entries);
 
-  Future<void> open(
-    WidgetTester t, {
-    Size size = const Size(1060, 800),
-  }) async {
+  Future<void> open(WidgetTester t, {Size size = const Size(1060, 800)}) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
@@ -114,12 +106,7 @@ void main() {
     await t.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(
-          child: keptPage(
-            visible,
-            const RequestsView(),
-          ),
-        ),
+        child: TestApp(child: keptPage(visible, const RequestsView())),
       ),
     );
     await t.pumpAndSettle();

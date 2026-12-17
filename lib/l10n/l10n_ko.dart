@@ -648,18 +648,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get captureOverview => '캡처 개요';
 
   @override
-  String get captureSnapshot => 'HTTP 스냅샷';
-
-  @override
-  String get captureUnread => 'HTTP 읽기 전';
-
-  @override
-  String get captureRecording => '캡처 중';
-
-  @override
-  String get captureInactive => 'HTTP 캡처 꺼짐';
-
-  @override
   String get captureLive => '활성 연결';
 
   @override
@@ -680,16 +668,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get captureHttpMean => '평균 HTTP';
-
-  @override
   String get captureDnsMean => '평균 DNS';
 
   @override
   String get captureHitRate => '캐시 적중';
-
-  @override
-  String get captureSuccessRate => '성공률';
 
   @override
   String get captureHosts => '상위 호스트';
@@ -708,11 +690,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get captureMixed => '여러 개';
-
-  @override
-  String captureSamples(Object count) {
-    return '최근 HTTP 요청 $count개';
-  }
 
   @override
   String get recentRequests => '최근 요청';
@@ -751,9 +728,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connectionsFailed => '실패';
-
-  @override
-  String get connectionsDecrypted => '복호화됨';
 
   @override
   String get connectionRuleGlobal => '전역 모드';
@@ -813,9 +787,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get now => '지금';
-
-  @override
-  String get mitmCertificateRefused => '클라이언트가 인증서를 거부함';
 
   @override
   String get connectionEndLocal => '로컬에서 닫힘';
@@ -958,9 +929,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get copyAnswers => '응답 복사';
-
-  @override
-  String get viewHttp => 'HTTP 보기';
 
   @override
   String get inbound => '인바운드';
@@ -2009,9 +1977,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get networkType => '네트워크 유형';
 
   @override
-  String get proxyChains => '프록시 체인';
-
-  @override
   String get log => '로그';
 
   @override
@@ -2821,12 +2786,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noCachedDnsQueries => '캐시에서 응답한 DNS 쿼리가 없습니다';
 
   @override
-  String get noFailedHttpRequests => '실패한 HTTP 요청이 없습니다';
-
-  @override
-  String get noRewrittenHttpRequests => '재작성된 HTTP 요청이 없습니다';
-
-  @override
   String get showPassword => '비밀번호 표시';
 
   @override
@@ -3101,11 +3060,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String dialerProxyLoopStopped(Object name) {
     return '$name을(를) 거치는 다이얼이 이를 사용하는 프록시로 되돌아와 연결을 중단했습니다';
-  }
-
-  @override
-  String scriptNotification(Object script, Object text) {
-    return '스크립트 $script\n$text';
   }
 
   @override
@@ -3876,95 +3830,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get mitm => 'MITM';
-
-  @override
-  String get httpsDecryption => 'HTTPS 복호화';
-
-  @override
-  String get httpCapture => 'HTTP 캡처';
-
-  @override
-  String get httpCaptureNoHosts => '호스트 이름에 호스트를 추가할 때까지 아무것도 기록되지 않습니다.';
-
-  @override
-  String get httpCaptureLimit => '최대 기록 수';
-
-  @override
-  String get httpCaptureMemoryOnly => '메모리에만 보관';
-
-  @override
-  String get httpRequests => 'HTTP 요청';
-
-  @override
-  String httpRequestCount(int count) {
-    return 'HTTP 요청 $count개';
-  }
-
-  @override
-  String latestHttpRequest(String request) {
-    return '최근 $request';
-  }
-
-  @override
-  String get httpRequestsMissing => '캡처를 켜기 전에 보냈거나 이미 지워진 요청은 표시되지 않습니다.';
-
-  @override
-  String get noHttpRequests => '아직 요청이 없습니다';
-
-  @override
-  String get noHttpRequestsHint => '이 연결은 복호화되었으며, 그 위의 HTTP 요청이 여기에 표시됩니다';
-
-  @override
-  String get httpRequestCleared => '이 요청의 기록은 지워졌습니다';
-
-  @override
-  String get httpCaptureOff => '캡처가 꺼져 있습니다';
-
-  @override
-  String get inProgress => '진행 중';
-
-  @override
   String get method => '메서드';
 
   @override
   String get originalUrl => '원래 URL';
 
   @override
-  String get httpTiming => '소요 시간';
-
-  @override
-  String get httpWaiting => '응답 대기';
-
-  @override
-  String get httpReceiving => '수신';
-
-  @override
-  String get requestBody => '요청 본문';
-
-  @override
   String get response => '응답';
-
-  @override
-  String get responseBody => '응답 본문';
-
-  @override
-  String get responseHeaders => '응답 헤더';
-
-  @override
-  String get matchedRules => '일치한 규칙';
 
   @override
   String get overview => '개요';
 
   @override
   String get viewAll => '모두 보기';
-
-  @override
-  String get copyAsBase64 => 'Base64로 복사';
-
-  @override
-  String get copyAsCurl => 'cURL로 복사';
 
   @override
   String get closeConnection => '연결 닫기';
@@ -3976,219 +3854,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copyDestination => '대상 주소 복사';
 
   @override
-  String get copyRequest => '요청 복사';
-
-  @override
-  String get copyResponse => '응답 복사';
-
-  @override
-  String get copyResponseBody => '응답 본문 복사';
-
-  @override
-  String get httpBodyProtobufGuess =>
-      '스키마 없이 Protobuf로 읽었습니다. 필드 번호만 표시되며 유형은 추정입니다.';
-
-  @override
-  String get exportHar => 'HAR 내보내기';
-
-  @override
-  String get mitmAddRejectRule => '거부 규칙 추가';
-
-  @override
-  String get mitmAddMapLocalRule => '로컬 매핑 규칙 추가';
-
-  @override
-  String get httpExportPrivateTitle => '개인 정보 포함';
-
-  @override
-  String get httpExportPrivate =>
-      '요청에는 쿠키, 토큰, 비밀번호, 양식 내용이 담길 수 있습니다. 공유할 내용과 대상을 확인하세요.';
-
-  @override
-  String get mitmRuleCopiedForStash =>
-      '이 모듈은 Stash 오버라이드이므로 규칙을 복사했습니다. 직접 추가하세요.';
-
-  @override
-  String get binaryData => '바이너리 데이터';
-
-  @override
-  String get httpBodyNotKept => '메모리가 부족해 기록되지 않았습니다.';
-
-  @override
-  String get httpBodyTruncated => '이 본문은 앞부분만 기록되었습니다.';
-
-  @override
-  String httpBodyUndecoded(Object encoding) {
-    return '$encoding을(를) 디코딩할 수 없어 전송된 그대로의 데이터를 표시합니다.';
-  }
-
-  @override
-  String get mitmEnableTip =>
-      '켜면 MewBox가 복호화되는 호스트로 보내는 모든 내용을 읽을 수 있습니다(쿠키와 비밀번호 포함). 재작성이 필요한 호스트에만 켜세요.';
-
-  @override
-  String get generateCertificate => '인증서 생성';
-
-  @override
-  String get regenerateCertificate => '인증서 다시 생성';
-
-  @override
-  String get regenerateCertificateTip =>
-      '새 인증서가 현재 인증서를 대체하며, MewBox는 가능한 경우 현재 인증서를 이 기기의 신뢰할 수 있는 루트에서 제거합니다. 현재 인증서를 신뢰하는 다른 모든 기기에는 새 인증서를 설치해야 합니다.';
-
-  @override
-  String get exportCertificate => '인증서 내보내기';
-
-  @override
-  String get installCertificate => '시스템에 설치';
-
-  @override
-  String get installCertificateSuccess => '인증서를 설치했습니다';
-
-  @override
-  String validUntil(Object date) {
-    return '$date까지 유효';
-  }
-
-  @override
-  String get mitmCertificateExportTip => '내보낸 뒤 복호화할 기기에서 신뢰하도록 설정하세요.';
-
-  @override
-  String get mitmTrustReady => '신뢰됨';
-
-  @override
-  String get mitmTrustUntrusted => '완전히 신뢰되지 않음';
-
-  @override
-  String get mitmTrustNotInstalled => '설치되지 않음';
-
-  @override
-  String get mitmTrustChecking => '확인 중…';
-
-  @override
-  String get mitmCertificateAndroidReadyTip =>
-      '사용자 인증서를 신뢰하는 앱(주로 브라우저)만 복호화됩니다.';
-
-  @override
-  String get mitmAndroidRootDesc => '루팅하지 않으면 사용자 인증서를 신뢰하는 앱만 복호화됩니다.';
-
-  @override
-  String get mitmCertificateLinuxTip => 'Flatpak 브라우저에는 내보낸 인증서를 직접 가져와야 합니다.';
-
-  @override
-  String mitmCertutilMissing(Object command) {
-    return 'Chrome과 Firefox는 자체 인증서 저장소를 쓰며, 여기에는 certutil이 필요합니다: $command';
-  }
-
-  @override
-  String mitmMissingStores(Object stores) {
-    return '아직 추가되지 않음: $stores';
-  }
-
-  @override
-  String get httpRequestsReadFailed => '요청을 읽을 수 없습니다';
-
-  @override
-  String get requestBodyReadFailed => '요청 본문을 읽을 수 없습니다';
-
-  @override
-  String get responseBodyReadFailed => '응답 본문을 읽을 수 없습니다';
-
-  @override
-  String mitmGrpcOverLimit(Object size) {
-    return '압축을 풀면 $size MB를 넘어 압축된 데이터를 표시합니다';
-  }
-
-  @override
-  String mitmUntrustedStores(Object stores) {
-    return '설치됐지만 신뢰하지 않음: $stores';
-  }
-
-  @override
-  String get mitmSystemStoreFailed => '인증서를 시스템의 신뢰할 수 있는 루트에 추가하지 못했습니다';
-
-  @override
-  String get mitmRootUntilReboot =>
-      '인증서를 유지할 Magisk, KernelSU, APatch를 찾지 못했습니다. 기기를 다시 시작한 후 다시 설치하세요.';
-
-  @override
-  String get mitmRootPendingReboot => '인증서는 기기를 다시 시작한 후 적용됩니다.';
-
-  @override
-  String get mitmInstallSystemCaTip =>
-      'root가 감지되어 인증서가 Magisk, KernelSU 또는 APatch 모듈 \"MewBox MITM CA\"로 시스템 신뢰 인증서에 추가됩니다. 이후 이 기기의 모든 앱이 이를 신뢰하며, 개인 키를 가진 사람은 이 기기의 HTTPS 트래픽을 복호화할 수 있습니다. 되돌리려면 인증서를 다시 생성하거나 root 관리자에서 모듈을 제거한 뒤 다시 시작하세요. root가 거부되면 사용자 인증서로 설치합니다.';
-
-  @override
-  String get mitmInstallUserCaTip =>
-      'root가 감지되지 않아 사용자 인증서로만 설치할 수 있습니다. 사용자 인증서를 신뢰하는 앱(주로 브라우저)만 복호화되고 다른 앱은 나열한 호스트에 연결하지 못하므로 해당 호스트는 나열하지 마세요. Android 11부터는 시스템 설정에서 직접 설치를 마쳐야 합니다.';
-
-  @override
-  String mitmCertificateSavedTip(Object fileName) {
-    return '$fileName을(를) 다운로드에 저장했습니다. 설정의 \'보안 › 암호화 및 사용자 인증 정보 › 인증서 설치 › CA 인증서\'에서 설치하세요.';
-  }
-
-  @override
   String get openSettings => '설정 열기';
-
-  @override
-  String mitmRemoveOldCertificateTip(Object name) {
-    return '설정의 \'보안 › 암호화 및 사용자 인증 정보 › 신뢰할 수 있는 자격증명 › 사용자\'에서 이전 인증서 $name을(를) 제거한 뒤 새 인증서를 설치하세요.';
-  }
-
-  @override
-  String mitmOldCertificateLeftTip(Object name) {
-    return '이전 인증서 $name을(를) 제거하지 못했습니다. 신뢰할 수 있는 루트에서 직접 제거하세요.';
-  }
-
-  @override
-  String mitmOldSystemCertificateLeftTip(Object name) {
-    return '이전 인증서 $name이(가) 시스템의 신뢰할 수 있는 인증서에 남아 있습니다. 루트 관리자에서 MewBox의 루트 권한을 허용한 뒤 다시 생성하거나, 그곳에서 \'MewBox MITM CA\' 모듈을 제거하고 다시 시작하세요.';
-  }
-
-  @override
-  String get removeCertificate => '인증서 제거';
-
-  @override
-  String get removeCertificateSuccess => '인증서를 제거했습니다';
-
-  @override
-  String get mitmSystemStoreRemoveFailed =>
-      '인증서를 시스템의 신뢰할 수 있는 루트에서 제거하지 못했습니다';
-
-  @override
-  String get mitmRemoveInSettings => '설정에서 제거';
-
-  @override
-  String mitmRemoveUserCertificateTip(Object name) {
-    return 'Android에서는 앱이 사용자 인증서를 제거할 수 없습니다. 설정의 \'보안 › 암호화 및 사용자 인증 정보 › 신뢰할 수 있는 자격증명 › 사용자\'에서 $name을(를) 제거하세요.';
-  }
-
-  @override
-  String get mitmCannotRemove => '제거할 수 없음';
-
-  @override
-  String get mitmRemoveSystemCertificateTip =>
-      '인증서는 루트 모듈 \'MewBox MITM CA\'가 시스템에 추가했습니다. 루트 관리자에서 MewBox의 루트 권한을 허용한 뒤 다시 시도하거나, 그곳에서 모듈을 제거하고 다시 시작하세요.';
-
-  @override
-  String get mitmDecryptHost => '이 호스트 복호화';
-
-  @override
-  String mitmDecryptHostTip(Object host) {
-    return '$host을(를) 호스트 이름 목록에 추가할까요? MewBox가 쿠키와 비밀번호를 포함해 이 호스트로 보내는 내용을 읽을 수 있습니다.';
-  }
-
-  @override
-  String get mitmClientRefusedCertificate =>
-      '클라이언트가 인증서를 거부했습니다. 인증서를 설치하거나, 앱이 인증서를 고정한 경우 이 호스트를 제외하세요.';
-
-  @override
-  String get mitmExcludeHost => '복호화에서 제외';
-
-  @override
-  String mitmExcludeHostTip(Object host) {
-    return '호스트 이름 목록 맨 위에 -$host을(를) 추가할까요? 이후 이 호스트는 복호화되지 않습니다.';
-  }
 
   @override
   String get urlRewrite => 'URL 재작성';
@@ -4203,281 +3869,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mapLocal => '로컬 매핑';
 
   @override
-  String get requestBodyMock => '요청 본문 대체';
-
-  @override
-  String get clientSourceAddress => '클라이언트 주소';
-
-  @override
-  String get skipVerifyHostname => '인증서를 검증하지 않는 호스트';
-
-  @override
-  String get mitmModules => '모듈';
-
-  @override
-  String get mitmModule => '모듈';
-
-  @override
-  String get mitmModuleInvalid =>
-      'Surge 모듈, Loon 플러그인, Quantumult X 스니펫, Stash 오버라이드가 아닙니다';
-
-  @override
   String get arguments => '인수';
-
-  @override
-  String get mitmRoutingRules => '라우팅 규칙';
-
-  @override
-  String get mitmIgnoredLines => '무시된 줄';
-
-  @override
-  String get mitmModuleRulesDesc => '프로필 자체 규칙보다 먼저 적용됩니다.';
-
-  @override
-  String get mitmRequestRulesDesc =>
-      'URL-REGEX 및 USER-AGENT 규칙은 URL 재작성으로 동작하며, HTTPS는 목록의 호스트에만 적용됩니다.';
-
-  @override
-  String mitmActionModule(Object module) {
-    return '$module에서';
-  }
-
-  @override
-  String mitmModuleSystemTip(Object system) {
-    return '$system용으로 작성되었습니다. 일부 줄은 이 기기의 앱과 맞지 않을 수 있습니다.';
-  }
-
-  @override
-  String mitmModuleRequirementTip(Object requirement) {
-    return '이 모듈은 $requirement을(를) 요구하지만 이 기기는 충족하지 않아 의도대로 작동하지 않을 수 있습니다.';
-  }
-
-  @override
-  String mitmExitModules(Object modules) {
-    return '모듈: $modules';
-  }
-
-  @override
-  String get mitmModuleRiskTitle => '이 모듈을 켤까요?';
-
-  @override
-  String get mitmNetworkRisk => '켜져 있는 동안 아래 네트워크 설정을 덮어씁니다.';
-
-  @override
-  String mitmSkipVerifyRisk(Object hosts) {
-    return '켜면 다음 호스트의 서버 인증서를 더 이상 검증하지 않아, 이들을 사칭하는 서버를 알아차릴 수 없습니다: $hosts';
-  }
-
-  @override
-  String mitmClientSourceRisk(Object addresses) {
-    return '다음 클라이언트의 트래픽만 복호화합니다: $addresses. TUN이 켜져 있으면 이 기기의 앱은 TUN 주소에서 연결하므로 제외될 수 있습니다.';
-  }
-
-  @override
-  String get mitmClientSourceTunTip =>
-      'TUN이 켜져 있으면 이 기기의 앱을 복호화하려면 TUN 주소를 포함하세요.';
-
-  @override
-  String get mitmNetworkChanges => '네트워크 설정';
-
-  @override
-  String mitmChangeReplace(Object values) {
-    return '$values(으)로 바꿈';
-  }
-
-  @override
-  String mitmChangeInsert(Object values) {
-    return '앞에 $values 추가';
-  }
-
-  @override
-  String mitmChangeAppend(Object values) {
-    return '$values 추가';
-  }
-
-  @override
-  String get mitmChangeOverridesYours => '내 설정보다 우선 적용됨';
-
-  @override
-  String mitmChangeReplacedBy(Object module) {
-    return '모듈 $module이(가) 우선 적용됨';
-  }
-
-  @override
-  String mitmSkipSection(Object section) {
-    return '[$section] 섹션은 지원되지 않습니다';
-  }
-
-  @override
-  String get mitmSkipSetting => '이 설정은 지원되지 않습니다';
-
-  @override
-  String get mitmSkipScriptType => '이 유형의 스크립트는 지원되지 않습니다';
-
-  @override
-  String get mitmSkipRule => '이 규칙 유형은 지원되지 않습니다';
-
-  @override
-  String get mitmSkipFinalRule => '모듈 규칙은 맨 앞에 들어가므로 최종 규칙은 그 뒤의 모든 규칙을 가립니다';
-
-  @override
-  String get mitmSkipDeviceRule =>
-      '이 규칙에는 MewBox가 읽을 수 없는 기기 또는 네트워크 정보가 필요합니다';
-
-  @override
-  String get mitmSkipRequirement => '이 기기는 이 줄의 사용 조건을 충족하지 않습니다';
-
-  @override
-  String get mitmSkipManagedCa => 'CA 인증서는 MewBox가 관리하며 모듈이 변경할 수 없습니다';
-
-  @override
-  String get mitmSkipProxies => '모듈은 프록시와 프록시 그룹을 변경할 수 없습니다';
-
-  @override
-  String get mitmSkipAppOnly => '원래 앱에만 있는 기능으로, MewBox에는 대응하는 항목이 없습니다';
-
-  @override
-  String get mitmSkipReflect => 'MewBox는 패킷을 보낸 쪽으로 되돌려 보낼 수 없습니다';
-
-  @override
-  String get mitmSkipSkipVerifyAll => '모든 호스트에 대해 인증서 검증을 끌 수는 없습니다';
-
-  @override
-  String get mitmSkipRelativeData =>
-      '이 줄이 가리키는 파일이 첨부되어 있지 않습니다. URL을 쓰거나 첨부하세요';
-
-  @override
-  String get mitmSkipUnreadable => '이 줄을 읽을 수 없습니다';
-
-  @override
-  String get mitmSkipNoSection => '이 줄은 어느 섹션에도 속하지 않습니다';
-
-  @override
-  String get mitmSkipRequirementUnreadable => '이 줄의 요구 조건을 읽을 수 없습니다';
-
-  @override
-  String get mitmSkipPolicy => '이 규칙의 정책이 아무것도 가리키지 않습니다';
-
-  @override
-  String get mitmSkipNestedRuleSet => '규칙 집합 안에 다른 규칙 집합을 넣을 수 없습니다';
-
-  @override
-  String get mitmSkipCondition => '이 조건은 판별할 수 없습니다';
-
-  @override
-  String get mitmSkipRuntimeValue => '이 줄에는 처리 중인 요청에만 있는 값이 필요합니다';
-
-  @override
-  String get mitmResources => '원격 파일';
-
-  @override
-  String get mitmResourceOk => '다운로드됨';
-
-  @override
-  String get mitmResourceFetching => '다운로드 중';
-
-  @override
-  String get mitmResourceMissing => '아직 다운로드되지 않음';
-
-  @override
-  String get mitmFetchDns => '다운로드 실패: 호스트 이름을 확인할 수 없습니다';
-
-  @override
-  String get mitmFetchTls => '다운로드 실패: 보안 연결을 설정할 수 없습니다';
-
-  @override
-  String get mitmFetchTimeout => '다운로드 실패: 서버 응답이 너무 늦습니다';
-
-  @override
-  String get mitmFetchConnection => '다운로드 실패: 연결이 끊어졌습니다';
-
-  @override
-  String get mitmFetchOther => '다운로드 실패';
-
-  @override
-  String get mitmResourcesFetch => '다시 다운로드';
-
-  @override
-  String mitmFetchHttp(int status) {
-    return '다운로드 실패: 서버 응답 $status';
-  }
-
-  @override
-  String get mitmAddLocalFile => '로컬 파일 추가';
-
-  @override
-  String get mitmNewModule => '새 모듈';
-
-  @override
-  String get mitmAttachments => '첨부 파일';
-
-  @override
-  String get mitmAttachmentsDesc =>
-      '각 줄은 script-path=a.js처럼 파일 이름으로 첨부 파일을 참조합니다.';
-
-  @override
-  String mitmFileTooLarge(Object size) {
-    return '파일이 ${size}MB보다 큽니다';
-  }
-
-  @override
-  String get mitmSkipDisabled => '인수로 꺼져 있습니다';
-
-  @override
-  String get mitmSkipEvent => '이 이벤트는 지원되지 않습니다';
-
-  @override
-  String get mitmRunScript => '지금 실행';
-
-  @override
-  String get mitmScriptCron => '예약';
-
-  @override
-  String get mitmScriptEvent => '이벤트';
-
-  @override
-  String get mitmScriptGeneric => '일반';
-
-  @override
-  String get mitmScriptDns => 'DNS';
-
-  @override
-  String get mitmExcluded => '제외';
-
-  @override
-  String get mitmScriptNoOutput => '스크립트가 출력 없이 끝났습니다';
-
-  @override
-  String get mitmScriptRiskTitle => '이 모듈의 스크립트를 실행할까요?';
-
-  @override
-  String get mitmModulesTurnedOff => '모듈이 꺼졌습니다';
-
-  @override
-  String mitmModuleTurnedOffDesc(Object name) {
-    return '$name 업데이트에 아직 동의하지 않은 스크립트나 네트워크 변경이 포함되어 있습니다';
-  }
-
-  @override
-  String mitmModulesTurnedOffDesc(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '모듈 $count개의 업데이트에 아직 동의하지 않은 스크립트나 네트워크 변경이 포함되어 있습니다',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mitmScriptRisk =>
-      '스크립트가 일치하는 호스트의 트래픽을 읽고 바꿀 수 있으며, 쿠키와 토큰도 포함되고 직접 요청을 보낼 수도 있습니다. 출처를 신뢰할 때만 켜세요. 켜면 이후 업데이트는 다시 묻지 않고 적용됩니다.';
-
-  @override
-  String get mitmModuleUnreadableRisk =>
-      '모듈 파일을 읽을 수 없어 무엇을 바꾸는지 알 수 없습니다. 출처를 신뢰할 때만 켜세요.';
-
-  @override
-  String get mitmModuleHostsUnread => '이 모듈의 호스트 이름을 읽을 수 없습니다';
 
   @override
   String get skipServerCertVerify => '서버 인증서 검증 건너뛰기';
@@ -4486,15 +3878,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get blockQuic => 'QUIC 차단';
 
   @override
-  String get http2 => 'HTTP/2';
-
-  @override
   String get decryptUntrusted => '로컬 신뢰 없이 복호화';
-
-  @override
-  String invalidOfCount(Object invalid, Object total) {
-    return '$total개 중 $invalid개 무효';
-  }
 
   @override
   String get downloadingUpdate => '업데이트 다운로드 중';
@@ -4714,57 +4098,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vpnServiceStartFailed => 'VPN 서비스를 시작하지 못했습니다.';
 
   @override
-  String get requestPath => '경로';
-
-  @override
   String get statusCode => '상태 코드';
-
-  @override
-  String get contentKind => '유형';
-
-  @override
-  String get httpRewritten => '재작성됨';
-
-  @override
-  String get httpAnswerReject => '거부됨';
-
-  @override
-  String get httpAnswerRedirect => '리디렉션';
-
-  @override
-  String get httpAnswerScript => '스크립트 응답';
-
-  @override
-  String get httpBodyText => '텍스트';
-
-  @override
-  String get httpBodyImage => '이미지';
-
-  @override
-  String get regexReplace => '정규식 치환';
-
-  @override
-  String get owningConnection => '소속 연결';
 
   @override
   String get selectHttpRequest => '요청을 선택하세요';
 
   @override
   String get selectHttpRequestHint => '요청, 응답, 소요 시간이 여기에 표시됩니다';
-
-  @override
-  String httpConditionShows(String count) {
-    return '요청 $count개로 좁혀집니다';
-  }
-
-  @override
-  String httpConditionValuesIn(String field) {
-    return '현재 요청의 $field';
-  }
-
-  @override
-  String get httpConditionTip =>
-      '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
 
   @override
   String get meshNetworks => '메시 네트워크';

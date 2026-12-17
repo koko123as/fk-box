@@ -67,8 +67,7 @@ class _SetupProfileBuilder {
       rawConfig = await handleEvaluate(scriptContent!, rawConfig);
     }
     final directory = await appPath.profilesPath;
-    final hasCustomExit =
-        setupState.addedRules.any((rule) => rule.customExit);
+    final hasCustomExit = setupState.addedRules.any((rule) => rule.customExit);
     final injected = await _resolveInjectedProviders(
       setupState,
       proxyGroups: proxyGroups,

@@ -251,7 +251,7 @@ final class BackupActionProvider extends $NotifierProvider<BackupAction, void> {
   }
 }
 
-String _$backupActionHash() => r'f4332e3b9e664c2f94539e09557dc8853432676b';
+String _$backupActionHash() => r'c0e2186b5614a2b09c8840e170df8bcd631fdf13';
 
 abstract class _$BackupAction extends $Notifier<void> {
   void build();
@@ -302,7 +302,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'28ba3b821a5c4c29e464844376c70e85392cc7d5';
+String _$coreActionHash() => r'3ae01be0c617a85b1e23288bbacc196dfc899b1e';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -353,7 +353,7 @@ final class SystemActionProvider extends $NotifierProvider<SystemAction, void> {
   }
 }
 
-String _$systemActionHash() => r'2b7532def75e50169b8103cf8cccec6a5c2ce81c';
+String _$systemActionHash() => r'f3da03cae059cfb3614457ab279c1277253472c6';
 
 abstract class _$SystemAction extends $Notifier<void> {
   void build();
@@ -631,58 +631,6 @@ abstract class _$ScriptsAction extends $Notifier<void> {
   }
 }
 
-@ProviderFor(MitmModulesAction)
-final mitmModulesActionProvider = MitmModulesActionProvider._();
-
-final class MitmModulesActionProvider
-    extends $NotifierProvider<MitmModulesAction, void> {
-  MitmModulesActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'mitmModulesActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$mitmModulesActionHash();
-
-  @$internal
-  @override
-  MitmModulesAction create() => MitmModulesAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$mitmModulesActionHash() => r'773d5ee363cf06b7081473dad708cb59af41f192';
-
-abstract class _$MitmModulesAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 @ProviderFor(ClashProvidersAction)
 final clashProvidersActionProvider = ClashProvidersActionProvider._();
 
@@ -872,7 +820,7 @@ final class ResourcesActionProvider
   }
 }
 
-String _$resourcesActionHash() => r'57713b91f33ddab2ba9f0f2922e515a971dc7302';
+String _$resourcesActionHash() => r'59b00305b93caac292423f6b759ffbfe298c2c6d';
 
 abstract class _$ResourcesAction extends $Notifier<void> {
   void build();

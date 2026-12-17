@@ -55,7 +55,7 @@ final class NavigationItemsStateProvider
 }
 
 String _$navigationItemsStateHash() =>
-    r'16cac60a9075e191cc970de4a832206e485614a7';
+    r'04c110a9661c8bdfb3525fecbb0dabaaa6dc4df1';
 
 @ProviderFor(currentNavigationItemsState)
 final currentNavigationItemsStateProvider =
@@ -499,7 +499,7 @@ final class CoreOptionsProvider
   }
 }
 
-String _$coreOptionsHash() => r'ef7cb84b1c8ad89180f56c91cf863376c1ff9db5';
+String _$coreOptionsHash() => r'45ad57ad2e1ff6cbf489627de3491ad2f35a39c5';
 
 @ProviderFor(configInputs)
 final configInputsProvider = ConfigInputsProvider._();
@@ -863,7 +863,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'5829f80a2f520c27289f29f7bba718fed668e1cd';
+String _$sharedStateHash() => r'0da1d1413cea46273b26407e507b1103b1222687';
 
 @ProviderFor(vpnRouteAddress)
 final vpnRouteAddressProvider = VpnRouteAddressProvider._();
@@ -902,7 +902,7 @@ final class VpnRouteAddressProvider
   }
 }
 
-String _$vpnRouteAddressHash() => r'2994a2c0890fa22e06c30af4703e052b3c056c90';
+String _$vpnRouteAddressHash() => r'd2eb7ea431e630ce2ddfc634238251ed58c0bd2c';
 
 @ProviderFor(vpnOptions)
 final vpnOptionsProvider = VpnOptionsProvider._();
@@ -940,7 +940,7 @@ final class VpnOptionsProvider
   }
 }
 
-String _$vpnOptionsHash() => r'9defd158beb047b441d029c3feff09f5277b16bb';
+String _$vpnOptionsHash() => r'22f0c54eef8cef66cca23488ecff1a45018e7c5f';
 
 @ProviderFor(AccessControlState)
 final accessControlStateProvider = AccessControlStateProvider._();
@@ -2397,7 +2397,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'9d3d35d421564843613dbeece688731baae12b45';
+String _$proxyStateHash() => r'c34885ac363bf8ab033cb514210956e8f907f450';
 
 /// Watching the delay map instead would drop nodes one probe at a time, and
 /// reading it on any other rebuild would drop them whenever something
@@ -4040,7 +4040,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'4f887ff9c932c2e94cc612ba0c47d1187c8df6a2';
+String _$setupStateHash() => r'ba83f28312eb62dfc1de30faebb6efe1cfdbc48c';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {

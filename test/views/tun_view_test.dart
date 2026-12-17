@@ -23,10 +23,7 @@ void main() {
 
   late ProviderContainer container;
 
-  Future<void> pumpWidget(
-    WidgetTester tester,
-    Widget child,
-  ) async {
+  Future<void> pumpWidget(WidgetTester tester, Widget child) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

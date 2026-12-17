@@ -224,7 +224,6 @@ Map<String, dynamic> _$RequestsViewPropsToJson(_RequestsViewProps instance) =>
 
 const _$RequestsSegmentEnumMap = {
   RequestsSegment.connections: 'connections',
-  RequestsSegment.http: 'http',
   RequestsSegment.dns: 'dns',
 };
 
@@ -297,7 +296,6 @@ Map<String, dynamic> _$FacetPropsToJson(_FacetProps instance) =>
 const _$RecordFacetKindEnumMap = {
   RecordFacetKind.network: 'network',
   RecordFacetKind.rule: 'rule',
-  RecordFacetKind.mitm: 'mitm',
   RecordFacetKind.app: 'app',
   RecordFacetKind.proxy: 'proxy',
   RecordFacetKind.level: 'level',

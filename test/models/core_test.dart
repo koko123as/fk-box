@@ -177,5 +177,4 @@ void main() {
       expect(provider.updatingKey, 'provider_MyProvider');
     });
   });
-
 }

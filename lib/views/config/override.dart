@@ -399,10 +399,7 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
         Consumer(
           builder: (context, ref, _) {
             final l = context.appLocalizations;
-            final text = [
-              ...footer,
-              ?footerOf(keys, l),
-            ].join('\n').value;
+            final text = [...footer, ?footerOf(keys, l)].join('\n').value;
             return text == null ? const SizedBox() : ListFooter(text: text);
           },
         ),

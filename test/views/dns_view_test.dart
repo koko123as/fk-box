@@ -24,10 +24,7 @@ void main() {
 
   late ProviderContainer container;
 
-  Future<void> pumpView(
-    WidgetTester tester, {
-    bool profile = false,
-  }) async {
+  Future<void> pumpView(WidgetTester tester, {bool profile = false}) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

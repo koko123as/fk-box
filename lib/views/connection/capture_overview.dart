@@ -81,54 +81,46 @@ class _OverviewState extends ConsumerState<_Overview>
     final active = log.activeCount;
     final failures = log.failedCount;
     return MemoBuilder(
-        inputs: [
-          recent,
-          dns,
-          count,
-          available,
-          connected,
-          widget.filter,
-          scale,
-        ],
-        builder: (context) {
-          final summaryHeight = 32 + 126 * scale;
-          final qualityHeight = 32 + 166 * scale;
-          const gap = 12.0;
-          return CaptureHosts(
-            filter: widget.filter,
-            recent: recent,
-            top: SizedBox(
-              height: summaryHeight + qualityHeight + 2 * gap,
-              child: Column(
-                spacing: gap,
-                children: [
-                  SizedBox(
-                    height: summaryHeight,
-                    child: _Summary(
-                      available: available,
-                      connected: connected,
-                      count: count,
-                      active: active,
-                      failures: failures,
-                      dns: dns,
-                    ),
+      inputs: [recent, dns, count, available, connected, widget.filter, scale],
+      builder: (context) {
+        final summaryHeight = 32 + 126 * scale;
+        final qualityHeight = 32 + 166 * scale;
+        const gap = 12.0;
+        return CaptureHosts(
+          filter: widget.filter,
+          recent: recent,
+          top: SizedBox(
+            height: summaryHeight + qualityHeight + 2 * gap,
+            child: Column(
+              spacing: gap,
+              children: [
+                SizedBox(
+                  height: summaryHeight,
+                  child: _Summary(
+                    available: available,
+                    connected: connected,
+                    count: count,
+                    active: active,
+                    failures: failures,
+                    dns: dns,
                   ),
-                  SizedBox(
-                    height: qualityHeight,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: gap,
-                      children: [
-                        const Expanded(child: _Throughput()),
-                        Expanded(child: _Routing(recent, dns, available)),
-                      ],
-                    ),
+                ),
+                SizedBox(
+                  height: qualityHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: [
+                      const Expanded(child: _Throughput()),
+                      Expanded(child: _Routing(recent, dns, available)),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        );
+      },
     );
   }
 }

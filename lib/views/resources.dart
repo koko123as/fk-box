@@ -158,8 +158,7 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
       patchClashConfigProvider.select((state) => state.geoUpdateInterval),
     );
     final resources = _resources;
-    final (:iconSets, :ruleProviders, :scripts) =
-        resources ?? _noResources;
+    final (:iconSets, :ruleProviders, :scripts) = resources ?? _noResources;
     final resourceKeys = [
       for (final geoResource in GeoResource.values) geoResource.updatingKey,
       for (final iconSet in iconSets) iconSet.updatingKey,
