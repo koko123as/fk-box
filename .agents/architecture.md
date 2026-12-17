@@ -2041,12 +2041,6 @@ UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolat
 
 - `api/` is the only input flutter_rust_bridge parses (`rust_input: crate::api`). Every function there is a thin
   delegation, so the generated bindings stay identical on every platform.
-- `ipc/` implements the desktop socket server: `frame` (length-prefixed framing), `outbox` (the byte-bounded send
-  queue), `access` (the private socket directory, socket mode, the Unix peer uid check, and the peer PID), and `server` (bind, the accept loop, and
-  the read and write halves of a connection). Each `Server` runs a current-thread tokio runtime on an `ipc-server`
-  thread of its own, so I/O is event-driven on every platform and closing or dropping the handle releases the
-  socket. The only state servers share is the counter that names each accepted connection, so no id comes back
-  within the process. It serves one peer at a time; a second one waits in the backlog.
 - `script/` runs profile override scripts on QuickJS through `rquickjs`.
 - `editor/` backs `plugins/code_forge`: a `ropey` buffer that opens files and UTF-8 bytes and compares and copies its
   text itself, fold ranges and bracket matching, indent guides for the viewport, and completion words. `api/editor.rs` exposes the buffer as the opaque `RopeBridge`; the selection
@@ -2132,16 +2126,9 @@ UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolat
 - `window/` drives the desktop window the Flutter view lives in, one submodule per platform (Win32 and DWM, AppKit
   through `objc2`, GTK through the `-sys` crates). See Desktop Window.
 
-`IpcServer.bind` resolves once the address is bound, `events()` attaches the one event stream, `send` and `sendTo`
-only enqueue and are synchronous calls so frames keep the order they were sent in (`sendTo` checks the connection
-under the same lock that queues the frame), and `close` joins the thread. A bridge function
-that takes a `StreamSink` must not return an error: the generated Dart code drops that call's future, so an `Err`
-surfaces as an unhandled async error instead of reaching the caller. That is why binding is its own call and
-everything after it is reported as an event.
-
-What a platform does not use, it does not compile. `interprocess`, `tokio` and `global-hotkey` are declared under
+What a platform does not use, it does not compile. `tokio` and `global-hotkey` are declared under
 `cfg(not(target_os = "android"))`, `objc2` and its framework crates only for macOS, `ksni` and `zbus` only for Linux
-and `windows` only for Windows, and `ipc/mod.rs`, `hotkey/mod.rs`, `tray/mod.rs` and `wifi/mod.rs` swap in their
+and `windows` only for Windows, and `hotkey/mod.rs`, `tray/mod.rs` and `wifi/mod.rs` swap in their
 `unsupported.rs` on Android, which loads the Core in-process, has no global shortcuts or status item, and reads the
 SSID in Kotlin. Adding a capability follows the same shape: implement it in its own module, gate the dependency by
 target, and keep the `api/` entry point unconditional so one set of bindings still serves every platform.
@@ -2231,8 +2218,6 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
   `/run/mewbox/helper.sock` at mode `0660`, additionally drops any connection whose `SO_PEERCRED` UID is not the
   owner's, logs and retries an `accept` failure instead of letting hyper end the server, and handles SIGTERM so
   `systemctl stop` still runs its own Core teardown.
-- `/start` additionally requires the Core address to be a socket owned by the owner UID before spawning, since the
-  Core connects to it as root.
 - The Core is spawned with the owner's real UID and an effective UID of 0, which is what a setuid Core would have had.
   It is the signal the Core uses to hand the files it created back to the user; without it a root
   service would leave a root-owned config tree in the owner's home.
@@ -2241,7 +2226,7 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
 - A Linux host without systemd (`/run/systemd/system` absent) has no Helper: `system.hasHelperService` is false there,
   readiness is the `stat` check, and the same elevation sets the setuid bit on the bundled Core as before.
 
-A setuid Core is a root process for whoever gives it an address to dial (`argv[1]`) and a token to prove it with, so its mode never lets others
+A setuid Core is a root process for whoever hands it a config to run, so its mode never lets others
 execute it: macOS runs `chown root:admin` and `chmod 4750` (and refuses an account outside the `admin` group, which
 could not run the result), and a Linux host without systemd hands it to the primary group of the user that
 `PKEXEC_UID` or `SUDO_UID` names. `CorePrivilege.isPrivilegedStatOutput` reads a Core that others can execute as unauthorized, so one that an earlier
@@ -2250,19 +2235,17 @@ version marked `+sx` is re-authorized on the next TUN enable.
 In every Flutter build mode `/start` opens the fixed Core executable beside the Helper without write/delete sharing,
 validates it against the SHA256 embedded only in the Helper, and keeps that handle open through process creation.
 `/ping` only compares the requested `coreSha256` with the Helper's embedded value and checks the fixed Core path exists;
-it never hashes the Core. Protocol version 7 (9 on Windows; the session ID doubles as the Core's IPC token, so an
-older Helper must be reinstalled) uses 32-character lowercase-hex session ownership:
+it never hashes the Core. Protocol version 8 (11 on Windows) uses 32-character lowercase-hex session ownership:
 
 - `GET /ping?coreSha256=...` returns the current Helper executable path with `x-mewbox-helper-protocol` when the
   requested SHA matches.
-- `POST /start` rejects unknown JSON fields and validates `{address, sessionId}` and, on Linux, the socket owner, which
+- `POST /start` rejects unknown JSON fields and validates `{sessionId, config, directory}` with `is_allowed_run`, which
   leaves a running Core alone. Each independent launch attempt uses a fresh `sessionId`. Under the one manager lock it
   releases any previously managed Core, verifies the Core binary and spawns it. If the Helper cannot confine the new
-  Core or hand it its session, that `/start` answers HTTP 500 `internalError`, even when retiring the child fails too. A
+  Core, that `/start` answers HTTP 500 `internalError`, even when retiring the child fails too. A
   Core whose exit cannot be confirmed stays the managed Core: a later `/start` releases it first and, while its exit
-  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. Once the Core is confined, the
-  Helper passes `sessionId` to it as one line on its standard input, then closes it; it is the Core's IPC token and
-  appears in no argument list, environment, or log.
+  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. The Core's standard input is
+  closed.
 - `POST /stop` validates `{sessionId}` and only acts on the matching session; another one is HTTP 409
   `sessionMismatch`, and an empty slot is `notRunning`.
 - `GET /logs` exposes the bounded recent Helper/Core stderr buffer with `no-store` caching.
@@ -2280,14 +2263,10 @@ key, which only administrators can write; `HelperClient` reads it per request an
 from before listens. Who may call them is decided per connection, before any request is read: the Linux
 socket drops a peer whose `SO_PEERCRED` UID is not the owner's, and the Windows listener (`service/peer.rs`) traces the
 connection through the TCP table to the process holding its client end and drops it unless that process runs as the
-owner SID the service was registered with. The Windows Core runs as SYSTEM and dials whatever pipe `/start` names, so
-without that check any local account would host a SYSTEM Core. What no per-connection check closes is a process that
-runs as the owner itself, on either platform. Lifecycle safety also comes from the fixed executable/hash, the strict
-address namespace (`\\.\pipe\MewBoxCore_<32 hex>` on Windows, `/run/user/<uid>/MewBox/<32 hex>.sock` or
-`/tmp/MewBox/<32 hex>.sock` on Linux, the directory owned by the Helper owner and closed to others), the session-scoped
-stop contract, Dart-side peer-PID verification on Windows and, on Unix, the Core socket that `plugins/rust_api` sets to
-mode `0600` in a `0700` directory so only the owning user (and the root-effective Core) can connect, and the transport
-handshake that a listener without the token cannot complete. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
+owner SID the service was registered with. The Windows Core runs as SYSTEM on whatever config `/start` names, so
+without that check any local account would run a SYSTEM Core. What no per-connection check closes is a process that
+runs as the owner itself, on either platform. Lifecycle safety also comes from the fixed executable/hash, the fixed
+`sing-box run` argv on a `config.json` in a `sing-box` directory, and the session-scoped stop contract. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
 `Verifying` slot, marks any `Spawning` slot cancelled (preserving ownership so a returning child is bound and retired),
 and stops any running Core without dropping an unconfirmed child before unpublishing its Windows runtime port registry
 entry; under systemd the unit's control group does the same.

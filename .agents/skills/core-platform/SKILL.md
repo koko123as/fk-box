@@ -1,6 +1,6 @@
 ---
 name: core-platform
-description: Use when changing MewBox Core integration, lifecycle/process ownership, Core event delivery, Android services, desktop IPC, platform managers, build hooks, system proxy, tray, VPN/TUN, or the Windows or Linux Helper.
+description: Use when changing MewBox Core integration, lifecycle/process ownership, Core event delivery, Android services, platform managers, build hooks, system proxy, tray, VPN/TUN, or the Windows or Linux Helper.
 ---
 
 # Core And Platform
@@ -12,7 +12,7 @@ build hooks, system proxy, tray, VPN, TUN, or platform-specific desktop/mobile b
 
 ## Read First
 
-- `.agents/rules.md`: Core API Safety and Lifecycle Rules are binding. They carry the desktop IPC and session-token rules, the
+- `.agents/rules.md`: Core API Safety and Lifecycle Rules are binding. They carry the Helper and session rules, the
   Android frame channel rules, `BootGuard`, tray, and SSID rules, and every
   lifecycle invariant (latest intent wins, desktop ownership through a `CoreProcessLease`, terminal `close()`,
   optimistic Android commands arbitrated by `ServiceState`, callbacks are not user intent, `goAsync()` finishes once).
