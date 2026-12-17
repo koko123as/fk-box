@@ -7,7 +7,6 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/app_icon.dart';
-import 'api/charset.dart';
 import 'api/device.dart';
 import 'api/editor.dart';
 import 'api/fonts.dart';
@@ -197,9 +196,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   WindowBrightness? dco_decode_opt_box_autoadd_window_brightness(dynamic raw);
-
-  @protected
-  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
   List<ProxyCommand>? dco_decode_opt_list_proxy_command(dynamic raw);
@@ -447,9 +443,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   WindowBrightness? sse_decode_opt_box_autoadd_window_brightness(
     SseDeserializer deserializer,
   );
-
-  @protected
-  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
   List<ProxyCommand>? sse_decode_opt_list_proxy_command(
@@ -742,12 +735,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_window_brightness(
     WindowBrightness? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_list_prim_u_8_strict(
-    Uint8List? self,
     SseSerializer serializer,
   );
 
