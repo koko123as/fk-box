@@ -1,28 +1,47 @@
 # Changelog
 
-## v0.9.6 (2026-12-15)
-
-**Breaking Changes**
-
-- **core** The Go core is gone. Profiles that use the relay group (use dialer-proxy instead), Shadowsocks ciphers only sing-shadowsocks2 has, or a smart group's LightGBM options load with a warning, and those items are skipped (5e1d1d5)
-- **core** External dashboards can no longer restart or upgrade the core: /restart and /upgrade are not served (5e1d1d5)
+## v0.9.6 (2026-12-17)
 
 **Features**
 
-- **core** MewBox now runs on the Concord core, with smart groups, faster rule loading and a built-in Rust TUN stack on every platform (5e1d1d5)
-- **tailscale** Join a tailnet from the app, see its status, and pick an upstream for each profile (503bd17)
-- **mitm** Import Surge, Loon and Quantumult X modules to rewrite and script HTTPS traffic (6542230)
+- Per-app traffic statistics (#84) (7f30cf0)
+- Make sing-box the default core (#77) (2078476)
+- Sing-box engine lifecycle and profile import (#76) (848f9fd)
+- Sing-box Clash API core client (#75) (f48d54e)
+- Sing-box config pipeline and runtime bridge (#74) (717f8bb)
+- Build official sing-box 1.14.9 core (libbox + desktop binaries) (#73) (b6fcce1)
+- **dashboard** Let the round flag fill its circle with nothing behind it (6d74ecd)
+- **navigation** Draw the floating dock flat and switch it by a plain tap (f3e0a83)
+- **app** Drop the PRE corner banner from prerelease builds (b79cdf8)
+- **dashboard** Shrink the flag and show the country code under it (8872878)
+- **icon** Replace the app icon with the SeasonCat cat (c066ca0)
+- **about** Remove the disclaimer (5f43ba6)
+- **desktop** Carry over data kept under the former app identifier (21e2c08)
+- **about** Drop Telegram link and contributors section (4c08de4)
+- **tailscale** Join a tailnet from the app and see its status (503bd17)
 - **requests** Inspect each request's route and timeline, and filter captured traffic on desktop (11a3170)
 - **usage** Traffic statistics show totals and rank apps, domains and nodes by day, week or month, with the proxy share on a ring (58bf395)
 - **proxies** Search large proxy groups, and delay results appear as they arrive (bf11949)
-- **profiles** Import editable configuration templates, and subscription updates no longer overwrite unsaved changes (7e648b0)
 - **dashboard** The dashboard shows outbound quality, memory history and a simpler traffic usage card (c7b2777)
 - **ui** Refreshed navigation, icons, text selection and accessibility (0fd5a45)
 
 **Bug Fixes**
 
+- **android** Stop the VPN service when sing-box fails, like SFA (#95) (be09a6a)
+- **settings,desktop** Make settings and the desktop core sing-box native (#93) (3590ecd)
+- **connections** Make connections, logs and usage work under sing-box (#92) (dc38eae)
+- **profiles** Make profiles and overrides sing-box native (#91) (223d2f6)
+- **singbox** Stop injecting store_selected into cache_file (#90) (bf905d0)
+- **dashboard** Make dashboard and proxy groups work under sing-box (#89) (1e21794)
+- **android** Refresh the quick settings tile when the run state changes (df0198d)
+- **core** Withdraw a lost watch before reporting it lost (d05a5a9)
+- **theme** Drop the enum import the colour view no longer uses (2a640fe)
 - **android** The VPN starts and restarts in step with your settings and app selection (474c59c)
 - **desktop** The desktop service starts, stops and answers the tray more reliably (e64db21)
+
+**Reverts**
+
+- **navigation** Bring back the floating dock and its bottom bar style choice (4de6946)
 
 ## v0.9.5 (2026-11-26)
 

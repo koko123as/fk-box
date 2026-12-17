@@ -4,44 +4,83 @@
     {
       "version": "0.9.6",
       "tag": "v0.9.6",
-      "date": "2026-12-15",
+      "date": "2026-12-17",
       "prerelease": false,
       "groups": [
-        {
-          "type": "breaking",
-          "entries": [
-            {
-              "id": "5e1d1d5",
-              "scope": "core",
-              "text": "The Go core is gone. Profiles that use the relay group (use dialer-proxy instead), Shadowsocks ciphers only sing-shadowsocks2 has, or a smart group's LightGBM options load with a warning, and those items are skipped"
-            },
-            {
-              "id": "5e1d1d5",
-              "scope": "core",
-              "text": "External dashboards can no longer restart or upgrade the core: /restart and /upgrade are not served"
-            }
-          ]
-        },
         {
           "type": "feat",
           "entries": [
             {
-              "id": "5e1d1d5",
-              "scope": "core",
-              "text": "MewBox now runs on the Concord core, with smart groups, faster rule loading and a built-in Rust TUN stack on every platform"
+              "id": "7f30cf0",
+              "text": "Per-app traffic statistics (#84)"
+            },
+            {
+              "id": "2078476",
+              "text": "Make sing-box the default core (#77)"
+            },
+            {
+              "id": "848f9fd",
+              "text": "Sing-box engine lifecycle and profile import (#76)"
+            },
+            {
+              "id": "f48d54e",
+              "text": "Sing-box Clash API core client (#75)"
+            },
+            {
+              "id": "717f8bb",
+              "text": "Sing-box config pipeline and runtime bridge (#74)"
+            },
+            {
+              "id": "b6fcce1",
+              "text": "Build official sing-box 1.14.9 core (libbox + desktop binaries) (#73)"
+            },
+            {
+              "id": "6d74ecd",
+              "scope": "dashboard",
+              "text": "Let the round flag fill its circle with nothing behind it"
+            },
+            {
+              "id": "f3e0a83",
+              "scope": "navigation",
+              "text": "Draw the floating dock flat and switch it by a plain tap"
+            },
+            {
+              "id": "b79cdf8",
+              "scope": "app",
+              "text": "Drop the PRE corner banner from prerelease builds"
+            },
+            {
+              "id": "8872878",
+              "scope": "dashboard",
+              "text": "Shrink the flag and show the country code under it"
+            },
+            {
+              "id": "c066ca0",
+              "scope": "icon",
+              "text": "Replace the app icon with the SeasonCat cat"
+            },
+            {
+              "id": "5f43ba6",
+              "scope": "about",
+              "text": "Remove the disclaimer"
+            },
+            {
+              "id": "21e2c08",
+              "scope": "desktop",
+              "text": "Carry over data kept under the former app identifier"
+            },
+            {
+              "id": "4c08de4",
+              "scope": "about",
+              "text": "Drop Telegram link and contributors section"
             },
             {
               "id": "503bd17",
               "scope": "tailscale",
-              "text": "Join a tailnet from the app, see its status, and pick an upstream for each profile",
+              "text": "Join a tailnet from the app and see its status",
               "merges": [
                 "8e74096"
               ]
-            },
-            {
-              "id": "6542230",
-              "scope": "mitm",
-              "text": "Import Surge, Loon and Quantumult X modules to rewrite and script HTTPS traffic"
             },
             {
               "id": "11a3170",
@@ -68,11 +107,6 @@
               ]
             },
             {
-              "id": "7e648b0",
-              "scope": "profiles",
-              "text": "Import editable configuration templates, and subscription updates no longer overwrite unsaved changes"
-            },
-            {
               "id": "c7b2777",
               "scope": "dashboard",
               "text": "The dashboard shows outbound quality, memory history and a simpler traffic usage card",
@@ -92,6 +126,51 @@
           "type": "fix",
           "entries": [
             {
+              "id": "be09a6a",
+              "scope": "android",
+              "text": "Stop the VPN service when sing-box fails, like SFA (#95)"
+            },
+            {
+              "id": "3590ecd",
+              "scope": "settings,desktop",
+              "text": "Make settings and the desktop core sing-box native (#93)"
+            },
+            {
+              "id": "dc38eae",
+              "scope": "connections",
+              "text": "Make connections, logs and usage work under sing-box (#92)"
+            },
+            {
+              "id": "223d2f6",
+              "scope": "profiles",
+              "text": "Make profiles and overrides sing-box native (#91)"
+            },
+            {
+              "id": "bf905d0",
+              "scope": "singbox",
+              "text": "Stop injecting store_selected into cache_file (#90)"
+            },
+            {
+              "id": "1e21794",
+              "scope": "dashboard",
+              "text": "Make dashboard and proxy groups work under sing-box (#89)"
+            },
+            {
+              "id": "df0198d",
+              "scope": "android",
+              "text": "Refresh the quick settings tile when the run state changes"
+            },
+            {
+              "id": "d05a5a9",
+              "scope": "core",
+              "text": "Withdraw a lost watch before reporting it lost"
+            },
+            {
+              "id": "2a640fe",
+              "scope": "theme",
+              "text": "Drop the enum import the colour view no longer uses"
+            },
+            {
               "id": "474c59c",
               "scope": "android",
               "text": "The VPN starts and restarts in step with your settings and app selection"
@@ -102,7 +181,22 @@
               "text": "The desktop service starts, stops and answers the tray more reliably"
             }
           ]
+        },
+        {
+          "type": "revert",
+          "entries": [
+            {
+              "id": "4de6946",
+              "scope": "navigation",
+              "text": "Bring back the floating dock and its bottom bar style choice"
+            }
+          ]
         }
+      ],
+      "omit": [
+        "5e1d1d5",
+        "6542230",
+        "7e648b0"
       ]
     },
     {
