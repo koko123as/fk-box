@@ -55,8 +55,10 @@ Android:
 - The `:singbox` module (`android/singbox`) holds `BoxService`, which runs one sing-box instance from JSON through
   libbox's `CommandServer`, and `LibboxPlatform`, the platform interface libbox calls back for the tunnel, socket
   protection, the default network and package lookups. `SingBoxEngine` and `SingBoxPlugin` in
-  `android/app/src/singbox/` drive it; `SingBoxEngine` keeps the config Dart last sent in the app's files, so a run the
-  system starts after the process restarted (boot, the quick settings tile, always-on VPN) runs sing-box from it too.
+  `android/app/src/singbox/` drive it; `SingBoxEngine` checks each config Dart sends with libbox's `checkConfig` before a
+  running sing-box reloads it, and keeps in the app's files only one that passed and, while a run is up, that the run
+  took, so a run the system starts after the process restarted (boot, the quick settings tile, always-on VPN) runs
+  sing-box from the last config that could run.
 - CI builds `libbox.aar` from the official sing-box tag with gomobile (`.github/actions/build-libbox`) and publishes it
   to `android/singbox/libs/maven`; `settings.gradle.kts` includes `:singbox` only when it is there. Without it the app
   builds `src/nosingbox/`, whose plugin answers that sing-box is unavailable.
@@ -349,8 +351,9 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   queued by an earlier process, or one that lands while a newer request waits for consent never cancels the newer
   request. A revoke during establishment ends the run in the service, so nothing is handed over or committed.
 - sing-box that can no longer carry its run ends it the same way, as SFA's `stopAndAlert` does: Dart's `stop` (an empty
-  profile) stops sing-box and calls the failure hook the run's tunnel was opened with. `ManagedRuns` ends that run if it
-  is still the service's, and the service sends `RUN_FAILED` with its `RunId`. `handleRevoke` takes it back as above,
+  profile), a config libbox refuses, or a reload that fails stops sing-box and calls the failure hook the run's tunnel
+  was opened with; the refusal or reload error also answers Dart's call, which shows it. `ManagedRuns` ends that run if
+  it is still the service's, and the service sends `RUN_FAILED` with its `RunId`. `handleRevoke` takes it back as above,
   stops the service and publishes the `service` failure, which Flutter shows as its failure banner, or a toast when no
   Flutter is attached. A run that is not committed yet fails its own start instead.
 - Every new request withdraws the VPN consent an older start waits for in the same locked section that mints it, so

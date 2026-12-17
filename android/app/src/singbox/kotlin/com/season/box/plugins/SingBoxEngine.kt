@@ -16,7 +16,7 @@ import java.io.File
 import android.net.VpnService as SystemVpnService
 
 /**
- * The engine every run takes: sing-box is the only core. It keeps the config Dart last sent in the app's
+ * The engine every run takes: sing-box is the only core. It keeps the last config libbox accepted in the app's
  * files, so a run the system starts after the process restarted (boot, the quick settings tile, always-on
  * VPN) runs sing-box from it too.
  */
@@ -62,30 +62,19 @@ object SingBoxEngine : TunEngine {
     /** Null when libbox accepts [config]. */
     fun check(context: Context, config: String): String? {
         BoxService.setup(context)
-        return try {
-            Libbox.checkConfig(config)
-            null
-        } catch (e: Exception) {
-            checkFailure(e.message)
+        return refusal(config)
+    }
+
+    fun select(context: Context, config: String) {
+        BoxService.setup(context)
+        take(config) {
+            if (stored == null) restore(context)
+            TunEngines.selected = this
+            attached
         }
     }
 
-    @Synchronized
-    fun select(context: Context, config: String) {
-        if (stored == null) restore(context)
-        this.config = config
-        TunEngines.selected = this
-        store(config)
-        attached?.box?.reload(forRun(config))
-    }
-
-    @Synchronized
-    fun reload(config: String) {
-        val current = attached ?: throw SingBoxCallException("not_running")
-        current.box.reload(forRun(config))
-        this.config = config
-        store(config)
-    }
+    fun reload(config: String) = take(config) { attached ?: throw SingBoxCallException("not_running") }
 
     /** Dart has no config left to run, so the run sing-box carries ends and takes the VPN service with it. */
     fun stop() {
@@ -97,6 +86,37 @@ object SingBoxEngine : TunEngine {
 
     private fun forRun(config: String): String =
         attached?.let { SingBoxRunConfig.of(config, it.options, it.ownPackage) } ?: config
+
+    private fun refusal(config: String): String? = try {
+        Libbox.checkConfig(config)
+        null
+    } catch (e: Exception) {
+        checkFailure(e.message)
+    }
+
+    private fun take(config: String, carried: () -> Attached?) {
+        var ended = false
+        try {
+            synchronized(this) {
+                val run = carried()?.let { current ->
+                    object : CarriedRun {
+                        override fun reload(config: String) = current.box.reload(forRun(config))
+
+                        override fun fail() {
+                            ended = true
+                            this@SingBoxEngine.fail(current)
+                        }
+                    }
+                }
+                takeConfig(config, run, ::refusal) { taken ->
+                    this.config = taken
+                    store(taken)
+                }
+            }
+        } finally {
+            if (ended) report()
+        }
+    }
 
     private fun fail(current: Attached) {
         current.box.stop()
