@@ -1,12 +1,12 @@
 # Project Context
 
-MewBox is a multi-platform proxy client built with Flutter around Concord, a Rust core in `concord/` that reads
-Clash configuration. It supports Android, Windows, macOS, and Linux, drawing its own components in `plugins/prism_ui`: a Material You color scheme with Apple's Human Interface interaction conventions.
+MewBox is a multi-platform proxy client built with Flutter around the sing-box core: the bundled sing-box binary on
+desktop and libbox on Android, reached through its Clash API. It supports Android, Windows, macOS, and Linux, drawing its own components in `plugins/prism_ui`: a Material You color scheme with Apple's Human Interface interaction conventions.
 
 ## Branches
 
-`dev` is the development line, built around the Concord core: every branch starts from it and lands on it, and it stays
-off the public repository. `main` is the published line, as in Concord: once `dev` passes the full gate, its tree is
+`dev` is the development line: every branch starts from it and lands on it, and it stays
+off the public repository. `main` is the published line: once `dev` passes the full gate, its tree is
 squashed onto `main` as one commit per module, so `main` carries the same tree with a short history. `pre` publishes
 prereleases: it fast-forwards to `main`, is pushed, and the prerelease is tagged on it. A stable release commits on
 `main`, and the same release commit lands on `dev`.
@@ -36,14 +36,11 @@ prereleases: it fast-forwards to `main`, is pushed, and the prerelease is tagged
 
 ## Build Dependencies
 
-Builds need Flutter and `cargo` with the toolchain pinned in `concord/rust-toolchain.toml`. Desktop and Android
-builds also build Concord's Tailscale library, through `xtask dist` and the Core's build script, which needs exactly
-the Go release named on the `toolchain` line of `concord/crates/tsnet/go/go.mod`, found on PATH, and cgo's C compiler
-for the target:
-`clang` on macOS, `cc` on Linux, MinGW `gcc` on Windows x64, and llvm-mingw's `aarch64-w64-mingw32-clang` on
-Windows arm64, which must come after LLVM's `bin` on PATH or bindgen picks up its headers. Android uses the NDK's
-clang. Build hooks see only the environment Flutter's hooks runner passes through, so neither the Go binary nor the
-compiler can be named by a variable.
+Builds need Flutter and `cargo` with the toolchain pinned in `plugins/rust_api/rust/rust-toolchain.toml`. Desktop
+builds bundle the official sing-box release pinned as `SINGBOX_VERSION` in `.github/workflows/build.yaml`, which
+`plugins/setup`'s build hook picks up once `make singbox-fetch` (`tool/singbox/fetch.sh`) has staged it. Android
+builds libbox from the same sing-box version with the Go and gomobile releases pinned beside it
+(`SINGBOX_GO_VERSION`, `SINGBOX_GOMOBILE_VERSION`), through `.github/actions/build-libbox`.
 
 The `rust-version` field in `services/helper/Cargo.toml` requires Rust 1.100 or later for Helper builds on all platforms.
 The Windows Helper uses `ChildExt::main_thread_handle`, which became stable in Rust 1.100.

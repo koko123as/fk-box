@@ -204,14 +204,8 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
   keeps its identity check on the Dart side, which compares the named-pipe peer PID with the Core it launched.
 - Both ends then prove they hold the session token before `core.hello`, in the transport and not in the RPC layer. The
   token is the launch's `sessionId`; the Core reads it from one line of standard input and it never goes into argv, the
-  environment, a log line or an error message. The Dart side is `IpcHandshake` (`lib/core/desktop/ipc_auth.dart`), the
-  Rust side `concord_ipc::{initiate, respond}`; changing either changes the wire format both must pin, and
-  `helperProtocolVersion` moves with it.
-- `FfiFrameChannel` carries Dart's frames on Android: in by `concord_send`, out by `Dart_PostCObject` onto a
-  `ReceivePort`. Never `NativeCallable.listener` for it, whose callback is undefined behavior once its
-  isolate is gone while the VPN service lives on. A receiver that reports its host gone ends the session and with it every
-  subscription it held; do not keep a session alive for a host that cannot answer. The service and the app reach the Core
-  without a Flutter engine through `Core.kt`'s typed calls, and those must not block the Core's own threads.
+  environment, a log line or an error message. Changing the handshake changes the wire format
+  both ends must pin, and `helperProtocolVersion` moves with it.
 - Delay-test progress lives in `pendingDelayTestsProvider`, never as a sentinel value in `DelayDataSource`, so a result
   and the state of a test cannot overwrite each other and no card spins on after the Core restarts. A test owns its
   key until its `delay.test` call settles, which the call's guard bounds, so nothing depends on a reply arriving; core
@@ -302,9 +296,8 @@ which is a subscription.
 - rust_api starts no child process on Linux. While a `dart:io` child is alive the Dart VM reaps every child of the app
   with `wait()`, so the library's own `waitpid` gets `ECHILD`. A command the library needs is planned in Rust and run
   from Dart with `Process.run`, as `_LinuxSystemProxy` in `lib/common/proxy.dart` runs `plan_start_system_proxy`.
-- Android's `system` nameserver resolves only through the DNS `NetworkObserver` reports; the Core's `system` client
-  (`SystemServers` in `concord/crates/dns/src/system.rs`) falls back only to `default-nameserver`, so with no list
-  every other lookup through it fails at once. The Core tests delays and updates providers with no
+- Android's `system` nameserver resolves only through the DNS `NetworkObserver` reports, so with no list every lookup
+  through it fails at once. The Core tests delays and updates providers with no
   service running, so the observer lives for the process from the first `init` or native `quickSetup` and never sends
   an empty list on a service stop.
 - The delayed DNS re-check `NetworkObserver.onLosing` posts is deliberately left un-deduplicated. The runnable
