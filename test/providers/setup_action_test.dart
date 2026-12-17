@@ -4606,11 +4606,7 @@ void main() {
       const settled = Duration(milliseconds: 1100);
 
       Future<
-        ({
-          ProviderContainer container,
-          SetupAction action,
-          List<bool> atApply,
-        })
+        ({ProviderContainer container, SetupAction action, List<bool> atApply})
       >
       scene(
         CoreMocks mocks,
