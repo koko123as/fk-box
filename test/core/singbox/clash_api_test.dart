@@ -222,6 +222,39 @@ void main() {
     expect(server.requests.single.query, {'level': 'warn'});
   });
 
+  test('a long message decoded off the UI isolate keeps its place among '
+      'short ones, and the watch ends after it', () async {
+    final long = {
+      'connections': [
+        for (var i = 0; i < 2000; i++) {'id': 'connection-$i', 'upload': i},
+      ],
+    };
+    final text = jsonEncode(long);
+    expect(text.length, greaterThanOrEqualTo(clashOffloadChars));
+    server.socket('/connections', (socket, request) async {
+      socket
+        ..add(jsonEncode({'n': 1}))
+        ..add(text)
+        ..add(jsonEncode({'n': 2}))
+        ..add('{');
+      await socket.close();
+    });
+
+    final values = <Object?>[];
+    final errors = <Object>[];
+    await api
+        .watch(['connections'])
+        .handleError(errors.add)
+        .forEach(values.add);
+
+    expect(values, [
+      {'n': 1},
+      long,
+      {'n': 2},
+    ]);
+    expect(errors.single, isA<FormatException>());
+  });
+
   test('a watch sing-box refuses fails as a Core out of reach', () async {
     final refused = SingBoxClashApi(
       controller: server.controller,

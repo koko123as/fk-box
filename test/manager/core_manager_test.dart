@@ -123,13 +123,12 @@ _Harness _harness() {
     () => mocks.api.watchEvents(delays: true, state: true),
   ).thenAnswer((_) => feeds.events.stream);
   when(
-    () => mocks.api.watchConnections(
-      maxBatchMs: 250,
-      counters: any(named: 'counters'),
-    ),
+    () => mocks.api.watchConnections(),
   ).thenAnswer((_) => feeds.connections.stream);
   when(() => mocks.api.watchProxies()).thenAnswer((_) => feeds.proxies.stream);
-  when(() => mocks.api.watchLogs()).thenAnswer((_) => feeds.logs.stream);
+  when(
+    () => mocks.api.watchLogs(level: any(named: 'level')),
+  ).thenAnswer((_) => feeds.logs.stream);
   when(
     () => mocks.api.watchEngineStatus(),
   ).thenAnswer((_) => feeds.engine.stream);
@@ -530,6 +529,27 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('flipping traffic statistics while sing-box runs builds its '
+      'config again, which names each connection\'s app', (tester) async {
+    final harness = _harness();
+    _CoreLedger(harness.mocks.api);
+    final container = await _pumpConnected(tester, harness);
+    verifyNever(() => harness.mocks.api.reinject());
+
+    void setSwitch(bool on) => container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(trafficStatistics: on));
+    setSwitch(false);
+    await tester.pump();
+    verify(() => harness.mocks.api.reinject()).called(1);
+    setSwitch(true);
+    await tester.pump();
+    verify(() => harness.mocks.api.reinject()).called(1);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('duplicate crash reports disconnect the core only once', (
     tester,
   ) async {
@@ -619,8 +639,6 @@ void main() {
     final book = container.read(connectionBookProvider);
     expect(book.count, count);
     expect(container.read(requestsProvider).activeCount, count);
-    book.demand.acquire();
-
     container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
     await tester.pump();
 
@@ -631,8 +649,6 @@ void main() {
     expect(log[count]!.download, count);
     expect(container.read(requestCountProvider), count);
     expect(book.count, 0);
-    expect(container.read(connectionBookProvider).demand.wanted, isTrue);
-    book.demand.release();
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -724,7 +740,9 @@ void main() {
     final container = await _pumpConnected(tester, harness);
 
     expect(harness.feeds.logs.hasListener, isFalse);
-    verifyNever(() => harness.mocks.api.watchLogs());
+    verifyNever(
+      () => harness.mocks.api.watchLogs(level: any(named: 'level')),
+    );
 
     container
         .read(appSettingProvider.notifier)
@@ -732,7 +750,9 @@ void main() {
     await tester.pump();
 
     expect(harness.feeds.logs.hasListener, isTrue);
-    verify(() => harness.mocks.api.watchLogs()).called(1);
+    verify(
+      () => harness.mocks.api.watchLogs(level: LogLevel.error),
+    ).called(1);
 
     container
         .read(appSettingProvider.notifier)
@@ -741,6 +761,32 @@ void main() {
 
     expect(harness.feeds.logs.hasListener, isFalse);
 
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the log stream asks sing-box for the level picked on the logs '
+      'page, and a new pick opens it again at that level', (tester) async {
+    final harness = _harness();
+    final container = await _pumpConnected(tester, harness);
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(openLogs: true));
+    await tester.pump();
+    verify(
+      () => harness.mocks.api.watchLogs(level: LogLevel.error),
+    ).called(1);
+
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(logLevel: LogLevel.debug));
+    await tester.pump();
+
+    verify(
+      () => harness.mocks.api.watchLogs(level: LogLevel.debug),
+    ).called(1);
+    expect(harness.feeds.logs.hasListener, isTrue);
+
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -753,12 +799,16 @@ void main() {
         .update((state) => state.copyWith(openLogs: true));
     await tester.pump();
 
-    verifyNever(() => harness.mocks.api.watchLogs());
+    verifyNever(
+      () => harness.mocks.api.watchLogs(level: any(named: 'level')),
+    );
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
 
-    verify(() => harness.mocks.api.watchLogs()).called(1);
+    verify(
+      () => harness.mocks.api.watchLogs(level: LogLevel.error),
+    ).called(1);
     expect(harness.feeds.logs.hasListener, isTrue);
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
@@ -766,13 +816,17 @@ void main() {
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
     await tester.pump();
 
-    verifyNever(() => harness.mocks.api.watchLogs());
+    verifyNever(
+      () => harness.mocks.api.watchLogs(level: any(named: 'level')),
+    );
     expect(harness.feeds.logs.hasListener, isFalse);
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
 
-    verify(() => harness.mocks.api.watchLogs()).called(1);
+    verify(
+      () => harness.mocks.api.watchLogs(level: LogLevel.error),
+    ).called(1);
     expect(harness.feeds.logs.hasListener, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1022,47 +1076,15 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  ({
-    StreamController<ConnectionUpdate> lifecycle,
-    StreamController<ConnectionUpdate> counting,
-  })
-  splitConnectionWatches(_Harness harness) {
-    final lifecycle = StreamController<ConnectionUpdate>.broadcast();
-    final counting = StreamController<ConnectionUpdate>.broadcast();
-    addTearDown(lifecycle.close);
-    addTearDown(counting.close);
-    when(
-      () => harness.mocks.api.watchConnections(
-        maxBatchMs: 250,
-        counters: any(named: 'counters'),
-      ),
-    ).thenAnswer(
-      (invocation) => invocation.namedArguments[#counters] == true
-          ? counting.stream
-          : lifecycle.stream,
-    );
-    return (lifecycle: lifecycle, counting: counting);
-  }
+  testWidgets('one connection watch at sing-box\'s own interval carries the '
+      'counters to the requests', (tester) async {
+    final harness = _harness();
+    final container = await _pumpConnected(tester, harness);
+    verify(() => harness.mocks.api.watchConnections()).called(1);
 
-  testWidgets(
-    'connection counters are asked for only while a view shows them',
-    (tester) async {
-      final harness = _harness();
-      final watches = splitConnectionWatches(harness);
-      final container = await _pumpConnected(tester, harness);
-      expect(watches.lifecycle.hasListener, isTrue);
-      expect(watches.counting.hasListener, isFalse);
-
-      final demand = container.read(connectionBookProvider).demand..acquire();
-      await tester.pump();
-      demand.acquire();
-      await tester.pump();
-      expect(watches.counting.hasListener, isTrue);
-
-      watches.lifecycle.add(
-        ConnectionsReset(ConnectionSnapshot([_connection(1)])),
-      );
-      watches.counting.add(
+    harness.feeds.connections
+      ..add(ConnectionsReset(ConnectionSnapshot([_connection(1)])))
+      ..add(
         const ConnectionsChanged(
           ConnectionDelta(
             counters: [
@@ -1072,30 +1094,21 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
-      expect(container.read(requestsProvider)[1]!.download, 6);
-      expect(container.read(requestsProvider)[9], isNull);
+    await tester.pump();
+    expect(container.read(requestsProvider)[1]!.download, 6);
+    expect(container.read(requestsProvider)[9], isNull);
+    final tracker = container.read(connectionBookProvider).read().trackers;
+    expect(tracker.single.upload, 5);
 
-      demand
-        ..release()
-        ..release();
-      await tester.pump();
-      expect(watches.counting.hasListener, isFalse);
-      expect(watches.lifecycle.hasListener, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
-
-  testWidgets('a connection that opens and closes as counters are turned on '
-      'is recorded with its totals', (tester) async {
+  testWidgets('a connection that opens and closes between two ticks is '
+      'recorded with its totals', (tester) async {
     final harness = _harness();
-    final watches = splitConnectionWatches(harness);
     final container = await _pumpConnected(tester, harness);
 
-    container.read(connectionBookProvider).demand.acquire();
-    await tester.pump();
-    watches.lifecycle.add(
+    harness.feeds.connections.add(
       ConnectionsChanged(
         ConnectionDelta(
           opened: [_connection(1)],
@@ -1244,8 +1257,7 @@ void main() {
     addTearDown(old.close);
     var feed = old.stream;
     when(
-      () =>
-          harness.mocks.api.watchConnections(maxBatchMs: 250, counters: false),
+      () => harness.mocks.api.watchConnections(),
     ).thenAnswer((_) => feed);
     final container = await _pumpConnected(tester, harness);
     final book = container.read(connectionBookProvider);
