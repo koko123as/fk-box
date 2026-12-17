@@ -96,13 +96,20 @@ process until `POST /stop` with the same session. A reload through the Helper is
 
 ## Profile Config Pipeline
 
-A profile is a `file` or `url` `ProfileType`, and either way its file on disk holds a native sing-box JSON config.
-`parseSingBoxProfile` (`lib/core/singbox/config.dart`) refuses an empty file, a share link, text that is not a JSON
-object and a Clash config (`proxies`, `proxy-groups`, `proxy-providers` or `rule-providers` at the top level), each with
-its own message. `scriptSingBoxProfile` merges an optional JSON override over the profile (`mergeSingBoxJson`:
-objects merge key by key, anything else replaces, `null` removes) and, when the profile has a script selected
-(`Profile.scriptId`, carried in `SetupState.scriptId` and picked on the profile detail sheet), hands the merged config to
-the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). The
+A profile is a `file` or `url` `ProfileType`, and either way its file on disk holds a native sing-box JSON config,
+named `profiles/<id>.json` with its optional override beside it as `profiles/<id>.override.json`; the config handed to
+the Core is `config.json` and an export is offered as `<label>.json`. `parseSingBoxProfile`
+(`lib/core/singbox/config.dart`) refuses an empty file, a share link, text that is not a JSON object and a Clash config
+(`proxies`, `proxy-groups`, `proxy-providers` or `rule-providers` at the top level). Each refusal, like every override
+and script failure, is a `ProfileConfigException` carrying a `ProfileConfigError` kind and the parser's or sing-box's
+own detail; `userFacingErrorMessage` words the kind through l10n, so no message is written in code.
+
+The merge runs in Dart and only the script runs in Rust. `scriptSingBoxProfile` merges an optional JSON override over
+the profile with `mergeSingBoxJson`: objects merge key by key, anything else, arrays included, replaces what is there,
+and a `null` removes its key at any depth, also inside an object the profile did not have, so no `null` reaches
+sing-box. Then, when the profile has a script selected (`Profile.scriptId`, carried in `SetupState.scriptId` and
+picked on the profile detail sheet, where the scripts sit in their own section below None), it hands the merged config
+to the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). The
 override, the script and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them
 does; editing, deleting or picking a script calls `applyProfileDebounce` for the current profile. `buildSingBoxConfig`
 then writes what the app needs over the result, so neither an override nor a script can move these:
@@ -2146,8 +2153,9 @@ which runs `main(config)` on QuickJS and returns the JSON the script produced. N
 The contract is `function main(config) { return config; }` (an arrow `const main`, or an `async` one, works too):
 `main` must return a JSON object, which replaces the config whole. Anything else, a forgotten `return`, `null`, an
 array or a value whose `toJSON` is not an object included, is refused in Rust (`main() must return a JSON object`)
-rather than guessed at, and `handleEvaluate` rewords that and every engine error in Chinese (`脚本运行失败：…`) as a
-`MessageException`, which fails the apply the same way a bad profile does. The app's own entries (log level, Clash API,
+rather than guessed at. `handleEvaluate` turns that into a `ProfileConfigException` of kind `scriptNotObject`, output
+that is not JSON into `scriptNotJson`, and every other engine error into `scriptFailed` with the engine's text as its
+detail; the app words each kind through l10n, and the apply fails the same way a bad profile does. The app's own entries (log level, Clash API,
 cache file, TUN, per-app packages) are written after the script, and sing-box's check runs on the result as usual.
 
 - QuickJS is compiled from source for the target being built, which is what removed the prebuilt `quickjs-c-bridge`
@@ -2160,8 +2168,11 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
   in (`Budget::for_input`), because a script that never returns would otherwise hold the profile forever. `console` is
   installed before the script runs, since scripts written for other clients log as they work.
 - `rust/tests/fixtures/profile_script.js` is the compatibility regression: an extension script written for the suite that
-  performs the transform real ones perform, so it exercises `Map`/`Set`, spread, destructuring, optional chaining,
-  nullish coalescing, `Object.fromEntries`, named capture groups and lookbehind in one pass. Keep it first-party and
+  runs on the sing-box config in `rust/tests/fixtures/profile_config.json` and performs the transform real ones
+  perform (renames and regroups the nodes in `outbounds`, rewrites the `detour`s through them, merges `dns` servers and
+  rules, and rebuilds `route.rules`, `route.rule_set` and `route.final`), so it exercises `Map`/`Set`, spread,
+  destructuring, optional chaining, nullish coalescing, `Object.fromEntries`, named capture groups and lookbehind in
+  one pass. Keep it first-party and
   free of external URLs — vendoring somebody's published script here carries their attribution and their links.
 
 ## Rust Helper Service
