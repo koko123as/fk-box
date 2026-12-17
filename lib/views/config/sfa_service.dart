@@ -155,8 +155,7 @@ class _SfaServiceSectionState extends State<SfaServiceSection> {
             _toggle(
               title: l.oomKillerEnabled,
               value: settings.oomKillerEnabled,
-              onChanged: (value) =>
-                  _set(SfaSettingKey.oomKillerEnabled, value),
+              onChanged: (value) => _set(SfaSettingKey.oomKillerEnabled, value),
             ),
             _toggle(
               title: l.oomKillerDisabled,

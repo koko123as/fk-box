@@ -93,7 +93,9 @@ void main() {
     MethodCall? received;
     messenger.setMockMethodCallHandler(channel, (call) async {
       received = call;
-      return {'system_proxy': {'available': true, 'enabled': true}};
+      return {
+        'system_proxy': {'available': true, 'enabled': true},
+      };
     });
 
     final settings = await host.setSystemProxyEnabled(true);
