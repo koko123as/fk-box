@@ -7,7 +7,6 @@ class SetupAction extends _$SetupAction
   CoreController get _core => ref.read(coreHandlerProvider);
 
   final _profileBuilder = const _SetupProfileBuilder();
-  @override
   late final _applier = _SetupConfigApplier(
     ref: () => ref,
     core: () => _core,
@@ -16,7 +15,6 @@ class SetupAction extends _$SetupAction
     buildProfile: getProfile,
     recoverMissing: recoverMissingProfile,
   );
-  @override
   final _setupScheduler = SerialTaskScheduler();
   final _listenerScheduler = SerialTaskScheduler();
   _RunRequest? _latestRunRequest;
@@ -82,43 +80,6 @@ class SetupAction extends _$SetupAction
   @protected
   Future<void> setListening(bool on) =>
       on ? _core.api.startEngine() : _core.api.stopEngine();
-
-  @override
-  _RunMark get _runMark {
-    final request = _latestRunRequest;
-    if (_dispatch case _AndroidRun(:final _service)) {
-      final view = ref.read(androidServiceViewProvider);
-      final value = view.last;
-      final ready =
-          view.known &&
-          value != null &&
-          value.seen >= _service.minimumSeen &&
-          request?.phase != _DispatchPhase.stop &&
-          value.settled;
-      return (
-        request: (
-          value?.intent,
-          value?.run,
-          ref.read(coreStatusProvider),
-          _service.minimumSeen,
-          view.known,
-        ),
-        confirmedStart: value?.actual?.startedAt,
-        settled: ready,
-        idle: ready && !value.wanted,
-      );
-    }
-    final start = _confirmedStart;
-    final stopped = request == null || request.phase == _DispatchPhase.stopped;
-    return (
-      request: request,
-      confirmedStart: start,
-      settled: request != null && request.running
-          ? request.phase == _DispatchPhase.sent && start != null
-          : stopped,
-      idle: !wantsRunning && start == null && stopped,
-    );
-  }
 
   Future<void> initStatus() async {
     observeService();
@@ -541,7 +502,6 @@ class SetupAction extends _$SetupAction
   @protected
   Duration get maxApplyDebounce => const Duration(seconds: 10);
 
-  @override
   void applyProfileDebounce({bool silence = false, bool force = false}) {
     _pendingForceApply |= force;
     debouncer.call(

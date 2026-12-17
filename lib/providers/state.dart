@@ -13,7 +13,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app.dart';
 import 'config.dart';
-import 'core.dart';
 import 'database.dart';
 
 part 'generated/state.g.dart';

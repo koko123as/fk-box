@@ -4,7 +4,6 @@ import 'package:prism_ui/color.dart';
 
 import 'clash_config.dart';
 import 'common.dart';
-import 'config.dart';
 import 'core.dart';
 import 'profile.dart';
 

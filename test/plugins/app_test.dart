@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 import 'package:mew_box/common/boot_record.dart';
 import 'package:mew_box/common/constant.dart';
 import 'package:mew_box/common/exception.dart';
-import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/app.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

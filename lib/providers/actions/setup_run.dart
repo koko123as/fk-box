@@ -1,14 +1,5 @@
 part of '../action.dart';
 
-/// What a reader outside the run intent may know of it. [request] and
-/// [confirmedStart] only tell two moments apart.
-typedef _RunMark = ({
-  Object? request,
-  DateTime? confirmedStart,
-  bool settled,
-  bool idle,
-});
-
 /// How one platform carries the run intent to its Core.
 abstract class _RunDispatch {
   _RunDispatch(this._setup, this._ref);

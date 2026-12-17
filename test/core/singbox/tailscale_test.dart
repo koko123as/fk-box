@@ -41,6 +41,7 @@ const _endpoint = {
 };
 
 final class _Host implements SingBoxTailnetHost {
+  // ignore: close_sinks
   final updates = StreamController<List<MeshStatus>>.broadcast();
   final calls = <String>[];
 
