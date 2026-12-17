@@ -1,0 +1,85 @@
+name: codegen-tmp
+
+on:
+  workflow_dispatch:
+    inputs:
+      frb:
+        description: Also regenerate the flutter_rust_bridge bindings
+        type: boolean
+        default: false
+  push:
+    branches:
+      - chore/remove-concord
+    paths:
+      - 'lib/models/**'
+      - 'lib/providers/**'
+      - 'lib/database/**'
+      - 'arb/**'
+      - '.github/workflows/codegen-tmp.yaml'
+
+concurrency:
+  group: codegen-tmp-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  codegen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          submodules: true
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev
+
+      - name: Skip the sing-box build hook
+        run: yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate the flutter_rust_bridge bindings
+        if: ${{ inputs.frb }}
+        working-directory: plugins/rust_api
+        run: |
+          cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+          flutter pub get
+          flutter_rust_bridge_codegen generate
+
+      - name: Run build_runner
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Commit generated code
+        run: |
+          git checkout -- pubspec.yaml
+          git status --porcelain
+          changed=$(git status --porcelain -- lib plugins/rust_api | awk '{print $2}')
+          if [ -z "$changed" ]; then
+            echo 'Generated code is up to date.'
+            exit 0
+          fi
+          git config user.name koko123as
+          git config user.email 338228400+koko123as@users.noreply.github.com
+          git add -- $changed
+          git commit -m 'chore: regenerate code' -m 'Changelog: skip'
+          git push origin HEAD:${GITHUB_REF_NAME}
