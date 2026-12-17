@@ -19,7 +19,6 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         serviceChannel =
             ServiceChannel(binding.binaryMessenger, ServiceState.machine, scope, onPluginCall = this)
-        serviceChannel.reportUsageKept()
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {

@@ -2,7 +2,6 @@ package com.season.box.models
 
 import com.season.box.common.AccessControlMode
 import com.season.box.sharedStateFrom
-import com.season.box.usageRecordingFrom
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File
@@ -105,17 +104,6 @@ class SharedStateTest {
         assertEquals("MewBox", state.currentProfileName)
         assertNull(state.vpnOptions)
         assertNull(state.setupParams)
-    }
-
-    @Test
-    fun `the recording switch is the user's choice as Flutter saved it, on unless turned off`() {
-        fun config(value: String) = """{"appSettingProps":{"trafficStatistics":$value}}"""
-
-        assertEquals(true, usageRecordingFrom(config("true")))
-        assertEquals(false, usageRecordingFrom(config("false")))
-        assertEquals(true, usageRecordingFrom("""{"appSettingProps":{}}"""))
-        assertEquals(true, usageRecordingFrom(null))
-        assertEquals(true, usageRecordingFrom("{"))
     }
 
     @Test

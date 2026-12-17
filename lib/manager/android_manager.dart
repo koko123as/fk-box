@@ -50,29 +50,9 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
         service?.syncState(next);
       }
     });
-    ref.listenManual(
-      appSettingProvider.select((state) => state.trafficStatistics),
-      (_, next) => _setUsageRecording(next),
-      fireImmediately: true,
-    );
     ref.read(setupActionProvider.notifier).observeService();
     service?.addListener(this);
     app?.onPackagesChanged = _reloadPackages;
-  }
-
-  /// What a close kept is stored once the service has answered it.
-  void _setUsageRecording(bool on) {
-    service?.setUsageRecording(on).then(
-      (_) {
-        if (mounted) {
-          ref.read(usageActionProvider.notifier).collect();
-        }
-      },
-      onError: (Object error) => commonPrint.log(
-        'usage recording not switched: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      ),
-    );
   }
 
   /// A reload reads every installed app's label, and a round of store updates

@@ -309,7 +309,7 @@ Android publishes the service state to Flutter on the service observation EventC
 - The service channel keeps state snapshots apart from commands. `SharedState` carries only fields where the newest
   value is all that counts and a replay changes nothing, and `syncState` answers once the sync is applied. A switch
   with a side effect the caller must know took effect is its own command, answered once carried out and sent only
-  after the one before was answered, as `setUsageRecording` is for traffic statistics.
+  after the one before was answered.
 - Each explicit start gets a new request. A stable run keeps its previous owner until adoption, so its revoke
   cannot cancel the new preparation. A read failure can adopt that run with its actual options. A stop clears
   `satisfiedBy` immediately. That run awaits teardown and cannot be adopted, even if superseded before teardown.
@@ -1586,9 +1586,8 @@ reconnect delivers it before it takes anything, and the connect event sends it a
 collection takes only from the session that was ready when it was accepted. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
-`UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too. The Android
-service's `UsageSpool` (`android/app`, driven by `UsageCollector`) is still switched by `setUsageRecording`, but the
-libbox engine gives it nothing and the app no longer reads it; it is dead code awaiting removal.
+`UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too; the Android
+service keeps no usage of its own.
 
 `ingest` builds its statements `usageIngestSlice` entries at a time, so a large batch never holds the UI isolate for a
 frame. As a new day is first recorded, every day before the last `usageKeepDays` (90) is pruned. Per-app traffic is

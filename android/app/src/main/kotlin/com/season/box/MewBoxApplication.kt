@@ -14,7 +14,6 @@ class MewBoxApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         restoreSingBox(this)
-        UsageCollector.launch()
         TileService.syncWithRunState(this)
     }
 }

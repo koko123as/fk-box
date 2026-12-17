@@ -58,8 +58,6 @@ abstract mixin class ServiceListener {
   void onServiceStopped(int revision, [int? control]) {}
 
   Future<bool> onServiceStart() async => false;
-
-  void onUsageKept() {}
 }
 
 class Service {
@@ -156,9 +154,6 @@ class Service {
                 listener.onServiceStopped(revision, report['control'] as int?),
           );
           break;
-        case 'usageKept':
-          _dispatch('usage report', (listener) => listener.onUsageKept());
-          break;
         default:
           throw MissingPluginException();
       }
@@ -230,31 +225,6 @@ class Service {
         ) ??
         '';
   }
-
-  Future<void> _recordingSwitch = Future.value();
-
-  Future<void> setUsageRecording(bool on) {
-    final sent = _recordingSwitch.then(
-      (_) => methodChannel.invokeMethod<void>('setUsageRecording', on),
-    );
-    _recordingSwitch = sent.catchError((_) {});
-    return sent;
-  }
-
-  Future<void> collectUsage() =>
-      methodChannel.invokeMethod<void>('collectUsage');
-
-  Future<List<String>> listUsage() async =>
-      await methodChannel.invokeListMethod<String>('listUsage') ?? const [];
-
-  Future<String> readUsage(String file) async =>
-      (await methodChannel.invokeMethod<String>('readUsage', file))!;
-
-  Future<void> dropUsage(String file) {
-    return methodChannel.invokeMethod<void>('dropUsage', file);
-  }
-
-  Future<void> clearUsage() => methodChannel.invokeMethod<void>('clearUsage');
 
   bool get hasListeners {
     return _listeners.isNotEmpty;

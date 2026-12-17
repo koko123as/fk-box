@@ -38,13 +38,6 @@ internal fun sharedStateFrom(stored: String?): SharedState {
     return Gson().fromJson(state, SharedState::class.java)
 }
 
-val Application.usageRecording: Boolean
-    get() = usageRecordingFrom(runCatching { flutterPreferences.getString("flutter.config", null) }.getOrNull())
-
-internal fun usageRecordingFrom(config: String?): Boolean = runCatching {
-    JsonParser.parseString(config).asJsonObject.getAsJsonObject("appSettingProps")?.get("trafficStatistics")?.asBoolean
-}.getOrNull() ?: true
-
 private var lastToast: Toast? = null
 
 fun Application.showToast(text: String?) {

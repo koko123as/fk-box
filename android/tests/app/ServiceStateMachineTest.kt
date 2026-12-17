@@ -27,8 +27,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -46,10 +44,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.util.WeakHashMap
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import kotlin.coroutines.CoroutineContext
-import kotlin.io.path.createTempDirectory
 
 private fun vpnOptions(enable: Boolean = true) = VpnOptions(
     enable = enable,
@@ -342,13 +337,11 @@ private class FakeHost(
     val toasts = mutableListOf<String>()
     val logs = mutableListOf<String>()
     val notificationParams = mutableListOf<NotificationParams>()
-    val source = FakeSource()
-    val spool = UsageSpool(createTempDirectory("spool").toFile(), source)
     var setupCalls = 0
     val stoppedNotifications: Int
         get() = deliveredStops.size
     val deliveredStops = mutableListOf<Int>()
-    val commands by lazy { ServiceChannel(ServiceWire(), machine, scope, { spool }) { _, _ -> } }
+    val commands by lazy { ServiceChannel(ServiceWire(), machine, scope) { _, _ -> } }
     var deferStopDelivery = false
     var stopDelivery: ((() -> Boolean) -> Unit)? = null
     private val mainQueue = ArrayDeque<() -> Unit>()
@@ -1434,7 +1427,7 @@ class ServiceStateMachineTest {
     fun `syncState applies each snapshot before the handler returns`() = runTest {
         val host = FakeHost(backgroundScope)
         val wire = ServiceWire()
-        host.channel = ServiceChannel(wire, host.machine, backgroundScope, { host.spool }) { _, result -> result.notImplemented() }
+        host.channel = ServiceChannel(wire, host.machine, backgroundScope) { _, result -> result.notImplemented() }
         val gson = Gson()
         val full = configuredState().copy(
             currentProfileName = "A",
@@ -1468,241 +1461,6 @@ class ServiceStateMachineTest {
         assertTrue(host.lastSetupParams!!.contains("Newer"))
         assertEquals("B", host.notificationParams.last().title)
         assertEquals(RunState.STARTED, host.machine.runState.value)
-    }
-
-    private fun TestScope.usageChannel(host: FakeHost) = ServiceWire().also { wire ->
-        host.channel = ServiceChannel(wire, host.machine, backgroundScope, { host.spool }) { _, result -> result.notImplemented() }
-    }
-
-    @Test
-    fun `a batch the service keeps is reported to the app until its engine detaches`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = ServiceWire()
-        val engine = CoroutineScope(coroutineContext + Job())
-        val channel = ServiceChannel(wire, host.machine, engine, { host.spool }) { _, result -> result.notImplemented() }
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        try {
-            channel.reportUsageKept()
-            testScheduler.runCurrent()
-            host.spool.accept(true)
-            host.source.waiting += 7
-
-            host.spool.collect()
-            testScheduler.runCurrent()
-            assertEquals(listOf("usageKept"), wire.outbound.map { it.method })
-
-            engine.cancel()
-            testScheduler.runCurrent()
-            host.source.waiting += 8
-            host.spool.collect()
-            testScheduler.runCurrent()
-            assertEquals(1, wire.outbound.size)
-        } finally {
-            engine.cancel()
-            testScheduler.runCurrent()
-            Dispatchers.resetMain()
-        }
-    }
-
-    @Test
-    fun `from off, what moves between the answers to an on and an off is counted`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-
-        assertNull(wire.call("setUsageRecording", true).await())
-        host.source.traffic(7)
-        assertNull(wire.call("setUsageRecording", false).await())
-
-        assertEquals(listOf(7L), host.source.acked)
-        assertEquals(1, host.source.stops)
-    }
-
-    @Test
-    fun `from on, only what moves between the answers to the reopening and the last off is counted`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        assertNull(wire.call("setUsageRecording", true).await())
-
-        assertNull(wire.call("setUsageRecording", false).await())
-        host.source.traffic(7)
-        assertNull(wire.call("setUsageRecording", true).await())
-        host.source.traffic(8)
-        assertNull(wire.call("setUsageRecording", false).await())
-
-        assertEquals(listOf(8L), host.source.acked)
-        assertEquals(2, host.source.stops)
-    }
-
-    @Test
-    fun `a switch the spool cannot carry out is answered as a usage failure`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        host.source.onTake = { throw CoreUnavailable("the core did not answer") }
-
-        val failure = runCatching { wire.call("setUsageRecording", true).await() }.exceptionOrNull()
-
-        assertEquals("USAGE_SPOOL", (failure as FlutterException).code)
-    }
-
-    @Test
-    fun `a switch waiting behind a step is answered only once it has been carried out`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        val taking = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        host.source.onTake = {
-            host.source.onTake = {}
-            taking.countDown()
-            check(release.await(10, TimeUnit.SECONDS))
-        }
-        host.spool.accept(true)
-        val step = Thread { host.spool.collect() }.apply { start() }
-        assertTrue(taking.await(10, TimeUnit.SECONDS))
-
-        val off = wire.call("setUsageRecording", false)
-
-        assertFalse(off.isCompleted)
-        release.countDown()
-        assertNull(off.await())
-        assertEquals(1, host.source.stops)
-        assertFalse(host.source.recording)
-        step.join(10_000)
-    }
-
-    @Test
-    fun `a close a step carries out and fails is answered as a usage failure, though a retry then succeeds`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        val taking = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        host.source.onTake = {
-            host.source.onTake = {}
-            taking.countDown()
-            check(release.await(10, TimeUnit.SECONDS))
-        }
-        host.spool.accept(true)
-        var stepFailure: Throwable? = null
-        val step = Thread { stepFailure = runCatching { host.spool.collect() }.exceptionOrNull() }.apply { start() }
-        assertTrue(taking.await(10, TimeUnit.SECONDS))
-        host.source.onStop = {
-            host.source.onStop = {}
-            throw CoreUnavailable("the core did not answer")
-        }
-
-        val off = wire.call("setUsageRecording", false)
-        release.countDown()
-        step.join(10_000)
-        val failure = runCatching { off.await() }.exceptionOrNull()
-
-        assertTrue(stepFailure is CoreUnavailable)
-        assertEquals("USAGE_SPOOL", (failure as FlutterException).code)
-        assertEquals(2, host.source.stops)
-    }
-
-    @Test
-    fun `a close the command carries out itself and fails is answered as a usage failure`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        host.spool.accept(true)
-        host.spool.collect()
-        host.source.onStop = {
-            host.source.onStop = {}
-            throw CoreUnavailable("the core did not answer")
-        }
-
-        val failure = runCatching { wire.call("setUsageRecording", false).await() }.exceptionOrNull()
-
-        assertEquals("USAGE_SPOOL", (failure as FlutterException).code)
-        assertEquals(1, host.source.stops)
-    }
-
-    @Test
-    fun `an on after a clear is answered only once a step has opened the recording again`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        assertNull(wire.call("setUsageRecording", true).await())
-        assertNull(wire.call("clearUsage", null).await())
-        val taking = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        host.source.onTake = {
-            host.source.onTake = {}
-            taking.countDown()
-            check(release.await(10, TimeUnit.SECONDS))
-        }
-        val step = Thread { host.spool.collect() }.apply { start() }
-        assertTrue(taking.await(10, TimeUnit.SECONDS))
-
-        val on = wire.call("setUsageRecording", true)
-
-        assertFalse(on.isCompleted)
-        release.countDown()
-        assertNull(on.await())
-        step.join(10_000)
-        host.source.traffic(7)
-        assertNull(wire.call("setUsageRecording", false).await())
-        assertEquals(listOf(7L), host.source.acked)
-    }
-
-    @Test
-    fun `an on sent right after a clear opens the recording again before it is answered`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        assertNull(wire.call("setUsageRecording", true).await())
-        assertNull(wire.call("clearUsage", null).await())
-
-        assertNull(wire.call("setUsageRecording", true).await())
-        host.source.traffic(7)
-        assertNull(wire.call("setUsageRecording", false).await())
-
-        assertEquals(listOf(7L), host.source.acked)
-        assertEquals(2, host.source.stops)
-    }
-
-    @Test
-    fun `a clear whose stop took effect but failed to answer still has the next on record`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        assertNull(wire.call("setUsageRecording", true).await())
-        host.source.traffic(5)
-        host.spool.collect()
-        host.source.onStop = {
-            host.source.onStop = {}
-            throw CoreUnavailable("the core did not answer")
-        }
-
-        val failure = runCatching { wire.call("clearUsage", null).await() }.exceptionOrNull()
-        assertEquals("USAGE_SPOOL", (failure as FlutterException).code)
-        assertEquals("5.json", host.spool.head()?.file)
-
-        assertNull(wire.call("setUsageRecording", true).await())
-        host.source.traffic(7)
-        assertNull(wire.call("setUsageRecording", false).await())
-
-        assertEquals(listOf(5L, 7L), host.source.acked)
-    }
-
-    @Test
-    fun `a sync is answered at once while the spool is busy`() = runTest {
-        val host = FakeHost(backgroundScope)
-        val wire = usageChannel(host)
-        val taking = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        host.source.onTake = {
-            host.source.onTake = {}
-            taking.countDown()
-            check(release.await(10, TimeUnit.SECONDS))
-        }
-        host.spool.accept(true)
-        var stepFailure: Throwable? = null
-        val step = Thread { stepFailure = runCatching { host.spool.collect() }.exceptionOrNull() }.apply { start() }
-        assertTrue(taking.await(10, TimeUnit.SECONDS))
-
-        val sync = wire.call("syncState", Gson().toJson(configuredState()))
-
-        assertTrue(sync.isCompleted)
-        release.countDown()
-        step.join(10_000)
-        assertNull(stepFailure)
     }
 
     @Test
@@ -2151,7 +1909,7 @@ class ServiceStateMachineTest {
     fun `a stopped report queued for start 1 cannot be sent under start 2`() = runTest {
         val host = FakeHost(backgroundScope)
         val wire = ServiceWire()
-        val channel = ServiceChannel(wire, host.machine, backgroundScope, { host.spool }) { _, result -> result.notImplemented() }
+        val channel = ServiceChannel(wire, host.machine, backgroundScope) { _, result -> result.notImplemented() }
         host.channel = channel
         host.stopDelivery = channel::notifyStopped
         val main = QueuedMain()
@@ -2283,7 +2041,7 @@ class ServiceStateMachineTest {
             assertEquals(emptyList<Int>(), host.deliveredStops)
         }
     private fun TestScope.wire(host: FakeHost, scope: CoroutineScope = backgroundScope) = ServiceWire().also { wire ->
-        val channel = ServiceChannel(wire, host.machine, scope, { host.spool }) { _, _ -> }
+        val channel = ServiceChannel(wire, host.machine, scope) { _, _ -> }
         host.channel = channel
         machines[wire] = host.machine
     }
@@ -2457,7 +2215,7 @@ class ServiceStateMachineTest {
                 host.machine.handleStopAction().await()
                 if (delivered) main.drain()
                 val second = ServiceWire()
-                val next = ServiceChannel(second, host.machine, backgroundScope, { host.spool }) { _, _ -> }
+                val next = ServiceChannel(second, host.machine, backgroundScope) { _, _ -> }
                 host.machine.changeAttachment { host.channel = next }!!.detach()
                 host.stopDelivery = next::notifyStopped
                 second.command("claim", 1).await()
@@ -2579,7 +2337,7 @@ class ServiceStateMachineTest {
         val first = wire(host)
         val prior = requireNotNull(first.handler)
         val next = ServiceWire()
-        val replacement = ServiceChannel(next, host.machine, backgroundScope, { host.spool }) { _, _ -> }
+        val replacement = ServiceChannel(next, host.machine, backgroundScope) { _, _ -> }
         val old = host.machine.changeAttachment { host.channel = replacement }!!
         old.detach()
         first.handler = prior
