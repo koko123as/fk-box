@@ -187,7 +187,6 @@
   "unknown": "Unknown",
   "country": "Region",
   "search": "Search",
-  "allowBypass": "Allow apps to bypass VPN",
   "app": "App",
   "general": "General",
   "startupAndBackground": "Startup and background",
@@ -201,8 +200,6 @@
   "captureThroughput": "Throughput",
   "captureQuality": "Routing & quality",
   "captureRecent": "Last {count} connections",
-  "captureDnsMean": "Avg. DNS",
-  "captureHitRate": "Hit rate",
   "captureHosts": "Top hosts",
   "captureCount": "Count",
   "captureByCount": "By count",
@@ -232,11 +229,6 @@
   "failureRefused": "Refused",
   "failureUnreachable": "Unreachable",
   "failureDns": "DNS failed",
-  "dnsNoSuchDomain": "No such domain",
-  "dnsServerFailure": "The upstream failed",
-  "dnsRefused": "Refused by the upstream",
-  "dnsTimedOut": "Query timed out",
-  "dnsBlockedByRule": "Blocked by a rule",
   "failureHandshake": "Handshake failed",
   "failureOther": "Other error",
   "connectionClosed": "Closed",
@@ -280,34 +272,7 @@
   "conditionRows": "Any in a row, every row",
   "clearAll": "Clear all",
   "conditionOr": "or",
-  "relatedConnections": "Related connections",
   "upstream": "Upstream",
-  "dnsQueryFields": "Query",
-  "dnsQueryAskedBy": "Asked by {initiator}",
-  "@dnsQueryAskedBy": {
-    "placeholders": {
-      "initiator": {
-        "type": "String"
-      }
-    }
-  },
-  "dnsConditionTip": "Conditions on one field match any of them, on different fields all.",
-  "dnsConditionValuesIn": "{field} in the list",
-  "@dnsConditionValuesIn": {
-    "placeholders": {
-      "field": {
-        "type": "String"
-      }
-    }
-  },
-  "dnsConditionShows": "Queries shown: {count}",
-  "@dnsConditionShows": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "connectionPath": "Path",
   "processPath": "Process path",
   "proxyNode": "Node",
@@ -321,11 +286,8 @@
     }
   },
   "onlyThisApp": "Only this app",
-  "onlyThisDomain": "Only this domain",
   "hideThisHost": "Hide this host",
   "copySummary": "Copy summary",
-  "copyDomain": "Copy domain",
-  "copyAnswers": "Copy answers",
   "inbound": "Inbound",
   "intranetIP": "Intranet IP",
   "view": "View",
@@ -424,7 +386,6 @@
   "bypassDomain": "Bypass domains",
   "pacMode": "PAC mode",
   "pacScript": "PAC script",
-  "bypassDomainDesc": "Bypass domains apply only while the system proxy is on.",
   "bypassLocalWindowsOnly": "Windows only: host names without a dot",
   "resetTip": "Are you sure you want to reset?",
   "icon": "Icon",
@@ -433,7 +394,6 @@
   "installedFonts": "Installed fonts",
   "toggle": "Toggle",
   "system": "System",
-  "routeAddress": "Route addresses",
   "interfaceName": "Interface name",
   "copyEnvVar": "Copy environment variables",
   "memoryCardSettings": "Memory card settings",
@@ -572,7 +532,6 @@
   "connected": "Connected",
   "disconnected": "Disconnected",
   "connecting": "Connecting…",
-  "dnsHijacking": "DNS hijacking",
   "coreStatus": "Core status",
   "extendScript": "Extend script",
   "confirmForceCrashCore": "Are you sure you want to force crash the core?",
@@ -661,7 +620,6 @@
   "resourceUpdateIntervalTip": "The auto-update interval must be greater than 0",
   "hours": "hours",
   "minutes": "minutes",
-  "secondsCount": "{count, plural, =1{1 second} other{{count} seconds}}",
   "changelogBreaking": "Breaking changes",
   "changelogFeatures": "New features",
   "changelogFixes": "Bug fixes",
@@ -687,8 +645,6 @@
   "noSearchResults": "No matching results",
   "noActiveConnections": "No active connections",
   "noFailedConnections": "No failed connections",
-  "noFailedDnsQueries": "No failed DNS queries",
-  "noCachedDnsQueries": "No DNS queries answered from cache",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "authorize": "Authorize",
@@ -738,12 +694,8 @@
   "cameraUnavailable": "Camera unavailable",
   "retry": "Retry",
   "invalidProfileQrcode": "This QR code doesn't contain a profile link",
-  "dnsQueries": "DNS queries",
-  "recordType": "Record type",
   "answers": "Answers",
-  "responseCode": "Response code",
   "error": "Error",
-  "initiator": "Initiator",
   "cache": "Cache",
   "yes": "Yes",
   "no": "No",
@@ -765,7 +717,6 @@
   "localImage": "Local image",
   "iconSetsEmptyTip": "No icon sets yet. Add them in Custom profile resources → Icon sets",
   "outbound": "Outbound",
-  "congestionController": "TCP congestion control",
   "routingMark": "Routing mark",
   "initFailed": "Startup failed",
   "initFailedTip": "MewBox ran into an error while starting and can't continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.",
@@ -883,7 +834,6 @@
   "outboundExit": "Exit",
   "duration": "Duration",
   "traffic": "Traffic",
-  "initiatorShort": "From",
   "result": "Result",
   "elapsed": "Took",
   "connectionStats": "Connection stats",

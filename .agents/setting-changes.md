@@ -92,15 +92,12 @@ A current successful restart receipt resets traffic unless a terminal report alr
 | `VpnOptions` field     | Taken from                                                    | The service reads it                   |
 |------------------------|---------------------------------------------------------------|----------------------------------------|
 | `enable`               | `VpnProps.enable`, off in safe mode                           | always                                 |
-| `ipv6`, `dnsHijacking` | `VpnProps`                                                    | with the VPN                           |
-| `allowBypass`          | `VpnProps`                                                    | with the VPN                           |
 | `accessControlProps`   | `VpnProps.accessControlProps`                                 | `enable`, `mode` and that mode's list  |
-| `systemProxy`          | `VpnProps.systemProxy`, off under local auth or safe mode     | with the VPN                           |
-| `port`                 | `PatchClashConfig.mixedPort`                                  | with `systemProxy`                     |
-| `bypassDomain`         | `NetworkProps.bypassDomain`                                   | with `systemProxy`                     |
+| `port`                 | `PatchClashConfig.mixedPort`                                  | without the VPN (the mixed inbound)    |
 
-`routeAddress`, `mtu` and `congestionController` remain in `VpnOptions` at their defaults; nothing sets them since the
-TUN settings went away.
+Everything else about the tunnel (addresses, routes, MTU, DNS, IPv6) comes from the profile's sing-box `tun`
+inbound, or the default one `SingBoxRunConfig` adds; the app sets no switches for it. `NetworkProps.systemProxy` and
+`bypassDomain` are desktop settings and never reach Android.
 
 The service never reads the access list's sort and filter fields. `effective` resets them, along with every field
 the table does not mark as read, so changing them does not ask for a restart.

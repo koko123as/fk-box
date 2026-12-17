@@ -761,12 +761,7 @@ void main() {
                     const VpnOptions(
                       enable: true,
                       port: 7890,
-                      ipv6: false,
-                      dnsHijacking: false,
                       accessControlProps: AccessControlProps(),
-                      allowBypass: false,
-                      systemProxy: false,
-                      bypassDomain: [],
                     ),
                   ),
                 ),

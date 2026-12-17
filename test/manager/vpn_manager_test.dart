@@ -112,13 +112,19 @@ void main() {
 
   Finder tip() => find.text(currentAppLocalizations.vpnConfigChangeDetected);
 
+  VpnProps toggleAccess(VpnProps state) => state.copyWith(
+    accessControlProps: state.accessControlProps.copyWith(
+      enable: !state.accessControlProps.enable,
+    ),
+  );
+
   testWidgets('a change the running service reads asks for a restart', (
     tester,
   ) async {
     await pumpVpnManager(tester);
     startService();
 
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
     expect(tip(), findsOneWidget);
 
@@ -129,10 +135,12 @@ void main() {
     await drainTimers(tester);
   });
 
-  testWidgets('a mixed port change asks for a restart under a system proxy', (
+  testWidgets('a mixed port change asks for a restart in a proxy-only run', (
     tester,
   ) async {
     await pumpVpnManager(tester);
+    updateVpn((state) => state.copyWith(enable: false));
+    await settle(tester);
     startService();
 
     container
@@ -147,7 +155,7 @@ void main() {
   testWidgets('no tip while no service is running', (tester) async {
     await pumpVpnManager(tester);
 
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
 
     expect(tip(), findsNothing);
@@ -178,13 +186,13 @@ void main() {
     await pumpVpnManager(tester);
     startService();
 
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
     expect(tip(), findsOneWidget);
     await outlastTip(tester);
     expect(tip(), findsNothing);
 
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
 
     expect(tip(), findsNothing);
@@ -196,7 +204,7 @@ void main() {
   ) async {
     await pumpVpnManager(tester);
     startService();
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
     expect(tip(), findsOneWidget);
     await outlastTip(tester);
@@ -213,13 +221,13 @@ void main() {
   ) async {
     await pumpVpnManager(tester);
     startService();
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
     await outlastTip(tester);
     expect(tip(), findsNothing);
 
     startService();
-    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    updateVpn(toggleAccess);
     await settle(tester);
 
     expect(tip(), findsOneWidget);
@@ -233,7 +241,7 @@ void main() {
     final requested = container.read(vpnOptionsProvider).requireValue;
     expect(container.read(androidServiceViewProvider).last, isNull);
 
-    startService(requested.copyWith(mtu: requested.mtu + 100));
+    startService(requested.copyWith(port: requested.port + 100, enable: false));
     await settle(tester);
     expect(tip(), findsOneWidget);
 
@@ -284,7 +292,7 @@ void main() {
   ) async {
     await pumpVpnManager(tester);
     final requested = container.read(vpnOptionsProvider).requireValue;
-    startService(requested.copyWith(mtu: requested.mtu + 100));
+    startService(requested.copyWith(port: requested.port + 100, enable: false));
     await settle(tester);
     await outlastTip(tester);
     expect(tip(), findsNothing);

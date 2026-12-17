@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
@@ -227,20 +226,16 @@ class _ResourceItem extends StatelessWidget {
   final String? url;
   final String? chip;
   final DateTime? lastUpdateTime;
-  final bool pending;
   final bool isUpdating;
   final Future<void> Function() onSync;
-  final VoidCallback? onEdit;
 
   const _ResourceItem({
     required this.title,
     required this.url,
     required this.chip,
     required this.lastUpdateTime,
-    this.pending = false,
     required this.isUpdating,
     required this.onSync,
-    this.onEdit,
   });
 
   Future<void> _copyLink(BuildContext context, String url) async {
@@ -264,12 +259,6 @@ class _ResourceItem extends StatelessWidget {
           onPressed: () {
             globalState.safeRun<void>(onSync, title: title, silence: false);
           },
-        ),
-      if (onEdit != null)
-        PopupMenuItem(
-          glyph: AppGlyphs.edit,
-          label: appLocalizations.edit,
-          onPressed: onEdit,
         ),
       if (url != null)
         PopupMenuItem(
@@ -310,9 +299,8 @@ class _ResourceItem extends StatelessWidget {
     return ContextMenuRegion(
       menuItems: _menuItems(context),
       child: DecorationListItem(
-        onPressed: onEdit,
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: lastUpdateTime != null || pending
+        subtitle: lastUpdateTime != null
             ? LastUpdateTimeText(
                 lastUpdateDate: lastUpdateTime,
                 style: subtitleStyle,

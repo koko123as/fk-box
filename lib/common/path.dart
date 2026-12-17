@@ -66,16 +66,12 @@ class AppPath {
     return dirname(currentExecutablePath);
   }
 
-  String get corePath {
-    return join(executableDirPath, '$coreFileName$executableExtension');
-  }
-
   String get helperPath {
     return join(executableDirPath, '$appHelperService$executableExtension');
   }
 
   String get singBoxPath {
-    return join(executableDirPath, 'sing-box$executableExtension');
+    return join(executableDirPath, '$coreFileName$executableExtension');
   }
 
   Future<String> get singBoxDirPath async {

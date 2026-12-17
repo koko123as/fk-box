@@ -89,32 +89,6 @@ class TUNItem extends ConsumerWidget {
   }
 }
 
-class AllowBypassItem extends ConsumerWidget {
-  const AllowBypassItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      title: (l) => l.allowBypass,
-      select: (state) => state.allowBypass,
-      update: (state, value) => state.copyWith(allowBypass: value),
-    );
-  }
-}
-
-class VpnSystemProxyItem extends ConsumerWidget {
-  const VpnSystemProxyItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      title: (l) => l.systemProxy,
-      select: (state) => state.systemProxy,
-      update: (state, value) => state.copyWith(systemProxy: value),
-    );
-  }
-}
-
 class SystemProxyItem extends ConsumerWidget {
   const SystemProxyItem({super.key});
 
@@ -124,32 +98,6 @@ class SystemProxyItem extends ConsumerWidget {
       title: (l) => l.systemProxy,
       select: (state) => state.systemProxy,
       update: (state, value) => state.copyWith(systemProxy: value),
-    );
-  }
-}
-
-class Ipv6Item extends ConsumerWidget {
-  const Ipv6Item({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      title: (l) => 'IPv6',
-      select: (state) => state.ipv6,
-      update: (state, value) => state.copyWith(ipv6: value),
-    );
-  }
-}
-
-class DNSHijackingItem extends ConsumerWidget {
-  const DNSHijackingItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      title: (l) => l.dnsHijacking,
-      select: (state) => state.dnsHijacking,
-      update: (state, value) => state.copyWith(dnsHijacking: value),
     );
   }
 }
@@ -237,23 +185,7 @@ class VpnSections extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    return Column(
-      children: [
-        generateSection(items: const [VPNItem()]),
-        generateSection(
-          title: 'VPN',
-          items: const [
-            VpnSystemProxyItem(),
-            BypassDomainItem(),
-            AllowBypassItem(),
-            Ipv6Item(),
-            DNSHijackingItem(),
-          ],
-          footer: appLocalizations.bypassDomainDesc,
-        ),
-      ],
-    );
+    return generateSection(items: const [VPNItem()]);
   }
 }
 

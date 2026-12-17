@@ -96,8 +96,6 @@ class _LostRecordingSetupAction extends SetupAction {
 
 class _Feeds {
   final crashes = StreamController<String>.broadcast();
-  final dns =
-      StreamController<({List<DnsEntry> entries, int dropped})>.broadcast();
   final events = StreamController<List<CoreEventDto>>.broadcast();
   final connections = StreamController<ConnectionUpdate>.broadcast();
   final proxies = StreamController<ProxyUpdate>.broadcast();
@@ -106,7 +104,6 @@ class _Feeds {
 
   Future<void> close() => Future.wait([
     crashes.close(),
-    dns.close(),
     events.close(),
     connections.close(),
     proxies.close(),
@@ -123,7 +120,6 @@ _Harness _harness() {
   addTearDown(feeds.close);
   stubSilentFeeds(mocks.api);
   when(() => mocks.backend.crashes).thenAnswer((_) => feeds.crashes.stream);
-  when(() => mocks.api.watchDns()).thenAnswer((_) => feeds.dns.stream);
   when(
     () => mocks.api.watchEvents(delays: true, state: true),
   ).thenAnswer((_) => feeds.events.stream);
@@ -622,28 +618,15 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('a Core connected again starts the requests and DNS queries '
-      'over, so the ids it numbers from 1 again meet no earlier ones', (
+  testWidgets('a Core connected again starts the requests over, so the ids '
+      'it numbers from 1 again meet no earlier ones', (
     tester,
   ) async {
     final harness = _harness();
     final container = await _pumpConnected(tester, harness);
-    DnsEntry query(String domain) => DnsEntry(
-      domain: domain,
-      type: 'A',
-      initiator: 'user',
-      upstream: '',
-      cached: false,
-      answers: const ['1.1.1.1'],
-      rcode: '',
-      error: '',
-      delay: 3,
-      time: 1,
-    );
     harness.feeds.connections.add(
       ConnectionsReset(ConnectionSnapshot([_connection(1), _connection(2)])),
     );
-    harness.feeds.dns.add((entries: [query('before.test')], dropped: 0));
     await tester.pump();
     final status = container.read(coreStatusProvider.notifier);
     status.value = CoreStatus.disconnected;
@@ -657,16 +640,11 @@ void main() {
         ConnectionDelta(opened: [_connection(1, host: 'after.test')]),
       ),
     );
-    harness.feeds.dns.add((entries: [query('after.test')], dropped: 0));
     await tester.pump();
 
     final log = container.read(requestsProvider);
     expect(log.list.map((request) => request.metadata.host), ['after.test']);
     expect(log[1]!.isActive, isTrue);
-    expect(
-      container.read(dnsQueriesProvider).list.map((query) => query.domain),
-      ['after.test'],
-    );
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -703,7 +681,6 @@ void main() {
     final container = await _pumpCoreManager(tester, harness.mocks.controller);
     await tester.pump();
 
-    expect(feeds.dns.hasListener, isFalse);
     expect(feeds.events.hasListener, isFalse);
     expect(feeds.connections.hasListener, isFalse);
     expect(feeds.proxies.hasListener, isFalse);
@@ -711,7 +688,6 @@ void main() {
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pump();
 
-    expect(feeds.dns.hasListener, isTrue);
     expect(feeds.events.hasListener, isTrue);
     expect(feeds.connections.hasListener, isTrue);
     expect(feeds.proxies.hasListener, isTrue);
@@ -719,7 +695,6 @@ void main() {
     container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
     await tester.pump();
 
-    expect(feeds.dns.hasListener, isFalse);
     expect(feeds.events.hasListener, isFalse);
     expect(feeds.connections.hasListener, isFalse);
     expect(feeds.proxies.hasListener, isFalse);
@@ -893,91 +868,6 @@ void main() {
     expect(batches, [
       ['line 3', 'line 4', 'line 5'],
     ]);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('core dns queries are recorded and counted', (tester) async {
-    final harness = _harness();
-    final container = await _pumpConnected(tester, harness);
-
-    harness.feeds.dns.add((
-      entries: [
-        for (final domain in ['alpha.test', 'beta.test'])
-          DnsEntry(
-            domain: domain,
-            type: 'A',
-            initiator: 'user',
-            upstream: '',
-            cached: false,
-            answers: const ['1.1.1.1'],
-            rcode: '',
-            error: '',
-            delay: 3,
-            time: 1,
-          ),
-      ],
-      dropped: 0,
-    ));
-    await tester.pump();
-
-    expect(
-      container.read(dnsQueriesProvider).list.map((query) => query.domain),
-      ['alpha.test', 'beta.test'],
-    );
-    expect(container.read(dnsQueryCountProvider), 2);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('a connection names the DNS queries that gave its address', (
-    tester,
-  ) async {
-    final harness = _harness();
-    final container = await _pumpConnected(tester, harness);
-
-    harness.feeds.dns.add((
-      entries: [
-        DnsEntry.fromJson({
-          'id': 7,
-          'domain': 'host1.test',
-          'type': 'A',
-          'initiator': 'rule',
-          'answers': ['1.1.1.1'],
-          'delay': 3,
-          'time': 1,
-        }),
-      ],
-      dropped: 0,
-    ));
-    harness.feeds.connections.add(
-      ConnectionsChanged(
-        ConnectionDelta(
-          opened: [
-            ConnectionInfo.fromJson({
-              'id': 1,
-              'start': 1,
-              'network': 'tcp',
-              'sourceIp': '10.0.0.1',
-              'sourcePort': 5001,
-              'destinationPort': 443,
-              'host': 'host1.test',
-              'inboundType': 'http',
-              'chains': ['DIRECT'],
-              'rule': 'MATCH',
-              'upload': 0,
-              'download': 0,
-              'dnsQueries': [7],
-            }),
-          ],
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(container.read(dnsQueriesProvider).list.single.id, 7);
-    expect(container.read(requestsProvider)[1]!.dnsQueries, [7]);
-    expect(container.read(requestsProvider).resolvedBy(7), [1]);
-
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1226,21 +1116,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  group('DNS and logs while the app is out of sight', () {
-    DnsEntry query(int id) => DnsEntry(
-      id: id,
-      domain: 'q$id.test',
-      type: 'A',
-      initiator: 'user',
-      upstream: '',
-      cached: false,
-      answers: const [],
-      rcode: '',
-      error: '',
-      delay: 1,
-      time: 1,
-    );
-
+  group('Logs while the app is out of sight', () {
     Future<List<String>> run(WidgetTester tester, {required bool hide}) async {
       final harness = _harness();
       final container = await _pumpConnected(tester, harness);
@@ -1252,25 +1128,18 @@ void main() {
         container.read(appVisibleProvider.notifier).value = false;
       }
       for (var i = 0; i < 3; i++) {
-        harness.feeds.dns.add((
-          entries: [query(i * 2), query(i * 2 + 1)],
-          dropped: 0,
-        ));
         harness.feeds.logs.add([
           LogEntry(level: 'info', time: 1, text: 'line $i'),
         ]);
       }
       await tester.pump();
       if (hide) {
-        expect(container.read(dnsQueriesProvider).list, isEmpty);
         expect(container.read(logsProvider).list, isEmpty);
         container.read(appVisibleProvider.notifier).value = true;
         await tester.pump();
       }
       final shown = [
-        ...container.read(dnsQueriesProvider).list.map((query) => query.domain),
         ...container.read(logsProvider).list.map((log) => log.payload),
-        '${container.read(dnsQueryCountProvider)}',
       ];
       await tester.pumpWidget(const SizedBox.shrink());
       return shown;
@@ -1280,21 +1149,7 @@ void main() {
         'paused', (tester) async {
       final unpaused = await run(tester, hide: false);
       expect(await run(tester, hide: true), unpaused);
-      expect(unpaused.last, '6');
-    });
-
-    testWidgets('the queries the Core dropped count in the total', (
-      tester,
-    ) async {
-      final harness = _harness();
-      final container = await _pumpConnected(tester, harness);
-
-      harness.feeds.dns.add((entries: [query(9)], dropped: 5));
-      await tester.pump();
-
-      expect(container.read(dnsQueryCountProvider), 6);
-      expect(container.read(dnsQueriesProvider).list, hasLength(1));
-      await tester.pumpWidget(const SizedBox.shrink());
+      expect(unpaused, ['line 0', 'line 1', 'line 2']);
     });
 
     testWidgets('an error logged while hidden is listed without a banner, and '
@@ -1864,13 +1719,13 @@ void main() {
 
       container
           .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(resourceUpdateInterval: 12));
+          .update((state) => state.copyWith(mixedPort: 7899));
       dashboard(2, generalSettings(mode: 'global'));
       await pastDebounce(tester);
 
       expect(
-        patches.map((patch) => (patch.mode, patch.resourceUpdateInterval)),
-        [('global', 12)],
+        patches.map((patch) => (patch.mode, patch.mixedPort)),
+        [('global', 7899)],
       );
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -1987,77 +1842,6 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 3));
   });
-
-  testWidgets(
-    'applying the first batch import logs the active profile label once setup starts',
-    (tester) async {
-      globalState.packageInfo = PackageInfo(
-        appName: 'MewBox',
-        packageName: 'com.season.box',
-        version: '0.0.0',
-        buildNumber: '1',
-      );
-      const links = ['vless://id@a.test:443', 'trojan://pass@b.test:443'];
-      const name = 'https://user:pass@a.test/sub?token=private-value';
-      final harness = _harness();
-      _endProxyWatch(harness);
-      final api = harness.mocks.api;
-      when(() => api.decodeLinks(links)).thenAnswer(
-        (_) async => [
-          [
-            {'name': name, 'type': 'vless', 'server': 'a.test'},
-          ],
-          [
-            {'name': 'B', 'type': 'trojan', 'server': 'b.test'},
-          ],
-        ],
-      );
-      when(() => api.validateConfig(any())).thenAnswer((_) async => const []);
-      var setupCalls = 0;
-      when(() => _applied(api)).thenAnswer((_) async {
-        setupCalls++;
-        return const [];
-      });
-      final container = await _pumpCoreManager(
-        tester,
-        harness.mocks.controller,
-        overrides: [
-          initProvider.overrideWithBuild((_, _) => true),
-          profilesProvider.overrideWith(TestProfiles.new),
-          currentProfileIdProvider.overrideWithBuild((_, _) => null),
-          setupStateProvider.overrideWith(
-            (_, id) => _nullProfileSetupState.copyWith(profileId: id),
-          ),
-        ],
-      );
-      final previous = debugPrint;
-      final attached = globalState.isAttach;
-      addTearDown(() {
-        debugPrint = previous;
-        globalState.isAttach = attached;
-      });
-      final logs = <String>[];
-      debugPrint = (message, {wrapWidth}) => logs.add(message ?? '');
-      globalState.container = container;
-      globalState.isAttach = true;
-      logPort = globalState.addLog;
-      addTearDown(() => logPort = null);
-      await tester.runAsync(
-        () => container
-            .read(profilesActionProvider.notifier)
-            .addProfilesFromLinks(links),
-      );
-      await _waitForSetupToSettle(tester, () => setupCalls > 0);
-
-      final profile = container.read(profilesProvider).single;
-      expect(profile.realLabel, contains(name));
-      expect(container.read(currentProfileIdProvider), profile.id);
-      expect(setupCalls, 1);
-      logs.addAll(container.read(logsProvider).list.map((log) => log.payload));
-      expect(logs, contains('[APP] setup ===> ${profile.realLabel}'));
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
 
   group('profile switch failure', () {
     // A dashboard's `mixed-port: 0` over the settings these tests keep.

@@ -37,7 +37,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
 
   static const _usageInterval = Duration(minutes: 1);
 
-  static const _pausedAway = ['connections', 'counters', 'dns', 'logs'];
+  static const _pausedAway = ['connections', 'counters', 'logs'];
 
   @override
   void initState() {
@@ -151,15 +151,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     final api = _core.api;
     ref.read(connectionBookProvider).clear();
     ref.read(requestsProvider.notifier).startOver();
-    ref.read(dnsQueriesProvider.notifier).startOver();
-    _feed('dns', api.watchDns(), (batch) {
-      ref
-          .read(dnsQueriesProvider.notifier)
-          .addQueries(batch.entries.map(dnsQueryOf).toList());
-      ref
-          .read(dnsQueryCountProvider.notifier)
-          .update((count) => count + batch.entries.length + batch.dropped);
-    });
     _sync
       ..reset()
       ..onApplied = _resyncState;

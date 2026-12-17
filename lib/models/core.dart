@@ -46,15 +46,7 @@ abstract class VpnOptions with _$VpnOptions {
   const factory VpnOptions({
     required bool enable,
     required int port,
-    required bool ipv6,
-    required bool dnsHijacking,
     required AccessControlProps accessControlProps,
-    required bool allowBypass,
-    required bool systemProxy,
-    required List<String> bypassDomain,
-    @JsonKey(name: 'routes') @Default([]) List<String> routeAddress,
-    @Default(0) int mtu,
-    @Default('') String congestionController,
   }) = _VpnOptions;
 
   factory VpnOptions.fromJson(Map<String, Object?> json) =>
@@ -62,25 +54,21 @@ abstract class VpnOptions with _$VpnOptions {
 }
 
 extension VpnOptionsExt on VpnOptions {
-  /// Only what `ServiceController.start` and `VpnService.handleStart` read.
+  /// Only what Android reads: a TUN run takes the app lists, a proxy-only run
+  /// the mixed port.
   VpnOptions get effective {
     if (!enable) {
-      return const VpnOptions(
+      return VpnOptions(
         enable: false,
-        port: 0,
-        ipv6: false,
-        dnsHijacking: false,
-        accessControlProps: AccessControlProps(),
-        allowBypass: false,
-        systemProxy: false,
-        bypassDomain: [],
+        port: port,
+        accessControlProps: const AccessControlProps(),
       );
     }
     final accessControl = accessControlProps;
     final accepts = accessControl.mode == AccessControlMode.acceptSelected;
-    return copyWith(
-      port: systemProxy ? port : 0,
-      bypassDomain: systemProxy ? bypassDomain : const [],
+    return VpnOptions(
+      enable: true,
+      port: 0,
       accessControlProps: accessControl.enable
           ? AccessControlProps(
               enable: true,

@@ -11,7 +11,6 @@ import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/app.dart';
 import 'package:mew_box/plugins/app_icon.dart';
 import 'package:mew_box/plugins/service.dart';
-import 'package:mew_box/providers/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

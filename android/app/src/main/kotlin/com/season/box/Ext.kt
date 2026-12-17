@@ -35,11 +35,6 @@ val Application.sharedState: SharedState
 internal fun sharedStateFrom(stored: String?): SharedState {
     val state = stored?.let(JsonParser::parseString)?.takeIf { it.isJsonObject }?.asJsonObject
         ?: return SharedState()
-    val vpn = state.get("vpnOptions")?.takeIf { it.isJsonObject }?.asJsonObject
-    if (vpn != null && !vpn.has("routes")) {
-        val legacy = vpn.getAsJsonArray("routeAddress")?.takeIf { it.size() > 0 }
-        vpn.add("routes", legacy ?: JsonParser.parseString("""["0.0.0.0/0","::/0"]"""))
-    }
     return Gson().fromJson(state, SharedState::class.java)
 }
 

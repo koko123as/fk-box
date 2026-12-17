@@ -5,7 +5,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'common.dart';
 import 'connection_log.dart';
-import 'core.dart';
 
 part 'generated/app.freezed.dart';
 

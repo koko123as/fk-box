@@ -205,7 +205,6 @@ void main() {
         const RequestsViewProps(),
       );
       const view = RequestsViewProps(
-        segment: RequestsSegment.dns,
         filters: {
           RequestsSegment.connections: RecordFilterProps(
             status: 'active',
@@ -360,10 +359,6 @@ void main() {
     test('default values', () {
       const props = VpnProps();
       expect(props.enable, true);
-      expect(props.systemProxy, true);
-      expect(props.ipv6, false);
-      expect(props.allowBypass, true);
-      expect(props.dnsHijacking, false);
       expect(props.accessControlProps.enable, false);
     });
 
@@ -379,14 +374,10 @@ void main() {
       );
       const props = VpnProps(
         enable: false,
-        systemProxy: false,
-        ipv6: true,
         accessControlProps: accessControl,
       );
       final restored = roundTrip(() => props.toJson(), VpnProps.fromJson);
-      expect(restored.enable, false);
-      expect(restored.systemProxy, false);
-      expect(restored.ipv6, true);
+      expect(restored, props);
     });
   });
 
@@ -733,10 +724,10 @@ void main() {
   group('VpnProps', () {
     test('a save from a build with root mode still loads its VPN settings', () {
       final config = Config.fromJson({
-        'vpnProps': {'rootTun': true, 'dnsHijacking': true, 'ipv6': true},
+        'vpnProps': {'rootTun': true, 'enable': false},
       });
 
-      expect(config.vpnProps, const VpnProps(dnsHijacking: true, ipv6: true));
+      expect(config.vpnProps, const VpnProps(enable: false));
     });
   });
 
@@ -829,7 +820,7 @@ void main() {
         'currentProfileId': 'one',
         'appSettingProps': {'locale': 1, 'delayTestTimeout': 3},
         'vpnProps': {
-          'ipv6': 'yes',
+          'enable': 'yes',
           'accessControlProps': {
             'enable': true,
             'mode': 'future',
@@ -852,7 +843,7 @@ void main() {
       expect(config.currentProfileId, isNull);
       expect(config.appSettingProps.locale, isNull);
       expect(config.appSettingProps.delayTestTimeout, 3);
-      expect(config.vpnProps.ipv6, false);
+      expect(config.vpnProps.enable, true);
       expect(config.vpnProps.accessControlProps.enable, true);
       expect(
         config.vpnProps.accessControlProps.mode,

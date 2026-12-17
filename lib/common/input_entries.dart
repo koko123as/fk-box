@@ -1,7 +1,5 @@
 import 'package:mew_box/enum/enum.dart';
 
-import 'string.dart';
-
 enum InputIssueKind {
   keyTooLong,
   valueTooLong,

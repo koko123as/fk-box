@@ -259,9 +259,6 @@ SharedState sharedState(Ref ref) {
 
 @Riverpod(keepAlive: true)
 Future<VpnOptions> vpnOptions(Ref ref) async {
-  final bypassDomain = ref.watch(
-    networkSettingProvider.select((state) => state.bypassDomain),
-  );
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
@@ -269,13 +266,8 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
   final safeMode = ref.watch(safeModeProvider);
   return VpnOptions(
     enable: vpnSetting.enable && !safeMode,
-    systemProxy: vpnSetting.systemProxy && !safeMode,
     port: mixedPort,
-    ipv6: vpnSetting.ipv6,
-    dnsHijacking: vpnSetting.dnsHijacking,
     accessControlProps: vpnSetting.accessControlProps,
-    allowBypass: vpnSetting.allowBypass,
-    bypassDomain: bypassDomain,
   );
 }
 

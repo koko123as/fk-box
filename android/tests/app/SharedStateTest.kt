@@ -19,25 +19,12 @@ class SharedStateTest {
     private val gson = Gson()
 
     @Test
-    fun `only an old empty list on disk means both default routes`() {
-        fun routes(fields: String) = sharedStateFrom("""{"vpnOptions":{$fields}}""").vpnOptions?.routeAddress
-
-        assertEquals(listOf("0.0.0.0/0", "::/0"), routes(""""routeAddress":[]"""))
-        assertEquals(listOf("10.0.0.0/8"), routes(""""routeAddress":["10.0.0.0/8"]"""))
-        assertEquals(emptyList<String>(), routes(""""routes":[]"""))
-        assertEquals(emptyList<String>(), routes(""""routes":[],"routeAddress":["::/0"]"""))
+    fun `the adopted run reports the options Flutter sent`() {
+        val sent = JsonParser.parseString(File("../../test/fixtures/vpn_run.json").readText()).asJsonObject
+        val restored = sharedStateFrom("""{"vpnOptions":${sent["options"]}}""").vpnOptions!!
+        assertEquals(sent, gson.toJsonTree(RunObservation(restored, sent["startedAt"].asLong)))
         assertNull(sharedStateFrom(null).vpnOptions)
         assertNull(sharedStateFrom("""{"vpnOptions":null}""").vpnOptions)
-    }
-
-    @Test
-    fun `the adopted run reports the routes restored from disk`() {
-        val sent = JsonParser.parseString(File("../../test/fixtures/vpn_routes.json").readText()).asJsonObject
-        val options = sent["excluded"].asJsonObject
-        options.add("routeAddress", options.remove("routes"))
-        val restored = sharedStateFrom("""{"vpnOptions":$options}""").vpnOptions!!
-        val reply = gson.toJsonTree(RunObservation(restored, 1234L))
-        assertEquals(JsonParser.parseString(File("../../test/fixtures/vpn_run.json").readText()), reply)
     }
 
     @Test
@@ -63,19 +50,12 @@ class SharedStateTest {
               "vpnOptions": {
                 "enable": true,
                 "port": 7890,
-                "ipv6": false,
-                "dnsHijacking": true,
                 "accessControlProps": {
                   "enable": true,
                   "mode": "rejectSelected",
                   "acceptList": ["a.b"],
                   "rejectList": ["c.d"]
-                },
-                "allowBypass": false,
-                "systemProxy": true,
-                "bypassDomain": ["example.test"],
-                "stack": "gvisor",
-                "routes": ["0.0.0.0/0"]
+                }
               },
               "setupParams": {
                 "test-url": "https://example.test/204",
@@ -95,7 +75,6 @@ class SharedStateTest {
             AccessControlMode.REJECT_SELECTED,
             state.vpnOptions?.accessControlProps?.mode,
         )
-        assertEquals(listOf("0.0.0.0/0"), state.vpnOptions?.routeAddress)
         assertEquals(
             "auto",
             state.setupParams?.getAsJsonObject("selected-map")?.get("GLOBAL")?.asString,

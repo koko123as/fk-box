@@ -898,7 +898,6 @@ void main() {
     await scoped.read(vpnOptionsProvider.future);
     final vpnOptions = scoped.read(sharedStateProvider).vpnOptions!;
     expect(vpnOptions.enable, isFalse);
-    expect(vpnOptions.systemProxy, isFalse);
   });
 
   test(

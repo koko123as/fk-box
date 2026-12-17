@@ -27,7 +27,7 @@ import '../helpers/test_app.dart';
 
 void _apply(ProviderContainer scoped, Tailscale active) {
   globalState.appliedConfig = AppliedRunning('known', (
-    counts: (groups: 0, proxies: 0, rules: 0),
+    counts: (groups: 0, proxies: 0, rules: 0, ruleSets: 0),
     inputs: (
       const SetupState(
         profileId: null,

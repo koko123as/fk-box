@@ -33,14 +33,8 @@ class SingBoxRunConfigTest {
     ) = VpnOptions(
         enable = vpn,
         port = port,
-        ipv6 = false,
-        dnsHijacking = false,
-        accessControlProps = access,
-        allowBypass = false,
-        systemProxy = false,
-        bypassDomain = emptyList(),
-        routeAddress = emptyList(),
-    )
+                accessControlProps = access,
+                    )
 
     private fun access(mode: AccessControlMode, accept: List<String>, reject: List<String>) =
         AccessControlProps(enable = true, mode = mode, acceptList = accept, rejectList = reject)

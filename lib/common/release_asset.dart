@@ -4,8 +4,9 @@ import 'dart:ffi' show Abi;
 
 const releaseFilePrefix = 'MewBox';
 
-/// The Core executable beside the app, without the platform's extension.
-const coreFileName = 'MewBoxCore';
+/// The official sing-box executable beside the app, without the platform's
+/// extension.
+const coreFileName = 'sing-box';
 
 enum ReleaseOs { windows, macos, linux, android }
 
