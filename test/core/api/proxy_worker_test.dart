@@ -208,8 +208,8 @@ void main() {
     expect(await _build(worker), isNull);
 
     worker.apply(
-      ProxiesChanged(
-        ProxyDelta(
+      DecodedProxiesReset(
+        ProxyGroupsDto(
           order: const ['H'],
           groups: [
             _group('H', all: const ['b']),
@@ -222,166 +222,6 @@ void main() {
     expect(recovered!.map((g) => g.name), ['H']);
     expect(recovered.single.all.map((p) => p.name), ['b']);
   });
-
-  test(
-    'incremental delta keeps untouched group and unchanged member list identical',
-    () async {
-      worker.apply(
-        DecodedProxiesReset(
-          ProxyGroupsDto(
-            order: const ['BIG', 'SMALL'],
-            groups: [
-              _group(
-                'BIG',
-                now: 'b0',
-                all: const ['b1', 'b0'],
-                testUrl: 'https://probe.test',
-              ),
-              _group('SMALL', now: 's0', all: const ['s1', 's0']),
-            ],
-            nodes: [_node('b0'), _node('b1'), _node('s0'), _node('s1')],
-          ),
-        ),
-      );
-      final before = await _build(worker, sortType: ProxiesSortType.name);
-      expect(before!.getGroup('BIG')!.all.map((p) => p.name), ['b0', 'b1']);
-
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            groups: [
-              _group('SMALL', now: 's1', all: const ['s1', 's0']),
-            ],
-          ),
-        ),
-      );
-      final afterSmall = await _build(worker, sortType: ProxiesSortType.name);
-      expect(
-        identical(afterSmall!.getGroup('BIG'), before.getGroup('BIG')),
-        isTrue,
-      );
-      expect(afterSmall.getGroup('SMALL')!.now, 's1');
-      expect(
-        identical(
-          afterSmall.getGroup('SMALL')!.all,
-          before.getGroup('SMALL')!.all,
-        ),
-        isTrue,
-      );
-
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            groups: [
-              _group('BIG', now: null, all: const ['b1', 'b0'], testUrl: ''),
-            ],
-          ),
-        ),
-      );
-      final afterBig = await _build(worker, sortType: ProxiesSortType.name);
-      expect(
-        identical(afterBig!.getGroup('SMALL'), afterSmall.getGroup('SMALL')),
-        isTrue,
-      );
-      expect(afterBig.getGroup('BIG')!.now, isNull);
-      expect(afterBig.getGroup('BIG')!.testUrl, isNull);
-      expect(
-        identical(
-          afterBig.getGroup('BIG')!.all,
-          afterSmall.getGroup('BIG')!.all,
-        ),
-        isTrue,
-      );
-
-      final delayBefore = await _build(
-        worker,
-        sortType: ProxiesSortType.delay,
-        delayMap: const {
-          'https://example.com/generate_204': {'b0': 20, 'b1': 90, 's0': 50},
-        },
-      );
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            groups: [
-              _group('SMALL', now: 's0', all: const ['s1', 's0']),
-            ],
-          ),
-        ),
-      );
-      final delayAfter = await _build(
-        worker,
-        sortType: ProxiesSortType.delay,
-        delayMap: const {
-          'https://example.com/generate_204': {'b0': 20, 'b1': 90, 's0': 50},
-        },
-      );
-      expect(
-        identical(delayAfter!.getGroup('BIG'), delayBefore!.getGroup('BIG')),
-        isTrue,
-      );
-      expect(delayAfter.getGroup('SMALL')!.now, 's0');
-    },
-  );
-
-  test(
-    'propagates nested group changes, late nodes, removals, and re-added order',
-    () async {
-      worker.apply(
-        DecodedProxiesReset(
-          ProxyGroupsDto(
-            order: const ['Parent', 'Sub', 'Other'],
-            groups: [
-              _group('Parent', now: 'Sub', all: const ['Sub', 'Late']),
-              _group('Sub', now: 'a', all: const ['a', 'b']),
-              _group('Other', now: 'x', all: const ['x']),
-            ],
-            nodes: [_node('a'), _node('b'), _node('x')],
-          ),
-        ),
-      );
-      final initial = await _build(worker);
-      expect(
-        initial!.getGroup('Parent')!.all.map((p) => '${p.name}:${p.now}'),
-        ['Sub:a'],
-      );
-
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            groups: [
-              _group('Sub', now: 'b', all: const ['a', 'b']),
-            ],
-            nodes: [_node('Late', type: 'trojan')],
-          ),
-        ),
-      );
-      final updated = await _build(worker);
-      expect(
-        identical(updated!.getGroup('Other'), initial.getGroup('Other')),
-        isTrue,
-      );
-      expect(updated.getGroup('Parent')!.all.map((p) => '${p.name}:${p.now}'), [
-        'Sub:b',
-        'Late:null',
-      ]);
-      expect(updated.getGroup('Parent')!.all.last.type, 'trojan');
-
-      worker.apply(
-        const ProxiesChanged(ProxyDelta(order: ['Parent'], removed: ['Late'])),
-      );
-      final trimmed = await _build(worker);
-      expect(trimmed!.map((g) => g.name), ['Parent']);
-      expect(trimmed.single.all.map((p) => p.name), ['Sub']);
-
-      worker.apply(
-        const ProxiesChanged(ProxyDelta(order: ['Parent', 'Other'])),
-      );
-      final restored = await _build(worker);
-      expect(restored!.map((g) => g.name), ['Parent', 'Other']);
-      expect(restored.getGroup('Other')!.all.map((p) => p.name), ['x']);
-    },
-  );
 
   test(
     'processes interleaved apply and build requests in strict FIFO order',
@@ -463,7 +303,7 @@ void main() {
   );
 
   test(
-    'apply error settles in-flight build, ignores deltas, and recovers on reset',
+    'apply error settles in-flight build and recovers on reset',
     () async {
       worker.apply(
         DecodedProxiesReset(
@@ -485,17 +325,6 @@ void main() {
         throwsA(isA<FormatException>()),
       );
 
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            order: const ['Partial'],
-            groups: [
-              _group('Partial', all: const ['p']),
-            ],
-            nodes: [_node('p')],
-          ),
-        ),
-      );
       expect(await _build(worker), isNull);
 
       worker.apply(
@@ -515,82 +344,4 @@ void main() {
     },
   );
 
-  test(
-    'build error after reconcile preserves dirty state for the next build',
-    () async {
-      worker.apply(
-        DecodedProxiesReset(
-          ProxyGroupsDto(
-            order: const ['Members', 'Meta'],
-            groups: [
-              _group('Members', now: 'a', all: const ['a']),
-              _group('Meta', now: 'm0', all: const ['m0', 'm1']),
-            ],
-            nodes: [_node('a'), _node('b'), _node('m0'), _node('m1')],
-          ),
-        ),
-      );
-      final initial = await _build(worker, sortType: ProxiesSortType.name);
-      expect(initial!.getGroup('Members')!.all.map((p) => p.name), ['a']);
-      expect(initial.getGroup('Meta')!.now, 'm0');
-
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            groups: [
-              _group('Members', now: 'a', all: const ['b', 'a']),
-              _group('Meta', now: 'm1', all: const ['m0', 'm1']),
-            ],
-          ),
-        ),
-      );
-      await expectLater(
-        _build(
-          worker,
-          sortType: ProxiesSortType.delay,
-          delayMap: const _ThrowingDelayMap(),
-        ),
-        throwsA(isA<StateError>()),
-      );
-
-      final next = await _build(worker, sortType: ProxiesSortType.name);
-      expect(next!.getGroup('Members')!.all.map((p) => p.name), ['a', 'b']);
-      expect(next.getGroup('Meta')!.now, 'm1');
-    },
-  );
-
-  test(
-    'an empty order delta keeps dirty marks for a later order restoration',
-    () async {
-      worker.apply(
-        DecodedProxiesReset(
-          ProxyGroupsDto(
-            order: const ['A'],
-            groups: [
-              _group('A', now: 'n0', all: const ['n0']),
-            ],
-            nodes: [_node('n0'), _node('n1')],
-          ),
-        ),
-      );
-      expect((await _build(worker))!.single.all.map((p) => p.name), ['n0']);
-
-      worker.apply(
-        ProxiesChanged(
-          ProxyDelta(
-            order: const [],
-            groups: [
-              _group('A', now: 'n1', all: const ['n0', 'n1']),
-            ],
-          ),
-        ),
-      );
-      expect(await _build(worker), isNull);
-
-      worker.apply(const ProxiesChanged(ProxyDelta(order: ['A'])));
-      final restored = await _build(worker);
-      expect(restored!.single.now, 'n1');
-      expect(restored.single.all.map((p) => p.name), ['n0', 'n1']);
-    },
-  );
 }

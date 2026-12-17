@@ -1343,8 +1343,8 @@ void main() {
         ),
       )
       ..add(
-        const ProxiesChanged(
-          ProxyDelta(
+        const DecodedProxiesReset(
+          ProxyGroupsDto(
             order: ['New'],
             groups: [
               GroupInfo(
@@ -1429,8 +1429,8 @@ void main() {
       expect(groupNames(), ['Recovered']);
 
       secondFeed.add(
-        const ProxiesChanged(
-          ProxyDelta(
+        const DecodedProxiesReset(
+          ProxyGroupsDto(
             order: ['Updated'],
             groups: [
               GroupInfo(

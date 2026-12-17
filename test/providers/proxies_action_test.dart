@@ -344,31 +344,6 @@ void main() {
         await action.updateGroups().timeout(const Duration(seconds: 2));
         expect(namesIn(container), ['Initial']);
 
-        container
-            .read(proxyWorkerProvider)
-            .apply(
-              const ProxiesChanged(
-                ProxyDelta(
-                  order: ['Partial'],
-                  groups: [
-                    GroupInfo(
-                      name: 'Partial',
-                      type: 'Selector',
-                      now: 'p',
-                      all: ['p'],
-                      testUrl: '',
-                      hidden: false,
-                      icon: '',
-                      emptyFallback: '',
-                    ),
-                  ],
-                  nodes: [NodeInfo(name: 'p', type: 'ss')],
-                ),
-              ),
-            );
-        await action.updateGroups().timeout(const Duration(seconds: 2));
-        expect(namesIn(container), ['Initial']);
-
         told(container, listingOf('Recovered', ['r']));
         await action.updateGroups().timeout(const Duration(seconds: 2));
         expect(namesIn(container), ['Recovered']);

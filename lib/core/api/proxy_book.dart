@@ -21,14 +21,6 @@ class ProxyBook {
         _nodes.clear();
         _order = groups.order;
         _put(groups.groups, groups.nodes);
-      case ProxiesChanged(:final delta):
-        // A name that changes between group and node is both removed and listed.
-        for (final name in delta.removed) {
-          _groups.remove(name);
-          _nodes.remove(name);
-        }
-        _order = delta.order ?? _order;
-        _put(delta.groups, delta.nodes);
     }
   }
 
