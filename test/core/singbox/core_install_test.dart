@@ -133,9 +133,9 @@ void main() {
       expect(await subject.installedVersion(), isNull);
       expect(await subject.ensure(), isTrue);
 
+      const release = 'https://github.com/SagerNet/sing-box/releases/download';
       expect(downloads, [
-        'https://github.com/SagerNet/sing-box/releases/download/v9.9.9/'
-            'sing-box-9.9.9-linux-amd64.tar.gz',
+        '$release/v9.9.9/sing-box-9.9.9-linux-amd64.tar.gz',
       ]);
       expect(await subject.installedVersion(), '9.9.9');
       final directory = p.dirname(executable);
