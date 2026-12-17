@@ -10,7 +10,6 @@ import 'backend.dart';
 import 'config.dart';
 import 'desktop_runner.dart';
 import 'engine.dart';
-import 'selection.dart';
 import 'singbox_core_api.dart';
 
 /// The backend the app runs while sing-box is selected.
@@ -30,13 +29,11 @@ SingBoxBackend _platformBackend() {
   );
 }
 
-Future<SingBoxDesktopRunner> _desktopRunner() async {
-  final runner = await bundledSingBoxRunner(
-    core: ProxyCoreKind.singBox,
-    onLog: (line) => commonPrint.log('sing-box: $line'),
-  );
-  return runner!;
-}
+Future<SingBoxDesktopRunner> _desktopRunner() async => SingBoxDesktopRunner(
+  executable: appPath.singBoxPath,
+  workingDirectory: await appPath.singBoxDirPath,
+  onLog: (line) => commonPrint.log('sing-box: $line'),
+);
 
 /// A fresh Clash API port and secret for each app run, the cache file in the
 /// sing-box directory and, on Android, the TUN the VPN service opens.
@@ -51,8 +48,7 @@ Future<SingBoxInjection> _injection() async {
   );
 }
 
-/// The VPN service reads its options from the shared state, as it does for
-/// Concord; Concord itself is neither set up nor connected.
+/// The VPN service reads its options from the shared state.
 Future<void> _syncAndroidState(Service android) async {
   await globalState.container.read(vpnOptionsProvider.future);
   final error = await android.syncState(

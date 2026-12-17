@@ -10,8 +10,6 @@ import 'error.dart';
 final _log = Logger('artifact_set');
 
 const artifactsDir = 'libclash';
-const coreName = 'MewBoxCore';
-const helperName = 'MewBoxHelperService';
 const currentName = 'current';
 const manifestName = 'manifest.json';
 const _partialName = '.partial';
@@ -20,21 +18,9 @@ const _partialName = '.partial';
 /// changed or removed: one that no longer holds its files fails the build.
 /// On Windows the rename over [currentName] fails while an installer holds it
 /// open (`MoveFileExW`, `MOVEFILE_REPLACE_EXISTING`), and the build is rerun.
-Future<String> publishSet(
-  String dir,
-  Map<String, String> files, {
-  String? coreSha256,
-}) async {
-  if (coreSha256 != null && !RegExp(r'^[0-9a-f]{64}$').hasMatch(coreSha256)) {
-    throw BuildException('Invalid Core SHA256: $coreSha256');
-  }
+Future<String> publishSet(String dir, Map<String, String> files) async {
   final names = files.keys.toList()..sort();
-  final manifest = utf8.encode(
-    '${jsonEncode({
-      'coreSha256': ?coreSha256,
-      'files': [...names, if (coreSha256 != null) manifestName]..sort(),
-    })}\n',
-  );
+  final manifest = utf8.encode('${jsonEncode({'files': names})}\n');
   final members = {
     for (final name in names)
       name: (

@@ -1,15 +1,7 @@
 import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 
-import '../helpers/concord_config.dart';
-
 void main() {
-  final tunKeys = const Tun().toJson().keys.toSet();
-
-  test('every Tun key is a key of the core TUN section', () {
-    expect(concordKeys('tun'), containsAll(tunKeys));
-  });
-
   test('a saved zero MTU or empty congestion control reads as the default', () {
     final tun = Tun.fromJson({'mtu': 0, 'congestion-controller': ''});
 

@@ -10,9 +10,6 @@ void main() {
   late Directory root;
   late String dir;
 
-  const coreSha256 =
-      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-
   setUp(() {
     root = Directory.systemTemp.createTempSync('setup_artifact_set_');
     root = Directory(root.resolveSymbolicLinksSync());
@@ -47,37 +44,19 @@ void main() {
   }
 
   Map<String, String> set(String version) => {
-    'MewBoxCore': source('MewBoxCore', 'core-$version', executable: true),
-    'libconcord_tsnet.so': source('libconcord_tsnet.so', 'library-$version'),
+    'sing-box': source('sing-box', 'core-$version', executable: true),
+    'libcronet.so': source('libcronet.so', 'library-$version'),
   };
 
   test('installers copy what the manifest of the current set lists', () async {
-    final published = await publishSet(dir, set('a'), coreSha256: coreSha256);
+    final published = await publishSet(dir, set('a'));
 
     expect(setDir(), published);
-    expect(installed(), {
-      'MewBoxCore': 'core-a',
-      'libconcord_tsnet.so': 'library-a',
-      manifestName: allOf(
-        contains('"coreSha256":"$coreSha256"'),
-        contains(
-          '"files":["MewBoxCore","libconcord_tsnet.so","$manifestName"]',
-        ),
-      ),
-    });
+    expect(installed(), {'sing-box': 'core-a', 'libcronet.so': 'library-a'});
     if (!Platform.isWindows) {
-      final mode = File(p.join(published, 'MewBoxCore')).statSync().mode;
+      final mode = File(p.join(published, 'sing-box')).statSync().mode;
       expect(mode & 0x49, 0x49);
     }
-  });
-
-  test('without a Helper the manifest lists the set but not itself', () async {
-    await publishSet(dir, set('a'));
-
-    expect(installed(), {
-      'MewBoxCore': 'core-a',
-      'libconcord_tsnet.so': 'library-a',
-    });
   });
 
   test(
@@ -86,22 +65,19 @@ void main() {
       await publishSet(dir, set('a'));
 
       // The second name's directory does not exist in a new set, so its copy
-      // fails after the Core's.
+      // fails after sing-box's.
       await expectLater(
         publishSet(dir, {
-          'MewBoxCore': source('MewBoxCore', 'core-b'),
-          'missing/libconcord_tsnet.so': source('lib', 'library-b'),
+          'sing-box': source('sing-box', 'core-b'),
+          'missing/libcronet.so': source('lib', 'library-b'),
         }),
         throwsA(isA<FileSystemException>()),
       );
 
-      expect(installed(), {
-        'MewBoxCore': 'core-a',
-        'libconcord_tsnet.so': 'library-a',
-      });
+      expect(installed(), {'sing-box': 'core-a', 'libcronet.so': 'library-a'});
 
       await publishSet(dir, set('b'));
-      expect(installed()['MewBoxCore'], 'core-b');
+      expect(installed()['sing-box'], 'core-b');
     },
   );
 
@@ -111,16 +87,15 @@ void main() {
     final published = await publishSet(dir, set('b'));
 
     expect(published, isNot(old));
-    expect(installed()['MewBoxCore'], 'core-b');
-    expect(File(p.join(old, 'MewBoxCore')).readAsStringSync(), 'core-a');
+    expect(installed()['sing-box'], 'core-b');
+    expect(File(p.join(old, 'sing-box')).readAsStringSync(), 'core-a');
   });
 
   test('an unchanged set writes nothing', () async {
     final published = await publishSet(dir, set('a'));
     final old = DateTime(2000);
     final current = File(p.join(dir, currentName))..setLastModifiedSync(old);
-    final core = File(p.join(published, 'MewBoxCore'))
-      ..setLastModifiedSync(old);
+    final core = File(p.join(published, 'sing-box'))..setLastModifiedSync(old);
 
     expect(await publishSet(dir, set('a')), published);
     expect(current.lastModifiedSync(), old);
@@ -132,20 +107,20 @@ void main() {
     await publishSet(dir, set('b'));
 
     expect(await publishSet(dir, set('a')), first);
-    expect(installed()['MewBoxCore'], 'core-a');
+    expect(installed()['sing-box'], 'core-a');
   });
 
   group('a set that no longer holds what it was published with fails', () {
     final damages = <String, void Function(String set)>{
       'a member removed': (set) =>
-          File(p.join(set, 'libconcord_tsnet.so')).deleteSync(),
+          File(p.join(set, 'libcronet.so')).deleteSync(),
       'a member with other bytes': (set) =>
-          File(p.join(set, 'libconcord_tsnet.so')).writeAsStringSync('other'),
+          File(p.join(set, 'libcronet.so')).writeAsStringSync('other'),
       'the manifest removed': (set) =>
           File(p.join(set, manifestName)).deleteSync(),
       if (!Platform.isWindows)
-        'the Core without its execute bit': (set) =>
-            Process.runSync('chmod', ['644', p.join(set, 'MewBoxCore')]),
+        'sing-box without its execute bit': (set) =>
+            Process.runSync('chmod', ['644', p.join(set, 'sing-box')]),
     };
     for (final MapEntry(key: damage, value: apply) in damages.entries) {
       test(damage, () async {
@@ -167,13 +142,6 @@ void main() {
     await publishSet(arm, set('b'));
 
     expect(setDir(), x64);
-    expect(installed()['MewBoxCore'], 'core-a');
-  });
-
-  test('refuses an invalid Core SHA256', () {
-    expect(
-      publishSet(dir, set('a'), coreSha256: 'bad'),
-      throwsA(isA<BuildException>()),
-    );
+    expect(installed()['sing-box'], 'core-a');
   });
 }

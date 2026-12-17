@@ -31,7 +31,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":core"))
     implementation(project(":common"))
     implementation(libs.gson)
     implementation(libs.androidx.core)

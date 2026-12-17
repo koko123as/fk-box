@@ -6,7 +6,6 @@ analyzer:
     - core/**
     - services/**
     - dist/**
-    - concord/**
     - lib/l10n/**
     - lib/**/generated/**
     - plugins/**

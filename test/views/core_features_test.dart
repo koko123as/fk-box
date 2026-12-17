@@ -1,5 +1,4 @@
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/core/singbox/selection.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/core_features.dart';
@@ -30,9 +29,7 @@ ProviderContainer _container({
 }
 
 void main() {
-  test('each core maps to its features', () {
-    expect(CoreFeatures.of(ProxyCoreKind.concord), CoreFeatures.concord);
-    expect(CoreFeatures.of(ProxyCoreKind.singBox), CoreFeatures.singBox);
+  test('the app offers what sing-box supports', () {
     expect(_container().read(coreFeaturesProvider), CoreFeatures.singBox);
   });
 

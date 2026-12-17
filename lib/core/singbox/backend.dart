@@ -53,8 +53,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   @override
   final SingBoxCoreApi api;
 
-  /// The service plugin that starts and stops the VPN service on Android,
-  /// null on desktop.
+  @override
   final Service? androidService;
 
   final SingBoxEngine _engine;

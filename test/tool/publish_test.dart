@@ -238,7 +238,7 @@ void main() {
         if ((value as YamlMap)['if'] == checks) key,
     ];
 
-    expect(gated, contains('rust-core'));
+    expect(gated, contains('libbox'));
     expect(jobs['upload']['needs'] as YamlList, containsAll(gated));
   });
 

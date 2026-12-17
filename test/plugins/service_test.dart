@@ -2,13 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:mew_box/common/constant.dart';
-import 'package:mew_box/core/api/channels/ffi_channel.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../core/api/fake_concord_library.dart';
 
 const _options = VpnOptions(
   enable: false,
@@ -85,11 +82,6 @@ void main() {
           return handler(call);
         });
   }
-
-  setUpAll(() {
-    Service.framesFactory = ({onSession}) =>
-        FfiFrameChannel(library: FakeConcordLibrary.new, onSession: onSession);
-  });
 
   setUp(() {
     calls = <MethodCall>[];
@@ -450,35 +442,6 @@ void main() {
       expect(await Service().restore(autoRun: false).$2, isNull);
     },
   );
-
-  group('frames', () {
-    setUp(Service.resetInstance);
-
-    tearDown(() async {
-      await Service().frames.close();
-      Service.resetInstance();
-    });
-
-    test('the platform learns the session that opens and ends', () async {
-      mockChannel((_) async => null);
-      final frames = Service().frames;
-
-      frames.connect();
-      frames.disconnect();
-      await pumpEventQueue();
-
-      expect(calls.map((call) => call.method), ['session', 'session']);
-      expect(calls.map((call) => call.arguments), [1, 0]);
-    });
-
-    test('a platform without the report does not break the session', () async {
-      mockChannel((_) async => throw MissingPluginException());
-      final frames = Service().frames..connect();
-      await pumpEventQueue();
-
-      expect(frames.generation, isNotNull);
-    });
-  });
 
   test('a batch the platform says it kept reaches the listeners', () async {
     final listener = _UsageListener();

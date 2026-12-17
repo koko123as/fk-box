@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/enum/enum.dart';
@@ -109,18 +106,6 @@ void main() {
     expect(
       label({'service': 'listener', 'address': '127.0.0.1:53'}),
       'Inbound 127.0.0.1:53',
-    );
-  });
-
-  test('Tailscale is the one network a mesh fault can mean', () {
-    final schema = json.decode(
-      File('concord/schema/api.json').readAsStringSync(),
-    );
-
-    expect(
-      schema[r'$defs']['MeshNetwork']['enum'],
-      ['tailscale'],
-      reason: 'a fault names no network, so a second one needs its name there',
     );
   });
 

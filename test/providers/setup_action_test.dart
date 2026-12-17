@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
-import 'package:mew_box/core/api/channels/ffi_channel.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/database/database.dart' as db;
 import 'package:mew_box/enum/enum.dart';
@@ -33,7 +32,6 @@ import 'package:riverpod/misc.dart' show Override, ProviderException;
 import 'package:riverpod/riverpod.dart';
 import 'package:yaml/yaml.dart';
 
-import '../core/api/fake_concord_library.dart';
 import '../core/desktop/fakes.dart' show FakeProcessLease;
 import '../helpers/app_paths.dart';
 import '../helpers/core_mocks.dart';
@@ -245,6 +243,35 @@ class _ScriptedGrantSetupAction extends SetupAction {
     }
     serviceStart = running ? DateTime.now() : null;
   }
+}
+
+final class _ServiceBackend extends CoreBackend {
+  _ServiceBackend(this.api);
+
+  @override
+  final CoreApi api;
+
+  int _revision = 0;
+
+  @override
+  Service get androidService => Service();
+
+  @override
+  int get lifecycleRevision => _revision;
+
+  CoreLifecycleResult _applied() => CoreLifecycleResult(
+    revision: ++_revision,
+    outcome: CoreLifecycleOutcome.applied,
+  );
+
+  @override
+  Future<CoreLifecycleResult> start() async => _applied();
+
+  @override
+  Future<CoreLifecycleResult> restart() async => _applied();
+
+  @override
+  Future<CoreLifecycleResult> close() async => _applied();
 }
 
 class _StubLifecycleCoreAction extends CoreAction {
@@ -1208,11 +1235,6 @@ void main() {
 
     Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-    setUpAll(() {
-      Service.framesFactory = ({onSession}) =>
-          FfiFrameChannel(library: FakeConcordLibrary.new);
-    });
-
     setUp(() async {
       await container.read(setupActionProvider.notifier).setRunning(false);
       container.dispose();
@@ -1282,7 +1304,7 @@ void main() {
           commonActionProvider.overrideWith(TestCommonAction.new),
           coreActionProvider.overrideWith(_StubLifecycleCoreAction.new),
           coreHandlerProvider.overrideWithValue(
-            CoreController.scoped(CoreLib.scoped(Service(), api: api)),
+            CoreController.scoped(_ServiceBackend(api)),
           ),
           vpnOptionsProvider.overrideWith(
             (ref) => optionsGate?.future ?? Future.value(wanted),
@@ -2946,8 +2968,6 @@ void main() {
       }
 
       setUp(() async {
-        Service.framesFactory = ({onSession}) =>
-            FfiFrameChannel(library: FakeConcordLibrary.new);
         Service.resetInstance();
         await mockPreferences();
         messages = [];
@@ -3021,7 +3041,7 @@ void main() {
               (_) => options?.future ?? Future.value(defaultVpnOptions),
             ),
             coreHandlerProvider.overrideWithValue(
-              CoreController.scoped(CoreLib.scoped(Service(), api: api)),
+              CoreController.scoped(_ServiceBackend(api)),
             ),
             coreActionProvider.overrideWith(() => core),
             commonActionProvider.overrideWith(TestCommonAction.new),
@@ -3218,7 +3238,7 @@ void main() {
         );
       }
 
-      for (final change in ['options', 'session', 'none']) {
+      for (final change in ['options', 'none']) {
         test(
           'preload rechecks the clicked banner after $change changes',
           () async {
@@ -3232,10 +3252,6 @@ void main() {
             await setup.restartVpn((id: id, options: x));
             if (change == 'options') {
               await changeTarget(defaultVpnOptions.copyWith(allowBypass: true));
-            } else if (change == 'session') {
-              final frames = Service().frames;
-              addTearDown(frames.close);
-              frames.connect();
             }
             build.complete(nullProfileSetupState);
             apply.complete(const []);
@@ -3482,33 +3498,6 @@ void main() {
           apply.complete(const []);
           await setup.restartCore();
           expect(names(), ['claim']);
-        },
-      );
-
-      test(
-        'Tailnet rechecks the FFI generation while the VPN stays up',
-        () async {
-          scoped.listen(tailscaleSettingProvider, (_, _) {});
-          scoped.read(tailscaleSettingProvider.notifier).value =
-              const Tailscale(enable: true, hostname: 'desk');
-          await setup.setRunning(true);
-          final frames = Service().frames;
-          addTearDown(frames.close);
-          final prompted = Completer<void>();
-          final choice = Completer<bool>();
-          final editing = setup.updateTailnet(
-            (s) => s.ephemeral,
-            (s) => s.copyWith(ephemeral: true),
-            confirm: (_, _, _) {
-              prompted.complete();
-              return choice.future;
-            },
-          );
-          await prompted.future;
-          frames.connect();
-          choice.complete(true);
-          await editing;
-          expect(scoped.read(tailscaleSettingProvider).ephemeral, isFalse);
         },
       );
 

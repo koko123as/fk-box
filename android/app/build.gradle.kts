@@ -104,7 +104,6 @@ flutter {
 dependencies {
     implementation(project(":service"))
     implementation(project(":common"))
-    implementation(project(":core"))
     findProject(":singbox")?.let { implementation(project(it.path)) }
     implementation(libs.core.splashscreen)
     implementation(libs.gson)

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../plugins/service.dart';
 import 'api/core_api.dart';
 import 'desktop/model.dart';
 
@@ -17,6 +18,9 @@ abstract class CoreBackend {
   /// Whether config writes are bound to [session]: with none, there is no
   /// Core to write to.
   bool get bindsSessions => false;
+
+  /// The service plugin that runs the VPN service on Android, null on desktop.
+  Service? get androidService => null;
 
   /// Asked at each desktop launch: what, if anything, it needs the Helper for.
   Object? Function() helperDemand = _none;

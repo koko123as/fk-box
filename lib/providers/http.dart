@@ -5,31 +5,12 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/state.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MewBoxHttpOverrides extends HttpOverrides {
   final ProviderContainer _container;
 
   MewBoxHttpOverrides(this._container);
-
-  static const _coreRootsAsset = 'concord/assets/ca-certificates.crt';
-
-  /// The bundle the core embeds; only release CI fills it.
-  static Future<void> trustCoreRoots() async {
-    try {
-      final data = await rootBundle.load(_coreRootsAsset);
-      if (data.lengthInBytes == 0) return;
-      SecurityContext.defaultContext.setTrustedCertificatesBytes(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      );
-    } catch (e) {
-      commonPrint.log(
-        'trustCoreRoots error ${compactError(e)}',
-        logLevel: LogLevel.warning,
-      );
-    }
-  }
 
   static String findProxyFor(ProviderContainer container, Uri url) {
     final read = container.read;

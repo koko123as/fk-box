@@ -8,14 +8,13 @@ import 'package:path/path.dart' as p;
 import 'build.dart';
 import 'error.dart';
 import 'logging.dart';
-import 'options.dart' as options;
 import 'target.dart';
 
 typedef CoreBuildFunction = Future<BuildReport> Function(BuildRequest request);
 
 final _log = Logger('setup_hooks');
 
-/// CI sets `build_assets: false` for `flutter test`; no test loads the Core.
+/// CI sets `build_assets: false` for `flutter test`; no test loads sing-box.
 bool buildsAssets(BuildInput input) =>
     input.userDefines['build_assets'] != false;
 
@@ -94,7 +93,7 @@ final class CoreBuilder implements Builder {
   BuildRequest? requestFor(BuildInput input) {
     if (!input.config.buildCodeAssets) return null;
     final code = input.config.code;
-    // Android's Core is the library the :core Gradle module builds.
+    // Android runs sing-box through libbox, which the :singbox module holds.
     if (!const [OS.linux, OS.macOS, OS.windows].contains(code.targetOS)) {
       return null;
     }
@@ -102,15 +101,8 @@ final class CoreBuilder implements Builder {
     // Fails here, before any build, for an architecture without a Core.
     target.triple;
 
-    final rootDir = repositoryRoot(input);
-    final concordDir = options.BuildConfig.load(rootDir: rootDir).concordDir;
-    if (!Directory(p.join(rootDir, concordDir)).existsSync()) {
-      throw InfraError(
-        message: 'The Concord workspace $concordDir is missing from $rootDir',
-      );
-    }
     return BuildRequest(
-      rootDir: rootDir,
+      rootDir: repositoryRoot(input),
       harnessDir: p.join(p.fromUri(input.packageRoot), 'setup_hooks'),
       target: target,
     );

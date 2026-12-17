@@ -4,7 +4,7 @@ import android.app.Service
 import com.season.box.service.models.VpnOptions
 import android.net.VpnService as SystemVpnService
 
-/** Carries a run's traffic in place of Concord: through a TUN it opens with the VPN service, or as a proxy alone. */
+/** Carries a run's traffic: through a TUN it opens with the VPN service, or as a proxy alone. */
 interface TunEngine {
     fun open(service: SystemVpnService, options: VpnOptions): Tunnel
 
@@ -13,11 +13,9 @@ interface TunEngine {
 }
 
 object TunEngines {
-    /** Null runs Concord. */
+    /** Null in a build without sing-box, which then has nothing to run. */
     @Volatile
     var selected: TunEngine? = null
 
-    /** False while another engine carries the run: Concord then neither listens nor sets up. */
-    val concordCarries: Boolean
-        get() = selected == null
+    fun require(): TunEngine = selected ?: error("This build has no proxy core")
 }

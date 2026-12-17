@@ -6,7 +6,7 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/** A build without libbox has no sing-box to hand runs to, so Concord keeps them. */
+/** A build without libbox has no sing-box to hand runs to, so it has no proxy core. */
 @Suppress("UNUSED_PARAMETER")
 fun restoreSingBox(context: Context) {}
 

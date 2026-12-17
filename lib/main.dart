@@ -42,7 +42,6 @@ void main() {
         await RustLib.init();
         final version = await system.init(() => app!.getDeviceInfo());
         final container = await bootstrap.init(version);
-        await MewBoxHttpOverrides.trustCoreRoots();
         HttpOverrides.global = MewBoxHttpOverrides(container);
         request.attach(
           proxyFor: (uri) => MewBoxHttpOverrides.findProxyFor(container, uri),

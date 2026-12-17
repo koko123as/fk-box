@@ -24,11 +24,10 @@ plugins {
 }
 
 include(":app")
-include(":core")
 include(":service")
 include(":common")
 
-// CI publishes the official sing-box libbox.aar here; without it the app builds with Concord alone.
+// CI publishes the official sing-box libbox.aar here; without it the app builds with no proxy core.
 if (file("singbox/libs/maven/io/nekohasekai/libbox").isDirectory) {
     include(":singbox")
 }

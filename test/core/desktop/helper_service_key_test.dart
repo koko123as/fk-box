@@ -5,8 +5,6 @@ import 'package:mew_box/common/release_asset.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-import '../../../tool/src/package/tsnet_pin.dart';
-
 YamlMap _yaml(String path) =>
     loadYaml(File(path).readAsStringSync()) as YamlMap;
 
@@ -44,9 +42,7 @@ void main() {
     final current = hook['currentName']!;
     final manifest = hook['manifestName']!;
 
-    test('the hook publishes the names the app starts', () {
-      expect(hook['coreName'], coreFileName);
-      expect(hook['helperName'], appHelperService);
+    test('the hook publishes the manifest the app reads', () {
       expect(manifest, coreManifestName);
     });
 
@@ -101,7 +97,7 @@ void main() {
         for (final build in RegExp(
           r'([0-9A-F]{24}) /\*',
         ).allMatches(phase('Copy Core')))
-          field(field(build[1]!, 'fileRef'), 'path'),
+          field(field(build[1]!, 'fileRef'), 'path').replaceAll('"', ''),
       ];
       final stage = phase('Stage Core');
       final outputs =
@@ -117,7 +113,7 @@ void main() {
           output[1]!,
       ];
 
-      expect(copied, [coreFileName, tsnetLibraries[ReleaseOs.macos]]);
+      expect(copied, ['sing-box']);
       expect(staged, copied);
       expect(
         stage,

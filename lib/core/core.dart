@@ -11,7 +11,5 @@ export 'controller.dart';
 export 'desktop/model.dart';
 export 'error_message.dart';
 export 'l10n_labels.dart';
-export 'lib.dart';
 export 'network_error.dart';
-export 'service.dart';
 export 'state_sync.dart';

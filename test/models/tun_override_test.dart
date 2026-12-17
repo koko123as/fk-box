@@ -4,8 +4,6 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 
-import '../helpers/concord_config.dart';
-
 ProfileOverrides _decode(Map<String, Object?> json) {
   return ProfileOverrides.fromJson(
     jsonDecode(jsonEncode(json)) as Map<String, Object?>,
@@ -13,13 +11,6 @@ ProfileOverrides _decode(Map<String, Object?> json) {
 }
 
 void main() {
-  test('every TunOverrideKey is a key of the core TUN section', () {
-    expect(
-      concordKeys('tun'),
-      containsAll(TunOverrideKey.values.map((key) => key.path)),
-    );
-  });
-
   test('no TunOverrideKey is one the network settings write', () {
     final networkKeys = defaultTun.coreJson.keys.toSet();
 

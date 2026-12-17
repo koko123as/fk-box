@@ -4,8 +4,6 @@ import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:test/test.dart';
 
-import '../helpers/concord_config.dart';
-
 ProfileOverrides _decode(Map<String, Object?> json) {
   return ProfileOverrides.fromJson(
     jsonDecode(jsonEncode(json)) as Map<String, Object?>,
@@ -13,23 +11,6 @@ ProfileOverrides _decode(Map<String, Object?> json) {
 }
 
 void main() {
-  test('NtpOverrideKey names every key of the core NTP section', () {
-    expect(
-      NtpOverrideKey.values.map((key) => key.path).toSet(),
-      concordKeys('ntp'),
-    );
-  });
-
-  test('the model defaults match the core\'s', () {
-    final core = concordDefaults('ntp');
-
-    expect(core['server'], defaultNtp.server);
-    expect(core['port'], defaultNtp.port);
-    expect(core['interval'], defaultNtp.interval);
-    expect(core['enable'], defaultNtp.enable);
-    expect(core['write-to-system'], defaultNtp.writeToSystem);
-  });
-
   group('Ntp.overrideJson', () {
     test('emits only the selected keys in model order', () {
       const ntp = Ntp(server: 'time.cloudflare.com', port: 1230);

@@ -45,13 +45,4 @@ void main() {
       throwsA(isA<BuildException>()),
     );
   });
-
-  test('only Linux and Windows ship the Helper', () {
-    expect(desktop.where((target) => target.hasHelper).map((t) => t.os), [
-      OS.linux,
-      OS.linux,
-      OS.windows,
-      OS.windows,
-    ]);
-  });
 }
