@@ -4,11 +4,8 @@ import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/javascript.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Matcher _message(String text) => isA<MessageException>().having(
-  (error) => error.message,
-  'message',
-  text,
-);
+Matcher _message(String text) =>
+    isA<MessageException>().having((error) => error.message, 'message', text);
 
 void main() {
   late List<({String script, String config})> calls;
@@ -32,7 +29,11 @@ void main() {
   test(
     'passes the config as JSON and returns what the script produced',
     () async {
-      answerWith(json.encode({'route': {'final': 'hk'}}));
+      answerWith(
+        json.encode({
+          'route': {'final': 'hk'},
+        }),
+      );
 
       final result = await handleEvaluate('main', {
         'route': {'final': 'direct'},

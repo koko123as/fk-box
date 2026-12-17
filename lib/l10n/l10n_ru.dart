@@ -1573,6 +1573,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get extendScript => 'Скрипт расширения';
 
   @override
+  String get extendScriptDesc =>
+      'Выполняется после JSON-переопределения: main(config) получает конфигурацию sing-box как объект и возвращает объект, который её заменит.';
+
+  @override
   String get confirmForceCrashCore =>
       'Вы уверены, что хотите принудительно завершить ядро со сбоем?';
 

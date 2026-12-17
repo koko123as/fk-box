@@ -394,10 +394,11 @@ void main() {
     tearDown(() => scriptEvaluator = engine);
 
     void answerWith(String Function(Map<String, Object?> config) answer) {
-      scriptEvaluator = ({required String script, required String config}) async {
-        calls.add((script: script, config: config));
-        return answer(jsonDecode(config) as Map<String, Object?>);
-      };
+      scriptEvaluator =
+          ({required String script, required String config}) async {
+            calls.add((script: script, config: config));
+            return answer(jsonDecode(config) as Map<String, Object?>);
+          };
     }
 
     test('without a script leaves the merged profile as it is', () async {
@@ -418,79 +419,89 @@ void main() {
       expect(calls, isEmpty);
     });
 
-    test('hands the script the merged config and takes what it returns', () async {
-      answerWith(
-        (config) => jsonEncode({
-          ...config,
-          'outbounds': [
-            ...config['outbounds']! as List,
-            {'type': 'vless', 'tag': 'hk'},
-          ],
-        }),
-      );
+    test(
+      'hands the script the merged config and takes what it returns',
+      () async {
+        answerWith(
+          (config) => jsonEncode({
+            ...config,
+            'outbounds': [
+              ...config['outbounds']! as List,
+              {'type': 'vless', 'tag': 'hk'},
+            ],
+          }),
+        );
 
-      final result = await scriptSingBoxProfile(
-        profile: jsonEncode(profile),
-        override: jsonEncode({
+        final result = await scriptSingBoxProfile(
+          profile: jsonEncode(profile),
+          override: jsonEncode({
+            'route': {'final': 'hk'},
+          }),
+          script: 'function main(config) { return config; }',
+          runScript: handleEvaluate,
+        );
+
+        expect(calls.single.script, 'function main(config) { return config; }');
+        expect(jsonDecode(calls.single.config), {
+          ...profile,
           'route': {'final': 'hk'},
-        }),
-        script: 'function main(config) { return config; }',
-        runScript: handleEvaluate,
-      );
+        });
+        final config = jsonDecode(result.json) as Map<String, Object?>;
+        expect(config['outbounds'], hasLength(2));
+        expect(config['route'], {'final': 'hk'});
+        expect(result.counts.proxies, 1);
+      },
+    );
 
-      expect(calls.single.script, 'function main(config) { return config; }');
-      expect(jsonDecode(calls.single.config), {
-        ...profile,
-        'route': {'final': 'hk'},
-      });
-      final config = jsonDecode(result.json) as Map<String, Object?>;
-      expect(config['outbounds'], hasLength(2));
-      expect(config['route'], {'final': 'hk'});
-      expect(result.counts.proxies, 1);
-    });
+    test(
+      'the app still writes its own entries over what the script returned',
+      () async {
+        answerWith(
+          (config) => jsonEncode({
+            ...config,
+            'experimental': {
+              'clash_api': {'external_controller': '0.0.0.0:80', 'secret': ''},
+            },
+          }),
+        );
 
-    test('the app still writes its own entries over what the script returned', () async {
-      answerWith(
-        (config) => jsonEncode({
-          ...config,
-          'experimental': {
-            'clash_api': {'external_controller': '0.0.0.0:80', 'secret': ''},
-          },
-        }),
-      );
-
-      final scripted = await scriptSingBoxProfile(
-        profile: jsonEncode(profile),
-        script: 'main',
-        runScript: handleEvaluate,
-      );
-      final config = _decode(
-        buildSingBoxConfig(profile: scripted.json, injection: _injection),
-      );
-
-      expect(
-        (config['experimental']! as Map)['clash_api'],
-        {'external_controller': '127.0.0.1:9090', 'secret': 's'},
-      );
-    });
-
-    test('refuses a script that returns something other than an object', () async {
-      answerWith((_) => '[1, 2, 3]');
-
-      await expectLater(
-        scriptSingBoxProfile(
+        final scripted = await scriptSingBoxProfile(
           profile: jsonEncode(profile),
           script: 'main',
           runScript: handleEvaluate,
-        ),
-        throwsA(_message('必须返回 JSON 对象')),
-      );
-    });
+        );
+        final config = _decode(
+          buildSingBoxConfig(profile: scripted.json, injection: _injection),
+        );
+
+        expect((config['experimental']! as Map)['clash_api'], {
+          'external_controller': '127.0.0.1:9090',
+          'secret': 's',
+        });
+      },
+    );
+
+    test(
+      'refuses a script that returns something other than an object',
+      () async {
+        answerWith((_) => '[1, 2, 3]');
+
+        await expectLater(
+          scriptSingBoxProfile(
+            profile: jsonEncode(profile),
+            script: 'main',
+            runScript: handleEvaluate,
+          ),
+          throwsA(_message('必须返回 JSON 对象')),
+        );
+      },
+    );
 
     test('reports a script that throws', () async {
-      scriptEvaluator = ({required String script, required String config}) async {
-        throw 'Error: bad config\n    at main (eval_script:1:25)';
-      };
+      scriptEvaluator =
+          ({required String script, required String config}) async {
+            throw 'Error: bad config\n    at main (eval_script:1:25)';
+          };
 
       await expectLater(
         scriptSingBoxProfile(

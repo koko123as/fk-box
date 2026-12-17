@@ -1540,6 +1540,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get extendScript => '扩展脚本';
 
   @override
+  String get extendScriptDesc =>
+      '在 JSON 覆写之后运行：main(config) 接收 sing-box 配置对象，返回的对象将替换原配置。';
+
+  @override
   String get confirmForceCrashCore => '确定要强制崩溃核心？';
 
   @override

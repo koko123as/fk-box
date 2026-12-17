@@ -611,7 +611,7 @@ final class ScriptsActionProvider
   }
 }
 
-String _$scriptsActionHash() => r'b8b26d947fc75e44733dffc4ce1000008fd0dbeb';
+String _$scriptsActionHash() => r'041f975b61f8bb70afa9f95e343cedd2988de2f6';
 
 abstract class _$ScriptsAction extends $Notifier<void> {
   void build();

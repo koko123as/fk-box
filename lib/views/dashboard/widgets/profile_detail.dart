@@ -325,9 +325,8 @@ class _ScriptRow extends ConsumerWidget {
       options: [null, ...labels.keys],
       value: current,
       textBuilder: (id) => labels[id] ?? appLocalizations.none,
-      onChanged: (id) => ref
-          .read(scriptsActionProvider.notifier)
-          .useScript(profile.id, id),
+      onChanged: (id) =>
+          ref.read(scriptsActionProvider.notifier).useScript(profile.id, id),
     );
   }
 }

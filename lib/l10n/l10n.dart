@@ -3039,6 +3039,12 @@ abstract class AppLocalizations {
   /// **'Extend script'**
   String get extendScript;
 
+  /// No description provided for @extendScriptDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs after the JSON override: main(config) receives the sing-box config as an object and returns the object that replaces it.'**
+  String get extendScriptDesc;
+
   /// No description provided for @confirmForceCrashCore.
   ///
   /// In en, this message translates to:

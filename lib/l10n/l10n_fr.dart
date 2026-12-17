@@ -1586,6 +1586,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get extendScript => 'Script d’extension';
 
   @override
+  String get extendScriptDesc =>
+      'S’exécute après la surcharge JSON : main(config) reçoit la configuration sing-box sous forme d’objet et renvoie l’objet qui la remplace.';
+
+  @override
   String get confirmForceCrashCore =>
       'Voulez-vous vraiment forcer le plantage du cœur ?';
 
