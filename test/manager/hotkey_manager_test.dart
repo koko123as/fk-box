@@ -182,6 +182,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
+      container.listen(patchClashConfigProvider, (_, _) {});
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
