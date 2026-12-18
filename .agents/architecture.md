@@ -121,8 +121,9 @@ Desktop:
   `SUDO_GID` set to the user, which sing-box's command line turns into a chown of every file it creates through its
   file manager (`cmd/sing-box/cmd.go`, sing's `filemanager.WithDefault`), so `cache.db` stays the user's. tsnet writes
   its state past that file manager, so a tailscale endpoint without `state_directory` gets `tailscale-elevated` under a
-  setuid run. A run as the user (the binary lost setuid after an update or reinstall) first renames a `cache.db` or
-  `tailscale` another user owns to `<name>.root-<ms>` and starts fresh beside it, as it could not open them. `config.json` and each `check-<n>.json` are
+  setuid run. A run as the user (the binary lost setuid after an update or reinstall, or an ordinary run beside the
+  Linux Helper whose hand-back never came) first renames a `cache.db` or `tailscale` another user owns to
+  `<name>.root-<ms>` and starts fresh beside it, as it could not open them. `config.json` and each `check-<n>.json` are
   written beside and renamed over, `0600` outside Windows, as they carry the Clash API secret and the auth key. The
   runner gets no exit report for a run the Helper owns.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:

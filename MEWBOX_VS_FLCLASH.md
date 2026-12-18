@@ -33,7 +33,7 @@
   记下后继续处理其余各项），这次运行另记在 `/var/lib/mewbox/helper-last-run.json`，断电或 Helper 被杀后下次 Helper 启动
   时补交。macOS 与无 Helper 的 Linux 上 setuid sing-box 照 sing-box 命令行的 `SUDO_UID`/`SUDO_GID`
   做法把新建文件交还用户，Tailscale 状态因 tsnet 绕过文件管理器改放 `tailscale-elevated`；失去 setuid 后的普通
-  运行会把 root 留下的 `cache.db`/`tailscale` 改名挪开再启动。桌面
+  运行、以及 Linux Helper 没能交还时的普通运行，会把 root 留下的 `cache.db`/`tailscale` 改名挪开再启动。桌面
   `config.json` 原子写入，Windows 以外为 0600。
 
 ## 保留的功能

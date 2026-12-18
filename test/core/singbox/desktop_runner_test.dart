@@ -29,6 +29,7 @@ void main() {
     void Function(String line)? onLog,
     SingBoxElevation? elevation,
     Future<bool> Function()? runsSetuid,
+    bool setsAsideForeignState = false,
   }) {
     return SingBoxDesktopRunner(
       executable: 'sing-box',
@@ -49,6 +50,7 @@ void main() {
       onLog: onLog,
       elevation: elevation,
       runsSetuid: runsSetuid,
+      setsAsideForeignState: setsAsideForeignState,
       isMacOS: false,
     );
   }
@@ -314,6 +316,30 @@ void main() {
         );
         expect(lines, hasLength(2));
       },
+    );
+  });
+
+  test('an ordinary run beside the Linux Helper sets root\'s state aside, '
+      'not an elevated one', () async {
+    final work = Directory('${directory.path}/work')..createSync();
+    File('${work.path}/cache.db').writeAsStringSync('root');
+    final elevation = _FakeElevation();
+    Future<ProcessResult> owners(String executable, List<String> _) async =>
+        ProcessResult(1, 0, executable == 'id' ? '1000' : '0', '');
+    final subject = runner(
+      run: owners,
+      elevation: elevation,
+      setsAsideForeignState: true,
+    );
+
+    await subject.start(tunConfig);
+    expect(File('${work.path}/cache.db').existsSync(), isTrue);
+
+    await subject.start('{}');
+    expect(File('${work.path}/cache.db').existsSync(), isFalse);
+    expect(
+      work.listSync().map((entry) => entry.path.split('/').last),
+      contains(startsWith('cache.db.root-')),
     );
   });
 

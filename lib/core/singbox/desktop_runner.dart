@@ -73,6 +73,10 @@ final class SingBoxDesktopRunner {
   /// Whether the sing-box binary runs as root on its own, setuid on macOS or
   /// on Linux without the Helper; null where that never happens.
   final Future<bool> Function()? _runsSetuid;
+
+  /// An ordinary run beside a Helper whose hand-back never came, as when the
+  /// Helper went with its Core or is gone, cannot open root's state either.
+  final bool _setsAsideForeignState;
   final bool _isMacOS;
   var _setuid = false;
 
@@ -92,6 +96,7 @@ final class SingBoxDesktopRunner {
     void Function(String line)? onLog,
     SingBoxElevation? elevation,
     Future<bool> Function()? runsSetuid,
+    bool setsAsideForeignState = false,
     bool? isMacOS,
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
@@ -100,6 +105,7 @@ final class SingBoxDesktopRunner {
        _onLog = onLog,
        _elevation = elevation,
        _runsSetuid = runsSetuid,
+       _setsAsideForeignState = setsAsideForeignState,
        _isMacOS = isMacOS ?? Platform.isMacOS;
 
   String get configPath => p.join(workingDirectory, 'config.json');
@@ -143,7 +149,9 @@ final class SingBoxDesktopRunner {
       return;
     }
     _setuid = await _runsSetuid?.call() ?? false;
-    if (_runsSetuid != null && !_setuid) await _setAsideForeignState();
+    if ((_runsSetuid != null || _setsAsideForeignState) && !_setuid) {
+      await _setAsideForeignState();
+    }
     await _write(config);
     final arguments = [
       'run',

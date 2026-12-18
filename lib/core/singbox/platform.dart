@@ -53,6 +53,7 @@ Future<SingBoxDesktopRunner> _desktopRunner() async {
     runsSetuid: system.hasHelperService || system.isWindows
         ? null
         : corePrivilege.checkIsAdmin,
+    setsAsideForeignState: system.isLinux && system.hasHelperService,
     onLog: (line) => commonPrint.log('sing-box: $line'),
   );
 }
