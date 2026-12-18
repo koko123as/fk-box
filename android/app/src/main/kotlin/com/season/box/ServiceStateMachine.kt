@@ -103,6 +103,11 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
     val isRunRequested: Boolean
         get() = arbiter.isRunningRequested
 
+    /** Whether a start now would need the VPN consent dialog; options not loaded yet count as a VPN run. */
+    val needsVpnConsent: Boolean
+        get() = sharedState.vpnOptions?.let { ServiceMode.of(it) } != ServiceMode.PROXY &&
+            !host.isVpnPermissionGranted()
+
     private sealed interface Delivery {
         data object Offered : Delivery
         data object Preparing : Delivery

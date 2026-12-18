@@ -699,6 +699,22 @@ class ServiceStateMachineTest {
     }
 
     @Test
+    fun `only a VPN start without the permission needs the consent dialog`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        host.vpnPermissionGranted = false
+        assertTrue(machine.needsVpnConsent)
+
+        machine.sync(configuredState(enable = false))
+        assertFalse(machine.needsVpnConsent)
+
+        machine.sync(configuredState())
+        assertTrue(machine.needsVpnConsent)
+        host.vpnPermissionGranted = true
+        assertFalse(machine.needsVpnConsent)
+    }
+
+    @Test
     fun `the local network prompt is asked once and never blocks the start`() = runTest {
         val host = FakeHost(backgroundScope)
         val app = FakeApp(localNetworkGranted = false)

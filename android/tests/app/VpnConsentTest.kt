@@ -134,4 +134,51 @@ class VpnConsentTest {
 
         assertEquals(listOf(false), request.list)
     }
+
+    @Test
+    fun `a request from behind another app waits for the activity instead of opening the dialog`() {
+        val hidden = mutableListOf<VpnConsentRequest>()
+        val behind = VpnConsent(onHidden = { hidden += it }) {
+            prepares++
+            preparation
+        }
+        preparation = VpnPreparation.HIDDEN
+        val request = Answers()
+
+        behind.request(request.request)
+        preparation = VpnPreparation.GRANTED
+        behind.onVisible()
+
+        assertEquals(listOf(request.request), hidden)
+        assertEquals(2, prepares)
+        assertEquals(listOf(true), request.list)
+    }
+
+    @Test
+    fun `a request whose activity never comes forward is refused once it expires`() {
+        val behind = VpnConsent(onHidden = {}) { VpnPreparation.HIDDEN }
+        val request = Answers()
+
+        behind.request(request.request)
+        behind.expire(request.request)
+        behind.onVisible()
+
+        assertEquals(listOf(false), request.list)
+    }
+
+    @Test
+    fun `an expiry of a request a newer one replaced leaves the newer one waiting`() {
+        val behind = VpnConsent(onHidden = {}) { VpnPreparation.HIDDEN }
+        val first = Answers()
+        val second = Answers()
+
+        behind.request(first.request)
+        behind.request(second.request)
+        behind.expire(first.request)
+
+        assertEquals(listOf(false), first.list)
+        assertEquals(emptyList<Boolean>(), second.list)
+        behind.cancelAll()
+        assertEquals(listOf(false), second.list)
+    }
 }

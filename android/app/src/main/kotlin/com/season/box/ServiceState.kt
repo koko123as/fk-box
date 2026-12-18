@@ -11,6 +11,9 @@ object ServiceState {
     val isRunRequested: Boolean
         get() = machine.isRunRequested
 
+    val needsVpnConsent: Boolean
+        get() = machine.needsVpnConsent
+
     fun attachFlutterEngine(engine: FlutterEngine) =
         AndroidServiceStateHost.attachFlutterEngine(engine)
 
