@@ -101,8 +101,16 @@ fn retire_core<P: CoreProcess, J>(slot: &mut Option<ManagedCore<P, J>>) -> Resul
     if let Some(core) = slot {
         core.terminate()?;
         *slot = None;
+        core_gone();
     }
     Ok(())
+}
+
+/// What the Core wrote as root in its working directory is the owner's again,
+/// so an ordinary run shares it, as sing-box keeps one copy there.
+fn core_gone() {
+    #[cfg(target_os = "linux")]
+    super::run_state::return_shared_state();
 }
 
 pub(super) fn start_managed_core<P: CoreProcess, J, V>(
@@ -403,6 +411,7 @@ fn reap_exited_core(pid: u32) {
                 Ok(Some(status)) => {
                     log_message(format!("Core exited on its own: {status}"));
                     guard.slot = None;
+                    core_gone();
                     return;
                 }
                 Ok(None) => {}

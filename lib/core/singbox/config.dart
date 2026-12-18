@@ -31,10 +31,10 @@ final class SingBoxInjection {
   final int clashApiPort;
   final String clashApiSecret;
   final String logLevel;
-  final String? cacheFilePath;
 
-  /// Written by an elevated sing-box, so never shared with an ordinary run.
-  final String? elevatedCacheFilePath;
+  /// The one cache file every run shares, elevated or not, as sing-box keeps
+  /// one in its working directory.
+  final String? cacheFilePath;
 
   final SingBoxLocalInbounds Function()? localInbounds;
 
@@ -56,7 +56,6 @@ final class SingBoxInjection {
     required this.clashApiSecret,
     this.logLevel = 'info',
     this.cacheFilePath,
-    this.elevatedCacheFilePath,
     this.localInbounds,
     this.platformTun = false,
     this.includePackages = const [],
@@ -72,7 +71,6 @@ final class SingBoxInjection {
       clashApiSecret: config.clashApiSecret,
       logLevel: logLevel,
       cacheFilePath: cacheFilePath,
-      elevatedCacheFilePath: elevatedCacheFilePath,
       localInbounds: localInbounds,
       platformTun: platformTun,
       includePackages: includePackages,
@@ -91,7 +89,6 @@ final class SingBoxInjection {
       clashApiSecret: clashApiSecret,
       logLevel: logLevel,
       cacheFilePath: cacheFilePath,
-      elevatedCacheFilePath: elevatedCacheFilePath,
       localInbounds: local == null ? null : () => local,
       platformTun: platformTun,
       includePackages: includePackages,
@@ -235,8 +232,6 @@ SingBoxConfig buildSingBoxConfig({
   if (local != null) {
     config['inbounds'] = _withLocalInbounds(config['inbounds'], local);
   }
-  final elevated =
-      local != null && _hasTun(config['inbounds'] as List<Object?>);
   config = mergeSingBoxJson(config, {
     'log': {'level': injection.logLevel},
     'experimental': {
@@ -244,18 +239,12 @@ SingBoxConfig buildSingBoxConfig({
         'external_controller': controller,
         'secret': injection.clashApiSecret,
       },
-      'cache_file': {
-        'enabled': true,
-        'path': ?(elevated
-            ? injection.elevatedCacheFilePath ?? injection.cacheFilePath
-            : injection.cacheFilePath),
-      },
+      'cache_file': {'enabled': true, 'path': ?injection.cacheFilePath},
     },
   });
   if (injection.platformTun) {
     config['inbounds'] = _withPlatformTun(config['inbounds'], injection);
   }
-  if (elevated) config = _withElevatedTailnetState(config);
   if (injection.findProcess?.call() ?? false) {
     config = _withRouteDefault(config, 'find_process');
   }
@@ -288,26 +277,6 @@ SingBoxConfig buildSingBoxConfig({
     tailscaleEndpoints: tailscale,
     apiServiceController: apiService,
   );
-}
-
-/// The app's node keeps its state apart under an elevated sing-box, as the
-/// cache file does, so an ordinary run is never left a directory it cannot
-/// write.
-Map<String, Object?> _withElevatedTailnetState(Map<String, Object?> config) {
-  final endpoints = config['endpoints'];
-  if (endpoints is! List) return config;
-  return {
-    ...config,
-    'endpoints': [
-      for (final endpoint in endpoints)
-        if (endpoint is Map<String, Object?> &&
-            endpoint['tag'] == tailnetEndpointTag &&
-            !endpoint.containsKey('state_directory'))
-          {...endpoint, 'state_directory': 'tailscale-elevated'}
-        else
-          endpoint,
-    ],
-  };
 }
 
 /// [buildSingBoxConfig] off the UI isolate for a long [profile].

@@ -41,9 +41,10 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   127.0.0.1 on `SingBoxInjection.apiServicePort`, the Clash API secret, which `withSecret` renews with it), and
   `SingBoxApiTailnet` (`tailnet_api.dart`) is the `SingBoxTailnetHost`: it calls `daemon.StartedService`'s
   `SubscribeTailscaleStatus`, `SetTailscaleExitNode`, `TailscaleLogout` and `StartTailscalePing` as gRPC-Web over
-  HTTP/1.1 and decodes the protobuf replies into the maps the Android bridge sends. Under an elevated (TUN) run the app's
-  node keeps its state in `tailscale-elevated`, apart from an ordinary run's, as the cache file does. The entry and the
-  dashboard card show on every platform. The settings page
+  HTTP/1.1 and decodes the protobuf replies into the maps the Android bridge sends. The app's node sets no
+  `state_directory`, so sing-box keeps its state in `tailscale` under the working directory (`-D`), the same for an
+  elevated (TUN) run and an ordinary one, as sing-box itself and its official clients do; a profile's own
+  `state_directory` is kept as written. The entry and the dashboard card show on every platform. The settings page
   (`lib/views/config/tailscale.dart`, FlClash's layout) asks before a change reconnects a running managed node; an exit
   node picked on the status page is set live and written back to the settings.
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
@@ -110,8 +111,10 @@ Desktop:
   Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which starts `sing-box run -c
   <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
-  directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
-  it cannot write. The runner gets no exit report for a run the Helper owns.
+  directly. Elevated or not, a run uses the one working directory and its one `cache.db` and `tailscale` state, as
+  sing-box keeps one of each there. What the Helper's Core writes as root the Helper hands back to its owner once that
+  Core stops (Helper below); a setuid sing-box runs every config as root, so its files stay root's for every run. The
+  runner gets no exit report for a run the Helper owns.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
   another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet
@@ -2233,6 +2236,14 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 `services/helper/` is the privileged helper that starts sing-box elevated when a config has a TUN inbound, on Windows
 and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
 the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
+
+On Linux the Core runs with root's effective UID, so the `tailscale` state directory and `cache.db` it writes in the
+run directory are root's. When a Core stops, is replaced or exits on its own (`core_gone` in `core.rs`),
+`run_state.rs` chowns what of those two root owns back to the Helper owner: it opens the run directory without
+following a symlink and requires it to be the owner's alone, as `/start` does, walks below it by descriptor
+(`openat` with `O_NOFOLLOW`), skips symlinks and files with a second hard link, and touches nothing else. On Windows
+the SYSTEM Core's files take the inherited ACL of the user's profile folder, which grants the user full control, so
+nothing is handed back there.
 
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 

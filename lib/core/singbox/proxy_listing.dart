@@ -8,8 +8,8 @@ final class _ProxiesListing extends ProxiesReset {
 }
 
 extension _ProxyListing on SingBoxCoreApi {
-  /// sing-box restores picks and mode from a cache file every profile shares
-  /// and an elevated run keeps apart, so the app's own are put back.
+  /// sing-box restores picks and mode from the cache file every profile
+  /// shares, so the app's own are put back.
   Future<void> _settle(_Running running) async {
     try {
       final proxies = await running.clash.proxies();

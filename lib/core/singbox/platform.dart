@@ -79,9 +79,6 @@ Future<SingBoxInjection> _injection() async {
     clashApiPort: await pickLoopbackPort(),
     clashApiSecret: newClashApiSecret(),
     cacheFilePath: p.join(directory, 'cache.db'),
-    elevatedCacheFilePath: system.isAndroid
-        ? null
-        : p.join(directory, 'cache-elevated.db'),
     localInbounds: system.isAndroid ? null : () => singBoxCoreApi.localInbounds,
     platformTun: system.isAndroid,
     findProcess: () =>

@@ -276,7 +276,7 @@ void main() {
       expect(built.apiServiceController, '127.0.0.1:2');
     });
 
-    test('an elevated run keeps the node state apart', () {
+    test('an elevated run shares the node state of an ordinary one', () {
       SingBoxConfig build(bool tun, String profile) => buildSingBoxConfig(
         profile: profile,
         injection: SingBoxInjection(
@@ -294,9 +294,19 @@ void main() {
         ],
       });
 
-      expect(stateOf(build(true, managed)), 'tailscale-elevated');
+      expect(stateOf(build(true, managed)), isNull);
       expect(stateOf(build(false, managed)), isNull);
       expect(stateOf(build(true, tailnet)), isNull);
+      final placed = jsonEncode({
+        'endpoints': [
+          {
+            'type': 'tailscale',
+            'tag': tailnetEndpointTag,
+            'state_directory': r'$HOME/.tailscale',
+          },
+        ],
+      });
+      expect(stateOf(build(true, placed)), r'$HOME/.tailscale');
     });
   });
 
