@@ -30,6 +30,7 @@ object SingBoxEngine : TunEngine {
     private var config: String? = null
     private var stored: File? = null
     private var attached: Attached? = null
+    private val reports = StatusReports()
 
     private class Attached(
         val box: BoxService,
@@ -173,7 +174,8 @@ object SingBoxEngine : TunEngine {
     }
 
     private fun report() {
-        onStatus?.invoke(status())
+        val (tag, status) = synchronized(this) { reports.tag() to status() }
+        reports.tell(tag, status, onStatus)
     }
 
     override fun open(service: SystemVpnService, options: VpnOptions, failed: (String?) -> Unit): Tunnel =
