@@ -7,7 +7,7 @@ use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::{Error, ErrorKind};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 use tokio::net::{UnixListener, UnixStream};
@@ -61,23 +61,152 @@ pub(super) fn core_owner() -> Result<(u32, u32), Error> {
     Ok((owner.uid, owner.gid))
 }
 
-/// sing-box runs as root, so what it reads must be the owner's alone to change.
 pub(super) fn ensure_owner_run(directory: &str) -> Result<(), Error> {
     let owner = owner_from_env().map_err(Error::other)?;
-    let directory = Path::new(directory);
     let held = fs::symlink_metadata(directory)?;
     if !is_owned_directory(held.is_dir(), held.uid(), held.mode(), owner.uid) {
         return Err(Error::other(
             "sing-box directory is not the Helper owner's alone",
         ));
     }
-    let config = fs::symlink_metadata(directory.join("config.json"))?;
-    if !config.file_type().is_file() || config.uid() != owner.uid {
+    Ok(())
+}
+
+pub(super) fn ensure_owner_config(config: &fs::Metadata) -> Result<(), Error> {
+    let owner = owner_from_env().map_err(Error::other)?;
+    if config.uid() != owner.uid {
         return Err(Error::other(
             "sing-box config is not a file of the Helper owner",
         ));
     }
     Ok(())
+}
+
+/// `release/config/sing-box.service` less `CAP_SYS_PTRACE` and
+/// `CAP_DAC_READ_SEARCH`, which would let the owner read anything via the Core.
+const CORE_CAPABILITIES: [u32; 3] = [
+    10, // CAP_NET_BIND_SERVICE
+    12, // CAP_NET_ADMIN
+    13, // CAP_NET_RAW
+];
+
+const CAPABILITY_VERSION_3: u32 = 0x2008_0522;
+
+#[repr(C)]
+#[allow(dead_code)]
+struct CapabilityHeader {
+    version: u32,
+    pid: libc::c_int,
+}
+
+#[repr(C)]
+#[allow(dead_code)]
+struct CapabilityData {
+    effective: u32,
+    permitted: u32,
+    inheritable: u32,
+}
+
+fn capability_mask(capabilities: &[u32]) -> u32 {
+    capabilities
+        .iter()
+        .fold(0, |mask, capability| mask | 1u32 << capability)
+}
+
+fn check(result: libc::c_int) -> Result<(), Error> {
+    if result == 0 {
+        Ok(())
+    } else {
+        Err(Error::last_os_error())
+    }
+}
+
+/// Runs in the forked child before exec, so raw syscalls only.
+pub(super) fn become_core_owner(uid: u32, gid: u32) -> Result<(), Error> {
+    let mask = capability_mask(&CORE_CAPABILITIES);
+    let header = CapabilityHeader {
+        version: CAPABILITY_VERSION_3,
+        pid: 0,
+    };
+    let data = [
+        CapabilityData {
+            effective: mask,
+            permitted: mask,
+            inheritable: mask,
+        },
+        CapabilityData {
+            effective: 0,
+            permitted: 0,
+            inheritable: 0,
+        },
+    ];
+    // SAFETY: plain syscalls on this process; the pointers outlive the calls.
+    unsafe {
+        let none: libc::c_ulong = 0;
+        let keep = libc::prctl(libc::PR_SET_KEEPCAPS, 1 as libc::c_ulong, none, none, none);
+        check(keep)?;
+        check(libc::setgroups(0, std::ptr::null()))?;
+        check(libc::setresgid(gid, gid, gid))?;
+        check(libc::setresuid(uid, uid, uid))?;
+        let header: *const CapabilityHeader = &header;
+        let capset = libc::syscall(libc::SYS_capset, header, data.as_ptr());
+        check(capset as libc::c_int)?;
+        for capability in CORE_CAPABILITIES {
+            let raised = libc::prctl(
+                libc::PR_CAP_AMBIENT,
+                libc::PR_CAP_AMBIENT_RAISE as libc::c_ulong,
+                capability as libc::c_ulong,
+                none,
+                none,
+            );
+            check(raised)?;
+        }
+    }
+    Ok(())
+}
+
+fn is_root_locked(uid: u32, mode: u32) -> bool {
+    uid == 0 && mode & 0o022 == 0
+}
+
+pub(super) fn ensure_root_locked(metadata: &fs::Metadata) -> Result<(), Error> {
+    if is_root_locked(metadata.uid(), metadata.mode()) {
+        Ok(())
+    } else {
+        Err(Error::other(
+            "the Core must be owned by root and not writable by group or others",
+        ))
+    }
+}
+
+fn first_unlocked_ancestor(
+    path: &Path,
+    stat: impl Fn(&Path) -> Result<(u32, u32), Error>,
+) -> Result<Option<PathBuf>, Error> {
+    for ancestor in path.ancestors() {
+        let (uid, mode) = stat(ancestor)?;
+        if !is_root_locked(uid, mode) {
+            return Ok(Some(ancestor.to_path_buf()));
+        }
+    }
+    Ok(None)
+}
+
+fn lstat_owner(path: &Path) -> Result<(u32, u32), Error> {
+    let metadata = fs::symlink_metadata(path)?;
+    Ok((metadata.uid(), metadata.mode()))
+}
+
+/// Whoever can rename a directory above `directory` can put another tree there.
+pub(super) fn ensure_root_locked_tree(directory: &Path) -> Result<(), Error> {
+    let directory = fs::canonicalize(directory)?;
+    match first_unlocked_ancestor(&directory, lstat_owner)? {
+        None => Ok(()),
+        Some(path) => Err(Error::other(format!(
+            "{} must be owned by root and not writable by group or others",
+            path.display()
+        ))),
+    }
 }
 
 fn is_owned_directory(is_directory: bool, uid: u32, mode: u32, owner: u32) -> bool {
@@ -198,18 +327,16 @@ fn runtime_directory() -> &'static str {
 /// The unit runs this binary as root at every boot, so one the invoking user
 /// could overwrite would turn a single polkit approval into standing root.
 fn ensure_root_owned(executable: &Path) -> Result<()> {
-    let directory = executable
-        .parent()
-        .context("helper executable has no parent directory")?;
-    for path in [executable, directory] {
-        let metadata = fs::metadata(path).with_context(|| format!("inspect {}", path.display()))?;
-        if metadata.uid() != 0 || metadata.mode() & 0o022 != 0 {
-            bail!(
-                "{} must be owned by root and not writable by group or others to run as a service; \
-                 install the package instead of running an unpacked bundle",
-                path.display()
-            );
-        }
+    let executable = fs::canonicalize(executable)
+        .with_context(|| format!("inspect {}", executable.display()))?;
+    let unlocked = first_unlocked_ancestor(&executable, lstat_owner)
+        .with_context(|| format!("inspect {}", executable.display()))?;
+    if let Some(path) = unlocked {
+        bail!(
+            "{} must be owned by root and not writable by group or others to run as a service; \
+             install the package instead of running an unpacked bundle",
+            path.display()
+        );
     }
     Ok(())
 }
@@ -358,6 +485,57 @@ mod tests {
         assert!(!is_owned_directory(true, 1000, 0o041_777, 1000));
         assert!(!is_owned_directory(true, 1001, 0o040_755, 1000));
         assert!(!is_owned_directory(false, 1000, 0o120_755, 1000));
+    }
+
+    #[test]
+    fn the_core_keeps_only_the_network_capabilities() {
+        assert_eq!(
+            capability_mask(&CORE_CAPABILITIES),
+            1 << 10 | 1 << 12 | 1 << 13
+        );
+    }
+
+    #[test]
+    fn every_ancestor_must_be_roots_alone() {
+        let modes = |path: &Path| -> Result<(u32, u32), Error> {
+            Ok(match path.to_str().unwrap() {
+                "/opt/MewBox/helper" => (0, 0o100_755),
+                "/opt/MewBox" => (0, 0o040_755),
+                "/opt" => (1000, 0o040_755),
+                "/" => (0, 0o040_755),
+                other => panic!("unexpected {other}"),
+            })
+        };
+        assert_eq!(
+            first_unlocked_ancestor(Path::new("/opt/MewBox/helper"), modes).unwrap(),
+            Some(PathBuf::from("/opt"))
+        );
+        let writable = |path: &Path| -> Result<(u32, u32), Error> {
+            Ok(if path == Path::new("/") {
+                (0, 0o041_777)
+            } else {
+                (0, 0o040_755)
+            })
+        };
+        assert_eq!(
+            first_unlocked_ancestor(Path::new("/opt/MewBox"), writable).unwrap(),
+            Some(PathBuf::from("/"))
+        );
+        let locked = |_: &Path| -> Result<(u32, u32), Error> { Ok((0, 0o040_755)) };
+        assert_eq!(
+            first_unlocked_ancestor(Path::new("/opt/MewBox/helper"), locked).unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn walks_the_real_tree_up_to_the_root() {
+        assert!(ensure_root_locked_tree(Path::new("/usr/bin")).is_ok());
+        let scratch = std::env::temp_dir().join(format!("mewbox-tree-{}", std::process::id()));
+        fs::create_dir_all(&scratch).unwrap();
+        let refused = ensure_root_locked_tree(&scratch);
+        fs::remove_dir_all(&scratch).unwrap();
+        assert!(refused.is_err());
     }
 
     #[test]

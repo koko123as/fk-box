@@ -14,6 +14,8 @@ void main() {
   late bool exitsOnStop;
   late List<Map<String, String>?> environments;
   late bool alive;
+  late Set<int> ownRuns;
+  late List<(int, ProcessSignal)> killed;
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('mewbox_singbox_test_');
@@ -22,6 +24,8 @@ void main() {
     exitsOnStop = true;
     environments = [];
     alive = true;
+    ownRuns = {};
+    killed = [];
   });
 
   tearDown(() => directory.deleteSync(recursive: true));
@@ -56,6 +60,12 @@ void main() {
       setsAsideForeignState: setsAsideForeignState,
       isMacOS: false,
       alive: (_) async => alive,
+      isOwnRun: (pid, executable, directory) async => ownRuns.contains(pid),
+      killPid: (pid, signal) {
+        killed.add((pid, signal));
+        alive = false;
+        return true;
+      },
       watchInterval: const Duration(milliseconds: 5),
     );
   }
@@ -304,6 +314,111 @@ void main() {
 
     expect(File(subject.configPath).statSync().mode & 0x1ff, 0x180);
   }, testOn: 'linux || mac-os');
+
+  test('the config is replaced whole, with no staging file left', () async {
+    final subject = runner();
+    await subject.start('{}');
+    await subject.reload('{"b":2}');
+
+    final work = Directory('${directory.path}/work');
+    final names = work.listSync().map((entry) => entry.uri.pathSegments.last);
+    expect(names, unorderedEquals(['config.json', 'run.json']));
+    expect(File(subject.configPath).statSync().mode & 0x1ff, 0x180);
+  }, testOn: 'linux || mac-os');
+
+  test('a refused setuid config never reaches the disk', () async {
+    final subject = runner(runsSetuid: () async => true);
+    await subject.start('{}');
+    await subject.stop();
+
+    await expectLater(
+      subject.start('{"outbounds":[{"type":"tor"}]}'),
+      throwsA(isA<SingBoxException>()),
+    );
+
+    expect(File(subject.configPath).readAsStringSync(), '{}');
+  });
+
+  test('start records the run and a stop forgets it', () async {
+    final subject = runner();
+    await subject.start('{}');
+
+    final record = File(subject.runRecordPath);
+    expect(jsonDecode(record.readAsStringSync()), {'pid': 100});
+
+    expect(await subject.stop(), isTrue);
+    expect(record.existsSync(), isFalse);
+  });
+
+  test('a sing-box an earlier app left running is stopped first', () async {
+    final subject = runner();
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":77}');
+    ownRuns = {77};
+
+    await subject.start('{}');
+
+    expect(killed, [(77, ProcessSignal.sigterm)]);
+    expect(started, hasLength(1));
+    final record = jsonDecode(File(subject.runRecordPath).readAsStringSync());
+    expect(record, {'pid': 100});
+  });
+
+  test('a recorded pid that no longer runs sing-box is left alone', () async {
+    final subject = runner();
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":77}');
+
+    await subject.start('{}');
+
+    expect(killed, isEmpty);
+    expect(started, hasLength(1));
+  });
+
+  test('a left sing-box that cannot be stopped blocks the start', () async {
+    final subject = SingBoxDesktopRunner(
+      executable: 'sing-box',
+      workingDirectory: '${directory.path}/work',
+      timeout: const Duration(milliseconds: 50),
+      start: (executable, arguments) => throw StateError('started'),
+      alive: (_) async => true,
+      isOwnRun: (pid, executable, directory) async => true,
+      killPid: (pid, signal) => true,
+    );
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":77}');
+
+    await expectLater(
+      subject.start('{}'),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.stopFailed,
+        ),
+      ),
+    );
+  });
+
+  test('an elevated run left behind is released through the Helper', () async {
+    final elevation = _FakeElevation();
+    final subject = runner(elevation: elevation);
+    const session = '0123456789abcdef0123456789abcdef';
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":4242,"session":"$session"}');
+
+    await subject.start(tunConfig);
+
+    expect(elevation.stopped, [session]);
+    expect(killed, isEmpty);
+    final record = jsonDecode(File(subject.runRecordPath).readAsStringSync());
+    final restarted = elevation.started.single.sessionId;
+    expect(record, {'pid': 4242, 'session': restarted});
+  });
 
   test('start writes the config and runs sing-box with it', () async {
     final lines = <String>[];

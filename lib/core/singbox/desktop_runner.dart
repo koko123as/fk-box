@@ -82,6 +82,8 @@ final class SingBoxDesktopRunner {
   final void Function(String line)? _onLog;
   final SingBoxElevation? _elevation;
   final ProcessLivenessProbe _alive;
+  final SingBoxRunProbe _isOwnRun;
+  final bool Function(int pid, ProcessSignal signal) _killPid;
   final Duration watchInterval;
 
   /// Whether the sing-box binary runs as root on its own, setuid on macOS or
@@ -113,6 +115,8 @@ final class SingBoxDesktopRunner {
     bool setsAsideForeignState = false,
     bool? isMacOS,
     ProcessLivenessProbe? alive,
+    SingBoxRunProbe? isOwnRun,
+    bool Function(int pid, ProcessSignal signal)? killPid,
     this.watchInterval = const Duration(seconds: 2),
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
@@ -123,9 +127,13 @@ final class SingBoxDesktopRunner {
        _runsSetuid = runsSetuid,
        _setsAsideForeignState = setsAsideForeignState,
        _isMacOS = isMacOS ?? Platform.isMacOS,
-       _alive = alive ?? isProcessAlive;
+       _alive = alive ?? isProcessAlive,
+       _isOwnRun = isOwnRun ?? isSingBoxRun,
+       _killPid = killPid ?? Process.killPid;
 
   String get configPath => p.join(workingDirectory, 'config.json');
+
+  String get runRecordPath => p.join(workingDirectory, 'run.json');
 
   bool get isRunning => _process != null || _elevated != null;
 
@@ -150,27 +158,30 @@ final class SingBoxDesktopRunner {
 
   Future<void> start(String config) async {
     if (!await stop()) throw const SingBoxException(SingBoxError.stopFailed);
-    final elevation = _elevation;
-    if (elevation != null &&
-        singBoxNeedsElevation(config) &&
-        await elevation.ready) {
+    await _releaseLeftRun();
+    final elevation = await _elevationFor(config);
+    if (elevation == null) {
+      _setuid = await _runsSetuid?.call() ?? false;
+      _refuseIfSetuid(config);
+      if ((_runsSetuid != null || _setsAsideForeignState) && !_setuid) {
+        await _setAsideForeignState();
+      }
+    } else {
       _setuid = false;
-      await _write(config);
+    }
+    await _write(config);
+    if (elevation != null) {
       final session = createCoreSessionId();
       final pid = await elevation.start(
         sessionId: session,
         config: configPath,
         directory: workingDirectory,
       );
-      await _watch(_elevated = _ElevatedRun(session, pid));
+      final run = _elevated = _ElevatedRun(session, pid);
+      await _recordRun(pid, session: session);
+      await _watch(run);
       return;
     }
-    _setuid = await _runsSetuid?.call() ?? false;
-    _refuseIfSetuid(config);
-    if ((_runsSetuid != null || _setsAsideForeignState) && !_setuid) {
-      await _setAsideForeignState();
-    }
-    await _write(config);
     final arguments = [
       'run',
       '-c',
@@ -185,6 +196,7 @@ final class SingBoxDesktopRunner {
       environment: _setuid ? await setuidOwnerEnvironment(_run) : null,
     );
     _process = process;
+    await _recordRun(process.pid);
     process.stdout.listen((_) {});
     final errors = process.stderr.transform(utf8.decoder);
     errors.transform(const LineSplitter()).listen(_log);
@@ -192,6 +204,72 @@ final class SingBoxDesktopRunner {
   }
 
   void _log(String line) => _onLog?.call(line);
+
+  Future<SingBoxElevation?> _elevationFor(String config) async {
+    final elevation = _elevation;
+    if (elevation == null || !singBoxNeedsElevation(config)) return null;
+    return await elevation.ready ? elevation : null;
+  }
+
+  Future<void> _recordRun(int pid, {String? session}) async {
+    final run = {'pid': pid, if (session != null) 'session': session};
+    final record = File(runRecordPath);
+    try {
+      await record.writeAsStringAtomically(jsonEncode(run), private: true);
+    } on FileSystemException catch (error) {
+      _log('the run record could not be written: $error');
+    }
+  }
+
+  Future<void> _forgetRun() async {
+    try {
+      await File(runRecordPath).delete();
+    } on FileSystemException {
+      return;
+    }
+  }
+
+  /// A sing-box outlives an app that crashed, holding the TUN and ports.
+  Future<void> _releaseLeftRun() async {
+    final Object? run;
+    try {
+      run = jsonDecode(await File(runRecordPath).readAsString());
+    } on FileSystemException {
+      return;
+    } on FormatException {
+      return _forgetRun();
+    }
+    final pid = run is Map ? run['pid'] : null;
+    final session = run is Map ? run['session'] : null;
+    if (session is String) {
+      try {
+        await _elevation?.stop(session);
+      } on Exception catch (error) {
+        _log('the Helper could not stop the sing-box left running: $error');
+      }
+    } else if (pid is int &&
+        await _isOwnRun(pid, executable, workingDirectory) &&
+        !await _terminate(pid)) {
+      throw const SingBoxException(SingBoxError.stopFailed);
+    }
+    await _forgetRun();
+  }
+
+  Future<bool> _terminate(int pid) async {
+    _killPid(pid, ProcessSignal.sigterm);
+    if (await _exitsWithin(pid)) return true;
+    _killPid(pid, ProcessSignal.sigkill);
+    return _exitsWithin(pid);
+  }
+
+  Future<bool> _exitsWithin(int pid) async {
+    final deadline = DateTime.now().add(timeout);
+    while (await _alive(pid)) {
+      if (DateTime.now().isAfter(deadline)) return false;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    return true;
+  }
 
   void _refuseIfSetuid(String config) {
     if (!_setuid) return;
@@ -219,6 +297,7 @@ final class SingBoxDesktopRunner {
         if (await _alive(run.pid) || !identical(_elevated, run)) return;
         run.watch?.cancel();
         _elevated = null;
+        await _forgetRun();
         onExit?.call(null);
         await _elevation?.stop(run.session);
       } on Exception catch (error) {
@@ -232,6 +311,7 @@ final class SingBoxDesktopRunner {
   void _forget(Process process, int exitCode) {
     if (!identical(_process, process)) return;
     _process = null;
+    unawaited(_forgetRun());
     onExit?.call(exitCode);
   }
 
@@ -258,12 +338,14 @@ final class SingBoxDesktopRunner {
     process.kill();
     try {
       await process.exitCode.timeout(timeout);
+      await _forgetRun();
       return true;
     } on TimeoutException {
       process.kill(ProcessSignal.sigkill);
     }
     try {
       await process.exitCode.timeout(timeout);
+      await _forgetRun();
       return true;
     } on TimeoutException {
       _process ??= process;
@@ -283,6 +365,7 @@ final class SingBoxDesktopRunner {
       }
     }
     if (identical(_elevated, elevated)) _elevated = null;
+    await _forgetRun();
     return true;
   }
 
