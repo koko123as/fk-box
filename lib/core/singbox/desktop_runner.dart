@@ -162,6 +162,8 @@ final class SingBoxDesktopRunner {
     final elevation = await _elevationFor(config);
     if (elevation == null) {
       _setuid = await _runsSetuid?.call() ?? false;
+      // The policy resolves paths against the run directory as it is on disk.
+      await Directory(workingDirectory).create(recursive: true);
       _refuseIfSetuid(config);
       if ((_runsSetuid != null || _setsAsideForeignState) && !_setuid) {
         await _setAsideForeignState();

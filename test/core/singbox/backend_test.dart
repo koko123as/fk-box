@@ -65,6 +65,10 @@ final class _FakeEngine implements SingBoxEngine {
 }
 
 void main() {
+  // Another file in the shared test isolate may have installed the test
+  // binding, whose HttpClient answers every request with 400.
+  setUpAll(() => HttpOverrides.global = null);
+
   late Directory directory;
   late SingBoxCoreApi api;
   late List<SingBoxConfig> readied;

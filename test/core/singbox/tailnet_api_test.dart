@@ -92,6 +92,10 @@ Uint8List _update(String state, {bool withExit = false}) => _Proto()
     .done;
 
 void main() {
+  // Another file in the shared test isolate may have installed the test
+  // binding, whose HttpClient answers every request with 400.
+  setUpAll(() => HttpOverrides.global = null);
+
   late HttpServer server;
   late List<(String, Map<String, String>, Uint8List)> requests;
   late Future<void> Function(HttpResponse response) reply;
