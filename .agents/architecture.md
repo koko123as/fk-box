@@ -138,7 +138,10 @@ to the script's `main(config)` and takes the object it returns as the whole conf
 as FlClash adds a profile's rules after its script, `extendSingBoxJson` puts in the extension: one list of JSON objects
 per `SingBoxAddition` (`outbounds`, `endpoints`, `route.rules`, `route.rule_set`, `dns.servers`, `dns.rules`). Route
 and DNS rules go ahead of the profile's own, so they match first; every other entry is added after the profile's and
-replaces the one with its `tag`. The script never sees the extension and cannot drop it. The override, the script, the
+replaces the one with its `tag`. Added route rules go after the profile's leading run of `sniff`, `resolve` and
+`hijack-dns` rules: sing-box 1.14.9 (`route/route.go` `matchRule`) goes on matching past `sniff` and `resolve`, so a
+domain rule placed before the sniff never sees the sniffed name, and stops at `hijack-dns`, so a broad rule placed
+before it would take port 53 away from the profile's DNS. The global advanced rules are placed the same way. The script never sees the extension and cannot drop it. The override, the script, the
 extension and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them does; editing,
 deleting or picking a script, and saving an override or extension, call `applyProfileDebounce` for the current profile.
 An apply reads the override, the extension, `global_advanced.json` and the script once, as `ProfileSources`, and

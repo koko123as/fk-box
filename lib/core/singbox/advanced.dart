@@ -204,9 +204,8 @@ Map<String, Object?>? singBoxDnsServerOf(
   };
 }
 
-/// [config] with what the enabled sections of [advanced] add to it. Route and
-/// DNS rules go ahead of the profile's own; every other entry is added after
-/// the profile's, in place of one with its tag.
+/// [config] with what the enabled sections of [advanced] add to it, placed
+/// as [SingBoxAddition] places a profile extension's.
 Map<String, Object?> applySingBoxAdvanced(
   Map<String, Object?> config,
   SingBoxAdvanced advanced,

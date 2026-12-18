@@ -491,10 +491,27 @@ Map<String, Object?> extendSingBoxJson(
     final current = addition.of(extended);
     extended = addition.put(
       extended,
-      addition.ahead ? [...added, ...current] : _byTag(current, added),
+      addition.ahead
+          ? _ahead(addition, current, added)
+          : _byTag(current, added),
     );
   }
   return extended;
+}
+
+const _leadingRouteActions = {'sniff', 'resolve', 'hijack-dns'};
+
+List<Map<String, Object?>> _ahead(
+  SingBoxAddition addition,
+  List<Map<String, Object?>> current,
+  List<Map<String, Object?>> added,
+) {
+  final lead = addition == SingBoxAddition.routeRules
+      ? current
+            .takeWhile((rule) => _leadingRouteActions.contains(rule['action']))
+            .length
+      : 0;
+  return [...current.take(lead), ...added, ...current.skip(lead)];
 }
 
 List<Map<String, Object?>> _byTag(
