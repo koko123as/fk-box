@@ -3055,6 +3055,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dnsBootstrap => '引导服务器';
 
   @override
+  String get dnsBootstrapIpTip => '引导服务器须为 IP 地址或 local';
+
+  @override
   String get dnsStrategy => '域名策略';
 
   @override

@@ -940,6 +940,7 @@
   "dnsNameservers": "Servidores DNS",
   "dnsNameserversDesc": "Separados por comas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto o local. El primero pasa a ser el servidor final; uno dado por dominio se resuelve con el servidor de arranque.",
   "dnsBootstrap": "Servidor de arranque",
+  "dnsBootstrapIpTip": "El servidor de arranque debe ser una dirección IP o local",
   "dnsStrategy": "Estrategia de dominio",
   "dnsDisableCache": "Desactivar caché",
   "dnsDisableExpire": "Desactivar caducidad de caché",

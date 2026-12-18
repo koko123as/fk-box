@@ -3152,6 +3152,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dnsBootstrap => '부트스트랩 서버';
 
   @override
+  String get dnsBootstrapIpTip => '부트스트랩 서버는 IP 주소 또는 local이어야 합니다';
+
+  @override
   String get dnsStrategy => '도메인 전략';
 
   @override

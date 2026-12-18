@@ -3076,6 +3076,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dnsBootstrap => 'ブートストラップサーバー';
 
   @override
+  String get dnsBootstrapIpTip => 'ブートストラップサーバーは IP アドレスまたは local で指定してください';
+
+  @override
   String get dnsStrategy => 'ドメイン戦略';
 
   @override

@@ -37,6 +37,10 @@ SingBoxAdvanced _on(SingBoxAdvancedSection section, Map<String, Object?> json) {
   });
 }
 
+List<Object?> _tags(List<Map<String, Object?>> items) => [
+  for (final item in items) item['tag'],
+];
+
 void main() {
   group('the global advanced pages', () {
     test('add nothing to a profile while switched off', () {
@@ -230,6 +234,160 @@ void main() {
       });
       expect(of('ftp://dns.test'), isNull);
       expect(of(' '), isNull);
+    });
+
+    test('resolve a nameserver given by domain through a local bootstrap '
+        'unless one is given by IP', () {
+      List<Map<String, Object?>> servers(String bootstrap) {
+        final config = applySingBoxAdvanced(
+          _profile,
+          _on(SingBoxAdvancedSection.dns, {
+            'nameservers': ['https://dns.google/dns-query'],
+            'bootstrap': bootstrap,
+          }),
+        );
+        return SingBoxAddition.dnsServers.of(config);
+      }
+      const local = {'type': 'local', 'tag': 'global-dns-bootstrap'};
+
+      expect(servers('').skip(1).toList(), [
+        {
+          'type': 'https',
+          'tag': 'global-dns-1',
+          'server': 'dns.google',
+          'domain_resolver': 'global-dns-bootstrap',
+        },
+        local,
+      ]);
+      expect(servers('dns.alidns.com').last, local);
+      expect(servers('[2400:3200::1]').last, {
+        'type': 'udp',
+        'tag': 'global-dns-bootstrap',
+        'server': '2400:3200::1',
+      });
+      expect(singBoxDnsServerIsDomain('tls://dns.test'), isTrue);
+      expect(singBoxDnsServerIsDomain('2400:3200::1'), isFalse);
+      expect(singBoxDnsServerIsDomain('local'), isFalse);
+    });
+
+    test('take a bare IPv6 nameserver', () {
+      expect(singBoxDnsServerOf('2001:db8::1', tag: 't'), {
+        'type': 'udp',
+        'tag': 't',
+        'server': '2001:db8::1',
+      });
+      expect(singBoxDnsServerOf('[2001:db8::1]:5353', tag: 't'), {
+        'type': 'udp',
+        'tag': 't',
+        'server': '2001:db8::1',
+        'server_port': 5353,
+      });
+    });
+
+    test('drop what names a tag the profile does not have', () {
+      final advanced = SingBoxAdvanced({
+        SingBoxAdvancedSection.proxies.key: {
+          'enabled': true,
+          'outbounds': [
+            {'type': 'socks', 'tag': 'via', 'detour': 'gone'},
+            {'type': 'socks', 'tag': 'chained', 'detour': 'via'},
+            {
+              'type': 'selector',
+              'tag': 'pick',
+              'outbounds': ['gone', 'direct'],
+              'default': 'gone',
+            },
+            {
+              'type': 'urltest',
+              'tag': 'auto',
+              'outbounds': ['gone'],
+            },
+            {'type': 'socks', 'tag': 'named', 'domain_resolver': 'missing'},
+          ],
+        },
+        SingBoxAdvancedSection.ruleSets.key: {
+          'enabled': true,
+          'items': [
+            {
+              'tag': 'ads',
+              'type': 'remote',
+              'url': 'https://a.test/ads.srs',
+              'download_detour': 'gone',
+            },
+          ],
+        },
+        SingBoxAdvancedSection.dns.key: {
+          'enabled': true,
+          'servers': [
+            {'type': 'udp', 'tag': 'off', 'server': '1.1.1.1', 'detour': 'x'},
+            {'type': 'udp', 'tag': 'on', 'server': '1.1.1.1'},
+          ],
+          'rules': [
+            {'domain': 'a.test', 'server': 'off'},
+            {'domain': 'b.test', 'server': 'on'},
+            {'rule_set': 'missing', 'server': 'local'},
+            {'rule_set': 'ads', 'server': 'local'},
+            {
+              'type': 'logical',
+              'mode': 'and',
+              'rules': [
+                {'outbound': 'gone'},
+              ],
+              'server': 'local',
+            },
+          ],
+        },
+      });
+
+      final config = applySingBoxAdvanced(_profile, advanced);
+
+      expect(singBoxTagsOf(config).outbounds, [
+        'direct',
+        'select',
+        'pick',
+        'named',
+      ]);
+      expect(SingBoxAddition.outbounds.of(config)[2], {
+        'type': 'selector',
+        'tag': 'pick',
+        'outbounds': ['direct'],
+      });
+      expect(SingBoxAddition.outbounds.of(config).last, {
+        'type': 'socks',
+        'tag': 'named',
+      });
+      expect(SingBoxAddition.ruleSets.of(config).single, {
+        'tag': 'ads',
+        'type': 'remote',
+        'url': 'https://a.test/ads.srs',
+      });
+      expect(_tags(SingBoxAddition.dnsServers.of(config)), ['local', 'on']);
+      expect(SingBoxAddition.dnsRules.of(config), [
+        {'domain': 'b.test', 'server': 'on'},
+        {'rule_set': 'ads', 'server': 'local'},
+      ]);
+    });
+
+    test('settle optimistic against the cache switches as sing-box '
+        'requires', () {
+      Map<String, Object?> dns(Map<String, Object?> page) {
+        final config = applySingBoxAdvanced(
+          _profile,
+          _on(SingBoxAdvancedSection.dns, page),
+        );
+        return config['dns']! as Map<String, Object?>;
+      }
+
+      final optimistic = dns({'optimistic': true});
+      expect(optimistic['optimistic'], isTrue);
+      expect(optimistic.containsKey('disable_cache'), isFalse);
+
+      final both = dns({'optimistic': true, 'disable_expire': true});
+      expect(both.containsKey('optimistic'), isFalse);
+      expect(both['disable_cache'], isTrue);
+      expect(both['disable_expire'], isTrue);
+
+      expect(dns({'optimistic': false})['disable_cache'], isTrue);
     });
 
     test('keep what they hold and drop a switched off value', () {

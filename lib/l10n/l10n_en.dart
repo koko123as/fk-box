@@ -3234,6 +3234,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dnsBootstrap => 'Bootstrap server';
 
   @override
+  String get dnsBootstrapIpTip =>
+      'The bootstrap server must be an IP address or local';
+
+  @override
   String get dnsStrategy => 'Domain strategy';
 
   @override

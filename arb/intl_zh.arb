@@ -940,6 +940,7 @@
   "dnsNameservers": "上游服务器",
   "dnsNameserversDesc": "用逗号分隔：223.5.5.5、tcp://、tls://、quic://、https://…/dns-query、h3://、dhcp://auto 或 local。第一个作为最终服务器；以域名填写的服务器经引导服务器解析。",
   "dnsBootstrap": "引导服务器",
+  "dnsBootstrapIpTip": "引导服务器须为 IP 地址或 local",
   "dnsStrategy": "域名策略",
   "dnsDisableCache": "禁用缓存",
   "dnsDisableExpire": "禁用缓存过期",
