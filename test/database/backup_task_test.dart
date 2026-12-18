@@ -207,6 +207,7 @@ void main() {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{"log":{}}');
+      writeFile(join(home.path, 'profiles', '1.extend.json'), '{"dns":{}}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
       final archivePath = await backup();
 
@@ -221,7 +222,7 @@ void main() {
             BackupEntries.resolve(staging.path, entry),
           ).readAsStringSync(),
         ),
-        ['proxies: []', '{"log":{}}', 'body'],
+        ['proxies: []', '{"log":{}}', '{"dns":{}}', 'body'],
       );
     });
 
