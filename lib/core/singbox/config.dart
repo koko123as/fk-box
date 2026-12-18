@@ -10,6 +10,7 @@ import 'tailscale.dart';
 
 const singBoxTunTag = 'tun-in';
 const singBoxMixedTag = 'mewbox-mixed-in';
+const singBoxApiServiceTag = 'mewbox-api';
 
 /// The TUN, mixed port and LAN access a desktop build adds inbounds for.
 typedef SingBoxLocalInbounds = ({bool tun, int mixedPort, bool allowLan});
@@ -46,6 +47,10 @@ final class SingBoxInjection {
   /// by, unless the profile sets `route.find_process` itself.
   final bool Function()? findProcess;
 
+  /// The loopback port of the `api` service a desktop run gets for its
+  /// tailscale endpoints, which the Clash API does not report.
+  final int? apiServicePort;
+
   const SingBoxInjection({
     required this.clashApiPort,
     required this.clashApiSecret,
@@ -57,6 +62,7 @@ final class SingBoxInjection {
     this.includePackages = const [],
     this.excludePackages = const [],
     this.findProcess,
+    this.apiServicePort,
   });
 
   SingBoxInjection withClashApiOf(SingBoxConfig config) {
@@ -72,6 +78,7 @@ final class SingBoxInjection {
       includePackages: includePackages,
       excludePackages: excludePackages,
       findProcess: findProcess,
+      apiServicePort: config.apiServicePort ?? apiServicePort,
     );
   }
 
@@ -90,6 +97,7 @@ final class SingBoxInjection {
       includePackages: includePackages,
       excludePackages: excludePackages,
       findProcess: () => find,
+      apiServicePort: apiServicePort,
     );
   }
 }
@@ -105,19 +113,29 @@ final class SingBoxConfig {
   /// The tags of the config's tailscale endpoints.
   final List<String> tailscaleEndpoints;
 
+  /// The loopback `api` service, which answers the Clash API secret.
+  final String? apiServiceController;
+
   const SingBoxConfig({
     required this.json,
     required this.clashApiController,
     required this.clashApiSecret,
     required this.clashModes,
     this.tailscaleEndpoints = const [],
+    this.apiServiceController,
   });
+
+  int? get apiServicePort => switch (apiServiceController) {
+    final String controller => int.tryParse(controller.split(':').last),
+    null => null,
+  };
 
   bool get hasModeSwitch => clashModes.length > 1;
 
-  /// The same config with its Clash API answering only [secret].
+  /// The same config with its Clash API and `api` service answering only
+  /// [secret].
   SingBoxConfig withSecret(String secret) => SingBoxConfig(
-    json: json.replaceFirst(
+    json: json.replaceAll(
       '"secret": ${jsonEncode(clashApiSecret)}',
       '"secret": ${jsonEncode(secret)}',
     ),
@@ -125,6 +143,7 @@ final class SingBoxConfig {
     clashApiSecret: secret,
     clashModes: clashModes,
     tailscaleEndpoints: tailscaleEndpoints,
+    apiServiceController: apiServiceController,
   );
 }
 
@@ -236,19 +255,59 @@ SingBoxConfig buildSingBoxConfig({
   if (injection.platformTun) {
     config['inbounds'] = _withPlatformTun(config['inbounds'], injection);
   }
+  if (elevated) config = _withElevatedTailnetState(config);
   if (injection.findProcess?.call() ?? false) {
     config = _withRouteDefault(config, 'find_process');
   }
   if (local != null && local.tun) {
     config = _withRouteDefault(config, 'auto_detect_interface');
   }
+  final tailscale = findTailscaleEndpoints(config);
+  final apiPort = injection.apiServicePort;
+  final apiService = apiPort != null && tailscale.isNotEmpty
+      ? '127.0.0.1:$apiPort'
+      : null;
+  if (apiPort != null && apiService != null) {
+    config['services'] = [
+      for (final service in config['services'] as List? ?? const [])
+        if (service is! Map || service['tag'] != singBoxApiServiceTag) service,
+      {
+        'type': 'api',
+        'tag': singBoxApiServiceTag,
+        'listen': '127.0.0.1',
+        'listen_port': apiPort,
+        'secret': injection.clashApiSecret,
+      },
+    ];
+  }
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
     clashApiController: controller,
     clashApiSecret: injection.clashApiSecret,
     clashModes: findClashModes(config),
-    tailscaleEndpoints: findTailscaleEndpoints(config),
+    tailscaleEndpoints: tailscale,
+    apiServiceController: apiService,
   );
+}
+
+/// The app's node keeps its state apart under an elevated sing-box, as the
+/// cache file does, so an ordinary run is never left a directory it cannot
+/// write.
+Map<String, Object?> _withElevatedTailnetState(Map<String, Object?> config) {
+  final endpoints = config['endpoints'];
+  if (endpoints is! List) return config;
+  return {
+    ...config,
+    'endpoints': [
+      for (final endpoint in endpoints)
+        if (endpoint is Map<String, Object?> &&
+            endpoint['tag'] == tailnetEndpointTag &&
+            !endpoint.containsKey('state_directory'))
+          {...endpoint, 'state_directory': 'tailscale-elevated'}
+        else
+          endpoint,
+    ],
+  };
 }
 
 /// [buildSingBoxConfig] off the UI isolate for a long [profile].
@@ -291,7 +350,21 @@ SingBoxConfig? runningSingBoxConfig(String json) {
     clashApiSecret: secret,
     clashModes: findClashModes(decoded),
     tailscaleEndpoints: findTailscaleEndpoints(decoded),
+    apiServiceController: _apiServiceOf(decoded['services']),
   );
+}
+
+String? _apiServiceOf(Object? services) {
+  for (final service in services is List ? services : const []) {
+    if (service case {
+      'tag': singBoxApiServiceTag,
+      'listen': '127.0.0.1',
+      'listen_port': final int port,
+    }) {
+      return '127.0.0.1:$port';
+    }
+  }
+  return null;
 }
 
 Future<SingBoxConfig?> runningSingBoxConfigOffUi(String json) {

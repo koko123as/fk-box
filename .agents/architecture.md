@@ -36,7 +36,14 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   `tailscalePing` methods call the matching `CommandClient` commands (Kotlin `TailscaleCommands`, a standalone client on
   the command socket). `tailscale.dart` maps each `TailscaleEndpointStatus` onto `MeshStatus` (Unix seconds become
   milliseconds; a NeedsLogin `AuthURL` is the login link, which sing-box requests itself). `tailnetEndpointsProvider`
-  reads the endpoint tags from the applied config and the pages show the first one. The settings page
+  reads the endpoint tags from the applied config and the pages show the first one. On desktop, which has no
+  CommandClient, a config with a tailscale endpoint also gets sing-box's `api` service (`services`, tag `mewbox-api`,
+  127.0.0.1 on `SingBoxInjection.apiServicePort`, the Clash API secret, which `withSecret` renews with it), and
+  `SingBoxApiTailnet` (`tailnet_api.dart`) is the `SingBoxTailnetHost`: it calls `daemon.StartedService`'s
+  `SubscribeTailscaleStatus`, `SetTailscaleExitNode`, `TailscaleLogout` and `StartTailscalePing` as gRPC-Web over
+  HTTP/1.1 and decodes the protobuf replies into the maps the Android bridge sends. Under an elevated (TUN) run the app's
+  node keeps its state in `tailscale-elevated`, apart from an ordinary run's, as the cache file does. The entry and the
+  dashboard card show on every platform. The settings page
   (`lib/views/config/tailscale.dart`, FlClash's layout) asks before a change reconnects a running managed node; an exit
   node picked on the status page is set live and written back to the settings.
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API

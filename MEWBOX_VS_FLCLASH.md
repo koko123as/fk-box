@@ -17,15 +17,17 @@
 
 - 默认且唯一的内核是官方 sing-box 1.14.9（#73、#77）。Concord 内核已整体删除（#78、#80）。
 - Android 用 libbox（gomobile AAR，由 CI 构建）；桌面端运行官方 sing-box 二进制，需要 TUN 时经 helper 提权（#88）。
-- 界面数据读 sing-box 的 Clash API（`experimental.clash_api`，127.0.0.1，随机 secret）；启停、重载和 Tailscale
-  走 libbox CommandClient（#74–#76）。
+- 界面数据读 sing-box 的 Clash API（`experimental.clash_api`，127.0.0.1，随机 secret）；Android 上启停、重载和
+  Tailscale 走 libbox CommandClient（#74–#76），桌面端 Tailscale 走 sing-box 的 `api` 服务（#102）。
 - 配置就是原生 sing-box JSON。应用只注入：Android/桌面 tun inbound、`experimental.clash_api`、`cache_file`、日志级别、
   分应用列表，以及桌面端系统代理用的 mixed inbound（“允许局域网”打开时 listen 0.0.0.0，否则 127.0.0.1）。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 - Tailscale 设置照 FlClash（工具 → 进阶配置 → Tailscale）：启用、设备名、认证密钥、控制服务器、临时设备、接受子网路由、
   出口节点（状态页选，写回设置）、出口允许局域网、宣告路由、按配置保存的前置代理。配置不带 tailscale 端点时注入
   `mewbox-tailscale` 端点与 `mewbox-tailscale-dns`，配置自带端点时以配置为准；`TAILSCALE` 规则目标、`route.final`
-  和代理组成员解析到 tailscale 端点（#102）。备份不含认证密钥；Taildrop、SSH 未做。
+  和代理组成员解析到 tailscale 端点（#102）。备份不含认证密钥；Taildrop、SSH 未做。桌面端经 sing-box 的 `api` 服务
+  （gRPC-Web，仅在配置有 tailscale 端点时注入，127.0.0.1，随机端口，与 Clash API 同一 secret）读状态、切出口节点、
+  登出和 ping。
 
 ## 保留的功能
 

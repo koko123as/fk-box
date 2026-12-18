@@ -49,15 +49,11 @@ void main() {
 
   tearDown(() => updates.close());
 
-  ProviderContainer containerFor({
-    List<String> endpoints = const ['ts'],
-    bool supported = true,
-  }) {
+  ProviderContainer containerFor({List<String> endpoints = const ['ts']}) {
     final container = ProviderContainer(
       overrides: [
         coreHandlerProvider.overrideWithValue(core.controller),
         tailnetEndpointsProvider.overrideWithValue(endpoints),
-        tailnetSupportedProvider.overrideWithValue(supported),
         isStartProvider.overrideWithValue(true),
       ],
     );
@@ -72,12 +68,11 @@ void main() {
     WidgetTester tester,
     Widget view, {
     List<String> endpoints = const ['ts'],
-    bool supported = true,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final container = containerFor(endpoints: endpoints, supported: supported);
+    final container = containerFor(endpoints: endpoints);
     container
         .read(viewSizeProvider.notifier)
         .update((_) => const Size(800, 1600));
@@ -92,15 +87,10 @@ void main() {
   }
 
   group('providers', () {
-    test('Tailscale is off without an endpoint or off Android', () {
-      expect(
-        containerFor(endpoints: const []).read(tailnetPhaseProvider),
-        TailnetPhase.off,
-      );
-      expect(
-        containerFor(supported: false).read(tailnetEnabledProvider),
-        isFalse,
-      );
+    test('Tailscale is off without an endpoint or the setting', () {
+      final container = containerFor(endpoints: const []);
+      expect(container.read(tailnetPhaseProvider), TailnetPhase.off);
+      expect(container.read(tailnetEnabledProvider), isFalse);
       verifyNever(() => core.api.watchTailnets());
     });
 
@@ -168,18 +158,9 @@ void main() {
     });
   });
 
-  testWidgets('the entry always shows on Android and never elsewhere', (
-    tester,
-  ) async {
+  testWidgets('the entry always shows, on every platform', (tester) async {
     await pump(tester, const AdvancedConfigView(), endpoints: const []);
     expect(find.text('Tailscale'), findsOneWidget);
-    await pump(
-      tester,
-      const AdvancedConfigView(),
-      endpoints: const [],
-      supported: false,
-    );
-    expect(find.text('Tailscale'), findsNothing);
   });
 
   testWidgets('the settings page lays out every FlClash row', (tester) async {
@@ -202,6 +183,25 @@ void main() {
     ]) {
       expect(find.text(label), findsWidgets, reason: label);
     }
+  });
+
+  testWidgets('desktop notes the TUN from the Core settings', (tester) async {
+    const note =
+        'Without TUN, only apps that use the proxy can reach this network.';
+    final container = await pump(
+      tester,
+      const TailscaleView(isAndroid: false),
+      endpoints: const [],
+    );
+    expect(find.text(note), findsOneWidget);
+
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update(
+          (state) => state.copyWith(tun: state.tun.copyWith(enable: true)),
+        );
+    await tester.pumpAndSettle();
+    expect(find.text(note), findsNothing);
   });
 
   testWidgets('a change off a running node saves without asking', (

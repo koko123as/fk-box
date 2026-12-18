@@ -125,7 +125,9 @@ class TailscaleEntry extends ConsumerWidget {
 }
 
 class TailscaleView extends StatelessWidget {
-  const TailscaleView({super.key});
+  const TailscaleView({super.key, this.isAndroid});
+
+  final bool? isAndroid;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +142,11 @@ class TailscaleView extends StatelessWidget {
         children: [
           Consumer(
             builder: (context, ref, _) {
-              final tun = ref.watch(vpnSettingProvider.select((s) => s.enable));
+              final tun = (isAndroid ?? system.isAndroid)
+                  ? ref.watch(vpnSettingProvider.select((s) => s.enable))
+                  : ref.watch(
+                      patchClashConfigProvider.select((s) => s.tun.enable),
+                    );
               final owned = ref.watch(tailnetProfileOwnedProvider);
               return generateSection(
                 footer: owned

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
@@ -27,15 +28,11 @@ final tailnetEndpointsProvider = Provider<List<String>>((ref) {
   return backend.tailscaleEndpoints;
 });
 
-/// Only libbox's CommandClient reports Tailscale.
-final tailnetSupportedProvider = Provider<bool>((_) => system.isAndroid);
-
 /// Tailscale the app's own settings turn on, or a profile's endpoint brings.
 @riverpod
 bool tailnetEnabled(Ref ref) {
-  return ref.watch(tailnetSupportedProvider) &&
-      (ref.watch(tailscaleSettingProvider.select((s) => s.enable)) ||
-          ref.watch(tailnetEndpointsProvider).isNotEmpty);
+  return ref.watch(tailscaleSettingProvider.select((s) => s.enable)) ||
+      ref.watch(tailnetEndpointsProvider).isNotEmpty;
 }
 
 /// The running config has a tailscale endpoint of its own, which the app's
@@ -52,7 +49,8 @@ final tailnetManagedProvider = Provider<bool>(
 
 /// The name sing-box gives the node when the settings leave it empty.
 final tailnetDefaultHostnameProvider = FutureProvider<String>((_) async {
-  final names = await app?.getDeviceNames() ?? const <String>[];
+  final names =
+      await app?.getDeviceNames() ?? [Platform.localHostname.split('.').first];
   return names.firstOrNull ?? '';
 });
 

@@ -216,6 +216,90 @@ void main() {
     );
   });
 
+  group('desktop api service', () {
+    const tailnet = '{"endpoints": [{"type": "tailscale", "tag": "ts"}]}';
+    Map<String, Object?> decode(SingBoxConfig config) =>
+        jsonDecode(config.json) as Map<String, Object?>;
+
+    test('is added only for a tailscale endpoint on desktop', () {
+      const desktop = SingBoxInjection(
+        clashApiPort: 1,
+        clashApiSecret: 's',
+        apiServicePort: 2,
+      );
+      final built = buildSingBoxConfig(profile: tailnet, injection: desktop);
+      expect(built.apiServiceController, '127.0.0.1:2');
+      expect(built.apiServicePort, 2);
+      expect(decode(built)['services'], [
+        {
+          'type': 'api',
+          'tag': singBoxApiServiceTag,
+          'listen': '127.0.0.1',
+          'listen_port': 2,
+          'secret': 's',
+        },
+      ]);
+      expect(
+        runningSingBoxConfig(built.json)?.apiServiceController,
+        '127.0.0.1:2',
+      );
+
+      final plain = buildSingBoxConfig(profile: '{}', injection: desktop);
+      expect(plain.apiServiceController, isNull);
+      expect(decode(plain)['services'], isNull);
+
+      const android = SingBoxInjection(clashApiPort: 1, clashApiSecret: 's');
+      expect(
+        buildSingBoxConfig(
+          profile: tailnet,
+          injection: android,
+        ).apiServiceController,
+        isNull,
+      );
+    });
+
+    test('takes a new secret with the Clash API', () {
+      final built = buildSingBoxConfig(
+        profile: tailnet,
+        injection: const SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 'old',
+          apiServicePort: 2,
+        ),
+      ).withSecret('new');
+      final config = decode(built);
+      expect(
+        ((config['experimental'] as Map)['clash_api'] as Map)['secret'],
+        'new',
+      );
+      expect(((config['services'] as List).single as Map)['secret'], 'new');
+      expect(built.apiServiceController, '127.0.0.1:2');
+    });
+
+    test('an elevated run keeps the node state apart', () {
+      SingBoxConfig build(bool tun, String profile) => buildSingBoxConfig(
+        profile: profile,
+        injection: SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          localInbounds: () => (tun: tun, mixedPort: 7890, allowLan: false),
+        ),
+      );
+      Object? stateOf(SingBoxConfig config) =>
+          ((decode(config)['endpoints'] as List).single
+              as Map)['state_directory'];
+      final managed = jsonEncode({
+        'endpoints': [
+          {'type': 'tailscale', 'tag': tailnetEndpointTag},
+        ],
+      });
+
+      expect(stateOf(build(true, managed)), 'tailscale-elevated');
+      expect(stateOf(build(false, managed)), isNull);
+      expect(stateOf(build(true, tailnet)), isNull);
+    });
+  });
+
   group('TailscaleSettings', () {
     test('round-trips through JSON', () {
       final settings = _on.withDetour(3, 'hk');

@@ -58,7 +58,6 @@ void main() {
         isStartProvider.overrideWithValue(true),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
         tailnetEndpointsProvider.overrideWithValue(const ['ts']),
-        tailnetSupportedProvider.overrideWithValue(true),
         tailnetStatusProvider.overrideWith((_) => snapshots.stream),
       ],
     );

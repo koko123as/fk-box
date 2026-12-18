@@ -15,6 +15,7 @@ import 'core_install.dart';
 import 'desktop_runner.dart';
 import 'engine.dart';
 import 'singbox_core_api.dart';
+import 'tailnet_api.dart';
 
 /// The backend the app runs while sing-box is selected.
 final singBoxBackend = _platformBackend();
@@ -25,6 +26,8 @@ SingBoxBackend _platformBackend() {
     singBoxCoreApi
       ..tailnet = const SingBoxAndroidBridge()
       ..serviceProxyPort = _serviceProxyPort;
+  } else {
+    singBoxCoreApi.tailnet = SingBoxApiTailnet(() => singBoxCoreApi.apiService);
   }
   return SingBoxBackend(
     engine: android != null
@@ -66,7 +69,8 @@ Future<void> _ensureSingBox() async {
   }
 }
 
-/// A fresh Clash API port and secret for each app run, the cache file in the
+/// A fresh Clash API port and secret for each app run, on desktop the port
+/// of the `api` service Tailscale is reached by, the cache file in the
 /// sing-box directory and, on Android, the TUN the VPN service opens.
 Future<SingBoxInjection> _injection() async {
   final directory = await appPath.singBoxDirPath;
@@ -82,6 +86,7 @@ Future<SingBoxInjection> _injection() async {
     platformTun: system.isAndroid,
     findProcess: () =>
         globalState.container.read(appSettingProvider).trafficStatistics,
+    apiServicePort: system.isAndroid ? null : await pickLoopbackPort(),
   );
 }
 
