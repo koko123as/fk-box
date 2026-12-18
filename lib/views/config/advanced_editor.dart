@@ -14,11 +14,18 @@ import 'package:prism_ui/icons/icons.dart';
 
 const _encoder = JsonEncoder.withIndent('  ');
 
-Future<void> _saving = Future.value();
+/// Dropped once drained: a future kept past its zone schedules there.
+Future<void>? _saving;
 
 Future<T> _serialized<T>(Future<T> Function() run) {
-  final result = _saving.then((_) => run());
-  _saving = result.then<void>((_) {}, onError: (_) {});
+  final result = _saving?.then((_) => run()) ?? Future.sync(run);
+  final done = result.then<void>((_) {}, onError: (_) {});
+  _saving = done;
+  void release() {
+    if (identical(_saving, done)) _saving = null;
+  }
+
+  unawaited(done.whenComplete(release));
   return result;
 }
 
