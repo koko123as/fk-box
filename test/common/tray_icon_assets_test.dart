@@ -19,19 +19,15 @@ String _svgPath(String svg, String id) =>
 String? _attribute(String tag, String name) =>
     RegExp('android:$name="([^"]+)"').firstMatch(tag)?.group(1);
 
-List<double> _numbers(String path) =>
-    RegExp(r'-?\d*\.?\d+')
-        .allMatches(path)
-        .map((match) => double.parse(match.group(0)!))
-        .toList();
+List<double> _numbers(String path) => RegExp(
+  r'-?\d*\.?\d+',
+).allMatches(path).map((match) => double.parse(match.group(0)!)).toList();
 
 String _commands(String path) => path.replaceAll(RegExp('[^A-Za-z]'), '');
 
-List<String> _stops(String svg) =>
-    RegExp(r'stop-color="([^"]+)"')
-        .allMatches(svg)
-        .map((match) => match.group(1)!)
-        .toList();
+List<String> _stops(String svg) => RegExp(
+  r'stop-color="([^"]+)"',
+).allMatches(svg).map((match) => match.group(1)!).toList();
 
 (int, int) _pngSize(Uint8List bytes) {
   expect(bytes.sublist(1, 4), 'PNG'.codeUnits);
@@ -107,10 +103,9 @@ void main() {
     expect(drawable, startsWith('<vector '));
     expect(_attribute(drawable, 'width'), '24dp');
     expect(drawable, isNot(contains('gradient')));
-    final fills = RegExp(r'android:fillColor="([^"]+)"')
-        .allMatches(drawable)
-        .map((match) => match.group(1))
-        .toSet();
+    final fills = RegExp(
+      r'android:fillColor="([^"]+)"',
+    ).allMatches(drawable).map((match) => match.group(1)).toSet();
     expect(fills, {'#FFFFFFFF'});
     expect(_attribute(drawable, 'pathData'), tile);
 
@@ -132,9 +127,9 @@ void main() {
       _read('tool/build_site.sh'),
       contains('assets_source/images/icon/glyph.svg" "\$out/favicon.svg"'),
     );
-    final nav = RegExp(r'<svg class="glyph"[^>]*>(.*?)</svg>')
-        .firstMatch(html)!
-        .group(1)!;
+    final nav = RegExp(
+      r'<svg class="glyph"[^>]*>(.*?)</svg>',
+    ).firstMatch(html)!.group(1)!;
     expect(nav, '<path fill="currentColor" d="$glyph"/>');
   });
 
