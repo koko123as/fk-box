@@ -55,8 +55,7 @@ fn open_no_follow(path: &Path) -> Result<File, Error> {
     let file = OpenOptions::new().read(true).open(path)?;
     let opened = file.metadata()?;
     let named = std::fs::symlink_metadata(path)?;
-    if named.file_type().is_symlink()
-        || (opened.dev(), opened.ino()) != (named.dev(), named.ino())
+    if named.file_type().is_symlink() || (opened.dev(), opened.ino()) != (named.dev(), named.ino())
     {
         return Err(Error::other("sing-box config is a symlink"));
     }
