@@ -90,6 +90,21 @@ pub fn same_sid(left: &str, right: &str) -> bool {
     left.eq_ignore_ascii_case(right)
 }
 
+/// `SECURITY_MANDATORY_MEDIUM_RID`.
+pub const MEDIUM_INTEGRITY_RID: u32 = 0x2000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TokenTrust {
+    pub integrity_rid: u32,
+    pub app_container: bool,
+    pub restricted: bool,
+}
+
+/// A sandbox the owner runs, such as a browser renderer, carries the owner's SID too.
+pub fn is_trusted_token(token: TokenTrust) -> bool {
+    token.integrity_rid >= MEDIUM_INTEGRITY_RID && !token.app_container && !token.restricted
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TcpConnection {
     pub local: SocketAddrV4,
@@ -252,6 +267,34 @@ mod tests {
                 owner_sid: SID.to_string()
             }
         );
+    }
+
+    #[test]
+    fn only_a_medium_or_higher_token_outside_a_sandbox_is_trusted() {
+        let desktop = TokenTrust {
+            integrity_rid: MEDIUM_INTEGRITY_RID,
+            app_container: false,
+            restricted: false,
+        };
+        assert!(is_trusted_token(desktop));
+        assert!(is_trusted_token(TokenTrust {
+            integrity_rid: 0x3000,
+            ..desktop
+        }));
+        for integrity_rid in [0, 0x1000, 0x1fff] {
+            assert!(!is_trusted_token(TokenTrust {
+                integrity_rid,
+                ..desktop
+            }));
+        }
+        assert!(!is_trusted_token(TokenTrust {
+            app_container: true,
+            ..desktop
+        }));
+        assert!(!is_trusted_token(TokenTrust {
+            restricted: true,
+            ..desktop
+        }));
     }
 
     #[test]
