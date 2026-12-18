@@ -8,6 +8,7 @@ import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,6 +106,10 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       }
       _syncUsage();
     }, fireImmediately: true);
+    ref.listenManual(coreIdleProvider, (_, stopped) {
+      if (stopped && _metering) _collectUsage();
+      _syncUsage();
+    });
   }
 
   Future<void> _reinject() async {
@@ -118,11 +123,13 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     }
   }
 
-  /// Samples sing-box every [usageSampleInterval] on every platform.
+  /// Samples sing-box every [usageSampleInterval] on every platform while
+  /// its service runs: the Core stays connected while sing-box is stopped.
   void _syncUsage() {
     final android = !ref.read(separateCoreProvider);
     final metering =
         ref.read(coreStatusProvider) == CoreStatus.connected &&
+        !ref.read(coreIdleProvider) &&
         ref.read(appSettingProvider).trafficStatistics;
     final on = metering && (!android || ref.read(appVisibleProvider));
     if (metering != _metering) {

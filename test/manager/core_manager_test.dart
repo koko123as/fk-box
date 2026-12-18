@@ -239,12 +239,14 @@ Future<ProviderContainer> _pumpConnected(
   WidgetTester tester,
   _Harness harness, {
   List<Override> overrides = const [],
+  bool running = false,
 }) async {
   final container = await _pumpCoreManager(
     tester,
     harness.mocks.controller,
     overrides: overrides,
   );
+  if (running) container.read(runTimeProvider.notifier).value = 1;
   container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
   await tester.pump();
   return container;
@@ -308,7 +310,7 @@ void main() {
     when(() => api.takeUsage()).thenAnswer((_) async => const UsageBatch());
     when(() => api.stopUsage()).thenAnswer((_) async {});
 
-    final container = await _pumpConnected(tester, harness);
+    final container = await _pumpConnected(tester, harness, running: true);
     verify(() => api.takeUsage()).called(1);
 
     await tester.pump(usageSampleInterval);
@@ -354,6 +356,7 @@ void main() {
       tester,
       harness,
       overrides: [separateCoreProvider.overrideWithValue(false)],
+      running: true,
     );
     verify(() => api.takeUsage()).called(1);
 
@@ -390,6 +393,42 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  for (final android in [false, true]) {
+    testWidgets('${android ? 'on Android' : 'on desktop'} usage is sampled '
+        'only while the sing-box service runs, with a last take as it '
+        'stops', (tester) async {
+      final harness = _harness();
+      final api = harness.mocks.api;
+      when(() => api.takeUsage()).thenAnswer((_) async => const UsageBatch());
+      final container = await _pumpConnected(
+        tester,
+        harness,
+        overrides: [separateCoreProvider.overrideWithValue(!android)],
+      );
+      await tester.pump(usageSampleInterval * 4);
+      verifyNever(() => api.takeUsage());
+
+      container.read(runTimeProvider.notifier).value = 1;
+      await tester.pump();
+      verify(() => api.takeUsage()).called(1);
+      container.read(runTimeProvider.notifier).value = 2000;
+      await tester.pump(usageSampleInterval * 3);
+      verify(() => api.takeUsage()).called(3);
+
+      container.read(runTimeProvider.notifier).value = null;
+      await tester.pump();
+      verify(() => api.takeUsage()).called(1);
+      await tester.pump(usageSampleInterval * 4);
+      verifyNever(() => api.takeUsage());
+
+      container.read(runTimeProvider.notifier).value = 1;
+      await tester.pump(usageSampleInterval);
+      verify(() => api.takeUsage()).called(2);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets('a Core still recording after a reconnect is stopped when the '
       'switch was closed meanwhile', (tester) async {
     final harness = _harness();
@@ -400,7 +439,7 @@ void main() {
       return const UsageBatch();
     });
     when(() => api.stopUsage()).thenAnswer((_) async => recording = false);
-    final container = await _pumpConnected(tester, harness);
+    final container = await _pumpConnected(tester, harness, running: true);
     expect(recording, isTrue);
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;

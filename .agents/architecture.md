@@ -1621,9 +1621,12 @@ read before it closes count nowhere; `usageSampleInterval` (15 s) bounds that. A
 what moved since, under a new id, and `stopUsage` drops the meter, so a recording opened again counts from the
 connections open then.
 
-`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected and the switch is on, on
-Android too, and `UsageAction` also collects on connect and on return
-to the foreground; a Core is collected once more before it is restarted or closed. The statistics page collects once
+`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected, sing-box runs and the switch
+is on, on Android too. The Core stays connected while sing-box is stopped, so the run is read from `coreIdleProvider`,
+true while `runTime` is null, which follows the service's own run on Android and the run request on desktop, as SFA
+samples only in `Status.Started`; `isStartProvider` is the newest intent on Android and is not used. `UsageAction` also
+collects as sing-box starts or connects and on return to the foreground, and once as sing-box stops before the timer is
+cancelled; a Core is collected once more before it is restarted or closed. The statistics page collects once
 each time it is shown. The switch decides every take, so the stats page, the timer, the foreground, a restart and an
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
 A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
