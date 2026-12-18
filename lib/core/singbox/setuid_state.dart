@@ -7,9 +7,9 @@ typedef SetuidCommandRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
 
 /// tsnet writes a tailscale endpoint's state as root, past sing-box's chown.
-const setuidTailscaleStateDirectory = 'tailscale-elevated';
+const _setuidTailscaleStateDirectory = 'tailscale-elevated';
 
-const sharedStateNames = ['cache.db', 'tailscale'];
+const _sharedStateNames = ['cache.db', 'tailscale'];
 
 String withSetuidState(String config) {
   final Object? value;
@@ -30,7 +30,7 @@ String withSetuidState(String config) {
       changed = true;
       placed.add({
         ...endpoint,
-        'state_directory': setuidTailscaleStateDirectory,
+        'state_directory': _setuidTailscaleStateDirectory,
       });
     } else {
       placed.add(endpoint);
@@ -60,7 +60,7 @@ Future<List<String>> setAsideForeignState(
   final uid = await _id(run, '-u');
   if (uid == null) return const [];
   final moved = <String>[];
-  for (final name in sharedStateNames) {
+  for (final name in _sharedStateNames) {
     final path = p.join(directory, name);
     if (FileSystemEntity.typeSync(path, followLinks: false) ==
         FileSystemEntityType.notFound) {
