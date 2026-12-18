@@ -665,42 +665,7 @@ final class SingBoxCoreApi implements CoreApi {
   /// debug log, which names each exchange and its answers.
   @override
   Stream<List<DnsEntry>> watchDnsQueries() =>
-      _whileRunning((clash) => _dnsQueries(clash));
-
-  Stream<List<DnsEntry>> _dnsQueries(SingBoxClashApi clash) {
-    final parser = DnsLogParser();
-    late final StreamController<List<DnsEntry>> controller;
-    StreamSubscription<List<LogEntry>>? logs;
-    Timer? flushing;
-    void emit(List<DnsEntry> entries) {
-      if (entries.isNotEmpty && !controller.isClosed) {
-        controller.add(entries);
-      }
-    }
-
-    controller = StreamController<List<DnsEntry>>(
-      onListen: () {
-        logs = _logs(clash, LogLevel.debug).listen(
-          (entries) {
-            for (final entry in entries) {
-              emit(parser.add(entry));
-            }
-          },
-          onError: controller.addError,
-          onDone: () => emit(parser.flush()),
-        );
-        flushing = Timer.periodic(
-          const Duration(milliseconds: 500),
-          (_) => emit(parser.flush()),
-        );
-      },
-      onCancel: () async {
-        flushing?.cancel();
-        await logs?.cancel();
-      },
-    );
-    return controller.stream;
-  }
+      _whileRunning((clash) => dnsEntriesFromLogs(_logs(clash, LogLevel.debug)));
 
   Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {
     final query = {'level': clashLogLevelOf(level)};

@@ -682,7 +682,7 @@ void main() {
     expect(find.text('Top hosts'), findsOneWidget);
     final list = tester.getRect(find.byType(ScrollToEndBox));
     final segment = tester.getRect(
-      find.byType(ConditionFilterRow<TrackerInfo, ConnectionStatus>),
+      find.byType(SegmentedControl<RequestsSegment>),
     );
     expect(
       tester.getRect(find.byTooltip('Search')).left,

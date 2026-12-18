@@ -34,10 +34,12 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         ActivePollingMixin<RequestsView>,
         RouteMotionHoldMixin<RequestsView> {
   late final ConnectionsSegmentController _connections;
-  late final DnsSegmentController _dns;
+  DnsSegmentController? _dnsController;
+  final _noDnsSelection = ValueNotifier<DnsQuery?>(null);
   var _segment = RequestsSegment.connections;
   final _bodies = <RequestsSegment, Widget>{};
   final _scrollControllers = <RequestsSegment, ScrollController>{};
+  final _ownScrollControllers = <ScrollController>[];
 
   BuildContext? _sheet;
 
@@ -59,22 +61,26 @@ class _RequestsViewState extends ConsumerState<RequestsView>
           updateWhenRouteSettled(update, key: #connections),
       onSelectionGone: _closeSheet,
     );
-    _dns = DnsSegmentController(
-      ref: ref,
-      isMounted: () => mounted,
-      isShowing: () => isPageActive && _segment == RequestsSegment.dns,
-      updateWhenRouteSettled: (update) =>
-          updateWhenRouteSettled(update, key: #dns),
-    );
   }
+
+  /// Built on first use: its debug log stream runs only once the DNS
+  /// segment has been opened.
+  DnsSegmentController get _dns => _dnsController ??= DnsSegmentController(
+    ref: ref,
+    isMounted: () => mounted,
+    isShowing: () => isPageActive && _segment == RequestsSegment.dns,
+    updateWhenRouteSettled: (update) =>
+        updateWhenRouteSettled(update, key: #dns),
+  );
 
   @override
   void dispose() {
-    for (final controller in _scrollControllers.values) {
+    for (final controller in _ownScrollControllers) {
       controller.dispose();
     }
     _connections.dispose();
-    _dns.dispose();
+    _dnsController?.dispose();
+    _noDnsSelection.dispose();
     super.dispose();
   }
 
@@ -89,7 +95,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   @override
   void didActivatePage() => updateWhenRouteSettled(() {
     _connections.catchUpIfBehind();
-    _dns.catchUpIfBehind();
+    _dnsController?.catchUpIfBehind();
   });
 
   void _pickSegment(RequestsSegment segment) {
@@ -111,7 +117,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       _connections.clearSelection();
     }
     if (kept != RequestsSegment.dns) {
-      _dns.clearSelection();
+      _dnsController?.clearSelection();
     }
   }
 
@@ -120,32 +126,17 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     RequestsSegment.dns => _dns.search(query),
   };
 
-  Widget _body() {
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        for (final segment in RequestsSegment.values)
-          if (segment == _segment || _bodies.containsKey(segment))
-            Offstage(
-              key: ValueKey(segment),
-              offstage: segment != _segment,
-              child: ExcludeFocus(
-                excluding: segment != _segment,
-                child: TickerMode(
-                  enabled: segment == _segment,
-                  child: _bodies[segment] ??= _buildSegment(segment),
-                ),
-              ),
-            ),
-      ],
-    );
-  }
+  Widget _body() => _bodies[_segment] ??= _buildSegment(_segment);
 
   Widget _buildSegment(RequestsSegment segment) {
+    final external = _scrollControllers.isEmpty
+        ? widget.scrollController
+        : null;
     final scrollController = _scrollControllers[segment] =
-        _scrollControllers.isEmpty
-        ? widget.scrollController ?? sheetScrollController(context)
-        : sheetScrollController(context);
+        external ?? sheetScrollController(context);
+    if (external == null) {
+      _ownScrollControllers.add(scrollController);
+    }
     return switch (segment) {
       RequestsSegment.connections => ConnectionsSegmentList(
         controller: _connections,
@@ -183,7 +174,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   /// The selection of the segment shown, which closing the sheet drops.
   Future<void> _openSheet() async {
     final segment = _segment;
-    final dnsQuery = _dns.selected.value;
+    final dnsQuery = _dnsController?.selected.value;
     await showNestedSheet<void>(
       context,
       builder: (context) {
@@ -206,7 +197,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
 
   bool get _hasSelection => switch (_segment) {
     RequestsSegment.connections => _connections.selected.value != null,
-    RequestsSegment.dns => _dns.selected.value != null,
+    RequestsSegment.dns => _dnsController?.selected.value != null,
   };
 
   void _closeSheet() {
@@ -303,7 +294,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       segment: _segment,
       onChanged: _pickSegment,
       connectionsFilters: _connections.filters,
-      dnsFilters: _dns.filters,
+      dnsFilters: _segment == RequestsSegment.dns ? _dns.filters : null,
     );
     return Scaffold(
       title: PageLabel.requests.label,
@@ -317,7 +308,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               detail: RequestsDetailPane(
                 segment: _segment,
                 selected: _connections.selected,
-                dnsSelected: _dns.selected,
+                dnsSelected: _dnsController?.selected ?? _noDnsSelection,
                 rows: _connections.rows,
                 detailTitle: connectionDetailTitle(context),
                 top: _headerTop,
@@ -338,7 +329,7 @@ class _RequestsHeader extends StatelessWidget {
   final RequestsSegment segment;
   final ValueChanged<RequestsSegment> onChanged;
   final ConnectionFilterController connectionsFilters;
-  final DnsFilterController dnsFilters;
+  final DnsFilterController? dnsFilters;
 
   const _RequestsHeader({
     required this.segment,
@@ -377,7 +368,7 @@ class _RequestsHeader extends StatelessWidget {
               order: (context) =>
                   connectionOrderButton(context, connectionsFilters),
             ),
-            RequestsSegment.dns => ConditionFilterRow(controller: dnsFilters),
+            RequestsSegment.dns => ConditionFilterRow(controller: dnsFilters!),
           },
         ],
       ),

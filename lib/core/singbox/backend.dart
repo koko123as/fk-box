@@ -13,6 +13,7 @@ import 'package:mew_box/plugins/service.dart' show Service;
 import 'clash_api.dart';
 import 'config.dart';
 import 'engine.dart';
+import 'group_icons.dart';
 import 'singbox_core_api.dart';
 
 typedef SingBoxReadyCheck = Future<void> Function(SingBoxConfig config);

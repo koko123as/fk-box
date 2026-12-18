@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mew_box/core/api/dto.dart';
 
 /// One DNS query sing-box is still answering, gathered from its log lines.
@@ -153,4 +155,44 @@ final class DnsLogParser {
     final amount = double.tryParse(value ?? '') ?? 0;
     return (unit == 's' ? amount * 1000 : amount).round();
   }
+}
+
+/// The DNS entries in a sing-box debug log stream. An exchange has no
+/// closing line, so what is still pending is flushed twice a second.
+Stream<List<DnsEntry>> dnsEntriesFromLogs(Stream<List<LogEntry>> logs) {
+  final parser = DnsLogParser();
+  late final StreamController<List<DnsEntry>> controller;
+  StreamSubscription<List<LogEntry>>? subscription;
+  Timer? flushing;
+  void emit(List<DnsEntry> entries) {
+    if (entries.isNotEmpty && !controller.isClosed) {
+      controller.add(entries);
+    }
+  }
+
+  controller = StreamController<List<DnsEntry>>(
+    onListen: () {
+      subscription = logs.listen(
+        (entries) {
+          for (final entry in entries) {
+            emit(parser.add(entry));
+          }
+        },
+        onError: controller.addError,
+        onDone: () {
+          emit(parser.flush());
+          unawaited(controller.close());
+        },
+      );
+      flushing = Timer.periodic(
+        const Duration(milliseconds: 500),
+        (_) => emit(parser.flush()),
+      );
+    },
+    onCancel: () async {
+      flushing?.cancel();
+      await subscription?.cancel();
+    },
+  );
+  return controller.stream;
 }
