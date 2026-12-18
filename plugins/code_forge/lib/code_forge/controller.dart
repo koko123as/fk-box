@@ -773,11 +773,6 @@ class CodeForgeController implements DeltaTextInputClient {
   String? get bufferLineText => _bufferLineText;
   int get contentVersion => _currentVersion;
 
-  int get bufferCursorColumn {
-    if (!isBufferActive) return 0;
-    return _selection.extentOffset - _bufferLineRopeStart;
-  }
-
   /// The active IME composition overlay, or null when no composition is in
   /// progress. Read by the renderer to paint the composing string.
   ImeComposition? get imeComposition => _imeComposition;

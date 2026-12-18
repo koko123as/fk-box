@@ -23,8 +23,6 @@ class ViewLineLayout {
 
   int get lineCount => _lineCount;
 
-  double get estimatedRows => _estimatedRows;
-
   bool get hasHiddenLines => _hiddenCount > 0;
   int _hiddenCount = 0;
 
