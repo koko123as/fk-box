@@ -57,43 +57,21 @@ String usageShownName(
 typedef UsageTop = ({List<UsageRank> rows, int count});
 
 /// [read] now and after every stored batch, one read at a time.
-Stream<T> _watched<T>(Future<T> Function() read, {Stream<void>? also}) {
-  final updates = <StreamSubscription<void>>[];
+Stream<T> _watched<T>(Future<T> Function() read) {
+  StreamSubscription<void>? updates;
   late final StreamController<void> changes;
   changes = StreamController<void>(
     onListen: () {
-      for (final source in [usageDatabase.tableUpdates(), ?also]) {
-        updates.add(source.listen((_) => changes.add(null)));
-      }
+      updates = usageDatabase.tableUpdates().listen((_) => changes.add(null));
       changes.add(null);
     },
     onCancel: () {
-      final cancelled = [for (final update in updates) update.cancel()].wait;
+      final cancelled = updates?.cancel();
       unawaited(changes.close());
       return cancelled;
     },
   );
   return changes.stream.asyncMap((_) => read());
-}
-
-@visibleForTesting
-Stream<void> usageDayChanges() {
-  Timer? timer;
-  late final StreamController<void> changes;
-  void arm() {
-    final now = clock.now();
-    final next = DateTime(now.year, now.month, now.day + 1);
-    timer = Timer(next.difference(now) + const Duration(seconds: 1), () {
-      changes.add(null);
-      arm();
-    });
-  }
-
-  changes = StreamController<void>(
-    onListen: arm,
-    onCancel: () => timer?.cancel(),
-  );
-  return changes.stream;
 }
 
 /// One sum for each bar of [range].
@@ -285,7 +263,7 @@ typedef UsageRecent = ({DateTime today, List<UsageSum> days});
 /// Today is taken at each read, so a write after midnight starts a new day.
 @riverpod
 Stream<UsageRecent> usageRecent(Ref ref) {
-  return _watched(also: usageDayChanges(), () async {
+  return _watched(() async {
     final now = clock.now();
     final dates = [
       for (var back = 6; back >= 0; back--)
