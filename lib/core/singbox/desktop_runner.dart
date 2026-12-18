@@ -10,6 +10,7 @@ import 'package:mew_box/core/desktop/process_probe.dart';
 import 'package:path/path.dart' as p;
 
 import 'setuid_state.dart';
+import 'elevated_policy.dart';
 
 typedef SingBoxProcessStarter =
     Future<Process> Function(
@@ -165,6 +166,7 @@ final class SingBoxDesktopRunner {
       return;
     }
     _setuid = await _runsSetuid?.call() ?? false;
+    _refuseIfSetuid(config);
     if ((_runsSetuid != null || _setsAsideForeignState) && !_setuid) {
       await _setAsideForeignState();
     }
@@ -190,6 +192,19 @@ final class SingBoxDesktopRunner {
   }
 
   void _log(String line) => _onLog?.call(line);
+
+  void _refuseIfSetuid(String config) {
+    if (!_setuid) return;
+    final Object? value;
+    try {
+      value = jsonDecode(config);
+    } on FormatException {
+      return;
+    }
+    if (value is! Map<String, Object?>) return;
+    final violation = elevatedConfigViolation(value, workingDirectory);
+    if (violation != null) throw violation;
+  }
 
   /// The Helper reaps a run that ends on its own unannounced; a pid the app
   /// cannot see, as under `hidepid`, goes unwatched.
@@ -229,6 +244,7 @@ final class SingBoxDesktopRunner {
     if (process == null || !reloadsBySignal || elevates) {
       return start(config);
     }
+    _refuseIfSetuid(config);
     await _write(config);
     process.kill(ProcessSignal.sighup);
   }

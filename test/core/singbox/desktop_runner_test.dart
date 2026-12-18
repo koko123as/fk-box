@@ -433,6 +433,42 @@ void main() {
       work.listSync().map((entry) => entry.path.split('/').last),
       contains(startsWith('cache.db.root-')),
     );
+  test('a setuid sing-box is held to the elevated config policy', () async {
+    const tor = '{"outbounds":[{"type":"tor"}]}';
+    final subject = runner(runsSetuid: () async => true);
+
+    await expectLater(
+      subject.start(tor),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.insecureFeature,
+        ),
+      ),
+    );
+    expect(started, isEmpty);
+
+    await subject.start('{}');
+    await expectLater(
+      subject.reload('{"log":{"output":"/etc/box.log"}}'),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.externalPath,
+        ),
+      ),
+    );
+    expect(processes.single.signals, isEmpty);
+  });
+
+  test('a sing-box run as the user is not held to it', () async {
+    final subject = runner(runsSetuid: () async => false);
+
+    await subject.start('{"outbounds":[{"type":"tor"}]}');
+
+    expect(started, hasLength(1));
   });
 
   test('reload fails while sing-box is not running', () async {

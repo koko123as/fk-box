@@ -3202,4 +3202,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ruleSetOutsideTip =>
       '앱 데이터 디렉터리 밖의 로컬 규칙 세트는 권한 상승으로 실행되는 TUN이 읽지 못할 수 있습니다. 특히 macOS 개인정보 보호에서 그렇습니다. 파일에서 다시 가져오면 복사됩니다.';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature은(는) sing-box를 높은 권한으로 실행할 때 안전하지 않은 것으로 간주되어 시작하지 않았습니다.';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return '$path(sing-box 작업 디렉터리 밖) 접근은 sing-box를 높은 권한으로 실행할 때 안전하지 않은 것으로 간주되어 시작하지 않았습니다. 파일을 작업 디렉터리로 옮기세요.';
+  }
 }

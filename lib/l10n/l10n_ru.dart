@@ -3270,4 +3270,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ruleSetOutsideTip =>
       'Локальный набор правил вне каталога данных приложения может быть недоступен для TUN с повышенными правами, особенно под защитой конфиденциальности macOS. Импортируйте его снова, чтобы скопировать.';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature считается небезопасным, когда sing-box работает с повышенными правами, поэтому он не запущен.';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return 'Доступ к $path (за пределами рабочего каталога sing-box) считается небезопасным, когда sing-box работает с повышенными правами, поэтому он не запущен. Переместите файл в рабочий каталог.';
+  }
 }

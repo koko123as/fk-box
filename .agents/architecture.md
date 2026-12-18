@@ -156,7 +156,10 @@ Desktop:
   Linux Helper whose hand-back never came) first renames a `cache.db` or `tailscale` another user owns to
   `<name>.root-<ms>` and starts fresh beside it, as it could not open them. `config.json` and each `check-<n>.json` are
   written beside and renamed over, `0600` outside Windows, as they carry the Clash API secret and the auth key.
-  The Helper reaps a run that ends on its own without telling the app, so the runner watches that
+  A setuid sing-box (`runsSetuid`) runs every config as root without the Helper, so the runner holds each config it
+  starts or reloads there to the Helper's policy (`elevated_policy.dart`, the same rules as `policy.rs`; keep the two
+  in step) and throws `SingBoxException` `insecureFeature`/`externalPath`, worded as the Helper's 403 is
+  (`elevatedInsecureFeatureTip`, `elevatedExternalPathTip`). The Helper reaps a run that ends on its own without telling the app, so the runner watches that
   pid every two seconds with `isProcessAlive` (`lib/core/desktop/process_probe.dart`, FlClash's launcher probe) and
   reports its end as a child's exit with no exit code (`singBoxHelperExitedTip`), asking the Helper to release the
   session; a pid the app cannot see, as under Linux `hidepid`, goes unwatched.
@@ -2373,6 +2376,19 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 `services/helper/` is the privileged helper that starts sing-box elevated when a config has a TUN inbound, on Windows
 and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
 the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
+
+Before it starts a Core, `/start` reads the config and holds it to the rules sing-box's own desktop daemon holds an
+elevated Core to with Insecure Mode off (`experimental/boxdd/insecure_mode_supported.go`, `adapter.SecurityPolicy`),
+in `policy.rs`: no NTP `write_to_system`, Tor outbound, Tailscale `ssh_server` or OpenConnect `csd`/`hip`/`tncc`
+`wrapper_path`, and no file sing-box opens through its file manager outside the run directory, judged as boxdd's
+`checkPath` does (lexically, then again with the existing part's symlinks resolved; `$VAR` checked as written and as
+expanded). The file fields are the `*_path`, `*_directory` and similar keys wherever they appear, and `path`/`output`
+only where sing-box reads them as files (`log.output` other than `stderr`/`stdout`, `experimental.cache_file.path`,
+`route.rule_set[].path`, `route.geoip`/`geosite.path`, a `hosts` DNS server's `path`, an `api` service's
+`dashboard.path`, a hysteria2 `masquerade` file directory). A refusal is HTTP 403 with code `insecureFeature` or
+`externalPath` and the feature or path as written as its message; there is no Insecure Mode switch. boxdd checks each
+file access inside the Core; the Helper checks once before the start, so a symlink the owner makes in the run
+directory after that is not seen.
 
 On Linux the Core runs with root's effective UID, so the `tailscale` state directory and `cache.db` it writes in the
 run directory are root's. When a Core stops, is replaced or exits on its own (`core_gone` in `core.rs`),

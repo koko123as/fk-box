@@ -3290,4 +3290,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ruleSetOutsideTip =>
       'A local rule set outside the app\'s data directory may be unreadable to a TUN run with elevated rights, macOS\'s privacy protection especially. Import it again to copy it in.';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature is considered insecure while sing-box runs with elevated rights, so it was not started.';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return 'Access to $path (outside of sing-box’s working directory) is considered insecure while sing-box runs with elevated rights, so it was not started. Move the file into the working directory.';
+  }
 }
