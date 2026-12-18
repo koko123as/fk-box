@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart' show clock;
 import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/search.dart';
 import 'package:mew_box/database/usage.dart';
@@ -56,21 +57,43 @@ String usageShownName(
 typedef UsageTop = ({List<UsageRank> rows, int count});
 
 /// [read] now and after every stored batch, one read at a time.
-Stream<T> _watched<T>(Future<T> Function() read) {
-  StreamSubscription<void>? updates;
+Stream<T> _watched<T>(Future<T> Function() read, {Stream<void>? also}) {
+  final updates = <StreamSubscription<void>>[];
   late final StreamController<void> changes;
   changes = StreamController<void>(
     onListen: () {
-      updates = usageDatabase.tableUpdates().listen((_) => changes.add(null));
+      for (final source in [usageDatabase.tableUpdates(), ?also]) {
+        updates.add(source.listen((_) => changes.add(null)));
+      }
       changes.add(null);
     },
     onCancel: () {
-      final cancelled = updates?.cancel();
+      final cancelled = [for (final update in updates) update.cancel()].wait;
       unawaited(changes.close());
       return cancelled;
     },
   );
   return changes.stream.asyncMap((_) => read());
+}
+
+@visibleForTesting
+Stream<void> usageDayChanges() {
+  Timer? timer;
+  late final StreamController<void> changes;
+  void arm() {
+    final now = clock.now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    timer = Timer(next.difference(now) + const Duration(seconds: 1), () {
+      changes.add(null);
+      arm();
+    });
+  }
+
+  changes = StreamController<void>(
+    onListen: arm,
+    onCancel: () => timer?.cancel(),
+  );
+  return changes.stream;
 }
 
 /// One sum for each bar of [range].
@@ -262,8 +285,8 @@ typedef UsageRecent = ({DateTime today, List<UsageSum> days});
 /// Today is taken at each read, so a write after midnight starts a new day.
 @riverpod
 Stream<UsageRecent> usageRecent(Ref ref) {
-  return _watched(() async {
-    final now = DateTime.now();
+  return _watched(also: usageDayChanges(), () async {
+    final now = clock.now();
     final dates = [
       for (var back = 6; back >= 0; back--)
         DateTime(now.year, now.month, now.day - back),
