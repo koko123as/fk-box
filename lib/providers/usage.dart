@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart' show clock;
 import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/search.dart';
 import 'package:mew_box/database/usage.dart';
@@ -263,7 +264,7 @@ typedef UsageRecent = ({DateTime today, List<UsageSum> days});
 @riverpod
 Stream<UsageRecent> usageRecent(Ref ref) {
   return _watched(() async {
-    final now = DateTime.now();
+    final now = clock.now();
     final dates = [
       for (var back = 6; back >= 0; back--)
         DateTime(now.year, now.month, now.day - back),

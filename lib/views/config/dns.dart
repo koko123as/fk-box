@@ -27,9 +27,8 @@ class _DnsViewState extends ConsumerState<DnsView>
   SingBoxAdvancedSection get section => _dns;
 
   Future<void> _putOption(SingBoxDnsOption option, Object? value) async {
-    final current = advanced;
-    if (current == null) return;
-    await save(current.putDnsOption(option, value));
+    if (advanced == null) return;
+    await update((current) => current.putDnsOption(option, value));
   }
 
   String? _validateServers(String? value, AppLocalizations appLocalizations) {

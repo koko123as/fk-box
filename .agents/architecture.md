@@ -274,7 +274,8 @@ their own here: sing-box has no DNS listener or fallback, and the rest are DNS r
 added route rule that names an outbound or rule set the profile lacks is left out of that profile's run, so one global
 rule never stops another profile; custom proxies are outbounds and endpoints by tag, optionally added to every
 `selector`. Each save goes through `ProfilesAction.saveSingBoxAdvanced`, which has sing-box check the current profile's
-run first and applies it after.
+run first and applies it after. The pages save one at a time (`SingBoxAdvancedEditor.update`), each change applied to
+the file as it then stands, so two quick edits or two open pages never write back over each other.
 
 On desktop the core runs with `-D <home>/sing-box` (`appPath.singBoxDirPath`), and sing-box `chdir`s there, so a
 relative rule-set path resolves inside it. A local rule set's Import from file (desktop only) copies the file into
@@ -282,7 +283,10 @@ relative rule-set path resolves inside it. A local rule set's Import from file (
 name taken by other bytes), writes the path relative to the working directory, and takes the format from a `.json` or
 `.srs` name: an elevated TUN core, and on macOS one the privacy protection keeps out of the user's Desktop, Documents
 and Downloads, reads it there. A path already typed is never rewritten; an absolute one outside that directory
-(`singBoxRuleSetOutside`) gets a warning under the list and in the form. Android keeps the typed path only.
+(`singBoxRuleSetOutside`) gets a warning under the list and in the form. Android keeps the typed path only. A backup
+carries every file under `rule-sets/` and each `.json` or `.srs` in `<home>/sing-box` that a local rule set of a
+profile, its override or extension, or `global_advanced.json` names (`BackupEntries.singBoxFiles`), and a restore puts
+them back; the cache and any Tailscale state there stay with the device.
 
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the
@@ -1890,7 +1894,8 @@ directives, so consumers continue to import the same public API:
 - `BackupAction`: backup/restore orchestration over a per-run temp work directory; the view supplies where an archive
   goes (local save, WebDAV upload) or comes from. The archive format lives in `lib/database/backup.dart`, which stages a
   restore without touching the data directory; files, database rows and settings are applied only after the whole
-  archive has been read and validated.
+  archive has been read and validated. A restored profile keeps no override or extension its backup lacks, and an
+  override restore keeps no `global_advanced.json` the backup lacks.
 - `CoreAction`: core lifecycle, initialization, and status.
 - `SystemAction`: system integration, tray, coordinated resource cleanup, terminal Core close, exit, and brightness.
 - `StoreAction`: profile storage operations.

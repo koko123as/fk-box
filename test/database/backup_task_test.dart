@@ -205,6 +205,63 @@ void main() {
       });
     });
 
+    test('the archive carries the rule sets of the sing-box directory and '
+        'leaves its cache', () async {
+      await seedDatabase();
+      final singBox = join(home.path, singBoxDirectoryName);
+      writeFile(join(singBox, 'rule-sets', 'geosite-cn.srs'), 'srs');
+      writeFile(join(singBox, 'rule-sets', 'nested', 'ads.json'), '{}');
+      writeFile(join(singBox, 'own', 'named.srs'), 'named');
+      writeFile(join(singBox, 'tags', 'x.srs'), 'x');
+      writeFile(join(singBox, 'absolute.json'), '{}');
+      writeFile(join(singBox, 'unnamed.srs'), 'unnamed');
+      writeFile(join(singBox, 'cache.db'), 'cache');
+      final outside = join(root.path, 'outside.srs');
+      writeFile(outside, 'outside');
+      Map<String, Object?> local(Object tag, String path) {
+        return {'type': 'local', 'tag': tag, 'path': path};
+      }
+
+      final ruleSets = [
+        local('a', 'own/named.srs'),
+        local('b', join(singBox, 'absolute.json')),
+        local('c', outside),
+        local('d', 'missing.srs'),
+        local(['x', 'y'], 'tags/{tag}.srs'),
+        {'type': 'remote', 'tag': 'e', 'path': 'unnamed.srs'},
+      ];
+      final route = {'rule_set': ruleSets};
+      writeFile(
+        join(home.path, 'profiles', '1.json'),
+        jsonEncode({'route': route}),
+      );
+
+      final archivePath = await backup();
+
+      final names = ZipDecoder()
+          .decodeStream(InputFileStream(archivePath))
+          .files
+          .map((file) => file.name)
+          .where((name) => name.startsWith('$singBoxDirectoryName/'))
+          .toSet();
+      expect(names, {
+        'sing-box/rule-sets/geosite-cn.srs',
+        'sing-box/rule-sets/nested/ads.json',
+        'sing-box/own/named.srs',
+        'sing-box/tags/x.srs',
+        'sing-box/absolute.json',
+      });
+    });
+
+    test('a staged sing-box file is a rule set inside its directory', () {
+      const isSingBoxFile = BackupEntries.isSingBoxFile;
+      expect(isSingBoxFile('sing-box/rule-sets/a.srs'), isTrue);
+      expect(isSingBoxFile('sing-box/a.json'), isTrue);
+      expect(isSingBoxFile('sing-box/cache.db'), isFalse);
+      expect(isSingBoxFile('sing-box/../a.json'), isFalse);
+      expect(isSingBoxFile('profiles/1.json'), isFalse);
+    });
+
     test('restoring returns the rows and stages the files', () async {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');

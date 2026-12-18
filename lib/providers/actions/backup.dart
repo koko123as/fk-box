@@ -112,7 +112,11 @@ class BackupAction extends _$BackupAction {
       final strategy = ref.read(appSettingProvider).restoreStrategy;
       final putBack = stagingDirPath == null
           ? null
-          : await _copyStagedFiles(snapshot, stagingDirPath);
+          : await _copyStagedFiles(
+              snapshot,
+              stagingDirPath,
+              replacing: strategy == RestoreStrategy.override,
+            );
       try {
         await database.restore(
           snapshot,
@@ -154,14 +158,29 @@ class BackupAction extends _$BackupAction {
   /// is how a restore whose rows fail takes them back out.
   Future<Future<void> Function()> _copyStagedFiles(
     DatabaseSnapshot snapshot,
-    String stagingDirPath,
-  ) async {
+    String stagingDirPath, {
+    required bool replacing,
+  }) async {
     final homeDirPath = await appPath.homeDirPath;
     final replacedDirPath = join(stagingDirPath, 'replaced');
+    final cleared = {
+      for (final profile in snapshot.profiles) ...[
+        BackupEntries.profileOverride(profile.id),
+        BackupEntries.profileExtend(profile.id),
+      ],
+      if (replacing && snapshot.complete) BackupEntries.singBoxAdvanced,
+    };
     final changes = <String, File?>{};
-    for (final entry in BackupEntries.ofData(snapshot)) {
+    for (final entry in [
+      ...BackupEntries.ofData(snapshot),
+      ...await BackupEntries.stagedSingBoxFiles(stagingDirPath),
+    ]) {
       final staged = File(BackupEntries.resolve(stagingDirPath, entry));
-      if (await staged.exists()) changes[entry] = staged;
+      if (await staged.exists()) {
+        changes[entry] = staged;
+      } else if (cleared.contains(entry)) {
+        changes[entry] = null;
+      }
     }
 
     Future<void> replace(File target, File? source) async {

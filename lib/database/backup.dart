@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:drift/native.dart';
 import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/core/singbox/advanced.dart'
+    show singBoxRuleSetDirectory;
 import 'package:mew_box/models/models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -65,6 +67,87 @@ abstract final class BackupEntries {
   static String resolve(String root, String entry) {
     return joinAll([root, ...posix.split(entry)]);
   }
+
+  /// Only rule sets: sing-box's cache and Tailscale state belong to the device.
+  static bool isSingBoxFile(String entry) {
+    final parts = posix.split(posix.normalize(entry));
+    return parts.length > 1 &&
+        parts.first == singBoxDirectoryName &&
+        !parts.contains('..') &&
+        const {'.json', '.srs'}.contains(posix.extension(entry));
+  }
+
+  /// The imported rule sets and those a local rule set in [entries] names.
+  static Future<List<String>> singBoxFiles(
+    String root,
+    Iterable<String> entries,
+  ) async {
+    final directory = join(root, singBoxDirectoryName);
+    final found = await _singBoxFilesIn(
+      directory,
+      join(directory, singBoxRuleSetDirectory),
+    );
+    for (final entry in entries) {
+      if (posix.extension(entry) != '.json') continue;
+      final file = File(resolve(root, entry));
+      if (!await file.exists()) continue;
+      for (final path in _localRuleSetPaths(await file.readAsString())) {
+        final target = normalize(
+          isAbsolute(path) ? path : join(directory, path),
+        );
+        if (await File(target).exists()) {
+          found.addAll(_singBoxEntryOf(directory, target));
+        }
+      }
+    }
+    return found.toList()..sort();
+  }
+
+  static Future<List<String>> stagedSingBoxFiles(String stagingDirPath) async {
+    final directory = join(stagingDirPath, singBoxDirectoryName);
+    return (await _singBoxFilesIn(directory, directory)).toList()..sort();
+  }
+}
+
+Future<Set<String>> _singBoxFilesIn(String directory, String under) async {
+  final found = <String>{};
+  final listed = Directory(under);
+  if (await listed.exists()) {
+    await for (final item in listed.list(recursive: true)) {
+      if (item is File) found.addAll(_singBoxEntryOf(directory, item.path));
+    }
+  }
+  return found;
+}
+
+Iterable<String> _singBoxEntryOf(String directory, String path) sync* {
+  if (!isWithin(directory, path)) return;
+  final entry = posix.joinAll([
+    singBoxDirectoryName,
+    ...split(relative(path, from: directory)),
+  ]);
+  if (BackupEntries.isSingBoxFile(entry)) yield entry;
+}
+
+Iterable<String> _localRuleSetPaths(String source) sync* {
+  final Object? decoded;
+  try {
+    decoded = json.decode(source);
+  } on FormatException {
+    return;
+  }
+  final pending = [decoded];
+  while (pending.isNotEmpty) {
+    switch (pending.removeLast()) {
+      case final Map<String, Object?> map:
+        if (map case {'type': 'local', 'path': final String path}) {
+          yield* _withTags(path, map['tag']);
+        }
+        pending.addAll(map.values);
+      case final List<Object?> list:
+        pending.addAll(list);
+    }
+  }
 }
 
 typedef BackupArchiveRequest = ({
@@ -117,7 +200,10 @@ Future<void> writeBackupArchive({
 }) async {
   final configJson = json.encode(configMap);
   final files = [(backupDatabaseName, File(databaseSnapshotPath))];
-  for (final entry in entries) {
+  for (final entry in {
+    ...entries,
+    ...await BackupEntries.singBoxFiles(homeDirPath, entries),
+  }) {
     final file = File(BackupEntries.resolve(homeDirPath, entry));
     if (await file.exists()) {
       files.add((entry, file));
@@ -321,6 +407,15 @@ String? _stagedEntryPath(String stagingDirPath, String name) {
     return null;
   }
   return outPath;
+}
+
+Iterable<String> _withTags(String path, Object? tag) {
+  const placeholder = '{tag}';
+  if (!path.contains(placeholder)) return [path];
+  return [
+    for (final name in [if (tag is String) tag, if (tag is List) ...tag])
+      if (name is String) path.replaceAll(placeholder, name),
+  ];
 }
 
 Map<String, Object?> _decodeConfig(String source) {
