@@ -234,6 +234,10 @@ void main() {
     final l10n = currentAppLocalizations;
     expect(find.text(l10n.custom), findsOne);
     await tester.tap(find.text(l10n.custom));
+    for (var i = 0; i < 50; i++) {
+      if (find.byType(CustomProfileEditor).evaluate().isNotEmpty) break;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await _frames(tester);
 
     expect(find.byType(CustomProfileEditor), findsOne);

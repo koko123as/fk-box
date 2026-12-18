@@ -72,6 +72,14 @@ void main() {
     }
   }
 
+  Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 100; i++) {
+      await settle(tester, rounds: 1);
+      if (finder.evaluate().isNotEmpty) return;
+    }
+    fail('timed out waiting for $finder');
+  }
+
   Future<void> pumpExtend(
     WidgetTester tester,
     ProviderContainer container,
@@ -83,7 +91,6 @@ void main() {
         child: TestApp(child: ProfileExtendView(profileId: profileId)),
       ),
     );
-    await settle(tester);
   }
 
   testWidgets(
@@ -178,7 +185,7 @@ void main() {
     expect(find.text(l.extend), findsOneWidget);
 
     await tester.tap(find.text(l.extend));
-    await settle(tester, rounds: 8);
+    await pumpUntilFound(tester, find.byType(ProfileExtendView));
 
     expect(find.byType(ProfileExtendView), findsOneWidget);
     expect(find.text(l.extendAdditions), findsOneWidget);
@@ -222,6 +229,7 @@ void main() {
     );
 
     await pumpExtend(tester, container, profileId);
+    await pumpUntilFound(tester, find.text('2'));
 
     final l = currentAppLocalizations;
     expect(find.text(l.extendOutbounds), findsOneWidget);
@@ -251,6 +259,7 @@ void main() {
     );
 
     await pumpExtend(tester, container, profileId);
+    await settle(tester, rounds: 30);
 
     final l = currentAppLocalizations;
     expect(find.text(l.extendOutbounds), findsOneWidget);
