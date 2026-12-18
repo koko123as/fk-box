@@ -61,11 +61,13 @@ void main() {
       expect(orphans.map(basename), unorderedEquals(['2.json', '20.js']));
     });
 
-    test('keeps the override beside a live profile', () {
+    test('keeps the override and extension beside a live profile', () {
       final profiles = makeDir('profiles');
       writeFile(join(profiles.path, '1.json'), 'keep');
       writeFile(join(profiles.path, '1.override.json'), 'keep');
+      writeFile(join(profiles.path, '1.extend.json'), 'keep');
       writeFile(join(profiles.path, '2.override.json'), 'drop');
+      writeFile(join(profiles.path, '2.extend.json'), 'drop');
 
       final orphans = shakeOrphanFiles(
         profileIds: [1],
@@ -74,7 +76,10 @@ void main() {
         scriptsDirPath: join(root.path, 'missing'),
       );
 
-      expect(orphans.map(basename), ['2.override.json']);
+      expect(
+        orphans.map(basename),
+        unorderedEquals(['2.override.json', '2.extend.json']),
+      );
     });
 
     test('treats an unparsable file name as an orphan', () {
@@ -176,6 +181,7 @@ void main() {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{}');
+      writeFile(join(home.path, 'profiles', '1.extend.json'), '{}');
       writeFile(join(home.path, 'profiles', '9.json'), 'not listed');
       writeFile(join(home.path, 'profiles', '9.override.json'), '{}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
@@ -192,6 +198,7 @@ void main() {
         configJsonName,
         'profiles/1.json',
         'profiles/1.override.json',
+        'profiles/1.extend.json',
         'scripts/2.js',
       });
     });
@@ -200,6 +207,7 @@ void main() {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{"log":{}}');
+      writeFile(join(home.path, 'profiles', '1.extend.json'), '{"dns":{}}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
       final archivePath = await backup();
 
@@ -214,7 +222,7 @@ void main() {
             BackupEntries.resolve(staging.path, entry),
           ).readAsStringSync(),
         ),
-        ['proxies: []', '{"log":{}}', 'body'],
+        ['proxies: []', '{"log":{}}', '{"dns":{}}', 'body'],
       );
     });
 

@@ -3003,4 +3003,51 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get unsupportedProfileFile =>
       'В этом файле нет профиля sing-box, который MewBox может импортировать';
+  String get extend => 'Расширение';
+
+  @override
+  String get extendAdditions => 'Добавления';
+
+  @override
+  String get extendAdditionsDesc =>
+      'Добавляются после скрипта. Правила маршрутизации и DNS идут перед правилами профиля; остальные записи добавляются после записей профиля и заменяют запись с тем же тегом.';
+
+  @override
+  String get extendOutbounds => 'Исходящие';
+
+  @override
+  String get extendEndpoints => 'Конечные точки';
+
+  @override
+  String get extendRouteRules => 'Правила маршрутизации';
+
+  @override
+  String get extendDnsServers => 'DNS-серверы';
+
+  @override
+  String get extendDnsRules => 'Правила DNS';
+
+  @override
+  String get jsonOverride => 'Перезапись JSON';
+
+  @override
+  String get jsonOverrideDesc =>
+      'Накладывается на профиль до скрипта: объекты объединяются по ключам, остальные значения, включая массивы, заменяются, а null удаляет ключ.';
+
+  @override
+  String get goToConfigureScript => 'Перейти к настройке скриптов';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return 'Расширение не является корректным JSON: $detail';
+  }
+
+  @override
+  String get extendNotObjectTip =>
+      'Верхний уровень расширения должен быть объектом JSON.';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section должен быть массивом объектов JSON.';
+  }
 }

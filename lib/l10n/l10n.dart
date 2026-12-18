@@ -5342,6 +5342,89 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file holds no sing-box profile MewBox can import'**
   String get unsupportedProfileFile;
+  /// No description provided for @extend.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend'**
+  String get extend;
+
+  /// No description provided for @extendAdditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Additions'**
+  String get extendAdditions;
+
+  /// No description provided for @extendAdditionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Added after the script runs. Route and DNS rules go ahead of the profile’s own; every other entry is added after the profile’s, replacing one with the same tag.'**
+  String get extendAdditionsDesc;
+
+  /// No description provided for @extendOutbounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbounds'**
+  String get extendOutbounds;
+
+  /// No description provided for @extendEndpoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoints'**
+  String get extendEndpoints;
+
+  /// No description provided for @extendRouteRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Route rules'**
+  String get extendRouteRules;
+
+  /// No description provided for @extendDnsServers.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS servers'**
+  String get extendDnsServers;
+
+  /// No description provided for @extendDnsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS rules'**
+  String get extendDnsRules;
+
+  /// No description provided for @jsonOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON override'**
+  String get jsonOverride;
+
+  /// No description provided for @jsonOverrideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged onto the profile before the script runs: objects merge key by key, anything else, arrays included, replaces what is there, and null removes the key.'**
+  String get jsonOverrideDesc;
+
+  /// No description provided for @goToConfigureScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to script configuration'**
+  String get goToConfigureScript;
+
+  /// No description provided for @extendNotJsonTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The extension is not valid JSON: {detail}'**
+  String extendNotJsonTip(Object detail);
+
+  /// No description provided for @extendNotObjectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The top level of the extension must be a JSON object.'**
+  String get extendNotObjectTip;
+
+  /// No description provided for @extendNotListTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{section} must be a list of JSON objects.'**
+  String extendNotListTip(Object section);
 }
 
 class _AppLocalizationsDelegate

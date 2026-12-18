@@ -149,7 +149,8 @@ process until `POST /stop` with the same session. A reload through the Helper is
 ## Profile Config Pipeline
 
 A profile is a `file` or `url` `ProfileType`, and either way its file on disk holds a native sing-box JSON config,
-named `profiles/<id>.json` with its optional override beside it as `profiles/<id>.override.json`; the config handed to
+named `profiles/<id>.json` with its optional override and extension beside it as `profiles/<id>.override.json` and
+`profiles/<id>.extend.json` (backed up, cleaned up and deleted with the profile); the config handed to
 the Core is `config.json` and an export is offered as `<label>.json`. `parseSingBoxProfile`
 (`lib/core/singbox/config.dart`) refuses an empty file, a share link, text that is not a JSON object and a Clash config
 (`proxies`, `proxy-groups`, `proxy-providers` or `rule-providers` at the top level). Each refusal, like every override
@@ -161,10 +162,15 @@ the profile with `mergeSingBoxJson`: objects merge key by key, anything else, ar
 and a `null` removes its key at any depth, also inside an object the profile did not have, so no `null` reaches
 sing-box. Then, when the profile has a script selected (`Profile.scriptId`, carried in `SetupState.scriptId` and
 picked on the profile detail sheet, where the scripts sit in their own section below None), it hands the merged config
-to the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). The
-override, the script and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them
-does; editing, deleting or picking a script calls `applyProfileDebounce` for the current profile. `buildSingBoxConfig`
-then writes what the app needs over the result, so neither an override nor a script can move these:
+to the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). Last,
+as FlClash adds a profile's rules after its script, `extendSingBoxJson` puts in the extension: one list of JSON objects
+per `SingBoxAddition` (`outbounds`, `endpoints`, `route.rules`, `route.rule_set`, `dns.servers`, `dns.rules`). Route
+and DNS rules go ahead of the profile's own, so they match first; every other entry is added after the profile's and
+replaces the one with its `tag`. The script never sees the extension and cannot drop it. The override, the script, the
+extension and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them does; editing,
+deleting or picking a script, and saving an override or extension, call `applyProfileDebounce` for the current profile.
+`buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
+extension can move these:
 
 - `log.level`;
 - `experimental.clash_api` with `external_controller` at `127.0.0.1:<port>` and `secret`, a port `pickLoopbackPort`
@@ -179,6 +185,17 @@ then writes what the app needs over the result, so neither an override nor a scr
   switch is on and granted, a TUN inbound (`tun-in`, `auto_route`, `strict_route`, sing-box's default stack) when the
   profile has none, with `route.auto_detect_interface` unless the profile sets it. A patch that changes either calls
   `SingBoxBackend.reinject`, which builds the applied profile again and runs it if the config changed.
+
+The profile menu's More > Extend (`ProfileExtendView`, `lib/views/profiles/extend.dart`) is MewBox's form of FlClash's
+Extend page, which holds a profile's script and its added rules: a row per addition opening that list in the editor,
+the JSON override, and the script picker. Each save first builds the run it would make through
+`ProfilesAction.checkExtension` (the same `_SetupProfileBuilder.merge` an apply uses) and has sing-box check it, so the
+editor stays open on a refusal and nothing is written. The add menu's Custom (`CustomProfileEditor`,
+`lib/views/profiles/custom.dart`) is SFA's Local > Create New: a name (asked for when the title is left blank) and a
+JSON editor, saved as a `file` profile only once sing-box accepts it. Both live in the shared Dart pipeline, so the
+override, script and extension reach the desktop run (`config.json` with the local inbounds, `sing-box check` and the
+elevated TUN on Windows, Linux and macOS) exactly as they reach libbox on Android; `config_test.dart` pins both
+injections.
 
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the

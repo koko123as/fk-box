@@ -959,5 +959,19 @@
   "memoryLimitRangeTip": "The memory limit must be between 10 and 4096 MiB",
   "restartVpnToApply": "Restart the VPN to apply this change",
   "importProfileFileTip": "Add a profile from {name}?",
-  "unsupportedProfileFile": "This file holds no sing-box profile MewBox can import"
+  "unsupportedProfileFile": "This file holds no sing-box profile MewBox can import",
+  "extend": "Extend",
+  "extendAdditions": "Additions",
+  "extendAdditionsDesc": "Added after the script runs. Route and DNS rules go ahead of the profile’s own; every other entry is added after the profile’s, replacing one with the same tag.",
+  "extendOutbounds": "Outbounds",
+  "extendEndpoints": "Endpoints",
+  "extendRouteRules": "Route rules",
+  "extendDnsServers": "DNS servers",
+  "extendDnsRules": "DNS rules",
+  "jsonOverride": "JSON override",
+  "jsonOverrideDesc": "Merged onto the profile before the script runs: objects merge key by key, anything else, arrays included, replaces what is there, and null removes the key.",
+  "goToConfigureScript": "Go to script configuration",
+  "extendNotJsonTip": "The extension is not valid JSON: {detail}",
+  "extendNotObjectTip": "The top level of the extension must be a JSON object.",
+  "extendNotListTip": "{section} must be a list of JSON objects."
 }

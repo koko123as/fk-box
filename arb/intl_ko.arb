@@ -871,5 +871,19 @@
   "memoryLimitRangeTip": "메모리 상한은 10~4096 MiB 사이여야 합니다",
   "restartVpnToApply": "VPN을 다시 시작하면 적용됩니다",
   "importProfileFileTip": "{name}에서 프로필을 추가할까요?",
-  "unsupportedProfileFile": "이 파일에는 MewBox가 가져올 수 있는 sing-box 프로필이 없습니다"
+  "unsupportedProfileFile": "이 파일에는 MewBox가 가져올 수 있는 sing-box 프로필이 없습니다",
+  "extend": "확장",
+  "extendAdditions": "추가",
+  "extendAdditionsDesc": "스크립트 다음에 추가됩니다. 라우트 규칙과 DNS 규칙은 프로필 자체 규칙보다 앞에 들어가고, 나머지 항목은 프로필 뒤에 추가되며 태그가 같은 항목을 대체합니다.",
+  "extendOutbounds": "아웃바운드",
+  "extendEndpoints": "엔드포인트",
+  "extendRouteRules": "라우트 규칙",
+  "extendDnsServers": "DNS 서버",
+  "extendDnsRules": "DNS 규칙",
+  "jsonOverride": "JSON 덮어쓰기",
+  "jsonOverrideDesc": "스크립트 전에 프로필에 병합됩니다: 객체는 키별로 병합되고, 그 밖의 값(배열 포함)은 대체되며, null은 키를 삭제합니다.",
+  "goToConfigureScript": "스크립트 설정으로 이동",
+  "extendNotJsonTip": "확장이 올바른 JSON이 아닙니다: {detail}",
+  "extendNotObjectTip": "확장의 최상위는 JSON 객체여야 합니다.",
+  "extendNotListTip": "{section}은(는) JSON 객체 배열이어야 합니다."
 }

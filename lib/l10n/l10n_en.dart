@@ -3024,4 +3024,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unsupportedProfileFile =>
       'This file holds no sing-box profile MewBox can import';
+  String get extend => 'Extend';
+
+  @override
+  String get extendAdditions => 'Additions';
+
+  @override
+  String get extendAdditionsDesc =>
+      'Added after the script runs. Route and DNS rules go ahead of the profile’s own; every other entry is added after the profile’s, replacing one with the same tag.';
+
+  @override
+  String get extendOutbounds => 'Outbounds';
+
+  @override
+  String get extendEndpoints => 'Endpoints';
+
+  @override
+  String get extendRouteRules => 'Route rules';
+
+  @override
+  String get extendDnsServers => 'DNS servers';
+
+  @override
+  String get extendDnsRules => 'DNS rules';
+
+  @override
+  String get jsonOverride => 'JSON override';
+
+  @override
+  String get jsonOverrideDesc =>
+      'Merged onto the profile before the script runs: objects merge key by key, anything else, arrays included, replaces what is there, and null removes the key.';
+
+  @override
+  String get goToConfigureScript => 'Go to script configuration';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return 'The extension is not valid JSON: $detail';
+  }
+
+  @override
+  String get extendNotObjectTip =>
+      'The top level of the extension must be a JSON object.';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section must be a list of JSON objects.';
+  }
 }

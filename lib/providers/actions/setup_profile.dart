@@ -3,7 +3,7 @@ part of '../action.dart';
 typedef BuiltProfile = ({String json, String md5, ConfigCounts counts});
 
 /// sing-box runs the profile's own JSON with its override merged on and its
-/// script, when it has one, run over that.
+/// script, when it has one, run over that, then the extension added.
 class _SetupProfileBuilder {
   const _SetupProfileBuilder();
 
@@ -12,15 +12,33 @@ class _SetupProfileBuilder {
     if (profileId == null) {
       return (json: '', md5: ''.toMd5(), counts: configCountsOf(const {}));
     }
+    final merged = await merge(profileId, scriptId: setupState.scriptId);
+    return (json: merged.json, md5: merged.json.toMd5(), counts: merged.counts);
+  }
+
+  Future<SingBoxProfile> merge(
+    int profileId, {
+    int? scriptId,
+    String? override,
+    String? extend,
+  }) async {
     final profile = File(await appPath.getProfilePath('$profileId'));
-    final override = File(await appPath.getSingBoxOverridePath(profileId));
-    final merged = await scriptSingBoxProfile(
+    return scriptSingBoxProfile(
       profile: await profile.readAsString(),
-      override: await override.exists() ? await override.readAsString() : null,
-      script: await _readScript(setupState.scriptId),
+      override:
+          override ??
+          await _readIfExists(appPath.getSingBoxOverridePath(profileId)),
+      script: await _readScript(scriptId),
+      extend:
+          extend ??
+          await _readIfExists(appPath.getSingBoxExtendPath(profileId)),
       runScript: handleEvaluate,
     );
-    return (json: merged.json, md5: merged.json.toMd5(), counts: merged.counts);
+  }
+
+  Future<String?> _readIfExists(Future<String> path) async {
+    final file = File(await path);
+    return await file.exists() ? await file.readAsString() : null;
   }
 
   Future<String?> _readScript(int? scriptId) async {

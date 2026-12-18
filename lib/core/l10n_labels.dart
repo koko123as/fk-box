@@ -1,6 +1,21 @@
 import 'package:mew_box/common/app_localizations.dart';
 
 import 'api/dto.dart';
+import 'singbox/config.dart';
+
+extension SingBoxAdditionL10n on SingBoxAddition {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      SingBoxAddition.outbounds => appLocalizations.extendOutbounds,
+      SingBoxAddition.endpoints => appLocalizations.extendEndpoints,
+      SingBoxAddition.routeRules => appLocalizations.extendRouteRules,
+      SingBoxAddition.ruleSets => appLocalizations.ruleSets,
+      SingBoxAddition.dnsServers => appLocalizations.extendDnsServers,
+      SingBoxAddition.dnsRules => appLocalizations.extendDnsRules,
+    };
+  }
+}
 
 extension ServiceFaultL10n on ServiceFault {
   String get serviceLabel {

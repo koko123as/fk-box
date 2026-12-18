@@ -33,6 +33,9 @@ abstract final class BackupEntries {
   static String profileOverride(Object id) =>
       '$profilesDirectoryName/$id.override.json';
 
+  static String profileExtend(Object id) =>
+      '$profilesDirectoryName/$id.extend.json';
+
   static String script(Object id) => 'scripts/$id.js';
 
   static List<String> of({
@@ -40,7 +43,11 @@ abstract final class BackupEntries {
     required Iterable<int> scriptIds,
   }) {
     return [
-      for (final id in profileIds) ...[profile(id), profileOverride(id)],
+      for (final id in profileIds) ...[
+        profile(id),
+        profileOverride(id),
+        profileExtend(id),
+      ],
       ...scriptIds.map(script),
     ];
   }

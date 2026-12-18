@@ -110,7 +110,7 @@ List<String> shakeOrphanFiles({
     }
   }
 
-  // `<id>.json` and `<id>.override.json` both belong to profile `<id>`.
+  // `<id>.json`, `<id>.override.json` and `<id>.extend.json` belong to `<id>`.
   bool Function(String) isLiveId(Iterable<int> ids) =>
       (name) => ids.contains(int.tryParse(name.split('.').first));
 
