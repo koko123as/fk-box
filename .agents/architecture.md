@@ -21,14 +21,24 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   `AndroidSingBoxEngine` goes through `SingBoxAndroidBridge` (`android_bridge.dart`, the `com.season.box/singbox`
   MethodChannel: `checkConfig`, `start`, `reload`, `stop`, `status`), and sing-box runs inside the VPN service on the
   tunnel descriptor it opens.
-- Tailscale comes from the profile's own `tailscale` endpoints; the app adds no Tailscale settings. On Android
-  `SingBoxAndroidBridge` is also `SingBoxTailnetHost` (`tailscale.dart`): the `com.season.box/singbox/tailscale`
+- Tailscale comes from the profile's own `tailscale` endpoints or from the app's `TailscaleSettings`
+  (`lib/models/tailscale.dart`, `Config.tailscale`, `tailscaleSettingProvider`): with them on and a profile that has no
+  tailscale endpoint, `withSingBoxTailnet` (`tailscale.dart`) adds endpoint `mewbox-tailscale`, DNS server
+  `mewbox-tailscale-dns` (and a `local` server first when the profile has none), a `preferred_by` DNS rule and a
+  `preferred_by` route rule placed after the leading sniff/resolve/hijack-dns rules. A profile's own endpoint wins and
+  the settings do not touch it. The endpoint's `detour` is the outbound saved for that profile id
+  (`TailscaleSettings.detours`), dropped when the config has no such tag. Rules, `route.final` and group members named
+  `TAILSCALE` resolve to the first tailscale endpoint (`resolveTailscaleTargets`), or are dropped without one, unless an
+  outbound carries that tag itself. The node is added in `_profileOf` after the per-profile extension, so it reaches the
+  validation and the run alike. A backup leaves the auth key out and a restore keeps the one on the device.
+  On Android `SingBoxAndroidBridge` is also `SingBoxTailnetHost`: the `com.season.box/singbox/tailscale`
   EventChannel streams libbox's `SubscribeTailscaleStatus` and the `tailscaleExitNode`, `tailscaleLogout` and
   `tailscalePing` methods call the matching `CommandClient` commands (Kotlin `TailscaleCommands`, a standalone client on
   the command socket). `tailscale.dart` maps each `TailscaleEndpointStatus` onto `MeshStatus` (Unix seconds become
   milliseconds; a NeedsLogin `AuthURL` is the login link, which sing-box requests itself). `tailnetEndpointsProvider`
-  reads the endpoint tags from the applied config and the pages show the first one; desktop has no CommandClient, so
-  `tailnetSupportedProvider` is false there and the Tailscale entry and dashboard card stay hidden.
+  reads the endpoint tags from the applied config and the pages show the first one. The settings page
+  (`lib/views/config/tailscale.dart`, FlClash's layout) asks before a change reconnects a running managed node; an exit
+  node picked on the status page is set live and written back to the settings.
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
