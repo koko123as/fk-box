@@ -33,6 +33,9 @@ class _ProfileExtendViewState extends ConsumerState<ProfileExtendView> {
   late final _profilesAction = ref.read(profilesActionProvider.notifier);
   Map<String, Object?>? _extend;
 
+  /// The saved extension is no object, so no save may replace it.
+  ProfileConfigException? _unreadable;
+
   @override
   void initState() {
     super.initState();
@@ -42,20 +45,26 @@ class _ProfileExtendViewState extends ConsumerState<ProfileExtendView> {
   Future<void> _load() async {
     final file = File(await appPath.getSingBoxExtendPath(widget.profileId));
     var extend = const <String, Object?>{};
+    ProfileConfigException? unreadable;
     if (await file.exists()) {
       try {
-        extend = parseSingBoxExtend(await file.readAsString());
-      } on ProfileConfigException {
-        extend = const {};
+        extend = editableSingBoxExtend(await file.readAsString());
+      } on ProfileConfigException catch (error) {
+        unreadable = error;
       }
     }
-    if (mounted) setState(() => _extend = extend);
+    if (!mounted) return;
+    setState(() {
+      _extend = extend;
+      _unreadable = unreadable;
+    });
   }
 
   Future<EditorSaved?> _saveAddition(
     SingBoxAddition addition,
     EditorContent content,
   ) async {
+    if (_unreadable case final error?) throw error;
     final extend = _extend ?? const {};
     final next = addition.put(extend, addition.parse(await content.readText()));
     final source = next.isEmpty ? '' : _encoder.convert(next);

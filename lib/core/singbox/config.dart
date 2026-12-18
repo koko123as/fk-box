@@ -485,6 +485,15 @@ Map<String, Object?> parseSingBoxExtend(String source) {
   return value;
 }
 
+Map<String, Object?> editableSingBoxExtend(String source) {
+  try {
+    return parseSingBoxExtend(source);
+  } on ProfileConfigException catch (error) {
+    if (error.kind != ProfileConfigError.extendNotList) rethrow;
+    return jsonDecode(source) as Map<String, Object?>;
+  }
+}
+
 Map<String, Object?> extendSingBoxJson(
   Map<String, Object?> config,
   Map<String, Object?> extend,

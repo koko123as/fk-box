@@ -1032,6 +1032,34 @@ void main() {
       },
     };
 
+    test('keeps an addition sing-box would refuse for the page to save '
+        'beside, and refuses anything but an object', () {
+      const source = '{"outbounds": {}, "route": {"rules": [{"port": 53}]}}';
+      final kept = editableSingBoxExtend(source);
+      final saved = SingBoxAddition.outbounds.put(kept, [
+        {'type': 'block', 'tag': 'reject'},
+      ]);
+
+      expect(saved, {
+        'outbounds': [
+          {'type': 'block', 'tag': 'reject'},
+        ],
+        'route': {
+          'rules': [
+            {'port': 53},
+          ],
+        },
+      });
+      expect(
+        () => editableSingBoxExtend('{'),
+        throwsA(_kind(ProfileConfigError.extendNotJson, isNotEmpty)),
+      );
+      expect(
+        () => editableSingBoxExtend('[]'),
+        throwsA(_kind(ProfileConfigError.extendNotObject)),
+      );
+    });
+
     test('puts rules ahead and other entries after, replacing a tag', () {
       final extended = extendSingBoxJson(profile, {
         'outbounds': [
