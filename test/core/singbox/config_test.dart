@@ -277,6 +277,27 @@ void main() {
         expect(_decode(config)['route'], {'auto_detect_interface': false});
       });
 
+      test('a setuid sing-box writes the elevated cache without a TUN', () {
+        final config = buildSingBoxConfig(
+          profile: '{}',
+          injection: SingBoxInjection(
+            clashApiPort: 1,
+            clashApiSecret: 's',
+            cacheFilePath: 'cache.db',
+            elevatedCacheFilePath: 'cache-elevated.db',
+            runsElevated: true,
+            localInbounds: () =>
+                (tun: false, mixedPort: 7890, allowLan: false),
+          ),
+        );
+
+        expect(cachePath(config), 'cache-elevated.db');
+        final types = [
+          for (final inbound in inbounds(config)) (inbound! as Map)['type'],
+        ];
+        expect(types, ['mixed']);
+      });
+
       test('adds no TUN while the switch is off', () {
         expect(
           inbounds(

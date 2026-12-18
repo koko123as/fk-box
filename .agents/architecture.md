@@ -93,8 +93,8 @@ Desktop:
   Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which starts `sing-box run -c
   <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
-  directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
-  it cannot write. A setuid sing-box (`runsSetuid`, the `CorePrivilege.checkIsAdmin` stat check, asked at each
+  directly. An elevated run, a TUN config or any config a setuid sing-box runs (`SingBoxInjection.runsElevated`),
+  writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file it cannot write. A setuid sing-box (`runsSetuid`, the `CorePrivilege.checkIsAdmin` stat check, asked at each
   start) runs every config as root without the Helper, so the runner holds each config it starts or reloads there to
   the Helper's policy (`elevated_policy.dart`, the same rules as `policy.rs`; keep the two in step) and throws
   `SingBoxException` `insecureFeature`/`externalPath`, worded as the Helper's 403 is (`elevatedInsecureFeatureTip`,

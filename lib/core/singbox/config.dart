@@ -35,6 +35,7 @@ final class SingBoxInjection {
 
   /// Written by an elevated sing-box, so never shared with an ordinary run.
   final String? elevatedCacheFilePath;
+  final bool runsElevated;
 
   final SingBoxLocalInbounds Function()? localInbounds;
 
@@ -56,6 +57,7 @@ final class SingBoxInjection {
     this.logLevel = 'info',
     this.cacheFilePath,
     this.elevatedCacheFilePath,
+    this.runsElevated = false,
     this.localInbounds,
     this.platformTun = false,
     this.includePackages = const [],
@@ -72,6 +74,7 @@ final class SingBoxInjection {
       logLevel: logLevel,
       cacheFilePath: cacheFilePath,
       elevatedCacheFilePath: elevatedCacheFilePath,
+      runsElevated: runsElevated,
       localInbounds: localInbounds,
       platformTun: platformTun,
       includePackages: includePackages,
@@ -92,6 +95,7 @@ final class SingBoxInjection {
       logLevel: logLevel,
       cacheFilePath: cacheFilePath,
       elevatedCacheFilePath: elevatedCacheFilePath,
+      runsElevated: runsElevated,
       localInbounds: local == null ? null : () => local,
       platformTun: platformTun,
       includePackages: includePackages,
@@ -225,7 +229,8 @@ SingBoxConfig buildSingBoxConfig({
     config['inbounds'] = _withLocalInbounds(config['inbounds'], local);
   }
   final elevated =
-      local != null && _hasTun(config['inbounds'] as List<Object?>);
+      local != null &&
+      (injection.runsElevated || _hasTun(config['inbounds'] as List<Object?>));
   config = mergeSingBoxJson(config, {
     'log': {'level': injection.logLevel},
     'experimental': {

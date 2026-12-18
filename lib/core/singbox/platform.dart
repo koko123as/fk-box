@@ -82,6 +82,7 @@ Future<SingBoxInjection> _injection() async {
     elevatedCacheFilePath: system.isAndroid
         ? null
         : p.join(directory, 'cache-elevated.db'),
+    runsElevated: await _runsSetuid(),
     localInbounds: system.isAndroid ? null : () => singBoxCoreApi.localInbounds,
     platformTun: system.isAndroid,
     findProcess: () =>
@@ -90,6 +91,13 @@ Future<SingBoxInjection> _injection() async {
         globalState.container.read(networkSettingProvider).tunDnsHijack,
   );
 }
+
+/// As the desktop runner tells a setuid sing-box from one the Helper starts.
+Future<bool> _runsSetuid() async =>
+    !system.isAndroid &&
+    !system.isWindows &&
+    !system.hasHelperService &&
+    await corePrivilege.checkIsAdmin();
 
 /// The port of the run the service reports, while it runs without the VPN.
 int? _serviceProxyPort() {
