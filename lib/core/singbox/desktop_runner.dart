@@ -113,7 +113,7 @@ final class SingBoxDesktopRunner {
   Future<String?> check(String config) async {
     await Directory(workingDirectory).create(recursive: true);
     final file = File(p.join(workingDirectory, 'check-${_checks++}.json'));
-    await file.writeAsString(config, flush: true);
+    await file.writeAsStringAtomically(config, private: true);
     try {
       final arguments = ['check', '-c', file.path, '-D', workingDirectory];
       final result = await _run(executable, arguments);
@@ -238,6 +238,6 @@ final class SingBoxDesktopRunner {
   }
 
   Future<void> _write(String config) async {
-    await File(configPath).writeAsStringAtomically(config);
+    await File(configPath).writeAsStringAtomically(config, private: true);
   }
 }

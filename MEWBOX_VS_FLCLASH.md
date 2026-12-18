@@ -32,6 +32,8 @@
   Helper 停不掉但 pid 已不在的按已停止处理（同 FlClash 启动器）。
 - JSON 覆写、配置扩展、`global_advanced.json`、订阅更新的配置文件、导入的规则集和桌面 `config.json` 都先写临时文件再 rename，
   照 sing-box 官方桌面守护进程（`experimental/boxdd`）的 `atomicfile.WriteFile`；中途被杀或断电留下的是旧文件而不是截断的文件。
+- 桌面 `config.json` 与校验用的 `check-N.json` 含 Clash API secret、代理账号等，Linux/macOS 上以 0600 写入，同官方
+  `boxdd` 写配置的权限；Windows 沿用目录 ACL。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 - 启动时比较的「已应用输入」包含 JSON 覆写、配置扩展、`global_advanced.json` 和所用脚本的内容：停止时改了它们再立刻启动，
   启动后随即按新内容强制重新应用（与 Tailscale 设置同一机制），不会一直跑改之前的配置。

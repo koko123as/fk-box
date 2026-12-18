@@ -77,6 +77,15 @@ void main() {
     });
   });
 
+  test('a private file is readable by its owner alone', () async {
+    final file = File(join(root.path, 'config.json'))..writeAsStringSync('{}');
+
+    await file.writeAsStringAtomically('{"a":1}', private: true);
+
+    expect(file.readAsStringSync(), '{"a":1}');
+    expect(file.statSync().mode & 0x1ff, 0x180);
+  }, testOn: 'linux || mac-os');
+
   group('writeAsBytesAtomically', () {
     test('replaces the file and leaves nothing beside it', () async {
       final file = File(join(root.path, 'rules.srs'))..writeAsBytesSync([1, 2]);

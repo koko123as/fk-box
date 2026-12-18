@@ -30,23 +30,38 @@ extension FileExt on File {
   }
 
   /// Writes to one file must not overlap: they share the temporary sibling.
-  Future<void> writeAsStringAtomically(String content) =>
-      _replaceAtomically((temp) => temp.writeAsString(content, flush: true));
+  Future<void> writeAsStringAtomically(
+    String content, {
+    bool private = false,
+  }) => _replaceAtomically(
+    (temp) => temp.writeAsString(content, flush: true),
+    private: private,
+  );
 
   Future<void> writeAsBytesAtomically(List<int> bytes) =>
       _replaceAtomically((temp) => temp.writeAsBytes(bytes, flush: true));
 
   Future<void> _replaceAtomically(
-    Future<void> Function(File temp) write,
-  ) async {
+    Future<void> Function(File temp) write, {
+    bool private = false,
+  }) async {
     final temp = File('$path.$pid.tmp');
     try {
       await temp.parent.create(recursive: true);
+      if (private && !Platform.isWindows) await temp._makePrivate();
       await write(temp);
       await temp._renameRetryingWhileHeldOpen(path);
     } catch (_) {
       await temp.delete().then((_) {}, onError: (_) {});
       rethrow;
+    }
+  }
+
+  Future<void> _makePrivate() async {
+    await writeAsString('');
+    final result = await Process.run('chmod', ['600', path]);
+    if (result.exitCode != 0) {
+      throw FileSystemException('chmod 600 failed: ${result.stderr}', path);
     }
   }
 

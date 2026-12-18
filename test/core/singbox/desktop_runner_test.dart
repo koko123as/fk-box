@@ -273,6 +273,13 @@ void main() {
     expect(singBoxCheckMessage('\n  \n'), isEmpty);
   });
 
+  test('the config sing-box runs is readable by its owner alone', () async {
+    final subject = runner();
+    await subject.start('{}');
+
+    expect(File(subject.configPath).statSync().mode & 0x1ff, 0x180);
+  }, testOn: 'linux || mac-os');
+
   test('start writes the config and runs sing-box with it', () async {
     final lines = <String>[];
     final subject = runner(onLog: lines.add);

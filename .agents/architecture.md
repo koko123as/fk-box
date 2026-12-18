@@ -148,6 +148,9 @@ The override, the extension, `global_advanced.json`, a subscription's profile fi
 desktop `config.json` are written to a temporary sibling and renamed over the file (`writeAsStringAtomically`,
 `writeAsBytesAtomically` in `lib/common/file.dart`), as sing-box's desktop daemon writes its config with
 `atomicfile.WriteFile` (`experimental/boxdd/desktop_service.go`), so a kill or power loss mid-write leaves the old file.
+The desktop `config.json` and each `check-N.json` carry the Clash API secret, proxy credentials and a Tailscale auth
+key, so they are written 0600 (`private: true`), as that daemon writes its config 0600; Windows keeps the ACL the
+directory gives.
 `buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
 extension can move these:
 
