@@ -7,6 +7,12 @@ import 'print.dart';
 
 const protocolSchemes = ['mewbox'];
 
+/// SFA's `sing-box://import-remote-profile` links.
+const singBoxImportScheme = 'sing-box';
+
+/// What the desktop app claims, as the packages and Info.plist list it.
+const registeredUrlSchemes = [...protocolSchemes, singBoxImportScheme];
+
 /// A user-level desktop entry that claims the schemes for the running binary,
 /// so an AppImage or a development build is reachable without a packaged
 /// .desktop file. Rewritten on every launch, like the Windows registry keys.

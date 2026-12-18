@@ -80,8 +80,6 @@ String _decodedFragment(Uri uri) {
   }
 }
 
-const singBoxImportScheme = 'sing-box';
-
 const singBoxImportHost = 'import-remote-profile';
 
 const _linkChannel = MethodChannel('$packageName/link');

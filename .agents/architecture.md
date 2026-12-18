@@ -89,7 +89,7 @@ Android:
   client, as SFA's dashboard does. The notification's rate subscription follows the screen. An app update starts the
   VPN again when it was running before (`UpdateRestoreReceiver`, SFA's `BootReceiver` on `MY_PACKAGE_REPLACED`).
 - `sing-box://import-remote-profile` links and files opened with MewBox reach Dart through `LinkPlugin` like any
-  link; a file arrives as a `file://` copy in the cache's `import` directory. `readImportedProfile` reads it as SFA's
+  link (the desktop takes the same links through `desktopLinks`, and opens no files); a file arrives as a `file://` copy in the cache's `import` directory. `readImportedProfile` reads it as SFA's
   `BoxProfiles.decode` does: a JSON document is a local config, anything else goes to libbox's
   `decodeProfileContent` (`.bpf`), which `LinkPlugin.decodeProfile` runs only on a file in that directory.
 - sing-box's own log reaches logcat under the `sing-box` tag through a log subscription on the command socket while a
@@ -1784,7 +1784,7 @@ rewritten; each owner reads the flag where it would otherwise act:
 - Global hotkeys: `HotKeyManager` neither subscribes to hotkey events nor registers the configured shortcuts with the
   OS; the in-window `Shortcuts` (close window, escape) stay.
 - URL schemes and launcher shortcuts: `Window.init` skips the Windows registry and Linux desktop-entry registration
-  of the `clash` schemes, and Android never calls `initShortcuts`.
+  of the `registeredUrlSchemes`, and Android never calls `initShortcuts`.
 - Presentation: `AppEnvManager` shows a `SAFE MODE` banner ahead of the channel banner, and `TrayState.safeMode` gives
   the tray the `status_4` bug icon and a suffixed tooltip; the menu and the macOS traffic title are the normal ones.
 
@@ -2040,7 +2040,10 @@ nothing is shown natively).
   delegate installs the `kAEGetURL` handler in `applicationWillFinishLaunching`, holds events until the module calls
   `takePendingLinks`, and posts `MewBoxApplicationOpenLink` after. Android links come from `LinkPlugin`, which holds
   the launch intent and any `onNewIntent` link until Dart calls `takeLinks`. Registering the schemes is not part of
-  this; `LinkManager` drops any scheme outside `protocolSchemes`.
+  this; `LinkManager` takes `protocolSchemes`' `install-config` and SFA's `sing-box://import-remote-profile`, and drops
+  the rest. The desktop claims `registeredUrlSchemes`, both of them, in the Windows registry, the Linux desktop entry
+  and packages and the macOS `CFBundleURLSchemes`; `test/tool/app_identity_test.dart` holds the packages to the list,
+  and the installer repoints or removes a `sing-box` registration only while it points into the app.
 - Linux: GTK drops the placement of an unmapped window, so `hide` saves the geometry and the `map-event` handler
   applies it, then corrects the placement for 150 ms while the window manager settles (it may place the window
   after the map handler ran). `isPositionSupported` is X11-only; Wayland owns placement and re-shown windows land where
@@ -2121,7 +2124,7 @@ the main isolate only, so an isolate hands its result back and the main isolate 
   `$HOME/.config/autostart/MewBox.desktop` on Linux: the entries the `launch_at_startup` fork wrote, in its value
   format (the Windows Run value is the bare unquoted path), so an entry an older build registered reads as enabled
   and is removed on disable. `SMAppService` is not tied to a thread, so these are plain worker-pool calls. It also
-  registers the `clash` URL schemes under `HKCU\Software\Classes` on Windows, and `readLocalMachineDword` is the
+  registers the `registeredUrlSchemes` under `HKCU\Software\Classes` on Windows, and `readLocalMachineDword` is the
   synchronous HKLM read behind the Helper port and the Smart App Control state. `System.helperServiceInstalled`
   reads the Helper service's `Start` and `DeleteFlag` through it; a key it cannot read counts as no registration. The
   Linux scheme handler stays in `lib/common/protocol.dart`: it is a desktop file and an `xdg-mime` call, with nothing

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/common/protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -105,6 +106,25 @@ void main() {
       _yaml('linux/packaging/rpm/make_config.yaml')['package_name'],
       isNull,
     );
+  });
+
+  test('every desktop package claims the registered URL schemes', () {
+    final plist = _read('macos/Runner/Info.plist');
+    for (final scheme in registeredUrlSchemes) {
+      expect(plist, contains('<string>$scheme</string>'));
+    }
+    final schemes = registeredUrlSchemes.map((scheme) => "'$scheme'");
+    expect(
+      _read('windows/packaging/exe/inno_setup.iss'),
+      contains('Result := [${schemes.join(', ')}];'),
+      reason: 'the installer repoints and removes only these registrations',
+    );
+    for (final format in ['appimage', 'deb', 'rpm']) {
+      final config = _yaml('linux/packaging/$format/make_config.yaml');
+      expect(config['supported_mime_type'], [
+        for (final scheme in registeredUrlSchemes) 'x-scheme-handler/$scheme',
+      ], reason: format);
+    }
   });
 
   test('Android installs and labels the launcher as the app', () {
