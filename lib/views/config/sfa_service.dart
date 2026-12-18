@@ -178,6 +178,7 @@ class _SfaServiceSectionState extends ConsumerState<SfaServiceSection> {
               resetValue: '$sfaOomMemoryLimitDefault',
               maxLength: 4,
               keyboardType: TextInputType.number,
+              enabled: !_changing,
               validator: (value) => _validateLimit(value, l.memoryLimit),
               onChanged: (value) {
                 final limit = int.tryParse(value?.trim() ?? '');

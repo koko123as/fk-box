@@ -83,7 +83,8 @@ Android:
   title while that is 0. The memory limit row shows its value. A change follows B-box's `settings.set`: `allow_bypass` and
   `dynamic_notification` rerun a running sing-box at once and are put back if the rerun fails
   (`ServiceSettingsChange`); every change reloads libbox's setup options (`Libbox.reloadSetupOptions`); the managed
-  per-app mode and the memory options otherwise wait for the next start, which the page says. Managed mode replaces
+  per-app mode and the memory options otherwise wait for the next start, which the page says. One change is applied
+  at a time, so every row, the memory limit's input included, is disabled until it answers. Managed mode replaces
   the app list only while access control is on (SFA's `getEffectivePerAppProxyList`). The system HTTP proxy is a
   run state, not a setting: it shows only while sing-box reports it available and toggles through the command
   client, as SFA's dashboard does. The notification's rate subscription follows the screen. An app update starts the

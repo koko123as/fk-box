@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,6 +171,44 @@ void main() {
       (call) => call.method == 'setSystemProxyEnabled',
     );
     expect(proxyCall.arguments, isFalse);
+  });
+
+  testWidgets('the memory limit waits while another change is applied', (
+    tester,
+  ) async {
+    final applying = Completer<void>();
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      if (call.method == 'set') {
+        final args = call.arguments as Map<Object?, Object?>;
+        if (args['key'] == SfaSettingKey.allowBypass) await applying.future;
+        stored[args['key']! as String] = args['value']!;
+      }
+      return stored;
+    });
+    await pumpSection(tester);
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump();
+    await tester.tap(find.text(l.memoryLimit));
+    await tester.pumpAndSettle();
+    expect(find.text(l.submit), findsNothing);
+
+    applying.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.memoryLimit));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '100');
+    await tester.tap(find.text(l.submit));
+    await tester.pumpAndSettle();
+
+    final sets = calls.where((call) => call.method == 'set');
+    expect(sets.last.arguments, {
+      'key': SfaSettingKey.oomMemoryLimitMb,
+      'value': 100,
+    });
+    expect(find.text('100 MiB'), findsOneWidget);
   });
 
   testWidgets('the shortcut row asks the launcher to pin', (tester) async {
