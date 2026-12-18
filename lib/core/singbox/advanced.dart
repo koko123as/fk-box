@@ -272,10 +272,7 @@ Map<String, Object?> _withKnownResolvers(
   ]) {
     next = addition.put(next, [
       for (final item in addition.of(next))
-        if (keeps(item))
-          item
-        else
-          {...item}..remove('domain_resolver'),
+        if (keeps(item)) item else {...item}..remove('domain_resolver'),
     ]);
   }
   return next;

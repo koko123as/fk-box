@@ -41,10 +41,7 @@ class _DnsViewState extends ConsumerState<DnsView>
     return null;
   }
 
-  String? _validateBootstrap(
-    String? value,
-    AppLocalizations appLocalizations,
-  ) {
+  String? _validateBootstrap(String? value, AppLocalizations appLocalizations) {
     final address = value?.trim() ?? '';
     if (address.isEmpty) return null;
     if (singBoxDnsServerOf(address, tag: '') == null) {

@@ -286,8 +286,7 @@ void main() {
             cacheFilePath: 'cache.db',
             elevatedCacheFilePath: 'cache-elevated.db',
             runsElevated: true,
-            localInbounds: () =>
-                (tun: false, mixedPort: 7890, allowLan: false),
+            localInbounds: () => (tun: false, mixedPort: 7890, allowLan: false),
           ),
         );
 

@@ -248,6 +248,7 @@ void main() {
         );
         return SingBoxAddition.dnsServers.of(config);
       }
+
       const local = {'type': 'local', 'tag': 'global-dns-bootstrap'};
 
       expect(servers('').skip(1).toList(), [
