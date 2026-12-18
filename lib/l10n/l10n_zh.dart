@@ -2794,4 +2794,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping 失败';
+
+  @override
+  String get vpnService => 'VPN 服务';
+
+  @override
+  String get allowBypass => '允许绕过 VPN';
+
+  @override
+  String get vpnHttpProxy => '系统 HTTP 代理';
+
+  @override
+  String get dynamicNotification => '动态通知';
+
+  @override
+  String get managedPerAppProxy => '排除国内应用';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '排除国内应用（已排除$count个应用）';
+  }
+
+  @override
+  String get addToggleShortcut => '添加桌面快捷方式';
+
+  @override
+  String get shortcutUnsupported => '当前桌面不支持固定快捷方式';
+
+  @override
+  String get memoryProtection => '内存保护';
+
+  @override
+  String get oomKillerEnabled => '启用内存保护';
+
+  @override
+  String get oomKillerDisabled => '禁用内核内存清理';
+
+  @override
+  String get memoryLimit => '内存上限';
+
+  @override
+  String get memoryLimitRangeTip => '内存上限须在 10 到 4096 MiB 之间';
+
+  @override
+  String get restartVpnToApply => '重启 VPN 后生效';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '从 $name 添加配置？';
+  }
+
+  @override
+  String get unsupportedProfileFile => '该文件不包含 MewBox 可导入的 sing-box 配置';
 }

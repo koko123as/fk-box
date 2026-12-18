@@ -12,11 +12,44 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.nekohasekai.libbox.Libbox
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** Hands every run to sing-box from the process's start, before Dart or any run asks. */
 fun restoreSingBox(context: Context) = SingBoxEngine.restore(context)
+
+fun reloadSingBoxSetup(context: Context) = BoxService.reloadSetup(context)
+
+/** Runs the current config again, so options sing-box reads only at start take effect now; false when none runs. */
+fun reloadSingBoxRun(): Boolean = SingBoxEngine.reloadRunning()
+
+/** SFA's dashboard reads it over a standalone command client: null while sing-box is not running. */
+fun singBoxSystemProxyStatus(): Map<String, Boolean>? {
+    if (!SingBoxEngine.running) return null
+    val status = Libbox.newStandaloneCommandClient().systemProxyStatus
+    return mapOf("available" to status.available, "enabled" to status.enabled)
+}
+
+fun setSingBoxSystemProxyEnabled(enabled: Boolean) {
+    Libbox.newStandaloneCommandClient().setSystemProxyEnabled(enabled)
+}
+
+/** An SFA `.bpf` profile, read as SFA's `BoxProfiles.decode` reads it: local and remote profiles only. */
+fun decodeSingBoxProfile(data: ByteArray): Map<String, Any?> {
+    val profile = Libbox.decodeProfileContent(data)
+    val type = when (profile.type) {
+        Libbox.ProfileTypeLocal -> "local"
+        Libbox.ProfileTypeRemote -> "remote"
+        else -> throw IllegalArgumentException("unsupported profile type ${profile.type}")
+    }
+    return mapOf(
+        "name" to profile.name,
+        "type" to type,
+        "config" to profile.config,
+        "url" to if (type == "remote") profile.remotePath else null,
+    )
+}
 
 class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel

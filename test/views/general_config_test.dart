@@ -1,10 +1,12 @@
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/sfa_settings.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/general.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +31,10 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  Future<void> pumpGeneralView(WidgetTester tester) async {
+  Future<void> pumpGeneralView(
+    WidgetTester tester, {
+    SfaSettingsHost? sfaHost,
+  }) async {
     tester.view.physicalSize = const Size(1000, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -38,7 +43,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: GeneralView()),
+        child: TestApp(child: GeneralView(sfaHost: sfaHost)),
       ),
     );
     await tester.pumpAndSettle();
@@ -95,5 +100,38 @@ void main() {
     await tester.tap(find.text(l.submit));
     await tester.pumpAndSettle();
     expect(config().mixedPort, 7891);
+  });
+
+  testWidgets('holds the VPN service and memory groups before the logs', (
+    tester,
+  ) async {
+    const channel = MethodChannel('test/general_sfa_settings');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (_) async => <String, Object>{SfaSettingKey.oomMemoryLimitMb: 50},
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await pumpGeneralView(tester, sfaHost: const SfaSettingsHost(channel));
+    final l = currentAppLocalizations;
+    double top(String title) =>
+        tester.getTopLeft(find.widgetWithText(ListHeader, title)).dy;
+
+    expect(find.text(l.vpnService), findsOneWidget);
+    expect(find.text(l.memoryProtection), findsOneWidget);
+    expect(top(l.connection), lessThan(top(l.vpnService)));
+    expect(top(l.vpnService), lessThan(top(l.memoryProtection)));
+    expect(top(l.memoryProtection), lessThan(top(l.logsAndDiagnostics)));
+  });
+
+  testWidgets('leaves the service groups out without the Android store', (
+    tester,
+  ) async {
+    await pumpGeneralView(tester);
+
+    expect(find.text(currentAppLocalizations.vpnService), findsNothing);
+    expect(find.text(currentAppLocalizations.memoryProtection), findsNothing);
   });
 }

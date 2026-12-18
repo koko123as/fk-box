@@ -19,11 +19,12 @@ import com.season.box.common.startForeground
 import com.season.box.common.toPendingIntent
 import com.season.box.service.R
 import com.season.box.service.ServiceConfig
-import com.season.box.service.idleSpeedText
+import com.season.box.service.speedTextOf
 import com.season.box.service.models.NotificationParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -50,7 +51,7 @@ internal class NotificationModule(
 ) : ServiceModule {
     override fun start() {
         service.ensureNotificationChannel()
-        update(ServiceConfig.notificationParams.value.extended(idleSpeedText))
+        update(ServiceConfig.notificationParams.value.extended(speedTextOf(ServiceConfig.traffic.value)))
         scope.launch {
             // Some ROMs, vivo's among them, drop updates posted behind the
             // keyguard, so unlocking restarts the loop to post once more.
@@ -67,7 +68,7 @@ internal class NotificationModule(
             }.collectLatest { screenOn ->
                 if (!screenOn) return@collectLatest
                 ServiceConfig.notificationParams
-                    .map { it.extended(idleSpeedText) }
+                    .combine(ServiceConfig.traffic) { params, traffic -> params.extended(speedTextOf(traffic)) }
                     .distinctUntilChanged()
                     .collect(::update)
             }

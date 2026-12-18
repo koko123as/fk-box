@@ -855,5 +855,21 @@
   "singBoxDownloadFailedTip": "sing-box를 다운로드하지 못했습니다: {detail}",
   "singBoxMissingTip": "이 빌드에는 sing-box 코어가 포함되어 있지 않습니다",
   "tailscalePingTimeoutTip": "Tailscale ping 시간이 초과되었습니다",
-  "tailscalePingFailedTip": "Tailscale ping에 실패했습니다"
+  "tailscalePingFailedTip": "Tailscale ping에 실패했습니다",
+  "vpnService": "VPN 서비스",
+  "allowBypass": "VPN 우회 허용",
+  "vpnHttpProxy": "시스템 HTTP 프록시",
+  "dynamicNotification": "동적 알림",
+  "managedPerAppProxy": "중국 앱을 VPN에서 제외",
+  "managedPerAppProxyCount": "중국 앱을 VPN에서 제외 ({count}개 제외됨)",
+  "addToggleShortcut": "홈 화면 바로가기 추가",
+  "shortcutUnsupported": "이 런처는 바로가기를 고정할 수 없습니다",
+  "memoryProtection": "메모리 보호",
+  "oomKillerEnabled": "메모리 보호 사용",
+  "oomKillerDisabled": "코어 메모리 킬러 사용 안 함",
+  "memoryLimit": "메모리 상한",
+  "memoryLimitRangeTip": "메모리 상한은 10~4096 MiB 사이여야 합니다",
+  "restartVpnToApply": "VPN을 다시 시작하면 적용됩니다",
+  "importProfileFileTip": "{name}에서 프로필을 추가할까요?",
+  "unsupportedProfileFile": "이 파일에는 MewBox가 가져올 수 있는 sing-box 프로필이 없습니다"
 }

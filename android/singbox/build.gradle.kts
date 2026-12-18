@@ -33,5 +33,6 @@ kotlin {
 
 dependencies {
     api(libs.libbox)
+    implementation(project(":common"))
     testImplementation(libs.junit)
 }

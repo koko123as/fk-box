@@ -855,5 +855,21 @@
   "singBoxDownloadFailedTip": "Не удалось загрузить sing-box: {detail}",
   "singBoxMissingTip": "Эта сборка не содержит ядро sing-box",
   "tailscalePingTimeoutTip": "Время ожидания Tailscale ping истекло",
-  "tailscalePingFailedTip": "Tailscale ping не удался"
+  "tailscalePingFailedTip": "Tailscale ping не удался",
+  "vpnService": "Служба VPN",
+  "allowBypass": "Разрешить обход VPN",
+  "vpnHttpProxy": "Системный HTTP-прокси",
+  "dynamicNotification": "Динамическое уведомление",
+  "managedPerAppProxy": "Исключить китайские приложения",
+  "managedPerAppProxyCount": "Исключить китайские приложения (исключено: {count})",
+  "addToggleShortcut": "Добавить ярлык на главный экран",
+  "shortcutUnsupported": "Этот лаунчер не может закреплять ярлыки",
+  "memoryProtection": "Защита памяти",
+  "oomKillerEnabled": "Включить защиту памяти",
+  "oomKillerDisabled": "Отключить OOM killer ядра",
+  "memoryLimit": "Предел памяти",
+  "memoryLimitRangeTip": "Предел памяти должен быть от 10 до 4096 МиБ",
+  "restartVpnToApply": "Перезапустите VPN, чтобы применить изменение",
+  "importProfileFileTip": "Добавить профиль из {name}?",
+  "unsupportedProfileFile": "В этом файле нет профиля sing-box, который MewBox может импортировать"
 }

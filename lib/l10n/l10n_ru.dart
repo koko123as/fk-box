@@ -2948,4 +2948,59 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping не удался';
+
+  @override
+  String get vpnService => 'Служба VPN';
+
+  @override
+  String get allowBypass => 'Разрешить обход VPN';
+
+  @override
+  String get vpnHttpProxy => 'Системный HTTP-прокси';
+
+  @override
+  String get dynamicNotification => 'Динамическое уведомление';
+
+  @override
+  String get managedPerAppProxy => 'Исключить китайские приложения';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return 'Исключить китайские приложения (исключено: $count)';
+  }
+
+  @override
+  String get addToggleShortcut => 'Добавить ярлык на главный экран';
+
+  @override
+  String get shortcutUnsupported => 'Этот лаунчер не может закреплять ярлыки';
+
+  @override
+  String get memoryProtection => 'Защита памяти';
+
+  @override
+  String get oomKillerEnabled => 'Включить защиту памяти';
+
+  @override
+  String get oomKillerDisabled => 'Отключить OOM killer ядра';
+
+  @override
+  String get memoryLimit => 'Предел памяти';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'Предел памяти должен быть от 10 до 4096 МиБ';
+
+  @override
+  String get restartVpnToApply =>
+      'Перезапустите VPN, чтобы применить изменение';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return 'Добавить профиль из $name?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'В этом файле нет профиля sing-box, который MewBox может импортировать';
 }

@@ -231,6 +231,39 @@ void main() {
     expect(changedValue, '12345');
   });
 
+  testWidgets('a disabled ListItem.input opens no dialog', (tester) async {
+    String? changedValue;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: TestApp(
+          overrides: [
+            viewSizeProvider.overrideWithBuild(
+              (_, _) => const Size(1200, 1000),
+            ),
+          ],
+          child: HostScaffold(
+            body: ListItem.input(
+              title: const Text('Port'),
+              dialogTitle: 'Port',
+              value: '',
+              enabled: false,
+              onChanged: (value) {
+                changedValue = value;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Port'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextFormField), findsNothing);
+    expect(changedValue, isNull);
+  });
+
   testWidgets('ListEditView reorders using final insertion index', (
     tester,
   ) async {

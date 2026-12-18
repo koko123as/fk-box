@@ -2996,4 +2996,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Le ping Tailscale a échoué';
+
+  @override
+  String get vpnService => 'Service VPN';
+
+  @override
+  String get allowBypass => 'Autoriser le contournement du VPN';
+
+  @override
+  String get vpnHttpProxy => 'Proxy HTTP système';
+
+  @override
+  String get dynamicNotification => 'Notification dynamique';
+
+  @override
+  String get managedPerAppProxy => 'Exclure les applis chinoises';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return 'Exclure les applis chinoises ($count exclues)';
+  }
+
+  @override
+  String get addToggleShortcut => 'Ajouter un raccourci à l’écran d’accueil';
+
+  @override
+  String get shortcutUnsupported =>
+      'Ce lanceur ne peut pas épingler de raccourcis';
+
+  @override
+  String get memoryProtection => 'Protection de la mémoire';
+
+  @override
+  String get oomKillerEnabled => 'Activer la protection de la mémoire';
+
+  @override
+  String get oomKillerDisabled => 'Désactiver l’OOM killer du cœur';
+
+  @override
+  String get memoryLimit => 'Limite de mémoire';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'La limite de mémoire doit être comprise entre 10 et 4096 Mio';
+
+  @override
+  String get restartVpnToApply =>
+      'Redémarrez le VPN pour appliquer ce changement';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return 'Ajouter un profil depuis $name ?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'Ce fichier ne contient aucun profil sing-box que MewBox peut importer';
 }

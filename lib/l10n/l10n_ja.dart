@@ -2814,4 +2814,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping に失敗しました';
+
+  @override
+  String get vpnService => 'VPN サービス';
+
+  @override
+  String get allowBypass => 'VPN の回避を許可';
+
+  @override
+  String get vpnHttpProxy => 'システム HTTP プロキシ';
+
+  @override
+  String get dynamicNotification => '動的通知';
+
+  @override
+  String get managedPerAppProxy => '中国のアプリを VPN から除外';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '中国のアプリを VPN から除外（$count 個を除外済み）';
+  }
+
+  @override
+  String get addToggleShortcut => 'ホーム画面にショートカットを追加';
+
+  @override
+  String get shortcutUnsupported => 'このランチャーはショートカットを固定できません';
+
+  @override
+  String get memoryProtection => 'メモリ保護';
+
+  @override
+  String get oomKillerEnabled => 'メモリ保護を有効にする';
+
+  @override
+  String get oomKillerDisabled => 'コアのメモリキラーを無効にする';
+
+  @override
+  String get memoryLimit => 'メモリ上限';
+
+  @override
+  String get memoryLimitRangeTip => 'メモリ上限は 10〜4096 MiB の範囲で指定してください';
+
+  @override
+  String get restartVpnToApply => 'VPN を再起動すると反映されます';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '$name からプロファイルを追加しますか？';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'このファイルには MewBox がインポートできる sing-box プロファイルがありません';
 }

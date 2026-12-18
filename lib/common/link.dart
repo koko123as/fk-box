@@ -36,7 +36,11 @@ String? _installConfigUrl(Uri uri) {
   if (uri.host != 'install-config') {
     return null;
   }
-  final url = uri.queryParameters['url']?.trim();
+  return _profileUrl(uri.queryParameters['url']);
+}
+
+String? _profileUrl(String? value) {
+  final url = value?.trim();
   if (url == null ||
       url.isEmpty ||
       _linkControlChars.hasMatch(url) ||
@@ -45,6 +49,40 @@ String? _installConfigUrl(Uri uri) {
   }
   return url;
 }
+
+/// A link that asks to add a profile: its url, and the name the link gives it.
+typedef ProfileLink = ({String url, String? label});
+
+/// SFA's `sing-box://import-remote-profile?url=<url>#<name>`, read the way
+/// libbox's `ParseRemoteProfileImportLink` reads it: a link without a name is
+/// named for the host it downloads from.
+@visibleForTesting
+ProfileLink? singBoxImportLink(Uri uri) {
+  if (uri.scheme != singBoxImportScheme || uri.host != singBoxImportHost) {
+    return null;
+  }
+  final url = _profileUrl(uri.queryParameters['url']);
+  if (url == null) {
+    return null;
+  }
+  final name = _decodedFragment(uri).trim();
+  final label = name.isNotEmpty && !_linkControlChars.hasMatch(name)
+      ? name
+      : Uri.tryParse(url)?.host;
+  return (url: url, label: label);
+}
+
+String _decodedFragment(Uri uri) {
+  try {
+    return Uri.decodeComponent(uri.fragment);
+  } on ArgumentError {
+    return uri.fragment;
+  }
+}
+
+const singBoxImportScheme = 'sing-box';
+
+const singBoxImportHost = 'import-remote-profile';
 
 const _linkChannel = MethodChannel('$packageName/link');
 
@@ -89,23 +127,39 @@ class LinkManager {
   Stream<Uri> Function() uriLinkStream = () =>
       Platform.isAndroid ? androidLinks() : desktopLinks();
 
+  /// [onProfileFile] gets the path of a file another app opened with
+  /// MewBox, which Android's `LinkPlugin` copied where Dart can read it.
   Future<void> initAppLinksListen(
-    Function(String url) installConfigCallBack,
-  ) async {
+    void Function(ProfileLink link) onProfileLink, {
+    void Function(String path)? onProfileFile,
+  }) async {
     destroy();
     subscription = uriLinkStream().listen((uri) {
-      _handle(uri, installConfigCallBack);
+      _handle(uri, onProfileLink, onProfileFile);
     });
   }
 
-  void _handle(Uri uri, Function(String url) installConfigCallBack) {
+  void _handle(
+    Uri uri,
+    void Function(ProfileLink link) onProfileLink,
+    void Function(String path)? onProfileFile,
+  ) {
+    if (uri.scheme == 'file') {
+      if (uri.path.isNotEmpty) onProfileFile?.call(uri.toFilePath());
+      return;
+    }
+    final singBox = singBoxImportLink(uri);
+    if (singBox != null) {
+      onProfileLink(singBox);
+      return;
+    }
     if (!protocolSchemes.contains(uri.scheme)) {
       return;
     }
 
     final url = _installConfigUrl(uri);
     if (url != null) {
-      installConfigCallBack(url);
+      onProfileLink((url: url, label: null));
     }
   }
 

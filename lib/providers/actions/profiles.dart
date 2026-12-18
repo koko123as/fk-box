@@ -174,12 +174,19 @@ class ProfilesAction extends _$ProfilesAction {
     final platformFile = await globalState.safeRun(picker.pickerFile);
     if (platformFile == null) return;
     final bytes = await platformFile.readBytes();
+    await addProfileFromBytes(bytes, label: platformFile.name);
+  }
+
+  Future<void> addProfileFromBytes(
+    Uint8List bytes, {
+    required String label,
+  }) async {
     globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
     ref.read(currentPageLabelProvider.notifier).toProfiles();
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,
       () => Profile.normal(
-        label: platformFile.name,
+        label: label,
       ).saveFile(bytes, validate: _validateProfile),
       title: currentAppLocalizations.addProfile,
     );

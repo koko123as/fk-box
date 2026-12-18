@@ -2890,4 +2890,57 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping에 실패했습니다';
+
+  @override
+  String get vpnService => 'VPN 서비스';
+
+  @override
+  String get allowBypass => 'VPN 우회 허용';
+
+  @override
+  String get vpnHttpProxy => '시스템 HTTP 프록시';
+
+  @override
+  String get dynamicNotification => '동적 알림';
+
+  @override
+  String get managedPerAppProxy => '중국 앱을 VPN에서 제외';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '중국 앱을 VPN에서 제외 ($count개 제외됨)';
+  }
+
+  @override
+  String get addToggleShortcut => '홈 화면 바로가기 추가';
+
+  @override
+  String get shortcutUnsupported => '이 런처는 바로가기를 고정할 수 없습니다';
+
+  @override
+  String get memoryProtection => '메모리 보호';
+
+  @override
+  String get oomKillerEnabled => '메모리 보호 사용';
+
+  @override
+  String get oomKillerDisabled => '코어 메모리 킬러 사용 안 함';
+
+  @override
+  String get memoryLimit => '메모리 상한';
+
+  @override
+  String get memoryLimitRangeTip => '메모리 상한은 10~4096 MiB 사이여야 합니다';
+
+  @override
+  String get restartVpnToApply => 'VPN을 다시 시작하면 적용됩니다';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '$name에서 프로필을 추가할까요?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      '이 파일에는 MewBox가 가져올 수 있는 sing-box 프로필이 없습니다';
 }

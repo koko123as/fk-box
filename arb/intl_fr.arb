@@ -855,5 +855,21 @@
   "singBoxDownloadFailedTip": "Impossible de télécharger sing-box : {detail}",
   "singBoxMissingTip": "Cette version n’inclut pas le cœur sing-box",
   "tailscalePingTimeoutTip": "Le ping Tailscale a expiré",
-  "tailscalePingFailedTip": "Le ping Tailscale a échoué"
+  "tailscalePingFailedTip": "Le ping Tailscale a échoué",
+  "vpnService": "Service VPN",
+  "allowBypass": "Autoriser le contournement du VPN",
+  "vpnHttpProxy": "Proxy HTTP système",
+  "dynamicNotification": "Notification dynamique",
+  "managedPerAppProxy": "Exclure les applis chinoises",
+  "managedPerAppProxyCount": "Exclure les applis chinoises ({count} exclues)",
+  "addToggleShortcut": "Ajouter un raccourci à l’écran d’accueil",
+  "shortcutUnsupported": "Ce lanceur ne peut pas épingler de raccourcis",
+  "memoryProtection": "Protection de la mémoire",
+  "oomKillerEnabled": "Activer la protection de la mémoire",
+  "oomKillerDisabled": "Désactiver l’OOM killer du cœur",
+  "memoryLimit": "Limite de mémoire",
+  "memoryLimitRangeTip": "La limite de mémoire doit être comprise entre 10 et 4096 Mio",
+  "restartVpnToApply": "Redémarrez le VPN pour appliquer ce changement",
+  "importProfileFileTip": "Ajouter un profil depuis {name} ?",
+  "unsupportedProfileFile": "Ce fichier ne contient aucun profil sing-box que MewBox peut importer"
 }

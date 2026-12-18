@@ -855,5 +855,21 @@
   "singBoxDownloadFailedTip": "sing-box をダウンロードできませんでした：{detail}",
   "singBoxMissingTip": "このビルドには sing-box コアが含まれていません",
   "tailscalePingTimeoutTip": "Tailscale ping がタイムアウトしました",
-  "tailscalePingFailedTip": "Tailscale ping に失敗しました"
+  "tailscalePingFailedTip": "Tailscale ping に失敗しました",
+  "vpnService": "VPN サービス",
+  "allowBypass": "VPN の回避を許可",
+  "vpnHttpProxy": "システム HTTP プロキシ",
+  "dynamicNotification": "動的通知",
+  "managedPerAppProxy": "中国のアプリを VPN から除外",
+  "managedPerAppProxyCount": "中国のアプリを VPN から除外（{count} 個を除外済み）",
+  "addToggleShortcut": "ホーム画面にショートカットを追加",
+  "shortcutUnsupported": "このランチャーはショートカットを固定できません",
+  "memoryProtection": "メモリ保護",
+  "oomKillerEnabled": "メモリ保護を有効にする",
+  "oomKillerDisabled": "コアのメモリキラーを無効にする",
+  "memoryLimit": "メモリ上限",
+  "memoryLimitRangeTip": "メモリ上限は 10〜4096 MiB の範囲で指定してください",
+  "restartVpnToApply": "VPN を再起動すると反映されます",
+  "importProfileFileTip": "{name} からプロファイルを追加しますか？",
+  "unsupportedProfileFile": "このファイルには MewBox がインポートできる sing-box プロファイルがありません"
 }

@@ -69,7 +69,7 @@ internal class PackageResolver(
             }.toList()
     }
 
-    private fun isChinaPackage(packageName: String): Boolean {
+    fun isChinaPackage(packageName: String): Boolean {
         if (ChinaPackageMatcher.isSkipped(packageName)) {
             return false
         }

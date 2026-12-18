@@ -943,5 +943,21 @@
   "singBoxDownloadFailedTip": "Couldn’t download sing-box: {detail}",
   "singBoxMissingTip": "This build does not include the sing-box core",
   "tailscalePingTimeoutTip": "Tailscale ping timed out",
-  "tailscalePingFailedTip": "Tailscale ping failed"
+  "tailscalePingFailedTip": "Tailscale ping failed",
+  "vpnService": "VPN service",
+  "allowBypass": "Allow VPN bypass",
+  "vpnHttpProxy": "System HTTP proxy",
+  "dynamicNotification": "Dynamic notification",
+  "managedPerAppProxy": "Exclude China apps",
+  "managedPerAppProxyCount": "Exclude China apps ({count} excluded)",
+  "addToggleShortcut": "Add home screen shortcut",
+  "shortcutUnsupported": "This launcher can’t pin shortcuts",
+  "memoryProtection": "Memory protection",
+  "oomKillerEnabled": "Enable memory protection",
+  "oomKillerDisabled": "Disable core memory killer",
+  "memoryLimit": "Memory limit",
+  "memoryLimitRangeTip": "The memory limit must be between 10 and 4096 MiB",
+  "restartVpnToApply": "Restart the VPN to apply this change",
+  "importProfileFileTip": "Add a profile from {name}?",
+  "unsupportedProfileFile": "This file holds no sing-box profile MewBox can import"
 }

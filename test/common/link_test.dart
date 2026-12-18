@@ -9,10 +9,14 @@ void main() {
 
   late StreamController<Uri> links;
   late List<String> received;
+  late List<String?> labels;
+  late List<String> files;
 
   setUp(() {
     links = StreamController<Uri>.broadcast();
     received = [];
+    labels = [];
+    files = [];
     linkManager.uriLinkStream = () => links.stream;
   });
 
@@ -21,8 +25,13 @@ void main() {
     await links.close();
   });
 
+  void onLink(ProfileLink link) {
+    received.add(link.url);
+    labels.add(link.label);
+  }
+
   Future<void> listen() async {
-    await linkManager.initAppLinksListen(received.add);
+    await linkManager.initAppLinksListen(onLink, onProfileFile: files.add);
   }
 
   Future<void> emit(String uri) async {
@@ -105,6 +114,55 @@ void main() {
 
     await emit('https://install-config?url=https://example.com/a.yaml');
 
+    expect(received, isEmpty);
+  });
+
+  test('an install-config link carries no name of its own', () async {
+    await listen();
+
+    await emit('mewbox://install-config?url=https://example.com/a.yaml');
+
+    expect(labels, [null]);
+  });
+
+  test('a sing-box import link reports its url and name', () async {
+    await listen();
+
+    await emit(
+      'sing-box://import-remote-profile'
+      '?url=https%3A%2F%2Fexample.com%2Fsub%3Ftoken%3D1#My%20Profile',
+    );
+
+    expect(received, ['https://example.com/sub?token=1']);
+    expect(labels, ['My Profile']);
+  });
+
+  test('a sing-box import link without a name takes the host', () async {
+    await listen();
+
+    await emit(
+      'sing-box://import-remote-profile?url=https%3A%2F%2Fexample.com%2Fa',
+    );
+
+    expect(labels, ['example.com']);
+  });
+
+  test('a sing-box link without a usable url is ignored', () async {
+    await listen();
+
+    await emit('sing-box://import-remote-profile');
+    await emit('sing-box://import-remote-profile?url=file%3A%2F%2F%2Fetc');
+    await emit('sing-box://open?url=https%3A%2F%2Fexample.com%2Fa');
+
+    expect(received, isEmpty);
+  });
+
+  test('a file link reports its path and nothing else', () async {
+    await listen();
+
+    await emit('file:///data/cache/import/profile.bpf');
+
+    expect(files, ['/data/cache/import/profile.bpf']);
     expect(received, isEmpty);
   });
 
