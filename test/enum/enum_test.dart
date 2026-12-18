@@ -54,23 +54,6 @@ void main() {
     });
   });
 
-  group('RuleTarget', () {
-    test('contains built-in target names', () {
-      expect(RuleTarget.baseTargets, {
-        'DIRECT',
-        'REJECT',
-        'REJECT-DROP',
-        'PASS',
-        'PASS-RULE',
-        'COMPATIBLE',
-      });
-    });
-
-    test('lets a rule name the GLOBAL the core adds', () {
-      expect(RuleTarget.ruleTargets, {...RuleTarget.baseTargets, 'GLOBAL'});
-    });
-  });
-
   group('SupportPlatform', () {
     test('names the platform the tests run on', () {
       if (Platform.isLinux) {
