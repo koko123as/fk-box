@@ -218,25 +218,22 @@ void main() {
       writeFile(join(singBox, 'cache.db'), 'cache');
       final outside = join(root.path, 'outside.srs');
       writeFile(outside, 'outside');
-      Map<String, Object?> local(String tag, String path) => {
-        'type': 'local',
-        'tag': tag,
-        'path': path,
-      };
+      Map<String, Object?> local(Object tag, String path) {
+        return {'type': 'local', 'tag': tag, 'path': path};
+      }
+
+      final ruleSets = [
+        local('a', 'own/named.srs'),
+        local('b', join(singBox, 'absolute.json')),
+        local('c', outside),
+        local('d', 'missing.srs'),
+        local(['x', 'y'], 'tags/{tag}.srs'),
+        {'type': 'remote', 'tag': 'e', 'path': 'unnamed.srs'},
+      ];
+      final route = {'rule_set': ruleSets};
       writeFile(
         join(home.path, 'profiles', '1.json'),
-        jsonEncode({
-          'route': {
-            'rule_set': [
-              local('a', 'own/named.srs'),
-              local('b', join(singBox, 'absolute.json')),
-              local('c', outside),
-              local('d', 'missing.srs'),
-              {'type': 'local', 'tag': ['x', 'y'], 'path': 'tags/{tag}.srs'},
-              {'type': 'remote', 'tag': 'e', 'path': 'unnamed.srs'},
-            ],
-          },
-        }),
+        jsonEncode({'route': route}),
       );
 
       final archivePath = await backup();
