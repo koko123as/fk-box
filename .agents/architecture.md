@@ -370,6 +370,11 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   `BoxService.startNow` does, so the service runs as a started foreground service and posts its notification in
   `onStartCommand` at once; the binding still carries the run. A start Android refuses (the app in the background)
   falls back to the binding alone, and a binding that fails or never connects stops the service it started.
+  Android ends the whole app when a service started with `startForegroundService` stops before it calls
+  `startForeground`, so `ForegroundStarts` counts the starts not yet answered and `stopManagedService` sends such a
+  service `EXTRA_APP_STOP` instead of `stopService`: it posts its notification first and then stops itself with
+  `stopSelfResult`, which a newer start overrides. A service whose own notification fails still posts a placeholder
+  before it stops. SFA has no outside stop of a pending service: it posts in `onStartCommand` and stops from inside.
 - Android may create an Always-on `VpnService` through `onStartCommand()` without `EXTRA_APP_START`. The service
   sends the explicit, permission-protected `VPN_START_REQUESTED` broadcast to `ServiceBroadcastReceiver`, which routes it
   through `ServiceStateMachine.handleBroadcast` to `handleStartAction()` so Core/configuration and the normal binding

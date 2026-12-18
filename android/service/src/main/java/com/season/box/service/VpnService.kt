@@ -17,6 +17,7 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         try {
             runs.end()
         } finally {
+            modules.stop()
             super.onDestroy()
         }
     }
@@ -34,6 +35,7 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent.isAppStop()) return leaveForeground(modules, startId)
         if (intent.isAppStart()) return enterForeground(modules)
         // Only always-on VPN starts the service without the app's mark.
         notifyVpnStartRequested()

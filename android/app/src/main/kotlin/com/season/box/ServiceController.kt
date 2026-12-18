@@ -4,15 +4,15 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.season.box.common.GlobalState
 import com.season.box.common.intent
-import com.season.box.service.EXTRA_APP_START
 import com.season.box.service.ManagedService
 import com.season.box.service.ProxyService
+import com.season.box.service.startManagedService
+import com.season.box.service.stopManagedService
 import com.season.box.service.VpnService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,12 +46,7 @@ private fun createAndroidServiceSystem(): ServiceSystem = object : ServiceSystem
     }
 
     override fun stopServices() {
-        listOf(VpnService::class.intent, ProxyService::class.intent).forEach { intent ->
-            runCatching { GlobalState.application.stopService(intent) }
-                .onFailure { error ->
-                    GlobalState.log("Unable to stop ${intent.component?.className}: $error")
-                }
-        }
+        listOf(VpnService::class.intent, ProxyService::class.intent).forEach(GlobalState.application::stopManagedService)
     }
 
     // The engine listens once its tunnel or proxy opens.
@@ -84,18 +79,11 @@ private class ManagedServiceBinding(
     }
 
     private fun startInForeground() {
-        val start = Intent(intent).putExtra(EXTRA_APP_START, true)
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                GlobalState.application.startForegroundService(start)
-            } else {
-                GlobalState.application.startService(start)
-            }
-        }.onFailure { GlobalState.log("Unable to start ${intent.component?.className} in the foreground: $it") }
+        GlobalState.application.startManagedService(intent)
     }
 
     private fun stopStarted() {
-        runCatching { GlobalState.application.stopService(intent) }
+        GlobalState.application.stopManagedService(intent)
     }
 
     override suspend fun service(): ManagedService = try {
