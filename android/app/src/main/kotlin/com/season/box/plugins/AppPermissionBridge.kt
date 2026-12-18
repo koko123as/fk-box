@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.season.box.VpnConsentRequest
@@ -17,14 +19,18 @@ internal class AppPermissionBridge(
     private val application: Context,
     private val packageResolver: () -> PackageResolver,
     private val currentActivity: () -> Activity?,
+    private val activityStarted: () -> Boolean,
     private val onMainThread: (() -> Unit) -> Unit,
 ) {
-    private val vpnConsent = VpnConsent {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val vpnConsent = VpnConsent(onHidden = ::expireLater) {
         val intent = VpnService.prepare(application)
         val activity = currentActivity()
         when {
             intent == null -> VpnPreparation.GRANTED
             activity == null -> VpnPreparation.UNAVAILABLE
+            !activityStarted() -> VpnPreparation.HIDDEN
             else -> {
                 @Suppress("DEPRECATION")
                 activity.startActivityForResult(intent, VPN_PERMISSION_REQUEST_CODE)
@@ -62,7 +68,7 @@ internal class AppPermissionBridge(
                 return@onMainThread
             }
             isRequestingNotificationPermission = true
-            currentActivity()?.let {
+            visibleActivity()?.let {
                 ActivityCompat.requestPermissions(
                     it,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
@@ -87,7 +93,7 @@ internal class AppPermissionBridge(
         if (isRequestingLocalNetworkPermission) {
             return@onMainThread
         }
-        val activity = currentActivity()
+        val activity = visibleActivity()
         if (activity == null) {
             resolveLocalNetwork(false)
             return@onMainThread
@@ -120,6 +126,15 @@ internal class AppPermissionBridge(
 
     fun prepareVpn(request: VpnConsentRequest) = onMainThread {
         vpnConsent.request(request)
+    }
+
+    fun onActivityStarted() = vpnConsent.onVisible()
+
+    // A prompt from an app in the background waits until it is opened; SFA's tile asks for nothing either.
+    private fun visibleActivity(): Activity? = currentActivity()?.takeIf { activityStarted() }
+
+    private fun expireLater(request: VpnConsentRequest) {
+        mainHandler.postDelayed({ vpnConsent.expire(request) }, FOREGROUND_WAIT_MILLIS)
     }
 
     fun cancelAll() {
@@ -189,6 +204,7 @@ internal class AppPermissionBridge(
         const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1002
         const val INSTALLED_APPS_PERMISSION_REQUEST_CODE = 1003
         const val LOCAL_NETWORK_PERMISSION_REQUEST_CODE = 1004
+        const val FOREGROUND_WAIT_MILLIS = 10_000L
 
         fun isPermissionGranted(grantResults: IntArray): Boolean =
             grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED

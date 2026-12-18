@@ -1,11 +1,17 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/models/models.dart';
+import 'package:mew_box/pages/editor.dart';
 import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/profiles/add.dart';
+import 'package:mew_box/views/profiles/custom.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +24,8 @@ import 'package:prism_ui/prism_ui.dart';
 class _RecordingProfilesAction extends ProfilesAction {
   final batches = <List<String>>[];
   final singles = <String>[];
+  final customs = <(String, String)>[];
+  Exception? customError;
 
   @override
   Future<void> addProfileFromLink(String link, {String? label}) async {
@@ -27,6 +35,13 @@ class _RecordingProfilesAction extends ProfilesAction {
   @override
   Future<void> addProfilesFromLinks(List<String> links) async =>
       batches.add(links);
+
+  @override
+  Future<void> addCustomProfile(String label, Uint8List content) async {
+    final error = customError;
+    if (error != null) throw error;
+    customs.add((label, utf8.decode(content)));
+  }
 }
 
 Finder _field(String title) => find.descendant(
@@ -76,6 +91,28 @@ Future<void> _openMenu(WidgetTester tester, ProviderContainer container) async {
   );
   await tester.tap(find.text('add'));
   await tester.pumpAndSettle();
+}
+
+// The editor's caret blinks forever, so `pumpAndSettle` never returns once it
+// is on screen.
+Future<void> _frames(WidgetTester tester, [int count = 6]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<EditorPage> _pumpCustom(
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const TestApp(child: CustomProfileEditor()),
+    ),
+  );
+  await _frames(tester);
+  return tester.widget<EditorPage>(find.byType(EditorPage));
 }
 
 void main() {
@@ -185,5 +222,97 @@ void main() {
     expect(find.text(l10n.invalidLinkTip), findsOne);
     expect(action.singles, isEmpty);
     expect(tester.takeException(), null);
+  });
+
+  testWidgets('the Custom entry opens an editor for a new profile', (
+    tester,
+  ) async {
+    final container = _containerFor(tester);
+
+    await _openMenu(tester, container);
+
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.custom), findsOne);
+    await tester.tap(find.text(l10n.custom));
+    for (var i = 0; i < 50; i++) {
+      if (find.byType(CustomProfileEditor).evaluate().isNotEmpty) break;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await _frames(tester);
+
+    expect(find.byType(CustomProfileEditor), findsOne);
+    final page = tester.widget<EditorPage>(find.byType(EditorPage));
+    expect(page.content, customProfileTemplate);
+    expect(page.titleEditable, isTrue);
+    expect(page.title, isEmpty);
+  });
+
+  testWidgets('the custom editor adds its JSON under the typed title', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final container = _containerFor(tester, profilesAction: action);
+    final page = await _pumpCustom(tester, container);
+
+    final saved = await page.onSave!(
+      '  Mine ',
+      const EditorContent.text('{"outbounds": []}'),
+    );
+
+    expect(saved, isA<EditorSaved>());
+    expect(action.customs, [('Mine', '{"outbounds": []}')]);
+  });
+
+  testWidgets('the custom editor asks for a name when the title is blank', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final container = _containerFor(tester, profilesAction: action);
+    final page = await _pumpCustom(tester, container);
+
+    EditorSaved? saved;
+    var done = false;
+    unawaited(
+      Future.value(page.onSave!(' ', const EditorContent.text('{}'))).then((
+        value,
+      ) {
+        saved = value;
+        done = true;
+      }),
+    );
+    await _frames(tester);
+
+    expect(find.byType(InputDialog), findsOne);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(InputDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'Named',
+    );
+    await tester.tap(find.text(currentAppLocalizations.submit));
+    await _frames(tester);
+
+    expect(done, isTrue);
+    expect(saved, isA<EditorSaved>());
+    expect(action.customs, [('Named', '{}')]);
+  });
+
+  testWidgets('the custom editor stays open when the profile is refused', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction()
+      ..customError = const MessageException('refused');
+    final container = _containerFor(tester, profilesAction: action);
+    final page = await _pumpCustom(tester, container);
+
+    final saved = await page.onSave!(
+      'Mine',
+      const EditorContent.text('{"route": 1}'),
+    );
+    await _frames(tester);
+
+    expect(saved, isNull);
+    expect(action.customs, isEmpty);
   });
 }

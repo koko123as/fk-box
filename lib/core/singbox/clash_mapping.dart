@@ -105,6 +105,60 @@ ProxyGroupsDto proxyGroupsOf(
   );
 }
 
+String outboundTypeOf(String type) => switch (type) {
+  'shadowsocks' => 'ss',
+  'socks' => 'socks5',
+  'selector' => 'select',
+  'urltest' => 'url-test',
+  'block' => 'reject',
+  _ => type,
+};
+
+/// [proxyGroupsOf]'s listing read off a stopped config: a selector on the
+/// [selection] pick, else its `default`, else its first member.
+ProxyGroupsDto configProxyGroupsOf(
+  Map<String, JsonMap> outbounds, {
+  Map<String, String> selection = const {},
+}) {
+  final groups = <GroupInfo>[];
+  final nodes = <NodeInfo>[];
+  for (final MapEntry(key: name, value: outbound) in outbounds.entries) {
+    final type = outboundTypeOf(outbound['type'] as String? ?? '');
+    final members = outbound['outbounds'];
+    if (members is! List || (type != 'select' && type != 'url-test')) {
+      nodes.add(NodeInfo(name: name, type: type));
+      continue;
+    }
+    final all = [for (final member in members) '$member'];
+    final pick = selection[name];
+    final fallback = outbound['default'];
+    final picked = all.contains(pick)
+        ? pick
+        : all.contains(fallback)
+        ? fallback as String
+        : all.firstOrNull;
+    groups.add(
+      GroupInfo(
+        name: name,
+        type: type,
+        now: type == 'select' ? picked : null,
+        all: all,
+        testUrl: type == 'url-test'
+            ? outbound['url'] as String? ?? singBoxDefaultTestUrl
+            : '',
+        hidden: false,
+        icon: '',
+        emptyFallback: '',
+      ),
+    );
+  }
+  return ProxyGroupsDto(
+    order: [for (final group in groups) group.name],
+    groups: groups,
+    nodes: nodes,
+  );
+}
+
 /// What each selector has picked, by group.
 Map<String, String> selectionsOf(Map<String, JsonMap> proxies) => {
   for (final MapEntry(key: name, value: proxy) in proxies.entries)

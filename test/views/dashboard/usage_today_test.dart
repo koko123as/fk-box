@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:drift/native.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/models/models.dart';
@@ -122,6 +123,28 @@ void main() {
     expect(find.textContaining('Proxy'), findsNothing);
 
     await _close(tester);
+  });
+
+  testWidgets('the card turns to a new day at midnight with nothing '
+      'written', (tester) async {
+    var now = DateTime(2026, 3, 1, 23);
+    await withClock(Clock(() => now), () async {
+      final noon = DateTime(2026, 3, 1, 12);
+      await tester.runAsync(() => usageDatabase.ingest(1, [_sample(noon)]));
+
+      await _pumpCard(tester);
+      await _until(tester, () => _shows(find.text('2 KB')));
+
+      now = DateTime(2026, 3, 2, 0, 0, 2);
+      await tester.pump(const Duration(minutes: 59, seconds: 59));
+      expect(find.text('2 KB'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await _until(tester, () => _shows(find.text('0 B')));
+
+      expect(find.text('2 KB'), findsNothing);
+
+      await _close(tester);
+    });
   });
 
   testWidgets('a day without traffic shows zero', (tester) async {

@@ -48,8 +48,6 @@ const delayTestTimeoutOptions = [500, 1000, 2000, 5000, 8000];
 
 const defaultDelayTestTimeout = 8000;
 
-const delayTestGuardDuration = Duration(seconds: 30);
-
 const delayTimedOutValue = -1;
 
 const probeTimeoutDuration = Duration(seconds: 10);
@@ -89,6 +87,8 @@ final double kHeaderHeight = getWindowHeaderHeight(
   isMacOS: system.isMacOS,
 );
 const profilesDirectoryName = 'profiles';
+const singBoxAdvancedFileName = 'global_advanced.json';
+const singBoxDirectoryName = 'sing-box';
 const coreTempDirectoryName = 'temp';
 
 const localhost = '127.0.0.1';
@@ -97,6 +97,11 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
 const hostCredentialKey = 'host_credential';
+const resumeAfterUpdateKey = 'resume_after_update';
+const resumeAfterUpdateVersionKey = 'resume_after_update_version';
+
+/// How long after quitting to install an update the relaunch still resumes.
+const resumeAfterUpdateWindow = Duration(minutes: 30);
 const repository = 'koko123as/fk-box';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;

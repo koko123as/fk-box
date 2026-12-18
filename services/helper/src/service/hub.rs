@@ -8,11 +8,13 @@ use crate::service::core::{
     StartFailure, VerifiedCore, EXPECTED_CORE_SHA256, MANAGED_CORE,
 };
 use crate::service::logs::{log_message, snapshot_logs};
+use crate::service::policy::{check_config, Violation};
 use crate::service::protocol::{
     is_allowed_host, is_allowed_run, is_valid_session_id, parse_ping_query, ErrorDetails,
     ErrorResponse, PingParams, StartParams, StartResponse, StopDecision, StopParams, StopResponse,
     MAX_REQUEST_BODY_BYTES, PROTOCOL_VERSION, PROTOCOL_VERSION_HEADER,
 };
+use crate::service::run_config::{feed_config, read_run_config};
 use bytes::Bytes;
 use http::header::{self, HeaderName, HeaderValue};
 use http::{Method, Request, StatusCode};
@@ -118,7 +120,7 @@ fn start(start_params: StartParams) -> HttpResponse {
         &MANAGED_CORE,
         start_params,
         VerifiedCore::open,
-        |core, params| core.spawn(&params.config, &params.directory),
+        |core, params| core.spawn(&params.directory),
     )
 }
 
@@ -146,13 +148,27 @@ fn start_with<V>(
     if let Err(error) = super::linux::ensure_owner_run(&start_params.directory) {
         return error_response("invalidRequest", error.to_string(), StatusCode::BAD_REQUEST);
     }
+    let config = match accept_config(&start_params) {
+        Ok(config) => config,
+        Err(refused) => return refused,
+    };
+    #[cfg(target_os = "linux")]
+    if let Ok((uid, gid)) = super::linux::core_owner() {
+        super::run_state::remember_run(
+            &start_params.directory,
+            super::run_state::Recipient { uid, gid },
+        );
+    }
     let started = start_managed_core(
         manager,
         start_params.session_id.clone(),
         verify,
         |verified| spawn(verified, &start_params),
         |child| CoreJob::bind(child),
-        watch_output,
+        |child| {
+            feed_config(child, config)?;
+            watch_output(child)
+        },
     );
     match started {
         Ok(pid) => json_response(
@@ -188,6 +204,42 @@ fn start_with<V>(
             )
         }
     }
+}
+
+/// A refusal's code names the rule and its message carries what broke it,
+/// the feature or the path as the config wrote it, for the app to word.
+fn accept_config(start_params: &StartParams) -> Result<Vec<u8>, HttpResponse> {
+    let unreadable = |error: Error| {
+        error_response(
+            "invalidRequest",
+            format!("sing-box config could not be read: {error}"),
+            StatusCode::BAD_REQUEST,
+        )
+    };
+    let path = std::path::Path::new(&start_params.config);
+    let (bytes, _metadata) = read_run_config(path).map_err(unreadable)?;
+    #[cfg(target_os = "linux")]
+    if let Err(error) = super::linux::ensure_owner_config(&_metadata) {
+        return Err(unreadable(error));
+    }
+    let config: serde_json::Value = match serde_json::from_slice(&bytes) {
+        Ok(config) => config,
+        Err(error) => {
+            return Err(error_response(
+                "invalidRequest",
+                format!("sing-box config is not JSON: {error}"),
+                StatusCode::BAD_REQUEST,
+            ))
+        }
+    };
+    let (code, subject) = match check_config(&config, std::path::Path::new(&start_params.directory))
+    {
+        Ok(()) => return Ok(bytes),
+        Err(Violation::InsecureFeature(feature)) => ("insecureFeature", feature),
+        Err(Violation::ExternalPath(path)) => ("externalPath", path),
+    };
+    log_message(format!("Helper refused an elevated Core: {code} {subject}"));
+    Err(error_response(code, subject, StatusCode::FORBIDDEN))
 }
 
 fn stop_core(stop_params: StopParams) -> HttpResponse {
@@ -998,6 +1050,65 @@ mod tests {
         assert!(is_idle(&manager));
     }
 
+    #[cfg(unix)]
+    #[tokio::test]
+    #[allow(clippy::await_holding_lock)]
+    async fn start_feeds_the_core_the_config_the_policy_checked() {
+        let _state = lock_process_state();
+        let run = TestRunDirectory::new("feed");
+        let checked = br#"{"log":{"level":"info"}}"#;
+        std::fs::write(run.config(), checked).unwrap();
+        let fed = run.root.join("fed.json");
+        let into = fed.display().to_string();
+        let manager = std::sync::Mutex::new(CoreManager::new());
+
+        let response = start_with(
+            &manager,
+            run.params("0123456789abcdef0123456789abcdef"),
+            || Ok(()),
+            |(), params| {
+                let tor = r#"{"outbounds":[{"type":"tor"}]}"#;
+                std::fs::write(&params.config, tor).unwrap();
+                std::process::Command::new("sh")
+                    .arg("-c")
+                    .arg(format!("cat > '{into}.part' && mv '{into}.part' '{into}'"))
+                    .stdin(std::process::Stdio::piped())
+                    .stdout(std::process::Stdio::null())
+                    .stderr(std::process::Stdio::null())
+                    .spawn()
+            },
+        );
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while !fed.exists() && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(std::fs::read(&fed).unwrap(), checked);
+        let _ = stop_managed_core(&manager, "0123456789abcdef0123456789abcdef");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn start_refuses_a_config_that_is_a_symlink() {
+        let run = TestRunDirectory::new("symlink");
+        let elsewhere = run.root.join("elsewhere.json");
+        std::fs::write(&elsewhere, b"{}").unwrap();
+        std::fs::remove_file(run.config()).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, run.config()).unwrap();
+        let manager = std::sync::Mutex::new(CoreManager::new());
+
+        let response = start_with(
+            &manager,
+            run.params("0123456789abcdef0123456789abcdef"),
+            || -> Result<(), Error> { panic!("a symlink must not reach verification") },
+            |(), _| panic!("a symlink must not be spawned"),
+        );
+
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        assert!(is_idle(&manager));
+    }
+
     #[tokio::test]
     async fn start_rejects_a_config_outside_the_sing_box_directory() {
         let run = TestRunDirectory::new("outside");
@@ -1018,6 +1129,47 @@ mod tests {
 
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         assert!(is_idle(&manager));
+    }
+
+    #[tokio::test]
+    async fn start_refuses_a_config_the_policy_forbids_before_core_verification() {
+        let run = TestRunDirectory::new("policy");
+        let cases = [
+            (
+                r#"{"outbounds":[{"type":"tor"}]}"#.to_string(),
+                "insecureFeature",
+                "Tor outbound".to_string(),
+            ),
+            (
+                serde_json::json!({"log": {"output": run.root.join("box.log")}}).to_string(),
+                "externalPath",
+                run.root.join("box.log").to_str().unwrap().to_string(),
+            ),
+            ("not json".to_string(), "invalidRequest", String::new()),
+        ];
+        for (config, code, subject) in cases {
+            std::fs::write(run.config(), config).unwrap();
+            let manager = std::sync::Mutex::new(CoreManager::new());
+
+            let response = start_with(
+                &manager,
+                run.params("0123456789abcdef0123456789abcdef"),
+                || -> Result<(), Error> { panic!("a refused config must not reach verification") },
+                |(), _| panic!("a refused config must not be spawned"),
+            );
+
+            let status = response.status();
+            let body: serde_json::Value =
+                serde_json::from_slice(&response_bytes(response).await).unwrap();
+            assert_eq!(body["code"], code);
+            if code == "invalidRequest" {
+                assert_eq!(status, StatusCode::BAD_REQUEST);
+            } else {
+                assert_eq!(status, StatusCode::FORBIDDEN);
+                assert_eq!(body["message"], subject.as_str());
+            }
+            assert!(is_idle(&manager));
+        }
     }
 
     #[tokio::test]

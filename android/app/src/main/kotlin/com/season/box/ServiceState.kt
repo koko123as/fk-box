@@ -11,6 +11,9 @@ object ServiceState {
     val isRunRequested: Boolean
         get() = machine.isRunRequested
 
+    val needsVpnConsent: Boolean
+        get() = machine.needsVpnConsent
+
     fun attachFlutterEngine(engine: FlutterEngine) =
         AndroidServiceStateHost.attachFlutterEngine(engine)
 
@@ -25,6 +28,6 @@ object ServiceState {
 
     fun handleBootCompleted() = machine.handleBootCompleted()
 
-    fun handleBroadcast(action: BroadcastAction, extra: (String) -> Long?) =
-        machine.handleBroadcast(action, extra)
+    fun handleBroadcast(action: BroadcastAction, extra: (String) -> Long?, reason: String?) =
+        machine.handleBroadcast(action, extra, reason)
 }

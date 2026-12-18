@@ -89,6 +89,19 @@ class TUNItem extends ConsumerWidget {
   }
 }
 
+class TunDnsHijackItem extends ConsumerWidget {
+  const TunDnsHijackItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    return _networkToggle(
+      title: (l) => l.tunDnsHijack,
+      select: (state) => state.tunDnsHijack,
+      update: (state, value) => state.copyWith(tunDnsHijack: value),
+    );
+  }
+}
+
 class SystemProxyItem extends ConsumerWidget {
   const SystemProxyItem({super.key});
 
@@ -185,7 +198,10 @@ class VpnSections extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return generateSection(items: const [VPNItem()]);
+    return generateSection(
+      items: const [VPNItem(), TunDnsHijackItem()],
+      footer: context.appLocalizations.tunDnsHijackDesc,
+    );
   }
 }
 
@@ -226,8 +242,11 @@ class NetworkListView extends StatelessWidget {
           const SystemProxySection(),
           generateSection(
             title: context.appLocalizations.options,
-            items: const [TUNItem()],
-            footer: context.appLocalizations.tunDesc,
+            items: const [TUNItem(), TunDnsHijackItem()],
+            footer: [
+              context.appLocalizations.tunDesc,
+              context.appLocalizations.tunDnsHijackDesc,
+            ].join('\n'),
           ),
         ],
       ],

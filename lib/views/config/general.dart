@@ -1,8 +1,10 @@
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/l10n/l10n.dart';
 import 'package:mew_box/models/models.dart';
+import 'package:mew_box/plugins/sfa_settings.dart';
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/views/config/on_demand.dart';
+import 'package:mew_box/views/config/sfa_service.dart';
 import 'package:mew_box/views/config/user_agents.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -119,7 +121,9 @@ ConfigToggleItem _appSettingToggle({
 }
 
 class GeneralView extends ConsumerWidget {
-  const GeneralView({super.key});
+  final SfaSettingsHost? sfaHost;
+
+  const GeneralView({super.key, this.sfaHost});
 
   List<Widget> _startupItems(AppLocalizations appLocalizations) {
     return [
@@ -207,6 +211,7 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
+    final serviceHost = sfaHost ?? sfaSettingsHost;
     return BaseScaffold(
       title: appLocalizations.general,
       body: ListView(
@@ -229,6 +234,7 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.connection,
             items: _connectionItems(),
           ),
+          if (serviceHost != null) SfaServiceSection(host: serviceHost),
           generateSection(
             title: appLocalizations.logsAndDiagnostics,
             items: _logItems(),

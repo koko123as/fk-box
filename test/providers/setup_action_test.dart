@@ -4407,6 +4407,105 @@ void main() {
       verify(() => _applied(mocks.api)).called(1);
     });
 
+    test('the applied inputs follow the override, the extension and the '
+        'global advanced file', () async {
+      final profile = Profile.normal(label: 'p');
+      await _writeProfileFile(profile.id);
+      final mocks = coreMocks();
+      when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
+      final scoped = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles([profile])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+          setupStateProvider.overrideWith(
+            (_, _) => nullProfileSetupState.copyWith(profileId: profile.id),
+          ),
+          coreHandlerProvider.overrideWithValue(mocks.controller),
+          setupActionProvider.overrideWith(SetupAction.new),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      globalState.container = scoped;
+      addTearDown(() => globalState.appliedConfig = const AppliedUnknown());
+      final setup = scoped.read(setupActionProvider.notifier);
+      final sources = [
+        (
+          File(await appPath.getSingBoxOverridePath(profile.id)),
+          '{"log": {"level": "warn"}}',
+        ),
+        (
+          File(await appPath.getSingBoxExtendPath(profile.id)),
+          '{"outbounds": [{"type": "direct", "tag": "extra"}]}',
+        ),
+        (
+          File(await appPath.singBoxAdvancedPath),
+          '{"dns": {"enabled": false}}',
+        ),
+      ];
+      addTearDown(() async {
+        for (final (file, _) in sources) {
+          await file.safeDelete();
+        }
+      });
+
+      expect(await setup.applyProfile(force: true), isTrue);
+      expect(await setup.inputsApplied(), isTrue);
+      for (final (file, text) in sources) {
+        await file.parent.create(recursive: true);
+        await file.writeAsString(text);
+        expect(await setup.inputsApplied(), isFalse, reason: file.path);
+        expect(await setup.applyProfile(force: true), isTrue);
+        expect(await setup.inputsApplied(), isTrue, reason: file.path);
+      }
+      await sources.first.$1.delete();
+      expect(await setup.inputsApplied(), isFalse);
+    });
+
+    test(
+      'the applied inputs follow the text of the script the profile runs',
+      () async {
+        final profile = Profile.normal(label: 'p').copyWith(scriptId: 7);
+        await _writeProfileFile(profile.id);
+        final scriptFile = File(await appPath.getScriptPath('7'));
+        await scriptFile.parent.create(recursive: true);
+        await scriptFile.writeAsString('const main = (config) => config;');
+        addTearDown(() => scriptFile.safeDelete());
+        final evaluate = scriptEvaluator;
+        scriptEvaluator = ({required script, required config}) async => config;
+        addTearDown(() => scriptEvaluator = evaluate);
+        final mocks = coreMocks();
+        when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
+        final scoped = ProviderContainer(
+          overrides: [
+            profilesProvider.overrideWith(() => TestProfiles([profile])),
+            currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+            setupStateProvider.overrideWith(
+              (_, _) => nullProfileSetupState.copyWith(
+                profileId: profile.id,
+                scriptId: 7,
+              ),
+            ),
+            coreHandlerProvider.overrideWithValue(mocks.controller),
+            setupActionProvider.overrideWith(SetupAction.new),
+          ],
+        );
+        addTearDown(scoped.dispose);
+        globalState.container = scoped;
+        addTearDown(() => globalState.appliedConfig = const AppliedUnknown());
+        final setup = scoped.read(setupActionProvider.notifier);
+
+        expect(await setup.applyProfile(force: true), isTrue);
+        expect(await setup.inputsApplied(), isTrue);
+
+        await scriptFile.writeAsString(
+          'const main = (config) => ({...config});',
+        );
+        expect(await setup.inputsApplied(), isFalse);
+        expect(await setup.applyProfile(force: true), isTrue);
+        expect(await setup.inputsApplied(), isTrue);
+      },
+    );
+
     group('the progress bar', () {
       const settled = Duration(milliseconds: 1100);
 

@@ -333,9 +333,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delete => 'Eliminar';
 
   @override
-  String get seconds => 'segundos';
-
-  @override
   String get qrcode => 'Código QR';
 
   @override
@@ -819,9 +816,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conditionOr => 'o';
 
   @override
-  String get upstream => 'Servidor ascendente';
-
-  @override
   String get connectionPath => 'Ruta';
 
   @override
@@ -1022,15 +1016,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subscriptionInfo => 'Información de la suscripción';
 
   @override
-  String get server => 'Servidor';
-
-  @override
-  String get sniffer => 'Sniffer';
-
-  @override
-  String get ports => 'Puertos';
-
-  @override
   String get discardChanges => '¿Descartar los cambios?';
 
   @override
@@ -1077,9 +1062,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'Actualizar perfiles';
-
-  @override
-  String get agree => 'Aceptar';
 
   @override
   String get hotkeyManagement => 'Gestión de atajos';
@@ -1174,9 +1156,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get system => 'Sistema';
-
-  @override
-  String get interfaceName => 'Nombre de interfaz';
 
   @override
   String get copyEnvVar => 'Copiar variables de entorno';
@@ -1827,9 +1806,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get strategy => 'Estrategia';
 
   @override
-  String get tolerance => 'Tolerancia';
-
-  @override
   String get helperCorruptTip =>
       'El servicio auxiliar (Helper) no está disponible; no se puede activar el modo TUN. Reinstala MewBox para restaurarlo.';
 
@@ -2163,13 +2139,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cache => 'Caché';
 
   @override
-  String get yes => 'Sí';
-
-  @override
   String get no => 'No';
-
-  @override
-  String get username => 'Usuario';
 
   @override
   String get emptyFallback => 'Respaldo si está vacío';
@@ -2224,9 +2194,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get outbound => 'Salida';
 
   @override
-  String get routingMark => 'Marca de enrutamiento';
-
-  @override
   String get initFailed => 'Error al iniciar';
 
   @override
@@ -2260,13 +2227,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'Clave privada del cliente';
-
-  @override
   String get skipCertVerify => 'Omitir verificación de certificado';
-
-  @override
-  String get ipVersion => 'Versión de IP';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2285,170 +2246,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hostname => 'Nombre de host';
 
   @override
-  String get cipher => 'Cifrado';
-
-  @override
   String get protocol => 'Protocolo';
-
-  @override
-  String get protocolParam => 'Parámetro del protocolo';
-
-  @override
-  String get obfs => 'Ofuscación';
-
-  @override
-  String get obfsParam => 'Parámetro de ofuscación';
-
-  @override
-  String get obfsPassword => 'Contraseña de ofuscación';
-
-  @override
-  String get obfsMode => 'Modo de ofuscación';
-
-  @override
-  String get obfsHost => 'Host de ofuscación';
 
   @override
   String get plugin => 'Complemento';
 
   @override
-  String get pluginMode => 'Modo del complemento';
-
-  @override
-  String get pluginHost => 'Host del complemento';
-
-  @override
-  String get pluginPath => 'Ruta del complemento';
-
-  @override
-  String get pluginUsername => 'Usuario del complemento';
-
-  @override
-  String get pluginPassword => 'Contraseña del complemento';
-
-  @override
   String get privateKey => 'Clave privada';
-
-  @override
-  String get publicKey => 'Clave pública';
-
-  @override
-  String get privateKeyPassphrase => 'Frase de contraseña de la clave privada';
-
-  @override
-  String get preSharedKey => 'Clave precompartida';
-
-  @override
-  String get transport => 'Transporte';
-
-  @override
-  String get protocolVersion => 'Versión del protocolo';
-
-  @override
-  String get hopInterval => 'Intervalo de salto';
-
-  @override
-  String get udpRelayMode => 'Modo de retransmisión UDP';
-
-  @override
-  String get disableSni => 'Desactivar SNI';
-
-  @override
-  String get serverIp => 'IP del servidor';
 
   @override
   String get token => 'Token';
 
   @override
-  String get heartbeatInterval => 'Intervalo de latido (ms)';
-
-  @override
-  String get requestTimeout => 'Tiempo de espera de solicitud (ms)';
-
-  @override
-  String get handshakeTimeout => 'Tiempo de espera del protocolo de enlace (s)';
-
-  @override
-  String get keepAliveInterval => 'Intervalo keep-alive (ms)';
-
-  @override
-  String get persistentKeepalive => 'Keepalive persistente (s)';
-
-  @override
-  String get packetEncoding => 'Codificación de paquetes';
-
-  @override
-  String get encryption => 'Cifrado';
-
-  @override
-  String get portRange => 'Rango de puertos';
-
-  @override
-  String get multiplexing => 'Multiplexación';
-
-  @override
-  String get hostKey => 'Claves de host';
-
-  @override
-  String get hostKeyAlgorithms => 'Algoritmos de clave de host';
-
-  @override
-  String get idleSessionCheckInterval =>
-      'Intervalo de comprobación de sesiones inactivas (s)';
-
-  @override
-  String get idleSessionTimeout => 'Caducidad de sesiones inactivas (s)';
-
-  @override
-  String get maxOpenStreams => 'Máx. de flujos abiertos';
-
-  @override
-  String get insecureConcurrency => 'Concurrencia insegura';
-
-  @override
-  String get maxDatagramFrameSize => 'Tamaño máx. de trama de datagrama';
-
-  @override
-  String get streamReceiveWindow => 'Ventana de recepción por flujo';
-
-  @override
-  String get disableMtuDiscovery => 'Desactivar el descubrimiento de MTU';
-
-  @override
-  String get disableReuse => 'Desactivar la reutilización de conexiones';
-
-  @override
-  String get clientMetadata => 'Metadatos del cliente';
-
-  @override
-  String get handshakeMode => 'Modo del protocolo de enlace';
-
-  @override
-  String get trafficPattern => 'Patrón de tráfico';
-
-  @override
   String get padding => 'Relleno';
-
-  @override
-  String get statistics => 'Estadísticas';
-
-  @override
-  String get quicVersions => 'Versiones de QUIC';
-
-  @override
-  String get keyDirection => 'Dirección de la clave';
-
-  @override
-  String get dataCiphers => 'Cifrados de datos';
-
-  @override
-  String get peerInfo => 'Información del par';
-
-  @override
-  String get remoteDnsResolve => 'Resolución DNS remota';
-
-  @override
-  String get clientFingerprint => 'Huella del cliente';
 
   @override
   String get required => 'Obligatorio';
@@ -2874,6 +2684,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get vpnServiceStartFailed => 'No se pudo iniciar el servicio VPN.';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'No se pudo iniciar el servicio VPN: $reason';
+  }
+
+  @override
   String get statusCode => 'Código de estado';
 
   @override
@@ -2890,7 +2705,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailnetEnableHint =>
-      'El perfil actual no tiene ningún endpoint de tailscale.';
+      'Activa Tailscale para conectarte a los dispositivos de tu red.';
 
   @override
   String get tailnetWaiting => 'Esperando al servicio';
@@ -3145,6 +2960,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get singBoxStopFailedTip => 'No se pudo detener sing-box';
 
   @override
+  String get singBoxHelperExitedTip =>
+      'sing-box, ejecutado por el Helper, se cerró inesperadamente';
+
+  @override
   String get singBoxNoReleaseTip =>
       'No hay una versión oficial de sing-box para esta plataforma';
 
@@ -3175,4 +2994,339 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Falló el ping de Tailscale';
+
+  @override
+  String get vpnService => 'Servicio VPN';
+
+  @override
+  String get allowBypass => 'Permitir evitar la VPN';
+
+  @override
+  String get vpnHttpProxy => 'Proxy HTTP del sistema';
+
+  @override
+  String get dynamicNotification => 'Notificación dinámica';
+
+  @override
+  String get managedPerAppProxy => 'Excluir apps chinas';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return 'Excluir apps chinas ($count excluidas)';
+  }
+
+  @override
+  String get addToggleShortcut =>
+      'Añadir acceso directo a la pantalla de inicio';
+
+  @override
+  String get shortcutUnsupported =>
+      'Este launcher no puede fijar accesos directos';
+
+  @override
+  String get memoryProtection => 'Protección de memoria';
+
+  @override
+  String get oomKillerEnabled => 'Activar protección de memoria';
+
+  @override
+  String get oomKillerDisabled => 'Desactivar el OOM killer del núcleo';
+
+  @override
+  String get memoryLimit => 'Límite de memoria';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'El límite de memoria debe estar entre 10 y 4096 MiB';
+
+  @override
+  String get restartVpnToApply => 'Reinicia la VPN para aplicar este cambio';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '¿Añadir un perfil desde $name?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'Este archivo no contiene ningún perfil de sing-box que MewBox pueda importar';
+  String get extend => 'Extensión';
+
+  @override
+  String get extendAdditions => 'Añadidos';
+
+  @override
+  String get extendAdditionsDesc =>
+      'Se añaden después del script. Las reglas de ruta y DNS van antes que las del perfil; las demás entradas se añaden después de las del perfil y sustituyen a la que tenga la misma etiqueta.';
+
+  @override
+  String get extendOutbounds => 'Salidas';
+
+  @override
+  String get extendEndpoints => 'Endpoints';
+
+  @override
+  String get extendRouteRules => 'Reglas de ruta';
+
+  @override
+  String get extendDnsServers => 'Servidores DNS';
+
+  @override
+  String get extendDnsRules => 'Reglas DNS';
+
+  @override
+  String get jsonOverride => 'Sobrescritura JSON';
+
+  @override
+  String get jsonOverrideDesc =>
+      'Se fusiona sobre el perfil antes del script: los objetos se fusionan clave por clave, cualquier otro valor, incluidos los arrays, sustituye al existente, y null elimina la clave.';
+
+  @override
+  String get goToConfigureScript => 'Ir a la configuración de scripts';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return 'La extensión no es un JSON válido: $detail';
+  }
+
+  @override
+  String get extendNotObjectTip =>
+      'El nivel superior de la extensión debe ser un objeto JSON.';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section debe ser una lista de objetos JSON.';
+  }
+
+  @override
+  String get tailnetStopTip =>
+      'Se cerrará cualquier conexión activa de Tailscale. Este dispositivo no volverá a conectarse automáticamente.';
+
+  @override
+  String get tailnetJoinAgain =>
+      'Tailscale reiniciará la conexión. Quizá tengas que iniciar sesión o pedir aprobación de nuevo.';
+
+  @override
+  String get tailnetReconnectTip =>
+      'Tailscale se desconectará y volverá a conectarse.';
+
+  @override
+  String get tailnetMayInterrupt =>
+      'Esto podría interrumpir la conexión actual de Tailscale.';
+
+  @override
+  String get tailnetSignInAgain =>
+      'Es posible que tengas que volver a iniciar sesión.';
+
+  @override
+  String get tailnetTurnOff => '¿Desactivar Tailscale?';
+
+  @override
+  String get tailnetChange => '¿Cambiar los ajustes de Tailscale?';
+
+  @override
+  String get tailnetReconnect => 'Cambiar y reconectar';
+
+  @override
+  String get enableTailscale => 'Activar Tailscale';
+
+  @override
+  String get meshTunOffNote =>
+      'Sin TUN, solo las apps que usan el proxy acceden a esta red.';
+
+  @override
+  String get ephemeralDevice => 'Dispositivo efímero';
+
+  @override
+  String get tailnetRouting => 'Enrutamiento';
+
+  @override
+  String get acceptSubnetRoutes => 'Aceptar rutas de subred';
+
+  @override
+  String get exitNodeLanAccess => 'Permitir acceso a la LAN con nodo de salida';
+
+  @override
+  String get tailnetProxy => 'Proxy ascendente';
+
+  @override
+  String get tailnetProxyNoProfile =>
+      'Selecciona un perfil para configurar el proxy.';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale usa este proxy para sus propias conexiones. Solo se aplica a «$name». Cada perfil tiene su propio ajuste.';
+  }
+
+  @override
+  String get optionalUsesOfficialControl =>
+      'Opcional, si no, Tailscale oficial';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return 'Opcional, si no, $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale';
+
+  @override
+  String get signOutAuthKeyTip =>
+      'El nodo actual de este dispositivo dejará de utilizar esta clave de autenticación automáticamente.';
+
+  @override
+  String get authKey => 'Clave de autenticación';
+
+  @override
+  String get tailnetBrowser => 'Acceder con el navegador';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return 'Salida guardada: $name';
+  }
+
+  @override
+  String get clearText => 'Borrar';
+
+  @override
+  String get tailnetProfileOwned =>
+      'El perfil actual tiene su propio endpoint de Tailscale, que funciona según el perfil. Estos ajustes solo se aplican a perfiles sin uno.';
+
+  @override
+  String get advertiseRoutes => 'Rutas anunciadas';
+
+  @override
+  String get advertiseRoutesNote =>
+      'Las subredes anunciadas se ofrecen a la tailnet a través de este dispositivo una vez aprobadas en la consola de administración.';
+
+  @override
+  String get invalidCidr => 'Introduce un CIDR como 192.168.1.0/24';
+
+  @override
+  String get tailnetQrTip =>
+      'Escanéalo con un dispositivo con sesión iniciada para iniciar sesión en este.';
+  String get addedRules => 'Reglas añadidas';
+
+  @override
+  String get globalAdvancedSwitch => 'Aplicar a todos los perfiles';
+
+  @override
+  String get globalAdvancedDesc =>
+      'Se añade a todos los perfiles después de su script y antes de su propia Extensión, que prevalece con la misma etiqueta. Desactivado, no se añade nada.';
+
+  @override
+  String get dnsNameservers => 'Servidores DNS';
+
+  @override
+  String get dnsNameserversDesc =>
+      'Separados por comas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto o local. El primero pasa a ser el servidor final; uno dado por dominio se resuelve con el servidor de arranque.';
+
+  @override
+  String get dnsBootstrap => 'Servidor de arranque';
+
+  @override
+  String get dnsBootstrapIpTip =>
+      'El servidor de arranque debe ser una dirección IP o local';
+
+  @override
+  String get dnsStrategy => 'Estrategia de dominio';
+
+  @override
+  String get dnsDisableCache => 'Desactivar caché';
+
+  @override
+  String get dnsDisableExpire => 'Desactivar caducidad de caché';
+
+  @override
+  String get dnsIndependentCache => 'Caché independiente';
+
+  @override
+  String get dnsOptimistic => 'Caché optimista';
+
+  @override
+  String get dnsReverseMapping => 'Mapeo inverso';
+
+  @override
+  String get dnsCacheCapacity => 'Capacidad de caché';
+
+  @override
+  String get dnsClientSubnet => 'Subred del cliente';
+
+  @override
+  String get dnsOptionsDesc =>
+      'Predeterminado conserva el valor del perfil. La caché independiente está obsoleta en sing-box 1.14, y la caché optimista choca con desactivar la caché o su caducidad.';
+
+  @override
+  String get fakeIpInet4Range => 'Rango IPv4';
+
+  @override
+  String get fakeIpInet6Range => 'Rango IPv6';
+
+  @override
+  String get fakeIpFilter => 'Dominios excluidos';
+
+  @override
+  String get fakeIpDesc =>
+      'Las consultas A y AAAA reciben una dirección falsa del rango, salvo los dominios que terminan en un sufijo excluido. El perfil sigue necesitando la detección de entrada y el secuestro de DNS.';
+
+  @override
+  String get editAsJson => 'Editar como JSON';
+
+  @override
+  String get addedRulesDesc =>
+      'Van antes de las reglas de ruta del perfil. Una regla que nombra una salida o un conjunto de reglas que el perfil no tiene se omite en ese perfil.';
+
+  @override
+  String get matchType => 'Tipo de coincidencia';
+
+  @override
+  String get joinSelectors => 'Añadir a grupos de selección';
+
+  @override
+  String get customProxiesDesc =>
+      'Salidas y endpoints de sing-box añadidos a todos los perfiles, en lugar de uno con la misma etiqueta. Añadidos a los grupos de selección, se pueden elegir en cada uno.';
+
+  @override
+  String get ruleSetFormat => 'Formato';
+
+  @override
+  String get ruleSetPath => 'Ruta del archivo';
+
+  @override
+  String get downloadDetour => 'Descargar mediante';
+
+  @override
+  String get tag => 'Etiqueta';
+
+  @override
+  String get entryType => 'Tipo';
+
+  @override
+  String get ruleSetsDesc =>
+      'Se añade a todos los perfiles en lugar de uno con la misma etiqueta. Usa la etiqueta en Reglas añadidas o Reglas DNS; sing-box descarga uno remoto por sí mismo.';
+
+  @override
+  String get tunDnsHijack => 'Secuestrar DNS en TUN';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'Con TUN activado, las consultas DNS al puerto 53 pasan al DNS de sing-box. Un perfil con su propia regla hijack-dns se deja como está.';
+
+  @override
+  String get ruleSetImportDesc =>
+      'Importar copia el archivo en el directorio de datos de la app y lo referencia con una ruta dentro de él, que un TUN con permisos elevados puede leer.';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'Un conjunto de reglas local fuera del directorio de datos de la app puede no ser legible para un TUN con permisos elevados, sobre todo con la protección de privacidad de macOS. Impórtalo de nuevo para copiarlo.';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature se considera inseguro mientras sing-box se ejecuta con permisos elevados, así que no se inició.';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return 'El acceso a $path (fuera del directorio de trabajo de sing-box) se considera inseguro mientras sing-box se ejecuta con permisos elevados, así que no se inició. Mueve el archivo al directorio de trabajo.';
+  }
 }

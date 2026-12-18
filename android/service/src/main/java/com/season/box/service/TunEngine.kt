@@ -6,10 +6,11 @@ import android.net.VpnService as SystemVpnService
 
 /** Carries a run's traffic: through a TUN it opens with the VPN service, or as a proxy alone. */
 interface TunEngine {
-    fun open(service: SystemVpnService, options: VpnOptions, failed: () -> Unit): Tunnel
+    /** [failed] ends the run, with the engine's own words for why when it has them. */
+    fun open(service: SystemVpnService, options: VpnOptions, failed: (String?) -> Unit): Tunnel
 
     /** A run with the VPN off: no TUN, only the engine's own proxy inbound. */
-    fun openProxy(service: Service, options: VpnOptions, failed: () -> Unit): Tunnel
+    fun openProxy(service: Service, options: VpnOptions, failed: (String?) -> Unit): Tunnel
 }
 
 object TunEngines {

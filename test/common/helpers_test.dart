@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:flutter/widgets.dart';
@@ -371,6 +373,40 @@ void main() {
           'attachment; filename=Clash subscription.yaml',
         ),
         isNull,
+      );
+    });
+
+    test('reads a filename* with a language tag or a Latin-1 charset', () {
+      expect(
+        getFileNameForDisposition(
+          "attachment; filename*=utf-8'zh-CN'%E9%85%8D%E7%BD%AE.json",
+        ),
+        '配置.json',
+      );
+      expect(
+        getFileNameForDisposition(
+          "attachment; filename*=ISO-8859-1'en'caf%E9.json",
+        ),
+        'café.json',
+      );
+    });
+
+    test('reads a filename sent as raw UTF-8 or percent-encoded', () {
+      final raw = latin1.decode(utf8.encode('配置.json'));
+
+      expect(
+        getFileNameForDisposition('attachment; filename="$raw"'),
+        '配置.json',
+      );
+      expect(
+        getFileNameForDisposition(
+          'attachment; filename="%E9%85%8D%E7%BD%AE.json"',
+        ),
+        '配置.json',
+      );
+      expect(
+        getFileNameForDisposition('attachment; filename="100%.json"'),
+        '100%.json',
       );
     });
 

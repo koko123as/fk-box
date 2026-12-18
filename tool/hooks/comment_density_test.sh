@@ -118,7 +118,6 @@ expect_under 'generated plugin bindings are skipped' \
 expect_under 'generated api bindings are skipped' \
   "$repo/plugins/rust_api/lib/src/rust/api/proxy.dart" "$(dense 20 4)"
 expect_under 'the generated localizations are skipped' "$repo/lib/l10n/l10n_en.dart" "$(dense 20 4)"
-expect_under 'a vendored upstream file is skipped' "$repo/Clash.Meta/hub.go" "$(dense 20 4)"
 expect_under 'a markdown file is skipped' "$repo/notes.md" "$(dense 20 4)"
 
 expect_over 'a dense change to a tracked file' "$repo/tracked.dart" "$(dense 8 24)"

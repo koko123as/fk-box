@@ -8,8 +8,9 @@ object Components {
     val mainActivity =
         ComponentName(GlobalState.packageName, "${PACKAGE_NAME}.MainActivity")
 
-    val quickActionActivity =
-        ComponentName(GlobalState.packageName, "${PACKAGE_NAME}.QuickActionActivity")
+    /** The tile, the notification and the app's shortcuts open quick actions through this unexported alias. */
+    val quickActionInternal =
+        ComponentName(GlobalState.packageName, "${PACKAGE_NAME}.QuickActionInternal")
 
     val serviceBroadcastReceiver =
         ComponentName(GlobalState.packageName, "${PACKAGE_NAME}.ServiceBroadcastReceiver")

@@ -25,6 +25,10 @@ abstract interface class SingBoxEngine {
 
   Future<void> stop();
 
+  /// The config a sing-box run that outlived the app's last session runs,
+  /// null when none runs. Only the Android VPN service keeps a run past it.
+  Future<String?> runningConfig();
+
   set onRunning(SingBoxRunningListener? listener);
 }
 
@@ -59,6 +63,15 @@ final class AndroidSingBoxEngine implements SingBoxEngine {
   }
 
   @override
+  Future<String?> runningConfig() async {
+    try {
+      return await _bridge.runningConfig();
+    } on Exception {
+      return null;
+    }
+  }
+
+  @override
   set onRunning(SingBoxRunningListener? listener) {
     _bridge.listen(
       listener == null ? null : (status) => listener(status.running, null),
@@ -88,8 +101,14 @@ final class DesktopSingBoxEngine implements SingBoxEngine {
     return runner;
   }
 
-  void _onExit(int exitCode) {
-    _listener?.call(false, currentAppLocalizations.singBoxExitedTip(exitCode));
+  void _onExit(int? exitCode) {
+    final l10n = currentAppLocalizations;
+    _listener?.call(
+      false,
+      exitCode == null
+          ? l10n.singBoxHelperExitedTip
+          : l10n.singBoxExitedTip(exitCode),
+    );
   }
 
   @override
@@ -120,6 +139,9 @@ final class DesktopSingBoxEngine implements SingBoxEngine {
       throw const SingBoxException(SingBoxError.stopFailed);
     }
   }
+
+  @override
+  Future<String?> runningConfig() async => null;
 
   @override
   set onRunning(SingBoxRunningListener? listener) => _listener = listener;

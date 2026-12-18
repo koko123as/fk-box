@@ -35,7 +35,7 @@ val QuickAction.shortcutId: String
     get() = name.lowercase()
 
 val QuickAction.quickIntent: Intent
-    get() = Components.quickActionActivity.intent.apply {
+    get() = Components.quickActionInternal.intent.apply {
         action = this@quickIntent.action
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
     }
@@ -45,6 +45,9 @@ val BroadcastAction.action: String
 
 private const val EXTRA_RUN_GENERATION = "run_generation"
 private const val EXTRA_RUN_SERIAL = "run_serial"
+
+/** sing-box's own words for why a run failed, sent with `RUN_FAILED`. */
+const val EXTRA_FAILURE_REASON = "failure_reason"
 
 fun RunId.extras(): Map<String, Long> =
     mapOf(EXTRA_RUN_GENERATION to generation, EXTRA_RUN_SERIAL to serial)

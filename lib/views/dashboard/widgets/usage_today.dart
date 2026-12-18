@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart' show clock;
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/providers/config.dart';
@@ -168,11 +169,30 @@ class _Recent extends ConsumerStatefulWidget {
 }
 
 class _RecentState extends ConsumerState<_Recent> {
+  Timer? _nextDay;
+
   @override
   void initState() {
     super.initState();
     // No design library is imported to load these.
     unawaited(initializeDateFormatting());
+    _armNextDay();
+  }
+
+  /// A stopped sing-box writes nothing, so midnight alone turns the day over.
+  void _armNextDay() {
+    final now = clock.now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _nextDay = Timer(next.difference(now) + const Duration(seconds: 1), () {
+      ref.invalidate(usageRecentProvider);
+      _armNextDay();
+    });
+  }
+
+  @override
+  void dispose() {
+    _nextDay?.cancel();
+    super.dispose();
   }
 
   @override

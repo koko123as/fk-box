@@ -38,6 +38,12 @@ const _profile = {
   ],
 };
 
+const JsonMap _selector = {
+  'type': 'selector',
+  'outbounds': ['hk', 'jp'],
+  'default': 'jp',
+};
+
 JsonMap _connection(String id, {int upload = 0}) => {
   'id': id,
   'metadata': {
@@ -57,6 +63,22 @@ JsonMap _connection(String id, {int upload = 0}) => {
   'chains': ['direct'],
   'rule': 'final',
   'rulePayload': '',
+};
+
+/// One connection that opened after the meter did and has sent [up] bytes.
+JsonMap _movingConnections(int up) => {
+  'uploadTotal': up,
+  'downloadTotal': 0,
+  'connections': [
+    {
+      'id': 'a',
+      'start': DateTime.now().add(const Duration(minutes: 1)).toIso8601String(),
+      'upload': up,
+      'download': 0,
+      'chains': ['direct'],
+      'metadata': {'host': 'www.example.com'},
+    },
+  ],
 };
 
 final class _Host implements SingBoxEngineHost {
@@ -226,6 +248,79 @@ void main() {
     expect(reset.snapshot.connections, isEmpty);
     expect(listings.first.groups, isNotEmpty);
     expect(listings.last.groups, isEmpty);
+  });
+
+  group('while sing-box is stopped', () {
+    test('the listing is the staged config\'s, and a pick shows at once and '
+        'is made on the next run', () async {
+      api.stage(config());
+      final listings = <ProxyGroupsDto>[];
+      final proxies = api.watchProxies().listen(
+        (update) => listings.add((update as ProxiesReset).groups),
+      );
+      await eventually(() => listings.isNotEmpty);
+      final stopped = listings.last;
+      expect(stopped.order, ['Proxy', 'auto']);
+      expect(stopped.groups.first.type, 'select');
+      expect(stopped.groups.first.now, 'auto');
+      expect(stopped.groups.first.all, ['auto', 'hk', 'jp']);
+      expect(stopped.groups.last.type, 'url-test');
+      expect(stopped.groups.last.now, isNull);
+      expect(stopped.groups.last.testUrl, 'https://cp.cloudflare.com');
+      expect(
+        {for (final node in stopped.nodes) node.name: node.type},
+        {'hk': 'ss', 'jp': 'vless', 'direct': 'direct'},
+      );
+
+      final picked = await api.selectProxy('Proxy', 'jp');
+      expect(picked.changed, isFalse);
+      await eventually(() => listings.last.groups.first.now == 'jp');
+      await expectLater(
+        api.selectProxy('Proxy', 'nowhere'),
+        _failsWith('core_unavailable'),
+      );
+      await expectLater(
+        api.selectProxy('auto', 'hk'),
+        _failsWith('core_unavailable'),
+      );
+      expect(
+        await api.proxyDefinition('hk'),
+        containsPair('server', 'hk.example.com'),
+      );
+      expect(server.sent('PUT', '/proxies/Proxy'), isEmpty);
+
+      api.attach(config());
+      await eventually(() => listings.last.order.first == 'auto');
+      await proxies.cancel();
+      expect(selected, 'jp');
+      expect(listings.last.groups.last.now, 'jp');
+    });
+
+    test('a selector starts on its default, and nothing staged lists '
+        'nothing', () async {
+      String? nowOf(Map<String, String> selection) => configProxyGroupsOf({
+        'Proxy': _selector,
+      }, selection: selection).groups.single.now;
+      expect(nowOf(const {}), 'jp');
+      expect(nowOf(const {'Proxy': 'hk'}), 'hk');
+      expect(nowOf(const {'Proxy': 'gone'}), 'jp');
+
+      api
+        ..stage(config())
+        ..stage(null);
+      final listings = <ProxyGroupsDto>[];
+      final proxies = api.watchProxies().listen(
+        (update) => listings.add((update as ProxiesReset).groups),
+      );
+      await eventually(() => listings.isNotEmpty);
+      await proxies.cancel();
+      expect(listings.single.groups, isEmpty);
+    });
+
+    test('usage takes nothing and asks sing-box nothing', () async {
+      expect((await api.takeUsage()).id, 0);
+      expect(server.sent('GET', '/connections'), isEmpty);
+    });
   });
 
   test('attach and detach drive the engine status', () async {
@@ -401,6 +496,12 @@ void main() {
     expect(sample.totalDown, 2);
   });
 
+  test('a traffic reset with sing-box stopped is no failure', () async {
+    await api.resetTraffic();
+
+    expect(api.isAttached, isFalse);
+  });
+
   test('logs stream at the level asked for', () async {
     api.attach(config());
     server.socket('/logs', (socket, request) {
@@ -414,6 +515,23 @@ void main() {
     expect(batch.single.text, 'dial timeout');
     expect(server.sent('GET', '/logs').single.query, {'level': 'warn'});
     expect(await api.watchLogs(level: LogLevel.silent).toList(), isEmpty);
+  });
+
+  test('with the host logging warnings and errors, the log watch '
+      'leaves them out', () async {
+    api
+      ..hostLogsIssues = (() => true)
+      ..attach(config());
+    server.socket('/logs', (socket, request) {
+      for (final type in ['error', 'warn', 'info']) {
+        socket.add(jsonEncode({'type': type, 'payload': '$type line'}));
+      }
+      socket.listen((_) {});
+    });
+
+    final batch = await api.watchLogs().first;
+
+    expect(batch.single.text, 'info line');
   });
 
   test('stats read the memory and open connections', () async {
@@ -563,6 +681,29 @@ void main() {
     await api.stopUsage();
     up = 170;
     expect((await api.takeUsage()).entries.single.up, 170);
+  });
+
+  test('usage kept before a detach leaves with the next take', () async {
+    var up = 100;
+    server.on(
+      'GET',
+      '/connections',
+      (_) => (status: 200, body: _movingConnections(up)),
+    );
+    api.attach(config());
+
+    await api.keepUsage();
+    expect(server.sent('GET', '/connections'), isEmpty);
+
+    await api.ackUsage((await api.takeUsage()).id);
+    up = 160;
+    await api.keepUsage();
+    api.detach();
+
+    final last = await api.takeUsage();
+    expect(last.entries.single.up, 60);
+    await api.ackUsage(last.id);
+    expect((await api.takeUsage()).id, 0);
   });
   group('the mode', () {
     test('an app mode the config lacks is left alone until the user asks '

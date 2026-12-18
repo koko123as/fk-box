@@ -75,7 +75,7 @@ class AppPath {
   }
 
   Future<String> get singBoxDirPath async {
-    return join(await homeDirPath, 'sing-box');
+    return join(await homeDirPath, singBoxDirectoryName);
   }
 
   Future<String> get downloadDirPath async {
@@ -145,6 +145,16 @@ class AppPath {
   /// The JSON a sing-box profile's run merges onto the profile.
   Future<String> getSingBoxOverridePath(int profileId) async {
     return join(await profilesPath, '$profileId.override.json');
+  }
+
+  /// The outbounds, rules and DNS a sing-box profile's run adds to it.
+  Future<String> getSingBoxExtendPath(int profileId) async {
+    return join(await profilesPath, '$profileId.extend.json');
+  }
+
+  /// What the global advanced pages add to every sing-box profile's run.
+  Future<String> get singBoxAdvancedPath async {
+    return join(await homeDirPath, singBoxAdvancedFileName);
   }
 
   Future<String> get scriptsDirPath async {

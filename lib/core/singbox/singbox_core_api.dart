@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:mew_box/core/api/core_api.dart';
@@ -15,6 +16,7 @@ import 'clash_mapping.dart';
 import 'config.dart';
 import 'probe.dart';
 import 'run_feed.dart';
+import 'tailnet_api.dart' show SingBoxApiTarget;
 import 'tailscale.dart';
 import 'usage_meter.dart';
 
@@ -115,6 +117,8 @@ final class SingBoxCoreApi implements CoreApi {
   final ProbeFetch _fetch;
   final bool Function(String url, String body) _acceptIp;
   _Running? _running;
+  SingBoxConfig? _staged;
+  Future<Map<String, JsonMap>>? _stagedOutbounds;
   int _epoch = 0;
   int _routeVersion = 0;
   String? _routeKey;
@@ -133,8 +137,24 @@ final class SingBoxCoreApi implements CoreApi {
   /// unsupported.
   SingBoxEngineHost? host;
 
-  /// libbox's CommandClient on Android; with none, Tailscale is unsupported.
+  /// libbox's CommandClient on Android, the `api` service on desktop; with
+  /// none, Tailscale is unsupported.
   SingBoxTailnetHost? tailnet;
+
+  /// True while the host already hands the app log every warning and error:
+  /// libbox's CommandClient on Android, and the stderr of a sing-box the
+  /// desktop runs unelevated. The log watch then leaves them out.
+  bool Function() hostLogsIssues = _never;
+
+  /// The attached run's `api` service, which desktop reaches Tailscale by.
+  SingBoxApiTarget? get apiService => switch (_running?.config) {
+    SingBoxConfig(
+      apiServiceController: final String controller,
+      :final clashApiSecret,
+    ) =>
+      (controller: controller, secret: clashApiSecret),
+    _ => null,
+  };
 
   /// An Android run's proxy port without the VPN, null while the VPN runs.
   int? Function()? serviceProxyPort;
@@ -147,6 +167,7 @@ final class SingBoxCoreApi implements CoreApi {
   var _usage = ConnectionUsageMeter();
   var _usageBatch = 0;
   List<UsageEntry> _usageOwed = const [];
+  Future<void> _usageRead = Future<void>.value();
 
   SingBoxCoreApi({
     SingBoxClashApiFactory? clashApi,
@@ -183,6 +204,13 @@ final class SingBoxCoreApi implements CoreApi {
     _settled = _settle(running);
     _engine.add(_status);
     _changed();
+  }
+
+  void stage(SingBoxConfig? config) {
+    if (identical(config, _staged)) return;
+    _staged = config;
+    _stagedOutbounds = null;
+    if (_running == null) _changed();
   }
 
   void detach() {
@@ -389,7 +417,7 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<IssueInfo>> validateConfig(String profilePath) async =>
       _host('validate a profile').validateProfile(profilePath);
 
-  /// The whole listing on listening, then each change; empty while stopped.
+  /// The whole listing, then each change; the staged config's while stopped.
   @override
   Stream<ProxyUpdate> watchProxies() {
     late final StreamController<ProxyUpdate> controller;
@@ -417,7 +445,8 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<SelectResult> selectProxy(String group, String proxy) async {
-    final running = _running ?? (throw _notRunning);
+    final running = _running;
+    if (running == null) return _selectStaged(group, proxy);
     await _settled;
     await running.clash.select(group, proxy);
     _selection = {..._selection, group: proxy};
@@ -431,8 +460,9 @@ final class SingBoxCoreApi implements CoreApi {
   /// The outbound or endpoint as the running config writes it.
   @override
   Future<JsonMap?> proxyDefinition(String name) async {
-    final running = _running ?? (throw _notRunning);
-    return running.outbounds[name];
+    if (_running case final running?) return running.outbounds[name];
+    final staged = _stagedOutbounds ?? _outboundsOfStaged();
+    return staged == null ? throw _notRunning : (await staged)[name];
   }
 
   @override
@@ -503,9 +533,13 @@ final class SingBoxCoreApi implements CoreApi {
     }
   }
 
+  /// A stopped sing-box has nothing to count from; the next attach starts
+  /// the totals over.
   @override
   Future<void> resetTraffic() async {
-    final totals = await _clash.connections();
+    final clash = _running?.clash;
+    if (clash == null) return;
+    final totals = await clash.connections();
     _trafficBase = (
       up: totals['uploadTotal'] as int? ?? 0,
       down: totals['downloadTotal'] as int? ?? 0,
@@ -514,12 +548,36 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<UsageBatch> takeUsage() async {
-    final now = DateTime.now();
-    final moved = _usage.take(await _clash.connections(), now);
+    final clash = _running?.clash;
+    if (clash == null && _usageOwed.isEmpty) return const UsageBatch();
+    final moved = clash == null
+        ? const <UsageEntry>[]
+        : await _takeMoved(clash);
     if (moved.isEmpty && _usageOwed.isEmpty) return const UsageBatch();
     _usageOwed = [..._usageOwed, ...moved];
-    _usageBatch = max(_usageBatch + 1, now.millisecondsSinceEpoch);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _usageBatch = max(_usageBatch + 1, now);
     return UsageBatch(id: _usageBatch, entries: _usageOwed);
+  }
+
+  /// The connections close with the run, so a stop reads what moved since
+  /// the last take before [detach] and owes it to the next take. A meter that
+  /// has taken nothing is not recording, so nothing is read.
+  Future<void> keepUsage() async {
+    final clash = _running?.clash;
+    if (clash == null || !_usage.taken) return;
+    final moved = await _takeMoved(clash);
+    if (moved.isNotEmpty) _usageOwed = [..._usageOwed, ...moved];
+  }
+
+  /// One read at a time: the meter diffs each set against the one before.
+  Future<List<UsageEntry>> _takeMoved(SingBoxClashApi clash) {
+    final read = _usageRead.then((_) async {
+      final snapshot = await clash.connections();
+      return _usage.take(snapshot, DateTime.now());
+    });
+    _usageRead = read.then<void>((_) {}, onError: (Object _) {});
+    return read;
   }
 
   @override
@@ -601,9 +659,13 @@ final class SingBoxCoreApi implements CoreApi {
 
   Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {
     final query = {'level': clashLogLevelOf(level)};
+    final logged = hostLogsIssues()
+        ? {LogLevel.warning.name, LogLevel.error.name}
+        : const <String>{};
     await for (final value in clash.watch(['logs'], query: query)) {
       final time = DateTime.now().millisecondsSinceEpoch;
-      yield [logEntryOf(clashObject(value), time: time)];
+      final entry = logEntryOf(clashObject(value), time: time);
+      if (!logged.contains(entry.level)) yield [entry];
     }
   }
 
@@ -688,9 +750,14 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   ProbeRoute? _probeRoute(String proxy) {
-    final running = _running ?? (throw _notRunning);
     final direct = proxy == 'DIRECT';
-    if (proxy.isNotEmpty && !direct) return null;
+    if (proxy.isNotEmpty && !direct) {
+      return _running == null ? throw _notRunning : null;
+    }
+    final running = _running;
+    if (running == null) {
+      return ProbeRoute(fetch: _fetch, proxyPort: null, stamp: _stamp);
+    }
     return ProbeRoute(
       fetch: _fetch,
       proxyPort: direct
@@ -709,3 +776,5 @@ Stream<T> _silent<T>() => Stream<T>.multi((_) {});
 
 /// The one sing-box Clash API client the app reaches sing-box through.
 final singBoxCoreApi = SingBoxCoreApi();
+
+bool _never() => false;

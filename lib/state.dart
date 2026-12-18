@@ -12,7 +12,16 @@ import 'common/common.dart';
 import 'enum/enum.dart';
 import 'models/models.dart';
 
-typedef AppliedInputs = (SetupState, ConfigInputs, SetupParams);
+/// The files an apply reads beside the profile: its JSON override, its
+/// extension, the global advanced pages and the script it runs.
+typedef ProfileSources = ({
+  String? override,
+  String? extend,
+  String? advanced,
+  String? script,
+});
+
+typedef AppliedInputs = (SetupState, ConfigInputs, SetupParams, ProfileSources);
 
 sealed class AppliedConfig {
   const AppliedConfig();

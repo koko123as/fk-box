@@ -103,10 +103,10 @@ begin
 end;
 
 // The value name is appName, which DISPLAY_NAME follows, and the schemes are
-// protocolSchemes, both in lib/common.
+// registeredUrlSchemes, both in lib/common.
 function ProtocolSchemes: TArrayOfString;
 begin
-  Result := ['mewbox'];
+  Result := ['mewbox', 'sing-box'];
 end;
 
 // Formats match run_value and url_command in plugins/rust_api; the app rewrites

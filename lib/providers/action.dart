@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io';
 
 import 'package:clock/clock.dart' show clock;
@@ -10,8 +11,16 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/common/macos_update.dart';
 import 'package:mew_box/common/release_asset.dart';
 import 'package:mew_box/core/core.dart';
+import 'package:mew_box/core/singbox/advanced.dart'
+    show SingBoxAdvanced, SingBoxTags, noSingBoxTags, singBoxTagsOf;
 import 'package:mew_box/core/singbox/config.dart'
-    show parseSingBoxOverride, scriptSingBoxProfile;
+    show
+        SingBoxProfile,
+        parseSingBoxExtend,
+        parseSingBoxOverride,
+        scriptSingBoxProfile;
+import 'package:mew_box/core/singbox/tailscale.dart'
+    show TailnetProxies, tailnetProxiesOf;
 import 'package:mew_box/database/database.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/enum/enum.dart';

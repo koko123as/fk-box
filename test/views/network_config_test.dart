@@ -38,6 +38,12 @@ final _toggleCases = <_ToggleCase>[
     (c) => c.read(patchClashConfigProvider).tun.enable,
   ),
   _ToggleCase(
+    'TUN DNS hijack',
+    const TunDnsHijackItem(),
+    (c) => c.read(networkSettingProvider).tunDnsHijack,
+    initial: true,
+  ),
+  _ToggleCase(
     'system proxy',
     const SystemProxyItem(),
     (c) => c.read(networkSettingProvider).systemProxy,

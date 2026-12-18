@@ -101,8 +101,16 @@ fn retire_core<P: CoreProcess, J>(slot: &mut Option<ManagedCore<P, J>>) -> Resul
     if let Some(core) = slot {
         core.terminate()?;
         *slot = None;
+        core_gone();
     }
     Ok(())
+}
+
+/// What the Core wrote as root in its working directory is the owner's again,
+/// so an ordinary run shares it, as sing-box keeps one copy there.
+fn core_gone() {
+    #[cfg(target_os = "linux")]
+    super::run_state::return_shared_state();
 }
 
 pub(super) fn start_managed_core<P: CoreProcess, J, V>(
@@ -265,7 +273,11 @@ impl VerifiedCore {
             .parent()
             .ok_or_else(|| Error::other("Core executable has no parent directory"))?
             .to_path_buf();
+        #[cfg(target_os = "linux")]
+        super::linux::ensure_root_locked_tree(&directory)?;
         let handle = open_verified_core(&path, EXPECTED_CORE_SHA256)?;
+        #[cfg(target_os = "linux")]
+        super::linux::ensure_root_locked(&handle.metadata()?)?;
         Ok(Self {
             path,
             directory,
@@ -273,16 +285,34 @@ impl VerifiedCore {
         })
     }
 
-    pub(super) fn spawn(&self, config: &str, directory: &str) -> Result<Child, Error> {
-        let mut command = Command::new(&self.path);
+    pub(super) fn spawn(&self, directory: &str) -> Result<Child, Error> {
+        let mut command = Command::new(self.executable());
         command
             .current_dir(&self.directory)
-            .stdin(Stdio::null())
+            .stdin(Stdio::piped())
             .stderr(Stdio::piped())
-            .args(core_arguments(config, directory));
+            .args(core_arguments(directory));
         #[cfg(target_os = "linux")]
-        adopt_core_owner(&mut command)?;
+        {
+            use std::os::unix::process::CommandExt;
+
+            command.arg0(&self.path);
+            adopt_core_owner(&mut command)?;
+        }
         spawn_core(&mut command)
+    }
+
+    /// The descriptor that was hashed, so a path swapped since runs nothing.
+    #[cfg(target_os = "linux")]
+    fn executable(&self) -> PathBuf {
+        use std::os::fd::AsRawFd;
+
+        PathBuf::from(format!("/proc/self/fd/{}", self._handle.as_raw_fd()))
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn executable(&self) -> PathBuf {
+        self.path.clone()
     }
 }
 
@@ -321,20 +351,14 @@ pub(super) fn watch_output(child: &mut Child) -> Result<(), Error> {
     Ok(())
 }
 
-/// The owner stays the real UID, the credentials a setuid sing-box runs with.
 #[cfg(target_os = "linux")]
 fn adopt_core_owner(command: &mut Command) -> Result<(), Error> {
     use std::os::unix::process::CommandExt;
 
     let (uid, gid) = super::linux::core_owner()?;
-    // SAFETY: async-signal-safe calls touching only this child, before exec.
+    // SAFETY: `become_core_owner` makes only async-signal-safe raw syscalls.
     unsafe {
-        command.pre_exec(move || {
-            if libc::setresgid(gid, 0, 0) != 0 || libc::setresuid(uid, 0, 0) != 0 {
-                return Err(Error::last_os_error());
-            }
-            Ok(())
-        });
+        command.pre_exec(move || super::linux::become_core_owner(uid, gid));
     }
     Ok(())
 }
@@ -403,6 +427,7 @@ fn reap_exited_core(pid: u32) {
                 Ok(Some(status)) => {
                     log_message(format!("Core exited on its own: {status}"));
                     guard.slot = None;
+                    core_gone();
                     return;
                 }
                 Ok(None) => {}
@@ -480,7 +505,10 @@ pub(super) mod test_support {
     }
 
     fn spawn_fixture(command: &mut Command) -> Child {
-        command.stdout(Stdio::null()).stderr(Stdio::null());
+        command
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
         spawn_core(command).expect("spawn Core")
     }
 

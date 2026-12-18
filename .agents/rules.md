@@ -196,9 +196,10 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
 
 - Do not expose direct filesystem deletion APIs through the Core or the Helper; use
   a scope-specific cleanup API instead.
-- The Helper runs only the sing-box its build pinned, only as `sing-box run` on `config.json` in a `sing-box`
-  directory (`is_allowed_run` in `services/helper/src/service/protocol.rs`), and nothing reaches its argv from the
-  caller but those two paths. Changing `/start` or `/stop` changes the wire format both ends must pin, and
+- The Helper runs only the sing-box its build pinned, only as `sing-box run -c stdin` on the bytes of `config.json`
+  in a `sing-box` directory (`is_allowed_run` in `services/helper/src/service/protocol.rs`), read once and checked
+  before they are sent (`run_config.rs`), and nothing reaches its argv from the caller but the directory. Never hand
+  the Core its config by path. Changing `/start` or `/stop` changes the wire format both ends must pin, and
   `helperProtocolVersion` moves with `PROTOCOL_VERSION`.
 - Delay-test progress lives in `pendingDelayTestsProvider`, never as a sentinel value in `DelayDataSource`, so a result
   and the state of a test cannot overwrite each other and no card spins on after the Core restarts. A test owns its

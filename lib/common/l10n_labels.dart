@@ -172,6 +172,12 @@ extension ServiceStartFailureL10n on ServiceStartFailure {
       ServiceStartFailure.service => appLocalizations.vpnServiceStartFailed,
     };
   }
+
+  /// [label], with sing-box's own words when the service failed for them.
+  String labelWith(String? reason) {
+    if (this != ServiceStartFailure.service || reason == null) return label;
+    return currentAppLocalizations.vpnServiceStartFailedReason(reason);
+  }
 }
 
 extension TailnetPhaseL10n on TailnetPhase {

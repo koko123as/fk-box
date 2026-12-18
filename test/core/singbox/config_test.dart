@@ -200,7 +200,6 @@ void main() {
           clashApiPort: 1,
           clashApiSecret: 's',
           cacheFilePath: 'cache.db',
-          elevatedCacheFilePath: 'cache-elevated.db',
           localInbounds: () => (tun: tun, mixedPort: port, allowLan: allowLan),
         ),
       );
@@ -260,7 +259,7 @@ void main() {
         });
         expect(inbounds(config), hasLength(2));
         expect(_decode(config)['route'], {'auto_detect_interface': true});
-        expect(cachePath(config), 'cache-elevated.db');
+        expect(cachePath(config), 'cache.db');
       });
 
       test('keeps the profile\'s TUN and route choice', () {
@@ -508,15 +507,17 @@ void main() {
       ]);
     });
 
-    test('keeps the profile TUN and replaces its per-app lists', () {
+    test('keeps the profile TUN and its per-app lists, adding the app\'s '
+        'after them', () {
       final config = buildSingBoxConfig(
         profile: '''
-{"inbounds": [{"type": "tun", "tag": "mine", "include_package": ["x"]}]}''',
+{"inbounds": [{"type": "tun", "tag": "mine", "include_package": ["x"],
+  "exclude_package": ["org.example.b"]}]}''',
         injection: const SingBoxInjection(
           clashApiPort: 1,
           clashApiSecret: 's',
           platformTun: true,
-          excludePackages: ['org.example.b'],
+          excludePackages: ['org.example.b', 'org.example.c'],
         ),
       );
 
@@ -524,7 +525,29 @@ void main() {
         {
           'type': 'tun',
           'tag': 'mine',
-          'exclude_package': ['org.example.b'],
+          'include_package': ['x'],
+          'exclude_package': ['org.example.b', 'org.example.c'],
+        },
+      ]);
+    });
+
+    test('keeps the profile\'s per-app lists when the app adds none', () {
+      final config = buildSingBoxConfig(
+        profile: '''
+{"inbounds": [{"type": "tun", "include_package": ["x"],
+  "exclude_package": ["y"]}]}''',
+        injection: const SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          platformTun: true,
+        ),
+      );
+
+      expect(_decode(config)['inbounds'], [
+        {
+          'type': 'tun',
+          'include_package': ['x'],
+          'exclude_package': ['y'],
         },
       ]);
     });
@@ -538,6 +561,138 @@ void main() {
       expect(_decode(config)['inbounds'], [
         {'type': 'tun'},
       ]);
+    });
+
+    group('DNS hijack', () {
+      const hijack = {
+        'inbound': [singBoxTunTag],
+        'protocol': 'dns',
+        'action': 'hijack-dns',
+      };
+      const sniff = {
+        'inbound': [singBoxTunTag],
+        'port': 53,
+        'action': 'sniff',
+        'sniffer': ['dns'],
+      };
+
+      Map<String, Object?> build(
+        String profile, {
+        bool hijackDns = true,
+        bool platformTun = true,
+        SingBoxLocalInbounds? local,
+      }) => _decode(
+        buildSingBoxConfig(
+          profile: profile,
+          injection: SingBoxInjection(
+            clashApiPort: 1,
+            clashApiSecret: 's',
+            platformTun: platformTun,
+            localInbounds: local == null ? null : () => local,
+            hijackDns: () => hijackDns,
+          ),
+        ),
+      );
+
+      Object? rules(Map<String, Object?> config) =>
+          (config['route'] as Map?)?['rules'];
+
+      test('sniffs and hijacks the TUN\'s port 53 ahead of the profile\'s '
+          'rules', () {
+        final config = build(
+          '{"route": {"rules": [{"action": "sniff"}], "final": "proxy"}}',
+        );
+
+        expect(config['route'], {
+          'rules': [
+            sniff,
+            hijack,
+            {'action': 'sniff'},
+          ],
+          'final': 'proxy',
+        });
+      });
+
+      test('adds a route to a profile without one', () {
+        expect(rules(build('{}')), [sniff, hijack]);
+      });
+
+      test('leaves a profile that hijacks DNS itself alone', () {
+        const own = [
+          {'action': 'sniff'},
+          {'port': 53, 'action': 'hijack-dns'},
+        ];
+        final config = build(
+          jsonEncode({
+            'route': {'rules': own},
+          }),
+        );
+
+        expect(rules(config), own);
+      });
+
+      test('adds nothing while the switch is off', () {
+        expect(build('{}', hijackDns: false)['route'], isNull);
+      });
+
+      test('adds nothing to a run without a TUN', () {
+        final config = build(
+          '{}',
+          platformTun: false,
+          local: (tun: false, mixedPort: 7890, allowLan: false),
+        );
+
+        expect(config['route'], isNull);
+      });
+
+      test('hijacks the desktop TUN the switch adds', () {
+        final config = build(
+          '{}',
+          platformTun: false,
+          local: (tun: true, mixedPort: 7890, allowLan: false),
+        );
+
+        expect(rules(config), [sniff, hijack]);
+      });
+
+      test('names the profile\'s TUNs, tagging an untagged one with a free '
+          'tag', () {
+        final config = build(
+          '{"inbounds": [{"type": "tun", "tag": "mine"}, '
+          '{"type": "mixed", "tag": "$singBoxTunTag"}, {"type": "tun"}]}',
+        );
+        const tags = ['mine', '$singBoxTunTag-1'];
+
+        expect((config['inbounds']! as List)[2], {
+          'type': 'tun',
+          'tag': '$singBoxTunTag-1',
+        });
+        expect(rules(config), [
+          {...sniff, 'inbound': tags},
+          {...hijack, 'inbound': tags},
+        ]);
+      });
+
+      test('reads the switch at each build and settles it for an isolate', () {
+        var on = false;
+        final injection = SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          platformTun: true,
+          hijackDns: () => on,
+        );
+        final settled = injection.settled();
+        on = true;
+
+        expect(settled.hijackDns!(), isFalse);
+        expect(injection.settled().hijackDns!(), isTrue);
+        expect(
+          rules(
+            _decode(buildSingBoxConfig(profile: '{}', injection: injection)),
+          ),
+          [sniff, hijack],
+        );
+      });
     });
 
     test('rejects inbounds that are not an array', () {
@@ -801,5 +956,328 @@ void main() {
     final port = await pickLoopbackPort();
 
     expect(port, inInclusiveRange(1, 65535));
+  });
+
+  group('a run the VPN service kept', () {
+    test('reads back the Clash API and modes it was built with', () {
+      const text = '{"route":{"rules":[{"clash_mode":"Direct"}]}}';
+      final built = buildSingBoxConfig(profile: text, injection: _injection);
+
+      final kept = runningSingBoxConfig(built.json)!;
+
+      expect(kept.json, built.json);
+      expect(kept.clashApiController, '127.0.0.1:9090');
+      expect(kept.clashApiSecret, 's');
+      expect(kept.clashModes, built.clashModes);
+    });
+
+    test('hands its Clash API to the injection of a new session', () {
+      final built = buildSingBoxConfig(profile: '{}', injection: _injection);
+      const other = SingBoxInjection(clashApiPort: 1, clashApiSecret: 'x');
+
+      final taken = other.withClashApiOf(runningSingBoxConfig(built.json)!);
+
+      expect(taken.clashApiPort, 9090);
+      expect(taken.clashApiSecret, 's');
+    });
+
+    test('is nothing without a loopback Clash API', () {
+      final built = buildSingBoxConfig(profile: '{}', injection: _injection);
+      final remote = built.json.replaceFirst('127.0.0.1', '0.0.0.0');
+
+      expect(runningSingBoxConfig(remote), isNull);
+      expect(runningSingBoxConfig('{}'), isNull);
+      expect(runningSingBoxConfig('not json'), isNull);
+    });
+  });
+
+  group('a profile extension', () {
+    const profile = {
+      'outbounds': [
+        {'type': 'direct', 'tag': 'direct'},
+        {'type': 'socks', 'tag': 'proxy', 'server': '10.0.0.1'},
+      ],
+      'route': {
+        'rules': [
+          {'domain': 'own.test', 'outbound': 'direct'},
+        ],
+        'final': 'proxy',
+      },
+      'dns': {
+        'servers': [
+          {'type': 'local', 'tag': 'local'},
+        ],
+      },
+    };
+
+    test('keeps an addition sing-box would refuse for the page to save '
+        'beside, and refuses anything but an object', () {
+      const source = '{"outbounds": {}, "route": {"rules": [{"port": 53}]}}';
+      final kept = editableSingBoxExtend(source);
+      final saved = SingBoxAddition.outbounds.put(kept, [
+        {'type': 'block', 'tag': 'reject'},
+      ]);
+
+      expect(saved, {
+        'outbounds': [
+          {'type': 'block', 'tag': 'reject'},
+        ],
+        'route': {
+          'rules': [
+            {'port': 53},
+          ],
+        },
+      });
+      expect(
+        () => editableSingBoxExtend('{'),
+        throwsA(_kind(ProfileConfigError.extendNotJson, isNotEmpty)),
+      );
+      expect(
+        () => editableSingBoxExtend('[]'),
+        throwsA(_kind(ProfileConfigError.extendNotObject)),
+      );
+    });
+
+    test('puts rules ahead and other entries after, replacing a tag', () {
+      final extended = extendSingBoxJson(profile, {
+        'outbounds': [
+          {'type': 'socks', 'tag': 'proxy', 'server': '10.0.0.2'},
+          {'type': 'block', 'tag': 'reject'},
+        ],
+        'route': {
+          'rules': [
+            {'domain': 'added.test', 'outbound': 'reject'},
+          ],
+          'rule_set': [
+            {'type': 'remote', 'tag': 'ads', 'url': 'https://a.test/ads.srs'},
+          ],
+        },
+        'dns': {
+          'rules': [
+            {'domain': 'added.test', 'server': 'local'},
+          ],
+        },
+      });
+
+      expect(extended['outbounds'], [
+        {'type': 'direct', 'tag': 'direct'},
+        {'type': 'socks', 'tag': 'proxy', 'server': '10.0.0.2'},
+        {'type': 'block', 'tag': 'reject'},
+      ]);
+      expect(extended['route'], {
+        'rules': [
+          {'domain': 'added.test', 'outbound': 'reject'},
+          {'domain': 'own.test', 'outbound': 'direct'},
+        ],
+        'final': 'proxy',
+        'rule_set': [
+          {'type': 'remote', 'tag': 'ads', 'url': 'https://a.test/ads.srs'},
+        ],
+      });
+      expect(extended['dns'], {
+        'servers': [
+          {'type': 'local', 'tag': 'local'},
+        ],
+        'rules': [
+          {'domain': 'added.test', 'server': 'local'},
+        ],
+      });
+      expect(profile['route'], containsPair('rules', hasLength(1)));
+    });
+
+    test('puts route rules after the profile\'s leading sniff, resolve and '
+        'hijack-dns rules', () {
+      final leading = [
+        {'action': 'sniff'},
+        {'protocol': 'dns', 'action': 'hijack-dns'},
+        {'action': 'resolve'},
+      ];
+      final extended = extendSingBoxJson(
+        {
+          'route': {
+            'rules': [
+              ...leading,
+              {'domain': 'own.test', 'outbound': 'direct'},
+              {'action': 'sniff'},
+            ],
+          },
+        },
+        {
+          'route': {
+            'rules': [
+              {'domain': 'added.test', 'outbound': 'direct'},
+            ],
+          },
+        },
+      );
+
+      expect(SingBoxAddition.routeRules.of(extended), [
+        ...leading,
+        {'domain': 'added.test', 'outbound': 'direct'},
+        {'domain': 'own.test', 'outbound': 'direct'},
+        {'action': 'sniff'},
+      ]);
+    });
+
+    test('adds an entry without a tag every time', () {
+      final extended = extendSingBoxJson(profile, {
+        'dns': {
+          'servers': [
+            {'type': 'local'},
+          ],
+        },
+      });
+
+      expect(SingBoxAddition.dnsServers.of(extended), hasLength(2));
+    });
+
+    test('runs after the script, which cannot see or drop it', () async {
+      Map<String, Object?>? seen;
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        override: '{"route": {"final": "direct"}}',
+        script: 'main',
+        extend: '{"route": {"rules": [{"port": 53, "action": "hijack-dns"}]}}',
+        runScript: (script, config) async {
+          seen = config;
+          return {...config, 'route': <String, Object?>{}};
+        },
+      );
+
+      expect(SingBoxAddition.routeRules.of(seen!), hasLength(1));
+      final config = jsonDecode(merged.json) as Map<String, Object?>;
+      expect(config['route'], {
+        'rules': [
+          {'port': 53, 'action': 'hijack-dns'},
+        ],
+      });
+      expect(merged.counts.rules, 1);
+    });
+
+    test('is put in off the UI isolate for a long profile', () async {
+      final long = {
+        ...profile,
+        'route': {
+          'rules': [
+            for (var i = 0; i < 4000; i++)
+              {'domain': 'host$i.example.com', 'outbound': 'direct'},
+          ],
+        },
+      };
+
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(long),
+        extend: '{"outbounds": [{"type": "block", "tag": "reject"}]}',
+        runScript: handleEvaluate,
+      );
+
+      final config = jsonDecode(merged.json) as Map<String, Object?>;
+      expect(SingBoxAddition.outbounds.of(config).last['tag'], 'reject');
+      expect(merged.counts.rules, 4000);
+    });
+
+    test('reaches the desktop and the Android run alike', () async {
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        override: '{"route": {"final": "direct"}}',
+        extend: jsonEncode({
+          'outbounds': [
+            {'type': 'block', 'tag': 'reject'},
+          ],
+          'route': {
+            'rules': [
+              {'domain': 'added.test', 'outbound': 'reject'},
+            ],
+          },
+        }),
+        runScript: handleEvaluate,
+      );
+      final runs = {
+        'desktop': SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 's',
+          localInbounds: () => (tun: true, mixedPort: 7890, allowLan: false),
+          findProcess: () => true,
+        ),
+        'android': const SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 's',
+          platformTun: true,
+        ),
+      };
+
+      for (final MapEntry(key: platform, value: injection) in runs.entries) {
+        final config = _decode(
+          buildSingBoxConfig(profile: merged.json, injection: injection),
+        );
+        final route = config['route']! as Map<String, Object?>;
+        expect(
+          SingBoxAddition.outbounds.of(config).last['tag'],
+          'reject',
+          reason: platform,
+        );
+        expect(
+          SingBoxAddition.routeRules.of(config).first['domain'],
+          'added.test',
+          reason: platform,
+        );
+        expect(route['final'], 'direct', reason: platform);
+        expect(
+          (config['inbounds']! as List).first,
+          containsPair('type', 'tun'),
+          reason: platform,
+        );
+      }
+    });
+
+    test('a blank extension changes nothing', () async {
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        extend: ' ',
+        runScript: handleEvaluate,
+      );
+
+      expect(jsonDecode(merged.json), profile);
+    });
+
+    test('refuses anything but lists of objects at its paths', () {
+      expect(
+        () => parseSingBoxExtend('{'),
+        throwsA(_kind(ProfileConfigError.extendNotJson, isNotEmpty)),
+      );
+      expect(
+        () => parseSingBoxExtend('[]'),
+        throwsA(_kind(ProfileConfigError.extendNotObject)),
+      );
+      expect(
+        () => parseSingBoxExtend('{"route": {"rules": {}}}'),
+        throwsA(_kind(ProfileConfigError.extendNotList, 'route.rules')),
+      );
+      expect(
+        () => parseSingBoxExtend('{"outbounds": [1]}'),
+        throwsA(_kind(ProfileConfigError.extendNotList, 'outbounds')),
+      );
+      expect(parseSingBoxExtend('{"log": {}}'), {'log': <String, Object?>{}});
+    });
+
+    test('edits one list at a time, dropping what it empties', () {
+      const addition = SingBoxAddition.dnsRules;
+      final rules = addition.parse('[{"domain": "a.test", "server": "local"}]');
+      final extend = addition.put(const {}, rules);
+
+      expect(extend, {
+        'dns': {'rules': rules},
+      });
+      expect(addition.parse('  '), isEmpty);
+      expect(addition.put(extend, const []), isEmpty);
+      expect(
+        () => addition.parse('{"domain": "a.test"}'),
+        throwsA(_kind(ProfileConfigError.extendNotList, 'dns.rules')),
+      );
+      expect(
+        () => addition.parse('['),
+        throwsA(_kind(ProfileConfigError.extendNotJson)),
+      );
+    });
   });
 }

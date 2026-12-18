@@ -330,9 +330,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get delete => '削除';
 
   @override
-  String get seconds => '秒';
-
-  @override
   String get qrcode => 'QRコード';
 
   @override
@@ -788,9 +785,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conditionOr => 'または';
 
   @override
-  String get upstream => 'アップストリーム';
-
-  @override
   String get connectionPath => '経路';
 
   @override
@@ -988,15 +982,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionInfo => 'サブスクリプション情報';
 
   @override
-  String get server => 'サーバー';
-
-  @override
-  String get sniffer => 'スニッファー';
-
-  @override
-  String get ports => 'ポート';
-
-  @override
   String get discardChanges => '変更を破棄しますか？';
 
   @override
@@ -1043,9 +1028,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'プロファイルを更新';
-
-  @override
-  String get agree => '同意する';
 
   @override
   String get hotkeyManagement => 'ホットキー管理';
@@ -1138,9 +1120,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get system => 'システム';
-
-  @override
-  String get interfaceName => 'インターフェース名';
 
   @override
   String get copyEnvVar => '環境変数をコピー';
@@ -1720,9 +1699,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get strategy => '戦略';
 
   @override
-  String get tolerance => '許容値';
-
-  @override
   String get helperCorruptTip =>
       'Helper サービスが利用できないため、TUN モードを有効にできません。MewBox を再インストールしてください。';
 
@@ -2052,13 +2028,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cache => 'キャッシュ';
 
   @override
-  String get yes => 'はい';
-
-  @override
   String get no => 'いいえ';
-
-  @override
-  String get username => 'ユーザー名';
 
   @override
   String get emptyFallback => '空グループのフォールバック';
@@ -2113,9 +2083,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get outbound => 'アウトバウンド';
 
   @override
-  String get routingMark => 'ルーティングマーク';
-
-  @override
   String get initFailed => '起動に失敗しました';
 
   @override
@@ -2143,13 +2110,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'クライアント秘密鍵';
-
-  @override
   String get skipCertVerify => '証明書の検証をスキップ';
-
-  @override
-  String get ipVersion => 'IP バージョン';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2168,169 +2129,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hostname => 'ホスト名';
 
   @override
-  String get cipher => '暗号方式';
-
-  @override
   String get protocol => 'プロトコル';
-
-  @override
-  String get protocolParam => 'プロトコルパラメータ';
-
-  @override
-  String get obfs => '難読化';
-
-  @override
-  String get obfsParam => '難読化パラメータ';
-
-  @override
-  String get obfsPassword => '難読化パスワード';
-
-  @override
-  String get obfsMode => '難読化モード';
-
-  @override
-  String get obfsHost => '難読化ホスト';
 
   @override
   String get plugin => 'プラグイン';
 
   @override
-  String get pluginMode => 'プラグインモード';
-
-  @override
-  String get pluginHost => 'プラグインホスト';
-
-  @override
-  String get pluginPath => 'プラグインパス';
-
-  @override
-  String get pluginUsername => 'プラグインユーザー名';
-
-  @override
-  String get pluginPassword => 'プラグインパスワード';
-
-  @override
   String get privateKey => '秘密鍵';
-
-  @override
-  String get publicKey => '公開鍵';
-
-  @override
-  String get privateKeyPassphrase => '秘密鍵のパスフレーズ';
-
-  @override
-  String get preSharedKey => '事前共有鍵';
-
-  @override
-  String get transport => 'トランスポート';
-
-  @override
-  String get protocolVersion => 'プロトコルバージョン';
-
-  @override
-  String get hopInterval => 'ホップ間隔';
-
-  @override
-  String get udpRelayMode => 'UDP リレーモード';
-
-  @override
-  String get disableSni => 'SNI を無効化';
-
-  @override
-  String get serverIp => 'サーバー IP';
 
   @override
   String get token => 'トークン';
 
   @override
-  String get heartbeatInterval => 'ハートビート間隔（ミリ秒）';
-
-  @override
-  String get requestTimeout => 'リクエストタイムアウト（ミリ秒）';
-
-  @override
-  String get handshakeTimeout => 'ハンドシェイクタイムアウト（秒）';
-
-  @override
-  String get keepAliveInterval => 'キープアライブ間隔（ミリ秒）';
-
-  @override
-  String get persistentKeepalive => '持続キープアライブ（秒）';
-
-  @override
-  String get packetEncoding => 'パケットエンコード';
-
-  @override
-  String get encryption => '暗号化';
-
-  @override
-  String get portRange => 'ポート範囲';
-
-  @override
-  String get multiplexing => '多重化';
-
-  @override
-  String get hostKey => 'ホスト鍵';
-
-  @override
-  String get hostKeyAlgorithms => 'ホスト鍵アルゴリズム';
-
-  @override
-  String get idleSessionCheckInterval => 'アイドルセッションの確認間隔（秒）';
-
-  @override
-  String get idleSessionTimeout => 'アイドルセッションのタイムアウト（秒）';
-
-  @override
-  String get maxOpenStreams => '同時ストリーム数の上限';
-
-  @override
-  String get insecureConcurrency => '安全でない同時接続数';
-
-  @override
-  String get maxDatagramFrameSize => 'データグラムフレームの最大サイズ';
-
-  @override
-  String get streamReceiveWindow => 'ストリーム受信ウィンドウ';
-
-  @override
-  String get disableMtuDiscovery => 'MTU 探索を無効化';
-
-  @override
-  String get disableReuse => '接続の再利用を無効化';
-
-  @override
-  String get clientMetadata => 'クライアントのメタデータ';
-
-  @override
-  String get handshakeMode => 'ハンドシェイクモード';
-
-  @override
-  String get trafficPattern => 'トラフィックパターン';
-
-  @override
   String get padding => 'パディング';
-
-  @override
-  String get statistics => '統計';
-
-  @override
-  String get quicVersions => 'QUIC バージョン';
-
-  @override
-  String get keyDirection => '鍵の方向';
-
-  @override
-  String get dataCiphers => 'データ暗号方式';
-
-  @override
-  String get peerInfo => 'ピア情報';
-
-  @override
-  String get remoteDnsResolve => 'リモート DNS 解決';
-
-  @override
-  String get clientFingerprint => 'クライアントフィンガープリント';
 
   @override
   String get required => '必須';
@@ -2713,6 +2524,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vpnServiceStartFailed => 'VPN サービスを起動できませんでした。';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'VPN サービスを起動できませんでした：$reason';
+  }
+
+  @override
   String get statusCode => 'ステータスコード';
 
   @override
@@ -2728,7 +2544,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tailnetThisDevice => 'このデバイス';
 
   @override
-  String get tailnetEnableHint => '現在のプロファイルには tailscale エンドポイントがありません。';
+  String get tailnetEnableHint => 'Tailscale を有効にすると、同じネットワークのデバイスに接続できます。';
 
   @override
   String get tailnetWaiting => 'サービスの起動を待っています';
@@ -2972,6 +2788,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get singBoxStopFailedTip => 'sing-box を停止できませんでした';
 
   @override
+  String get singBoxHelperExitedTip => 'Helper で実行中の sing-box が予期せず終了しました';
+
+  @override
   String get singBoxNoReleaseTip => 'このプラットフォーム向けの公式 sing-box リリースはありません';
 
   @override
@@ -2998,4 +2817,324 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping に失敗しました';
+
+  @override
+  String get vpnService => 'VPN サービス';
+
+  @override
+  String get allowBypass => 'VPN の回避を許可';
+
+  @override
+  String get vpnHttpProxy => 'システム HTTP プロキシ';
+
+  @override
+  String get dynamicNotification => '動的通知';
+
+  @override
+  String get managedPerAppProxy => '中国のアプリを VPN から除外';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return '中国のアプリを VPN から除外（$count 個を除外済み）';
+  }
+
+  @override
+  String get addToggleShortcut => 'ホーム画面にショートカットを追加';
+
+  @override
+  String get shortcutUnsupported => 'このランチャーはショートカットを固定できません';
+
+  @override
+  String get memoryProtection => 'メモリ保護';
+
+  @override
+  String get oomKillerEnabled => 'メモリ保護を有効にする';
+
+  @override
+  String get oomKillerDisabled => 'コアのメモリキラーを無効にする';
+
+  @override
+  String get memoryLimit => 'メモリ上限';
+
+  @override
+  String get memoryLimitRangeTip => 'メモリ上限は 10〜4096 MiB の範囲で指定してください';
+
+  @override
+  String get restartVpnToApply => 'VPN を再起動すると反映されます';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return '$name からプロファイルを追加しますか？';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'このファイルには MewBox がインポートできる sing-box プロファイルがありません';
+  String get extend => '拡張';
+
+  @override
+  String get extendAdditions => '追加';
+
+  @override
+  String get extendAdditionsDesc =>
+      'スクリプトの後に追加されます。ルートと DNS のルールはプロファイル自身のルールより前に入り、その他の項目はプロファイルの後に追加され、同じタグの項目を置き換えます。';
+
+  @override
+  String get extendOutbounds => 'アウトバウンド';
+
+  @override
+  String get extendEndpoints => 'エンドポイント';
+
+  @override
+  String get extendRouteRules => 'ルートルール';
+
+  @override
+  String get extendDnsServers => 'DNS サーバー';
+
+  @override
+  String get extendDnsRules => 'DNS ルール';
+
+  @override
+  String get jsonOverride => 'JSON 上書き';
+
+  @override
+  String get jsonOverrideDesc =>
+      'スクリプトの前にプロファイルへマージされます：オブジェクトはキーごとにマージされ、それ以外の値（配列を含む）は置き換えられ、null はキーを削除します。';
+
+  @override
+  String get goToConfigureScript => 'スクリプトの設定へ';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return '拡張が有効な JSON ではありません：$detail';
+  }
+
+  @override
+  String get extendNotObjectTip => '拡張の最上位は JSON オブジェクトである必要があります。';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section は JSON オブジェクトの配列である必要があります。';
+  }
+
+  @override
+  String get tailnetStopTip => 'Tailscale の接続を終了します。このデバイスは自動で再接続しません。';
+
+  @override
+  String get tailnetJoinAgain => 'Tailscale の接続をやり直します。再ログインや再承認が必要になる場合があります。';
+
+  @override
+  String get tailnetReconnectTip => 'Tailscale の接続を切って再接続します。';
+
+  @override
+  String get tailnetMayInterrupt => '現在の Tailscale 接続が中断される場合があります。';
+
+  @override
+  String get tailnetSignInAgain => '再ログインが必要になる場合があります。';
+
+  @override
+  String get tailnetTurnOff => 'Tailscale をオフにしますか？';
+
+  @override
+  String get tailnetChange => 'Tailscale の設定を変更しますか？';
+
+  @override
+  String get tailnetReconnect => '変更して再接続';
+
+  @override
+  String get enableTailscale => 'Tailscale を有効にする';
+
+  @override
+  String get meshTunOffNote => 'TUN がオフの場合、プロキシ対応アプリだけがこのネットワークにアクセスできます。';
+
+  @override
+  String get ephemeralDevice => '一時的なデバイス';
+
+  @override
+  String get tailnetRouting => 'ルーティング';
+
+  @override
+  String get acceptSubnetRoutes => 'サブネットルートを受け入れる';
+
+  @override
+  String get exitNodeLanAccess => '出口ノード使用中も LAN アクセスを許可';
+
+  @override
+  String get tailnetProxy => '上流プロキシ';
+
+  @override
+  String get tailnetProxyNoProfile => 'プロファイルを選択すると設定できます。';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale 自体の接続にこのプロキシを使います。現在のプロファイル「$name」にのみ適用され、切り替えると各プロファイルの設定が使われます。';
+  }
+
+  @override
+  String get optionalUsesOfficialControl => '任意。空欄なら Tailscale 公式';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return '任意。空欄なら $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale 公式';
+
+  @override
+  String get signOutAuthKeyTip => 'このデバイスの現在のノードでは、この認証キーは今後自動で使われません。';
+
+  @override
+  String get authKey => '認証キー';
+
+  @override
+  String get tailnetBrowser => 'ブラウザでログイン';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return '保存済みの出口は $name です';
+  }
+
+  @override
+  String get clearText => '消去';
+
+  @override
+  String get tailnetProfileOwned =>
+      '現在のプロファイルには独自の Tailscale エンドポイントがあり、プロファイルの設定で動作します。ここでの設定はエンドポイントのないプロファイルにのみ適用されます。';
+
+  @override
+  String get advertiseRoutes => 'アドバタイズするルート';
+
+  @override
+  String get advertiseRoutesNote =>
+      'アドバタイズしたサブネットは、管理コンソールで承認されるとこのデバイス経由で tailnet に提供されます。';
+
+  @override
+  String get invalidCidr => '192.168.1.0/24 のような CIDR を入力してください';
+
+  @override
+  String get tailnetQrTip => 'サインイン済みのデバイスでスキャンすると、このデバイスをサインインできます。';
+  String get addedRules => '追加ルール';
+
+  @override
+  String get globalAdvancedSwitch => 'すべてのプロファイルに適用';
+
+  @override
+  String get globalAdvancedDesc =>
+      'スクリプトの後、プロファイル自身の拡張の前にすべてのプロファイルへ追加されます。同じタグではプロファイルの拡張が優先されます。オフの間は何も追加されません。';
+
+  @override
+  String get dnsNameservers => 'ネームサーバー';
+
+  @override
+  String get dnsNameserversDesc =>
+      'カンマ区切り：223.5.5.5、tcp://、tls://、quic://、https://…/dns-query、h3://、dhcp://auto または local。最初のものが最終サーバーになり、ドメインで指定したサーバーはブートストラップサーバーで解決されます。';
+
+  @override
+  String get dnsBootstrap => 'ブートストラップサーバー';
+
+  @override
+  String get dnsBootstrapIpTip => 'ブートストラップサーバーは IP アドレスまたは local で指定してください';
+
+  @override
+  String get dnsStrategy => 'ドメイン戦略';
+
+  @override
+  String get dnsDisableCache => 'キャッシュを無効化';
+
+  @override
+  String get dnsDisableExpire => 'キャッシュの期限切れを無効化';
+
+  @override
+  String get dnsIndependentCache => '独立キャッシュ';
+
+  @override
+  String get dnsOptimistic => '楽観的キャッシュ';
+
+  @override
+  String get dnsReverseMapping => '逆引きマッピング';
+
+  @override
+  String get dnsCacheCapacity => 'キャッシュ容量';
+
+  @override
+  String get dnsClientSubnet => 'クライアントサブネット';
+
+  @override
+  String get dnsOptionsDesc =>
+      '「デフォルト」はプロファイル自身の値を保ちます。独立キャッシュは sing-box 1.14 で非推奨で、楽観的キャッシュはキャッシュやその期限切れの無効化と両立しません。';
+
+  @override
+  String get fakeIpInet4Range => 'IPv4 範囲';
+
+  @override
+  String get fakeIpInet6Range => 'IPv6 範囲';
+
+  @override
+  String get fakeIpFilter => '除外ドメイン';
+
+  @override
+  String get fakeIpDesc =>
+      'A と AAAA クエリは範囲から偽のアドレスを受け取ります。除外サフィックスで終わるドメインは除きます。プロファイルには引き続きインバウンドのスニッフィングと DNS ハイジャックが必要です。';
+
+  @override
+  String get editAsJson => 'JSON で編集';
+
+  @override
+  String get addedRulesDesc =>
+      'プロファイル自身のルートルールより前に並びます。プロファイルにないアウトバウンドやルールセットを指すルールは、そのプロファイルでは省かれます。';
+
+  @override
+  String get matchType => '一致タイプ';
+
+  @override
+  String get joinSelectors => 'セレクターグループに追加';
+
+  @override
+  String get customProxiesDesc =>
+      'すべてのプロファイルに追加される sing-box のアウトバウンドとエンドポイントで、同じタグのものを置き換えます。セレクターグループに追加すると、各セレクターで選べます。';
+
+  @override
+  String get ruleSetFormat => '形式';
+
+  @override
+  String get ruleSetPath => 'ファイルパス';
+
+  @override
+  String get downloadDetour => 'ダウンロード経由';
+
+  @override
+  String get tag => 'タグ';
+
+  @override
+  String get entryType => 'タイプ';
+
+  @override
+  String get ruleSetsDesc =>
+      'すべてのプロファイルに追加され、同じタグのものを置き換えます。追加ルールや DNS ルールからタグで参照します。リモートのものは sing-box が自分でダウンロードします。';
+
+  @override
+  String get tunDnsHijack => 'TUN で DNS を自動ハイジャック';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'TUN がオンのとき、53 番ポートへの DNS クエリを sing-box の DNS で処理します。hijack-dns ルールを持つプロファイルはそのままです。';
+
+  @override
+  String get ruleSetImportDesc =>
+      'ファイルからインポートすると、ファイルをアプリのデータディレクトリにコピーし、その中のパスで参照します。昇格した権限で動く TUN からも読み取れます。';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'アプリのデータディレクトリ外のローカルルールセットは、昇格した権限で動く TUN から読み取れないことがあります（特に macOS のプライバシー保護下）。ファイルから再度インポートするとコピーされます。';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature は、sing-box を昇格した権限で実行する場合は安全でないと見なされるため、起動しませんでした。';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return '$path（sing-box の作業ディレクトリ外）へのアクセスは、sing-box を昇格した権限で実行する場合は安全でないと見なされるため、起動しませんでした。ファイルを作業ディレクトリに移動してください。';
+  }
 }

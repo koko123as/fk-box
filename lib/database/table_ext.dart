@@ -1,8 +1,5 @@
 part of 'database.dart';
 
-// SQLite builds before 3.32 cap a statement at 999 bound parameters.
-const _maxBoundValues = 900;
-
 extension TableInfoExt<Tbl extends Table, Row> on TableInfo<Tbl, Row> {
   void setAll(
     Batch batch,
@@ -16,16 +13,6 @@ extension TableInfoExt<Tbl extends Table, Row> on TableInfo<Tbl, Row> {
     batch.insertAllOnConflictUpdate(this, items);
     if (!preDelete) {
       batch.deleteWhere(this, deleteFilter);
-    }
-  }
-
-  void deleteInChunks<V extends Object>(
-    Batch batch,
-    Iterable<V> values,
-    Expression<bool> Function(Tbl tbl, List<V> chunk) filter,
-  ) {
-    for (final chunk in values.chunks(_maxBoundValues)) {
-      batch.deleteWhere(this, (tbl) => filter(tbl, chunk));
     }
   }
 

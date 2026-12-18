@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/privilege.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:mew_box/providers/providers.dart';
@@ -15,6 +16,7 @@ import 'core_install.dart';
 import 'desktop_runner.dart';
 import 'engine.dart';
 import 'singbox_core_api.dart';
+import 'tailnet_api.dart';
 
 /// The backend the app runs while sing-box is selected.
 final singBoxBackend = _platformBackend();
@@ -24,7 +26,12 @@ SingBoxBackend _platformBackend() {
   if (android != null) {
     singBoxCoreApi
       ..tailnet = const SingBoxAndroidBridge()
+      ..hostLogsIssues = _always
       ..serviceProxyPort = _serviceProxyPort;
+  } else {
+    singBoxCoreApi
+      ..tailnet = SingBoxApiTailnet(() => singBoxCoreApi.apiService)
+      ..hostLogsIssues = _runnerLogsIssues;
   }
   return SingBoxBackend(
     engine: android != null
@@ -38,16 +45,36 @@ SingBoxBackend _platformBackend() {
   );
 }
 
+SingBoxDesktopRunner? _runner;
+
+bool _always() => true;
+
+bool _runnerLogsIssues() {
+  final runner = _runner;
+  return runner != null && runner.isRunning && !runner.isElevated;
+}
+
 Future<SingBoxDesktopRunner> _desktopRunner() async {
   await _ensureSingBox();
-  return SingBoxDesktopRunner(
+  return _runner = SingBoxDesktopRunner(
     executable: appPath.singBoxPath,
     workingDirectory: await appPath.singBoxDirPath,
     elevation: system.hasHelperService
         ? HelperSingBoxElevation(helperClient)
         : null,
-    onLog: (line) => commonPrint.log('sing-box: $line'),
+    runsSetuid: system.hasHelperService || system.isWindows
+        ? null
+        : corePrivilege.checkIsAdmin,
+    setsAsideForeignState: system.isLinux && system.hasHelperService,
+    onLog: _logSingBoxLine,
   );
+}
+
+/// What Android's CommandClient hands over, and a line with no level.
+void _logSingBoxLine(String line) {
+  final level = singBoxLineLevel(line);
+  if (level == LogLevel.debug || level == LogLevel.info) return;
+  commonPrint.log('sing-box: $line', logLevel: level ?? LogLevel.info);
 }
 
 /// A failed update keeps the sing-box that is there.
@@ -66,7 +93,8 @@ Future<void> _ensureSingBox() async {
   }
 }
 
-/// A fresh Clash API port and secret for each app run, the cache file in the
+/// A fresh Clash API port and secret for each app run, on desktop the port
+/// of the `api` service Tailscale is reached by, the cache file in the
 /// sing-box directory and, on Android, the TUN the VPN service opens.
 Future<SingBoxInjection> _injection() async {
   final directory = await appPath.singBoxDirPath;
@@ -75,13 +103,13 @@ Future<SingBoxInjection> _injection() async {
     clashApiPort: await pickLoopbackPort(),
     clashApiSecret: newClashApiSecret(),
     cacheFilePath: p.join(directory, 'cache.db'),
-    elevatedCacheFilePath: system.isAndroid
-        ? null
-        : p.join(directory, 'cache-elevated.db'),
     localInbounds: system.isAndroid ? null : () => singBoxCoreApi.localInbounds,
     platformTun: system.isAndroid,
     findProcess: () =>
         globalState.container.read(appSettingProvider).trafficStatistics,
+    apiServicePort: system.isAndroid ? null : await pickLoopbackPort(),
+    hijackDns: () =>
+        globalState.container.read(networkSettingProvider).tunDnsHijack,
   );
 }
 

@@ -70,6 +70,7 @@ final class _InputAction extends _ListItemAction {
   final int? maxLength;
   final TextInputType? keyboardType;
   final String? resetValue;
+  final bool enabled;
 
   const _InputAction({
     required this.title,
@@ -81,6 +82,7 @@ final class _InputAction extends _ListItemAction {
     this.validator,
     this.maxLength,
     this.keyboardType,
+    this.enabled = true,
   });
 }
 
@@ -178,6 +180,7 @@ class ListItem<T> extends StatelessWidget {
     int? maxLength,
     TextInputType? keyboardType,
     String? resetValue,
+    bool enabled = true,
     this.horizontalTitleGap,
     this.minTileHeight,
     this.minVerticalPadding,
@@ -192,6 +195,7 @@ class ListItem<T> extends StatelessWidget {
          maxLength: maxLength,
          keyboardType: keyboardType,
          resetValue: resetValue,
+         enabled: enabled,
        ),
        onTap = null;
 
@@ -414,7 +418,9 @@ class ListItem<T> extends StatelessWidget {
         return _buildRow(
           context,
           position: position,
-          onTap: () => _editInput(context, inputDelegate),
+          onTap: inputDelegate.enabled
+              ? () => _editInput(context, inputDelegate)
+              : null,
         );
       case final _CheckboxAction checkboxDelegate:
         return _buildRow(
@@ -422,9 +428,7 @@ class ListItem<T> extends StatelessWidget {
           position: position,
           onTap: checkboxDelegate.onChanged == null
               ? null
-              : () {
-                  checkboxDelegate.onChanged!(!checkboxDelegate.value);
-                },
+              : () => checkboxDelegate.onChanged!(!checkboxDelegate.value),
           trailingInset: Checkbox.edgeInset,
           trailing: Checkbox(
             value: checkboxDelegate.value,

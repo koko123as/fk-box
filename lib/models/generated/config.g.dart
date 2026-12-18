@@ -349,6 +349,7 @@ _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
           defaultBypassDomain,
       pacMode: json['pacMode'] as bool? ?? false,
       pacScript: json['pacScript'] as String? ?? defaultPacScript,
+      tunDnsHijack: json['tunDnsHijack'] as bool? ?? true,
     );
 
 Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
@@ -357,6 +358,7 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
       'bypassDomain': instance.bypassDomain,
       'pacMode': instance.pacMode,
       'pacScript': instance.pacScript,
+      'tunDnsHijack': instance.tunDnsHijack,
     };
 
 _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>
@@ -513,6 +515,9 @@ _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  tailscale: json['tailscale'] == null
+      ? const TailscaleSettings()
+      : TailscaleSettings.fromJson(json['tailscale'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
@@ -527,4 +532,5 @@ Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
   'windowGeometry': instance.windowProps,
   'patchClashConfig': instance.patchClashConfig,
   'excludeSSIDs': instance.excludeSSIDs,
+  'tailscale': instance.tailscale,
 };

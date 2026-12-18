@@ -1,5 +1,6 @@
 package com.season.box.service.modules
 
+import android.app.Notification
 import android.app.Notification.FOREGROUND_SERVICE_IMMEDIATE
 import android.app.Service
 import android.app.Service.STOP_FOREGROUND_REMOVE
@@ -18,11 +19,12 @@ import com.season.box.common.startForeground
 import com.season.box.common.toPendingIntent
 import com.season.box.service.R
 import com.season.box.service.ServiceConfig
-import com.season.box.service.idleSpeedText
+import com.season.box.service.speedTextOf
 import com.season.box.service.models.NotificationParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -49,7 +51,7 @@ internal class NotificationModule(
 ) : ServiceModule {
     override fun start() {
         service.ensureNotificationChannel()
-        update(ServiceConfig.notificationParams.value.extended(idleSpeedText))
+        update(ServiceConfig.notificationParams.value.extended(speedTextOf(ServiceConfig.traffic.value)))
         scope.launch {
             // Some ROMs, vivo's among them, drop updates posted behind the
             // keyguard, so unlocking restarts the loop to post once more.
@@ -66,7 +68,7 @@ internal class NotificationModule(
             }.collectLatest { screenOn ->
                 if (!screenOn) return@collectLatest
                 ServiceConfig.notificationParams
-                    .map { it.extended(idleSpeedText) }
+                    .combine(ServiceConfig.traffic) { params, traffic -> params.extended(speedTextOf(traffic)) }
                     .distinctUntilChanged()
                     .collect(::update)
             }
@@ -113,12 +115,25 @@ internal class NotificationModule(
         )
     }
 
-    @Suppress("DEPRECATION")
-    override fun stop() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            service.stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            service.stopForeground(true)
-        }
+    override fun stop() = service.removeForeground()
+}
+
+/** What a service shows for the one `startForeground` it owes when its own notification could not be posted. */
+internal fun Service.placeholderNotification(): Notification {
+    ensureNotificationChannel()
+    return NotificationCompat.Builder(this, GlobalState.NOTIFICATION_CHANNEL)
+        .setSmallIcon(R.drawable.ic_service)
+        .setContentTitle("MewBox")
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setCategory(NotificationCompat.CATEGORY_SERVICE)
+        .build()
+}
+
+@Suppress("DEPRECATION")
+internal fun Service.removeForeground() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+    } else {
+        stopForeground(true)
     }
 }

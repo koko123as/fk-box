@@ -298,6 +298,48 @@ void main() {
     });
   });
 
+  group('an elevated config the policy refuses', () {
+    test('words what the Helper refused', () {
+      expect(
+        userFacingErrorMessage(
+          const HelperException(
+            code: 'insecureFeature',
+            message: 'Tor outbound',
+          ),
+          appLocalizations,
+        ),
+        appLocalizations.elevatedInsecureFeatureTip('Tor outbound'),
+      );
+      expect(
+        userFacingErrorMessage(
+          const HelperException(code: 'externalPath', message: '/etc/x'),
+          appLocalizations,
+        ),
+        appLocalizations.elevatedExternalPathTip('/etc/x'),
+      );
+    });
+
+    test('words what the app refused for a setuid sing-box', () {
+      expect(
+        userFacingErrorMessage(
+          const SingBoxException(SingBoxError.externalPath, '/etc/x'),
+          appLocalizations,
+        ),
+        contains('/etc/x'),
+      );
+      expect(
+        userFacingErrorMessage(
+          const SingBoxException(
+            SingBoxError.insecureFeature,
+            'NTP `write_to_system`',
+          ),
+          appLocalizations,
+        ),
+        appLocalizations.elevatedInsecureFeatureTip('NTP `write_to_system`'),
+      );
+    });
+  });
+
   group('a lost Core session', () {
     test('says the connection is gone when it has no cause', () {
       expect(

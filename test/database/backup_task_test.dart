@@ -61,11 +61,13 @@ void main() {
       expect(orphans.map(basename), unorderedEquals(['2.json', '20.js']));
     });
 
-    test('keeps the override beside a live profile', () {
+    test('keeps the override and extension beside a live profile', () {
       final profiles = makeDir('profiles');
       writeFile(join(profiles.path, '1.json'), 'keep');
       writeFile(join(profiles.path, '1.override.json'), 'keep');
+      writeFile(join(profiles.path, '1.extend.json'), 'keep');
       writeFile(join(profiles.path, '2.override.json'), 'drop');
+      writeFile(join(profiles.path, '2.extend.json'), 'drop');
 
       final orphans = shakeOrphanFiles(
         profileIds: [1],
@@ -74,7 +76,10 @@ void main() {
         scriptsDirPath: join(root.path, 'missing'),
       );
 
-      expect(orphans.map(basename), ['2.override.json']);
+      expect(
+        orphans.map(basename),
+        unorderedEquals(['2.override.json', '2.extend.json']),
+      );
     });
 
     test('treats an unparsable file name as an orphan', () {
@@ -176,9 +181,11 @@ void main() {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{}');
+      writeFile(join(home.path, 'profiles', '1.extend.json'), '{}');
       writeFile(join(home.path, 'profiles', '9.json'), 'not listed');
       writeFile(join(home.path, 'profiles', '9.override.json'), '{}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
+      writeFile(join(home.path, singBoxAdvancedFileName), '{}');
 
       final archivePath = await backup();
 
@@ -192,15 +199,76 @@ void main() {
         configJsonName,
         'profiles/1.json',
         'profiles/1.override.json',
+        'profiles/1.extend.json',
         'scripts/2.js',
+        singBoxAdvancedFileName,
       });
+    });
+
+    test('the archive carries the rule sets of the sing-box directory and '
+        'leaves its cache', () async {
+      await seedDatabase();
+      final singBox = join(home.path, singBoxDirectoryName);
+      writeFile(join(singBox, 'rule-sets', 'geosite-cn.srs'), 'srs');
+      writeFile(join(singBox, 'rule-sets', 'nested', 'ads.json'), '{}');
+      writeFile(join(singBox, 'own', 'named.srs'), 'named');
+      writeFile(join(singBox, 'tags', 'x.srs'), 'x');
+      writeFile(join(singBox, 'absolute.json'), '{}');
+      writeFile(join(singBox, 'unnamed.srs'), 'unnamed');
+      writeFile(join(singBox, 'cache.db'), 'cache');
+      final outside = join(root.path, 'outside.srs');
+      writeFile(outside, 'outside');
+      Map<String, Object?> local(Object tag, String path) {
+        return {'type': 'local', 'tag': tag, 'path': path};
+      }
+
+      final ruleSets = [
+        local('a', 'own/named.srs'),
+        local('b', join(singBox, 'absolute.json')),
+        local('c', outside),
+        local('d', 'missing.srs'),
+        local(['x', 'y'], 'tags/{tag}.srs'),
+        {'type': 'remote', 'tag': 'e', 'path': 'unnamed.srs'},
+      ];
+      final route = {'rule_set': ruleSets};
+      writeFile(
+        join(home.path, 'profiles', '1.json'),
+        jsonEncode({'route': route}),
+      );
+
+      final archivePath = await backup();
+
+      final names = ZipDecoder()
+          .decodeStream(InputFileStream(archivePath))
+          .files
+          .map((file) => file.name)
+          .where((name) => name.startsWith('$singBoxDirectoryName/'))
+          .toSet();
+      expect(names, {
+        'sing-box/rule-sets/geosite-cn.srs',
+        'sing-box/rule-sets/nested/ads.json',
+        'sing-box/own/named.srs',
+        'sing-box/tags/x.srs',
+        'sing-box/absolute.json',
+      });
+    });
+
+    test('a staged sing-box file is a rule set inside its directory', () {
+      const isSingBoxFile = BackupEntries.isSingBoxFile;
+      expect(isSingBoxFile('sing-box/rule-sets/a.srs'), isTrue);
+      expect(isSingBoxFile('sing-box/a.json'), isTrue);
+      expect(isSingBoxFile('sing-box/cache.db'), isFalse);
+      expect(isSingBoxFile('sing-box/../a.json'), isFalse);
+      expect(isSingBoxFile('profiles/1.json'), isFalse);
     });
 
     test('restoring returns the rows and stages the files', () async {
       await seedDatabase();
       writeFile(join(home.path, 'profiles', '1.json'), 'proxies: []');
       writeFile(join(home.path, 'profiles', '1.override.json'), '{"log":{}}');
+      writeFile(join(home.path, 'profiles', '1.extend.json'), '{"dns":{}}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
+      writeFile(join(home.path, singBoxAdvancedFileName), '{"rules":{}}');
       final archivePath = await backup();
 
       final data = await restore(archivePath);
@@ -214,7 +282,7 @@ void main() {
             BackupEntries.resolve(staging.path, entry),
           ).readAsStringSync(),
         ),
-        ['proxies: []', '{"log":{}}', 'body'],
+        ['proxies: []', '{"log":{}}', '{"dns":{}}', 'body', '{"rules":{}}'],
       );
     });
 

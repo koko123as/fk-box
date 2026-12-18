@@ -12,6 +12,7 @@ class SetupAction extends _$SetupAction
     admit: _admit,
     admitsTun: _admitsTun,
     buildProfile: getProfile,
+    readSources: _profileBuilder.sources,
     recoverMissing: recoverMissingProfile,
   );
   final _setupScheduler = SerialTaskScheduler();
@@ -72,9 +73,16 @@ class SetupAction extends _$SetupAction
     null => _DesktopRun(this, ref),
   };
 
-  /// With no service to have kept a run, only auto-run asks for one.
+  /// With no service to have kept a run, auto-run asks for one, and so does
+  /// a run the app quit to install an update for.
   @protected
-  Future<int?> restoreService(bool autoRun) => Future.value(autoRun ? 0 : null);
+  Future<int?> restoreService(bool autoRun) async {
+    final resume = await preferences.takeResumeAfterUpdate(
+      clock.now(),
+      version: _runningReleaseVersion(),
+    );
+    return autoRun || resume ? 0 : null;
+  }
 
   @protected
   Future<void> setListening(bool on) =>
@@ -638,8 +646,14 @@ class SetupAction extends _$SetupAction
     }
   }
 
-  Future<BuiltProfile> getProfile({required SetupState setupState}) {
-    return _profileBuilder.build(setupState: setupState);
+  Future<BuiltProfile> getProfile({
+    required SetupState setupState,
+    TailscaleSettings? tailscale,
+  }) {
+    return _profileBuilder.build(
+      setupState: setupState,
+      tailscale: tailscale ?? ref.read(tailscaleSettingProvider),
+    );
   }
 
   Future<String> getProfileWithId(int profileId) async {

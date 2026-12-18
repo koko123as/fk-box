@@ -11,6 +11,10 @@ mod logs;
 pub mod owner;
 #[cfg(all(feature = "windows-service", target_os = "windows"))]
 pub mod peer;
+mod policy;
 mod protocol;
+mod run_config;
+#[cfg(target_os = "linux")]
+mod run_state;
 #[cfg(all(feature = "windows-service", target_os = "windows"))]
 pub mod windows;

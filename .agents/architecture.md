@@ -21,18 +21,43 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   `AndroidSingBoxEngine` goes through `SingBoxAndroidBridge` (`android_bridge.dart`, the `com.season.box/singbox`
   MethodChannel: `checkConfig`, `start`, `reload`, `stop`, `status`), and sing-box runs inside the VPN service on the
   tunnel descriptor it opens.
-- Tailscale comes from the profile's own `tailscale` endpoints; the app adds no Tailscale settings. On Android
-  `SingBoxAndroidBridge` is also `SingBoxTailnetHost` (`tailscale.dart`): the `com.season.box/singbox/tailscale`
+- Tailscale comes from the profile's own `tailscale` endpoints or from the app's `TailscaleSettings`
+  (`lib/models/tailscale.dart`, `Config.tailscale`, `tailscaleSettingProvider`): with them on and a profile that has no
+  tailscale endpoint, `withSingBoxTailnet` (`tailscale.dart`) adds endpoint `mewbox-tailscale`, DNS server
+  `mewbox-tailscale-dns` (and a `local` server first when the profile has none), a `preferred_by` DNS rule and a
+  `preferred_by` route rule placed after the leading sniff/resolve/hijack-dns rules. A profile's own endpoint wins and
+  the settings do not touch it. The endpoint's `detour` is the outbound saved for that profile id
+  (`TailscaleSettings.detours`), dropped when the config has no such tag. Rules, `route.final` and group members named
+  `TAILSCALE` resolve to the first tailscale endpoint (`resolveTailscaleTargets`), or are dropped without one, unless an
+  outbound carries that tag itself. A selector or urltest left with no member is dropped too, as sing-box refuses an
+  empty group, and so on up through the groups holding it; a rule naming a dropped group goes, and a `final`, group
+  `default` or `detour` naming one is unset. The node is added in `_profileOf` after the per-profile extension, so it reaches the
+  validation and the run alike. A backup leaves the auth key out and a restore keeps the one on the device.
+  On Android `SingBoxAndroidBridge` is also `SingBoxTailnetHost`: the `com.season.box/singbox/tailscale`
   EventChannel streams libbox's `SubscribeTailscaleStatus` and the `tailscaleExitNode`, `tailscaleLogout` and
   `tailscalePing` methods call the matching `CommandClient` commands (Kotlin `TailscaleCommands`, a standalone client on
   the command socket). `tailscale.dart` maps each `TailscaleEndpointStatus` onto `MeshStatus` (Unix seconds become
   milliseconds; a NeedsLogin `AuthURL` is the login link, which sing-box requests itself). `tailnetEndpointsProvider`
-  reads the endpoint tags from the applied config and the pages show the first one; desktop has no CommandClient, so
-  `tailnetSupportedProvider` is false there and the Tailscale entry and dashboard card stay hidden.
+  reads the endpoint tags from the applied config and the pages show the first one. On desktop, which has no
+  CommandClient, a config with a tailscale endpoint also gets sing-box's `api` service (`services`, tag `mewbox-api`,
+  127.0.0.1 on `SingBoxInjection.apiServicePort`, the Clash API secret, which `withSecret` renews with it), and
+  `SingBoxApiTailnet` (`tailnet_api.dart`) is the `SingBoxTailnetHost`: it calls `daemon.StartedService`'s
+  `SubscribeTailscaleStatus`, `SetTailscaleExitNode`, `TailscaleLogout` and `StartTailscalePing` as gRPC-Web over
+  HTTP/1.1 and decodes the protobuf replies into the maps the Android bridge sends. The app's node sets no
+  `state_directory`, so sing-box keeps its state in `tailscale` under the working directory (`-D`), the same for an
+  elevated (TUN) run and an ordinary one, as sing-box itself and its official clients do, except under a setuid
+  sing-box (Desktop below); a profile's own
+  `state_directory` is kept as written. The entry and the dashboard card show on every platform. The settings page
+  (`lib/views/config/tailscale.dart`, FlClash's layout) asks before a change reconnects a running managed node; an exit
+  node picked on the status page is set live and written back to the settings.
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
-  while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
+  on Android a session that finds the VPN service already running sing-box attaches to that run's controller and
+  secret (see Android Service Lifecycle);
+  while detached a call fails as a Core out of reach and a feed stays idle, except three answers read off the config
+  `SingBoxBackend` stages with `SingBoxCoreApi.stage`: the proxy listing, a selector pick (kept for the next run's
+  `_settle`, as FlClash and SFA take a pick made while stopped) and an outbound's definition. What sing-box does not offer, such as
   rule set dumps or Tailscale without a `SingBoxTailnetHost`, throws a `CoreMethodException` with code `unsupported`; streams sing-box never reports
   (DNS queries, core events) stay open and quiet.
 - `probe.dart` runs the outbound IP and service checks in Dart: a plain GET through the config's first mixed inbound
@@ -43,9 +68,12 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   (`blocked`) and 5xx (`unavailable`); a `cdn-cgi/trace` page also gives the region and address, and ChatGPT seen from
   a region OpenAI does not serve is `unsupported-region`. No other region scraping. The chain comes from the newest
   `/connections` entry to the host, read while the request is still open. sing-box cannot pin one request to a node,
-  so a pinned node (anything but the routed lookup or `DIRECT`) answers `unsupported`.
+  so a pinned node (anything but the routed lookup or `DIRECT`) answers `unsupported`. While sing-box is stopped
+  the routed lookup and `DIRECT` leave straight out and show the device's own exit, as FlClash does; a pinned node
+  fails as `core_unavailable`.
 - `clash_mapping.dart` turns Clash API answers into app models: selectors are select groups, urltest outbounds url-test
-  groups, sing-box's `GLOBAL` stand-in is no outbound, and `ConnectionIds` gives sing-box's connection UUIDs the int ids
+  groups, sing-box's `GLOBAL` stand-in is no outbound; `configProxyGroupsOf` lists a stopped config's outbounds the same
+  way, a selector on the saved pick, else its `default`, else its first member, a urltest group on none, and `ConnectionIds` gives sing-box's connection UUIDs the int ids
   the app keys connections by.
 - `run_feed.dart` re-opens a feed for each run, so a stream opened before sing-box starts follows it instead of
   failing.
@@ -59,6 +87,48 @@ Android:
   running sing-box reloads it, and keeps in the app's files only one that passed and, while a run is up, that the run
   took, so a run the system starts after the process restarted (boot, the quick settings tile, always-on VPN) runs
   sing-box from the last config that could run.
+- The libbox integration follows SFA 1.14.9 (`clients/android` of the sing-box tag) wherever SFA has a counterpart;
+  check a change to `:singbox` against SFA's `Application.setupLibbox`, `bg/BoxService.kt`, `bg/VPNService.kt`,
+  `bg/PlatformInterfaceWrapper.kt`, `bg/DefaultNetworkMonitor.kt`, `bg/DefaultNetworkListener.kt` and
+  `bg/LocalResolver.kt`. `BoxService.setup` passes SFA's `SetupOptions` (`fixAndroidStack` for debug builds, API
+  24–25 and API 28+; base path `filesDir`, working path the external files directory, falling back to
+  `<files>/sing-box`). `BoxService.start` keeps SFA's order: command server, then the default network monitor, then
+  `startOrReloadService`, then the Wi-Fi permission check; its stop closes the TUN descriptor first. The default
+  network is reported to sing-box at once on the thread that asks, and is only ever a network with
+  `NET_CAPABILITY_NOT_VPN` (SFA's `DefaultNetworkListener` request): the app's own traffic is routed into its own TUN,
+  so a request that admits a VPN reports MewBox's TUN as the interface sing-box dials out of, which loops every
+  outbound, the remote rule-set downloads during the start among them. `DefaultNetworkMonitorTest` pins it. What SFA has and MewBox does not: root (shell,
+  bridge, neighbor table, and with it `auto_redirect`), and the OOM and power report screens.
+- SFA's own service options live natively in `SfaSettings` (`android/common`), since the VPN builder, libbox's setup,
+  the notification and the receivers read them without Flutter. Flutter reads and writes them over
+  `${packageName}/sfa_settings` (`SfaSettingsPlugin`, `lib/plugins/sfa_settings.dart`), shown by `SfaServiceSection`
+  in Tools → General, between Connection and Logs and diagnostics (`GeneralView` takes its host, so tests pass a
+  fake). Its rows carry no descriptions: the managed toggle's title carries the number of managed apps the last TUN
+  really kept out (`LibboxPlatform.openTun` counts the `addDisallowedApplication` calls that took a managed name and
+  stores it as `SfaSettings.perAppManagedExcluded`; the section reads it again when a run starts), and only the plain
+  title while that is 0. The memory limit row shows its value. A change follows B-box's `settings.set`: `allow_bypass` and
+  `dynamic_notification` rerun a running sing-box at once and are put back if the rerun fails
+  (`ServiceSettingsChange`); every change reloads libbox's setup options (`Libbox.reloadSetupOptions`); the managed
+  per-app mode and the memory options otherwise wait for the next start, which the page says. One change is applied
+  at a time, so every row, the memory limit's input included, is disabled until it answers. Managed mode replaces
+  the app list only while access control is on (SFA's `getEffectivePerAppProxyList`). The system HTTP proxy is a
+  run state, not a setting: it shows only while sing-box reports it available and toggles through the command
+  client, as SFA's dashboard does. The notification's rate subscription follows the screen. An app update starts the
+  VPN again when it was running before (`UpdateRestoreReceiver`, SFA's `BootReceiver` on `MY_PACKAGE_REPLACED`).
+  The desktop has no `SfaSettings` and shows neither group: `sfaSettingsHost` is null there. Its counterparts are
+  FlClash's own: the system proxy and TUN switches, the macOS menu bar speed, the start/stop hotkey and tray item.
+  Its in-app update on Windows and macOS quits with `resumeAfterUpdateKey` stamped when a run was on, and
+  `SetupAction.restoreService` takes that stamp once, within `resumeAfterUpdateWindow`, as if auto-run were on. The
+  stamp carries the version that quit (`resumeAfterUpdateVersionKey`) and resumes only a relaunch on another version,
+  as SFA resumes on `MY_PACKAGE_REPLACED`, so an install that failed or was cancelled starts nothing; a macOS install
+  failure `settle` reports also clears it.
+- `sing-box://import-remote-profile` links and files opened with MewBox reach Dart through `LinkPlugin` like any
+  link (the desktop takes the same links through `desktopLinks`, and opens no files); a file arrives as a `file://` copy in the cache's `import` directory. `readImportedProfile` reads it as SFA's
+  `BoxProfiles.decode` does: a JSON document is a local config, anything else goes to libbox's
+  `decodeProfileContent` (`.bpf`), which `LinkPlugin.decodeProfile` runs only on a file in that directory.
+- sing-box's own log reaches logcat under the `sing-box` tag through a log subscription on the command socket while a
+  service runs (a debug build's libbox writes it there itself); its warnings and errors also reach the app log as
+  `[APP] sing-box: …`. A start libbox refuses logs `Log.e` and carries libbox's message to Dart.
 - CI builds `libbox.aar` from the official sing-box tag with gomobile (`.github/actions/build-libbox`) and publishes it
   to `android/singbox/libs/maven`; `settings.gradle.kts` includes `:singbox` only when it is there. Without it the app
   builds `src/nosingbox/`, whose plugin answers that sing-box is unavailable.
@@ -72,11 +142,33 @@ Desktop:
 - `sing-box` runs from `appPath.singBoxPath` beside the executable, with its working directory, `config.json` and
   `cache.db` under `<home>/sing-box`. A config without a TUN inbound runs as an unprivileged child process of the app.
 - A config with a TUN inbound needs sing-box elevated. On Windows and on Linux with systemd the runner asks the
-  Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which starts `sing-box run -c
-  <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
+  Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which reads
+  `<home>/sing-box/config.json` once and starts `sing-box run -c stdin -D <home>/sing-box --disable-color` on those
+  bytes, as SYSTEM on Windows and as the owner with the network capabilities on Linux; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
-  directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
-  it cannot write. The runner gets no exit report for a run the Helper owns.
+  directly. Elevated or not, a run uses the one working directory and its one `cache.db` and `tailscale` state, as
+  sing-box keeps one of each there. What the Helper's Core writes as root the Helper hands back to its owner once that
+  Core stops (Helper below). A setuid sing-box runs every config as root, so the runner (`runsSetuid`, the
+  `CorePrivilege.checkIsAdmin` stat check, asked at each start; `setuid_state.dart`) starts it with `SUDO_UID` and
+  `SUDO_GID` set to the user, which sing-box's command line turns into a chown of every file it creates through its
+  file manager (`cmd/sing-box/cmd.go`, sing's `filemanager.WithDefault`), so `cache.db` stays the user's. tsnet writes
+  its state past that file manager, so a tailscale endpoint without `state_directory` gets `tailscale-elevated` under a
+  setuid run. A run as the user (the binary lost setuid after an update or reinstall, or an ordinary run beside the
+  Linux Helper whose hand-back never came) first renames a `cache.db` or `tailscale` another user owns to
+  `<name>.root-<ms>` and starts fresh beside it, as it could not open them. `config.json` and each `check-<n>.json` are
+  written beside and renamed over, `0600` outside Windows, as they carry the Clash API secret and the auth key.
+  A setuid sing-box (`runsSetuid`) runs every config as root without the Helper, so the runner holds each config it
+  starts or reloads there to the Helper's policy (`elevated_policy.dart`, the same rules as `policy.rs`; keep the two
+  in step) and throws `SingBoxException` `insecureFeature`/`externalPath`, worded as the Helper's 403 is
+  (`elevatedInsecureFeatureTip`, `elevatedExternalPathTip`). The Helper reaps a run that ends on its own without telling the app, so the runner watches that
+  pid every two seconds with `isProcessAlive` (`lib/core/desktop/process_probe.dart`, FlClash's launcher probe) and
+  reports its end as a child's exit with no exit code (`singBoxHelperExitedTip`), asking the Helper to release the
+  session; a pid the app cannot see, as under Linux `hidepid`, goes unwatched.
+- The runner checks a config against the policy before it writes it, and keeps the run it started in
+  `<home>/sing-box/run.json` (its pid, and the Helper session of an elevated run) until it sees that run stop. Nothing
+  ends sing-box with an app that crashed or was killed, so the next start first stops a run the record names: through
+  the Helper by its session, or, for a direct child, by signalling the pid once `isSingBoxRun` confirms it still runs
+  this sing-box on this directory. A run it cannot stop fails the start with `stopFailed`.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
   another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet
@@ -94,13 +186,17 @@ for Windows and Linux pinned to the SHA-256 of the bundled sing-box (`CORE_SHA25
 artifact manifest the app reads), so it starts only that binary, from beside itself (a Program Files copy on
 Windows). `POST /start` takes a session ID, `config` and `directory`; it accepts only `config.json` inside a directory
 named `sing-box` given as a plain absolute path, and on Linux only one owned by the owner and not writable by others.
-It runs `sing-box run -c <config> -D <directory> --disable-color` with nothing on standard input and keeps the
-process until `POST /stop` with the same session. A reload through the Helper is a stop and start.
+It reads the config once, refusing a symlink or reparse point, checks those bytes and runs `sing-box run -c stdin -D
+<directory> --disable-color` on them through standard input (`cmd/sing-box/cmd_run.go` reads `stdin` as a config
+path), so a file swapped after the check never reaches the Core, and a SIGHUP reload finds standard input closed and
+keeps the running config. It keeps the process until `POST /stop` with the same session. A reload through the Helper
+is a stop and start.
 
 ## Profile Config Pipeline
 
 A profile is a `file` or `url` `ProfileType`, and either way its file on disk holds a native sing-box JSON config,
-named `profiles/<id>.json` with its optional override beside it as `profiles/<id>.override.json`; the config handed to
+named `profiles/<id>.json` with its optional override and extension beside it as `profiles/<id>.override.json` and
+`profiles/<id>.extend.json` (backed up, cleaned up and deleted with the profile); the config handed to
 the Core is `config.json` and an export is offered as `<label>.json`. `parseSingBoxProfile`
 (`lib/core/singbox/config.dart`) refuses an empty file, a share link, text that is not a JSON object and a Clash config
 (`proxies`, `proxy-groups`, `proxy-providers` or `rule-providers` at the top level). Each refusal, like every override
@@ -112,10 +208,28 @@ the profile with `mergeSingBoxJson`: objects merge key by key, anything else, ar
 and a `null` removes its key at any depth, also inside an object the profile did not have, so no `null` reaches
 sing-box. Then, when the profile has a script selected (`Profile.scriptId`, carried in `SetupState.scriptId` and
 picked on the profile detail sheet, where the scripts sit in their own section below None), it hands the merged config
-to the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). The
-override, the script and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them
-does; editing, deleting or picking a script calls `applyProfileDebounce` for the current profile. `buildSingBoxConfig`
-then writes what the app needs over the result, so neither an override nor a script can move these:
+to the script's `main(config)` and takes the object it returns as the whole config (see Profile Script Engine). Last,
+as FlClash adds a profile's rules after its script, `extendSingBoxJson` puts in the extension: one list of JSON objects
+per `SingBoxAddition` (`outbounds`, `endpoints`, `route.rules`, `route.rule_set`, `dns.servers`, `dns.rules`). Route
+and DNS rules go ahead of the profile's own, so they match first; every other entry is added after the profile's and
+replaces the one with its `tag`. Added route rules go after the profile's leading run of `sniff`, `resolve` and
+`hijack-dns` rules: sing-box 1.14.9 (`route/route.go` `matchRule`) goes on matching past `sniff` and `resolve`, so a
+domain rule placed before the sniff never sees the sniffed name, and stops at `hijack-dns`, so a broad rule placed
+before it would take port 53 away from the profile's DNS. The global advanced rules are placed the same way. The script never sees the extension and cannot drop it. The override, the script, the
+extension and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them does; editing,
+deleting or picking a script, and saving an override or extension, call `applyProfileDebounce` for the current profile.
+An apply reads the override, the extension, `global_advanced.json` and the script once, as `ProfileSources`, and
+keeps that text in the applied inputs, so a start finds one changed since and applies again (see
+`.agents/setting-changes.md`).
+The override, the extension, `global_advanced.json`, a subscription's profile file, an imported rule set and the
+desktop `config.json` are written to a temporary sibling and renamed over the file (`writeAsStringAtomically`,
+`writeAsBytesAtomically` in `lib/common/file.dart`), as sing-box's desktop daemon writes its config with
+`atomicfile.WriteFile` (`experimental/boxdd/desktop_service.go`), so a kill or power loss mid-write leaves the old file.
+The desktop `config.json` and each `check-N.json` carry the Clash API secret, proxy credentials and a Tailscale auth
+key, so they are written 0600 (`private: true`), as that daemon writes its config 0600; Windows keeps the ACL the
+directory gives.
+`buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
+extension can move these:
 
 - `log.level`;
 - `experimental.clash_api` with `external_controller` at `127.0.0.1:<port>` and `secret`, a port `pickLoopbackPort`
@@ -123,13 +237,65 @@ then writes what the app needs over the result, so neither an override nor a scr
   its secret;
 - `experimental.cache_file`, `enabled` and `path` only, at `<home>/sing-box/cache.db`; sing-box keeps a selector's
   pick there whenever the cache file is enabled, and 1.14 refuses unknown fields such as `store_selected`;
-- on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none, with the included and excluded
-  packages of access control;
+- on Android, a TUN inbound (`tun-in`) the VpnService opens when the profile has none; access control's packages
+  reach the TUN as libbox's `OverrideOptions`, added to the profile's own lists as SFA's per-app proxy adds them;
 - on desktop, read from `SingBoxCoreApi.localInbounds` at each build: a mixed inbound (`mewbox-mixed-in`) on
   `127.0.0.1:<mixed port>` when the profile has no mixed inbound, which the system proxy points at, and, while the TUN
   switch is on and granted, a TUN inbound (`tun-in`, `auto_route`, `strict_route`, sing-box's default stack) when the
   profile has none, with `route.auto_detect_interface` unless the profile sets it. A patch that changes either calls
   `SingBoxBackend.reinject`, which builds the applied profile again and runs it if the config changed.
+- while Network's TUN DNS hijack switch (`NetworkProps.tunDnsHijack`, on by default, read at each build through
+  `SingBoxInjection.hijackDns`) is on and the run has a TUN, FlClash's `dns-hijack: [any:53]`: two route rules ahead of
+  the profile's, a DNS-only `sniff` of the TUNs' port 53 and a `protocol: dns` `hijack-dns`, both limited to the TUNs'
+  tags, an untagged TUN taking a free one. sing-box sets `protocol` only from a sniff, and an unscoped sniff would sniff
+  every connection of the profile. A profile with any `hijack-dns` rule of its own gets neither. On Android a proxy-only
+  run drops the TUN, which leaves the two rules matching nothing. Flipping the switch has `CoreManager` call
+  `CoreApi.reinject`, as traffic statistics does.
+
+The profile menu's More > Extend (`ProfileExtendView`, `lib/views/profiles/extend.dart`) is MewBox's form of FlClash's
+Extend page, which holds a profile's script and its added rules: a row per addition opening that list in the editor,
+the JSON override, and the script picker. Each save first builds the run it would make through
+`ProfilesAction.checkExtension` (the same `_SetupProfileBuilder.merge` an apply uses) and has sing-box check it, so the
+editor stays open on a refusal and nothing is written. The add menu's Custom (`CustomProfileEditor`,
+`lib/views/profiles/custom.dart`) is SFA's Local > Create New: a name (asked for when the title is left blank) and a
+JSON editor, saved as a `file` profile only once sing-box accepts it. Both live in the shared Dart pipeline, so the
+override, script and extension reach the desktop run (`config.json` with the local inbounds, `sing-box check` and the
+elevated TUN on Windows, Linux and macOS) exactly as they reach libbox on Android; `config_test.dart` pins both
+injections.
+
+FlClash 0.9.6 keeps its global DNS, Added rules, custom proxies and rule providers on Tools > Advanced configuration,
+and MewBox keeps them there too: DNS (`DnsView`, `lib/views/config/dns.dart`) and Added rules (`AddedRulesView`,
+`added_rules.dart`) beside Network, Proxies (`CustomProxiesView`, `custom_proxies.dart`) and Rule sets (`RuleSetsView`,
+`rule_sets.dart`) under Custom. All four write one `SingBoxAdvanced` (`lib/core/singbox/advanced.dart`), kept as
+`global_advanced.json` in the home directory (`appPath.singBoxAdvancedPath`, backed up and restored with the profiles)
+and read afresh on each apply like the extension. `applySingBoxAdvanced` adds what it holds after the script and before
+the profile's extension, so the order is profile, override, script, these pages, extension: as FlClash puts a profile's
+added rules ahead of its global ones and both ahead of the profile's own, the extension's route and DNS rules come first
+and its entries win on a tag. Each page has its own `enabled` switch, and a page switched off adds nothing. DNS turns
+the nameserver list into sing-box 1.14 servers (`singBoxDnsServerOf`: a bare host or `udp`, `tcp`, `tls`, `quic`,
+`https`, `h3`, `dhcp://`, `local`) tagged `global-dns-<n>`, the first of them `dns.final`, with the bootstrap server as
+the `domain_resolver` of one given by domain; Fake-IP adds a `fakeip` server and an A/AAAA rule ahead, a logical rule
+leaving out the excluded suffixes; `strategy`, `disable_cache`, `disable_expire`, `optimistic`, `independent_cache`,
+`reverse_mapping`, `cache_capacity`, `timeout` and `client_subnet` are written over the profile's own only once set
+(false included); servers and rules typed as JSON are added like the extension's. FlClash's `listen`, hosts, fallback
+and its filter, `respect-rules`, the proxy-server and direct nameservers and its nameserver policy have no field of
+their own here: sing-box has no DNS listener or fallback, and the rest are DNS rules or servers written as JSON. An
+added route rule that names an outbound or rule set the profile lacks is left out of that profile's run, so one global
+rule never stops another profile; custom proxies are outbounds and endpoints by tag, optionally added to every
+`selector`. Each save goes through `ProfilesAction.saveSingBoxAdvanced`, which has sing-box check the current profile's
+run first and applies it after. The pages save one at a time (`SingBoxAdvancedEditor.update`), each change applied to
+the file as it then stands, so two quick edits or two open pages never write back over each other.
+
+On desktop the core runs with `-D <home>/sing-box` (`appPath.singBoxDirPath`), and sing-box `chdir`s there, so a
+relative rule-set path resolves inside it. A local rule set's Import from file (desktop only) copies the file into
+`<home>/sing-box/rule-sets/` (`importSingBoxRuleSet`, reusing a copy with the same bytes and suffixing `-1`, `-2` on a
+name taken by other bytes), writes the path relative to the working directory, and takes the format from a `.json` or
+`.srs` name: an elevated TUN core, and on macOS one the privacy protection keeps out of the user's Desktop, Documents
+and Downloads, reads it there. A path already typed is never rewritten; an absolute one outside that directory
+(`singBoxRuleSetOutside`) gets a warning under the list and in the form. Android keeps the typed path only. A backup
+carries every file under `rule-sets/` and each `.json` or `.srs` in `<home>/sing-box` that a local rule set of a
+profile, its override or extension, or `global_advanced.json` names (`BackupEntries.singBoxFiles`), and a restore puts
+them back; the cache and any Tailscale state there stay with the device.
 
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the
@@ -148,7 +314,10 @@ One platform surface is deliberately left as a documented exception rather than 
 - Android's `QuickActionActivity` (`${applicationId}.action.{START,STOP,TOGGLE}`) stays exported without a caller
   permission or per-install secret so third-party automation tools (Tasker, MacroDroid, external shortcut launchers) can
   start, stop or toggle the tunnel. Its reach is bounded to toggling the user's own configured profile through
-  `ServiceState`; it carries no configuration input and exposes no app data.
+  `ServiceState`; it carries no configuration input and exposes no app data. As SFA's exported `ShortcutActivity`
+  toggles only once `requestDismissKeyguard` succeeds, an outside caller acts only on an unlocked device. The tile, the
+  notification and the dynamic shortcuts open the unexported alias `QuickActionInternal` instead (`Components`,
+  `QuickAction.quickIntent`), which acts at once, locked or not: a shortcut and a `PendingIntent` start it as the app.
 
 ## Lifecycle Ownership And Convergence
 
@@ -220,7 +389,10 @@ behind its one queue, and each public lifecycle call takes a new revision.
   the process.
 - `SingBoxDesktopRunner` owns at most one process. A config change while it runs is a reload: SIGHUP on macOS and
   Linux, a stop and start on Windows, through the Helper, or when the TUN turns on or off. A stop sends SIGTERM and kills the process past the runner's timeout; a stop that
-  cannot confirm the exit throws `SingBoxStopException`.
+  cannot confirm the exit throws `SingBoxStopException`. The runner keeps a run it could not stop (the Helper refused,
+  or the process outlived the kill), and `start` then throws `SingBoxError.stopFailed` instead of starting a second
+  sing-box beside one that may still hold the TUN, routes and ports. A Helper run whose pid is seen gone counts as
+  stopped, as FlClash's launcher releases a Core an unreachable Helper took with it.
 - An exit nobody asked for detaches the Clash API and reports the exit code through `crashes`, which takes the normal
   UI recovery path.
 - `close()` is terminal: it stops sing-box, drops the engine's listener and closes the backend's streams.
@@ -276,7 +448,12 @@ Android publishes the service state to Flutter on the service observation EventC
   lost, and replies, `restore` and the published state all read it that way. A revoke or a lost binding drops
   `runtime`, settles the request it satisfied and publishes before it returns; releasing what the run held waits for
   the transition in flight. The tile collects the state on
-  `Dispatchers.Main`, never inline, so its `updateTile` call runs after the lock is left.
+  `Dispatchers.Main`, never inline, so its `updateTile` call runs after the lock is left. Each update also sets the
+  tile's icon (`ic_tile`), label and content description (the app label), because SystemUI may keep those of the
+  version the tile was added under; the subtitle stays unset so the system shows the on and off state under the name.
+  The service's notification small icon and the files provider's root icon are `ic_service`, the same white MewBox
+  silhouette as `ic_tile`; `AppTray.getTrayIcon` picks the desktop `status_1`–`status_4` tray icons drawn from it
+  (see App and tray icons in [commands.md](commands.md)).
 - Both services keep their run in `ManagedRuns`. `end()` (a stop, a revoke, `onDestroy`) ends the run at once,
   without waiting for a start in flight, and hands the release of only what that run took, its modules and the
   tunnel the Core holds, to a background thread: `onRevoke` and `onDestroy` run on the main thread and never wait for
@@ -328,6 +505,17 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   `SetupAction.initStatus` pushes the profile only when it now builds differently from the config the running
   sing-box took, because pushing the same config again reloads sing-box and every url-test group starts over on an
   unmeasured pick.
+  The Clash API port and secret are made per Flutter session, so the new session learns the run's from the service:
+  `SingBoxBackend.start` asks `runningConfig` (`SingBoxEngine.runningConfig`, the config the running sing-box took)
+  before anything is applied, attaches the API to its controller and secret once it answers, and keeps them for the
+  session's later builds. A run the service starts after the session began (the tile, the notification, boot,
+  always-on VPN) is reached the same way when its status says it runs: the backend reads `runningConfig` again, adopts
+  the run's controller and secret when they differ from the session's config, and retries an attach that does not
+  answer up to three times with a growing pause, as SFA's command client dials the service's own command server
+  (libbox `CommandClient.dialWithRetry`). As in SFA and B-box, where a UI that comes back reads the run from the service
+  (`IService.getStatus`, the command socket), the run's state lives with the service and the UI only reattaches; a
+  reattach never stops the run or resets its counters, and `resetTraffic` with nothing attached does nothing. A
+  Flutter engine torn down after a newer one attached leaves the newer one's `SingBoxEngine` listeners in place.
 - A stop never needs Flutter. `handleStopAction()` stops the service natively whether or not an engine is attached, so
   the tile, the notification action and a revoke work even when Flutter's own idea of the state is wrong.
 - The machine associates the current request with its service channel and Flutter revision. A native stop,
@@ -341,7 +529,16 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   its own target, following accepted policy changes. The listener queue orders the short receipts and this
   handoff. Android reads options and awaits the run outside the queue. Desktop sends settle inside the queue
   and can retry across Core restart.
-- Android may create an Always-on `VpnService` through `onStartCommand()` without MewBox's bound-service path. The service
+- `ServiceController` starts the service with `startForegroundService` and `EXTRA_APP_START` before it binds, as SFA's
+  `BoxService.startNow` does, so the service runs as a started foreground service and posts its notification in
+  `onStartCommand` at once; the binding still carries the run. A start Android refuses (the app in the background)
+  falls back to the binding alone, and a binding that fails or never connects stops the service it started.
+  Android ends the whole app when a service started with `startForegroundService` stops before it calls
+  `startForeground`, so `ForegroundStarts` counts the starts not yet answered and `stopManagedService` sends such a
+  service `EXTRA_APP_STOP` instead of `stopService`: it posts its notification first and then stops itself with
+  `stopSelfResult`, which a newer start overrides. A service whose own notification fails still posts a placeholder
+  before it stops. SFA has no outside stop of a pending service: it posts in `onStartCommand` and stops from inside.
+- Android may create an Always-on `VpnService` through `onStartCommand()` without `EXTRA_APP_START`. The service
   sends the explicit, permission-protected `VPN_START_REQUESTED` broadcast to `ServiceBroadcastReceiver`, which routes it
   through `ServiceStateMachine.handleBroadcast` to `handleStartAction()` so Core/configuration and the normal binding
   are restored before TUN is treated as ready.
@@ -353,9 +550,11 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
 - sing-box that can no longer carry its run ends it the same way, as SFA's `stopAndAlert` does: Dart's `stop` (an empty
   profile), a config libbox refuses, or a reload that fails stops sing-box and calls the failure hook the run's tunnel
   was opened with; the refusal or reload error also answers Dart's call, which shows it. `ManagedRuns` ends that run if
-  it is still the service's, and the service sends `RUN_FAILED` with its `RunId`. `handleRevoke` takes it back as above,
-  stops the service and publishes the `service` failure, which Flutter shows as its failure banner, or a toast when no
-  Flutter is attached. A run that is not committed yet fails its own start instead.
+  it is still the service's, and the service sends `RUN_FAILED` with its `RunId` and sing-box's message. `handleRevoke`
+  takes it back as above, stops the service and publishes the `service` failure, which Flutter shows as its failure
+  banner, or a toast when no Flutter is attached. A run that is not committed yet fails its own start instead. Either
+  way the observation carries libbox's message as `failureReason`, which the banner shows after "The VPN service
+  could not start:" and the app log records.
 - Every new request withdraws the VPN consent an older start waits for in the same locked section that mints it, so
   a later start never waits on an earlier dialog and an older request never takes a newer one's wait. A start
   registers its wait only while its request is current.
@@ -383,9 +582,18 @@ Streams replace polling where sing-box offers them, and `CoreManager` opens them
   `SingBoxClashApi.watch` decodes a message of `clashOffloadChars` or more off the UI isolate, keeping the order.
 - A log watch carries what is at the level asked for or more severe, whatever the config's `log.level`
   (`getLogs` in `experimental/clashapi/server.go`; the clash API makes every entry observable), and nothing while
-  sing-box is stopped. `CoreManager` asks for the logs page's level and opens the watch again when it changes.
+  sing-box is stopped. `CoreManager` asks for the logs page's level and opens the watch again when it changes. Its
+  lines carry no time, so the app stamps them as they arrive; `CoreManager` therefore closes the watch while the app is
+  out of sight and opens it on return, since a paused watch would list everything sent meanwhile as arriving then. A
+  line is only listed, an error too: as in SFA, an error banner is for a run that fails to start or a service that
+  fails, never for one connection's error. On Android the CommandClient's warnings and errors reach the app log as
+  `sing-box:` lines whether or not the app is in sight. The desktop does the same with the stderr of a sing-box it
+  runs unelevated: `singBoxLineLevel` reads each line's level and only warnings, errors and lines with no level reach
+  the app log, at their own level. While either holds (`SingBoxCoreApi.hostLogsIssues`) the log watch leaves those
+  levels out, so each line is listed once; a run the Helper elevates has no stderr here and the watch keeps them.
 - The proxy listing is `GET /proxies`, read on listening, after a pick, a delay test or an attach, and every
-  `proxyPollInterval`, and sent only when it differs; it is empty while sing-box is stopped. `ProxyBook` folds it into
+  `proxyPollInterval`, and sent only when it differs; while sing-box is stopped it lists the staged config's groups
+  without delays, and empty with none staged. `ProxyBook` folds it into
   what `ProxiesAction` shows.
 - A delay test is the Clash API's delay endpoint; sing-box reads `timeout` as int16, which caps a single test.
 - `closeConnections` with no ids closes all, which also resets sing-box's network as its Clash API does;
@@ -1576,16 +1784,23 @@ named by sing-box's `find_process`, which the config injects while the switch is
 outbound and whether it went direct. sing-box lists open connections only, so bytes a connection moves after the last
 read before it closes count nowhere; `usageSampleInterval` (15 s) bounds that. A take not yet acked is given again with
 what moved since, under a new id, and `stopUsage` drops the meter, so a recording opened again counts from the
-connections open then.
+connections open then. The connections go with the run, so `SingBoxBackend._halt` calls `keepUsage` before it
+detaches the API: a meter that has taken once reads what moved since (one read at a time, a second at most) and owes
+it to the next take, which a stopped sing-box still answers. A stop the service makes itself (notification, tile,
+revoke) detaches after sing-box has already gone, so up to one interval is still lost there.
 
-`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected and the switch is on, on
-Android too, and `UsageAction` also collects on connect and on return
-to the foreground; a Core is collected once more before it is restarted or closed. The statistics page collects once
+`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected, sing-box runs and the switch
+is on, on Android too. The Core stays connected while sing-box is stopped, so the run is read from `coreIdleProvider`,
+true while `runTime` is null, which follows the service's own run on Android and the run request on desktop, as SFA
+samples only in `Status.Started`; `isStartProvider` is the newest intent on Android and is not used. `UsageAction` also
+collects as sing-box starts or connects and on return to the foreground, and once as sing-box stops before the timer is
+cancelled; a Core is collected once more before it is restarted or closed. The statistics page collects once
 each time it is shown. The switch decides every take, so the stats page, the timer, the foreground, a restart and an
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
 A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
 reconnect delivers it before it takes anything, and the connect event sends it at once if the switch is still off. A
-collection runs only while the Core is connected. Counts the app has not read yet are lost
+collection runs only while the Core is connected, and `takeUsage` answers what is owed, or an empty batch, without
+a request while sing-box is stopped. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
 `UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too; the Android
@@ -1688,7 +1903,8 @@ directives, so consumers continue to import the same public API:
 - `BackupAction`: backup/restore orchestration over a per-run temp work directory; the view supplies where an archive
   goes (local save, WebDAV upload) or comes from. The archive format lives in `lib/database/backup.dart`, which stages a
   restore without touching the data directory; files, database rows and settings are applied only after the whole
-  archive has been read and validated.
+  archive has been read and validated. A restored profile keeps no override or extension its backup lacks, and an
+  override restore keeps no `global_advanced.json` the backup lacks.
 - `CoreAction`: core lifecycle, initialization, and status.
 - `SystemAction`: system integration, tray, coordinated resource cleanup, terminal Core close, exit, and brightness.
 - `StoreAction`: profile storage operations.
@@ -1735,7 +1951,7 @@ rewritten; each owner reads the flag where it would otherwise act:
 - Global hotkeys: `HotKeyManager` neither subscribes to hotkey events nor registers the configured shortcuts with the
   OS; the in-window `Shortcuts` (close window, escape) stay.
 - URL schemes and launcher shortcuts: `Window.init` skips the Windows registry and Linux desktop-entry registration
-  of the `clash` schemes, and Android never calls `initShortcuts`.
+  of the `registeredUrlSchemes`, and Android never calls `initShortcuts`.
 - Presentation: `AppEnvManager` shows a `SAFE MODE` banner ahead of the channel banner, and `TrayState.safeMode` gives
   the tray the `status_4` bug icon and a suffixed tooltip; the menu and the macOS traffic title are the normal ones.
 
@@ -1991,7 +2207,10 @@ nothing is shown natively).
   delegate installs the `kAEGetURL` handler in `applicationWillFinishLaunching`, holds events until the module calls
   `takePendingLinks`, and posts `MewBoxApplicationOpenLink` after. Android links come from `LinkPlugin`, which holds
   the launch intent and any `onNewIntent` link until Dart calls `takeLinks`. Registering the schemes is not part of
-  this; `LinkManager` drops any scheme outside `protocolSchemes`.
+  this; `LinkManager` takes `protocolSchemes`' `install-config` and SFA's `sing-box://import-remote-profile`, and drops
+  the rest. The desktop claims `registeredUrlSchemes`, both of them, in the Windows registry, the Linux desktop entry
+  and packages and the macOS `CFBundleURLSchemes`; `test/tool/app_identity_test.dart` holds the packages to the list,
+  and the installer repoints or removes a `sing-box` registration only while it points into the app.
 - Linux: GTK drops the placement of an unmapped window, so `hide` saves the geometry and the `map-event` handler
   applies it, then corrects the placement for 150 ms while the window manager settles (it may place the window
   after the map handler ran). `isPositionSupported` is X11-only; Wayland owns placement and re-shown windows land where
@@ -2072,7 +2291,7 @@ the main isolate only, so an isolate hands its result back and the main isolate 
   `$HOME/.config/autostart/MewBox.desktop` on Linux: the entries the `launch_at_startup` fork wrote, in its value
   format (the Windows Run value is the bare unquoted path), so an entry an older build registered reads as enabled
   and is removed on disable. `SMAppService` is not tied to a thread, so these are plain worker-pool calls. It also
-  registers the `clash` URL schemes under `HKCU\Software\Classes` on Windows, and `readLocalMachineDword` is the
+  registers the `registeredUrlSchemes` under `HKCU\Software\Classes` on Windows, and `readLocalMachineDword` is the
   synchronous HKLM read behind the Helper port and the Smart App Control state. `System.helperServiceInstalled`
   reads the Helper service's `Start` and `DeleteFlag` through it; a key it cannot read counts as no registration. The
   Linux scheme handler stays in `lib/common/protocol.dart`: it is a desktop file and an `xdg-mime` call, with nothing
@@ -2172,6 +2391,33 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
 the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
 
+Before it starts a Core, `/start` reads the config and holds it to the rules sing-box's own desktop daemon holds an
+elevated Core to with Insecure Mode off (`experimental/boxdd/insecure_mode_supported.go`, `adapter.SecurityPolicy`),
+in `policy.rs`: no NTP `write_to_system`, Tor outbound, Tailscale `ssh_server` or OpenConnect `csd`/`hip`/`tncc`
+`wrapper_path`, and no file sing-box opens through its file manager outside the run directory, judged as boxdd's
+`checkPath` does (lexically, then again with the existing part's symlinks resolved; `$VAR` checked as written and as
+expanded). The file fields are the `*_path`, `*_directory` and similar keys wherever they appear, and `path`/`output`
+only where sing-box reads them as files (`log.output` other than `stderr`/`stdout`, `experimental.cache_file.path`,
+`route.rule_set[].path`, `route.geoip`/`geosite.path`, a `hosts` DNS server's `path`, an `api` service's
+`dashboard.path`, a hysteria2 `masquerade` file directory). A refusal is HTTP 403 with code `insecureFeature` or
+`externalPath` and the feature or path as written as its message; there is no Insecure Mode switch. boxdd checks each
+file access inside the Core; the Helper checks once before the start, so a symlink the owner makes in the run
+directory after that is not seen. On Linux the Core then opens those files as the owner, which bounds what such a
+symlink can reach; on Windows it opens them as SYSTEM.
+
+On Linux the Core runs with root's effective UID, so the `tailscale` state directory and `cache.db` it writes in the
+run directory are root's. When a Core stops, is replaced or exits on its own (`core_gone` in `core.rs`),
+`run_state.rs` chowns what of those two root owns back to the Helper owner: it opens the run directory without
+following a symlink and requires it to be the owner's alone, as `/start` does, walks below it by descriptor
+(`openat` with `O_NOFOLLOW`), skips symlinks and files with a second hard link, and touches nothing else. An entry it
+cannot open, read or chown, or a directory past the depth limit, is recorded and the walk goes on through the rest;
+the Helper log gets one line with the count and every failed path. `/start` also writes the run directory and owner to
+`/var/lib/mewbox/helper-last-run.json` (root's, `0600`, written beside and renamed over), and the Helper hands that
+run back when it starts, so a Core lost with the Helper (SIGKILL, a power cut) leaves no root-owned state behind; the
+uninstall command hands it back once more and removes the record. On Windows
+the SYSTEM Core's files take the inherited ACL of the user's profile folder, which grants the user full control, so
+nothing is handed back there.
+
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 
 - `MewBoxHelperService.exe install --owner-pid <pid>` reads the account of that process (the app, which Dart names with
@@ -2218,9 +2464,14 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
   `/run/mewbox/helper.sock` at mode `0660`, additionally drops any connection whose `SO_PEERCRED` UID is not the
   owner's, logs and retries an `accept` failure instead of letting hyper end the server, and handles SIGTERM so
   `systemctl stop` still runs its own Core teardown.
-- The Core is spawned with the owner's real UID and an effective UID of 0, which is what a setuid Core would have had.
-  It is the signal the Core uses to hand the files it created back to the user; without it a root
-  service would leave a root-owned config tree in the owner's home.
+- The Core runs as the owner (UID, GID, no supplementary groups) with `CAP_NET_ADMIN`, `CAP_NET_RAW` and
+  `CAP_NET_BIND_SERVICE` raised as ambient capabilities, the way sing-box's own unit runs it
+  (`release/config/sing-box.service`) less the unit's `CAP_SYS_PTRACE` and `CAP_DAC_READ_SEARCH`, which would let the
+  owner read any file or process through the Core. So every file it creates in the owner's home is the owner's, and
+  `process_name` rules match the owner's processes only.
+- The Helper's install check and each `/start` require the Helper, the Core and every directory above them up to `/`
+  to be root-owned and not writable by group or others, and the Core is executed through `/proc/self/fd/<fd>` of the
+  descriptor that was hashed, so a path swapped after the hash starts nothing else.
 - An AppImage has neither a stable executable path nor a writable Core, and its FUSE mount is `nosuid`, so
   `system.isAppImage` reports TUN authorization as unavailable instead of prompting for a password that cannot help.
 - A Linux host without systemd (`/run/systemd/system` absent) has no Helper: `system.hasHelperService` is false there,
@@ -2244,8 +2495,8 @@ it never hashes the Core. Protocol version 8 (11 on Windows) uses 32-character l
   releases any previously managed Core, verifies the Core binary and spawns it. If the Helper cannot confine the new
   Core, that `/start` answers HTTP 500 `internalError`, even when retiring the child fails too. A
   Core whose exit cannot be confirmed stays the managed Core: a later `/start` releases it first and, while its exit
-  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. The Core's standard input is
-  closed.
+  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. The Core's standard input
+  carries the config the policy checked and is then closed.
 - `POST /stop` validates `{sessionId}` and only acts on the matching session; another one is HTTP 409
   `sessionMismatch`, and an empty slot is `notRunning`.
 - `GET /logs` exposes the bounded recent Helper/Core stderr buffer with `no-store` caching.
@@ -2263,10 +2514,12 @@ key, which only administrators can write; `HelperClient` reads it per request an
 from before listens. Who may call them is decided per connection, before any request is read: the Linux
 socket drops a peer whose `SO_PEERCRED` UID is not the owner's, and the Windows listener (`service/peer.rs`) traces the
 connection through the TCP table to the process holding its client end and drops it unless that process runs as the
-owner SID the service was registered with. The Windows Core runs as SYSTEM on whatever config `/start` names, so
+owner SID the service was registered with, from a token at medium integrity or above that is neither an AppContainer
+nor restricted, since a sandbox the owner runs (a browser renderer, a store app) carries the owner's SID too. The
+Windows Core runs as SYSTEM on whatever config `/start` names, so
 without that check any local account would run a SYSTEM Core. What no per-connection check closes is a process that
 runs as the owner itself, on either platform. Lifecycle safety also comes from the fixed executable/hash, the fixed
-`sing-box run` argv on a `config.json` in a `sing-box` directory, and the session-scoped stop contract. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
+`sing-box run -c stdin` argv on the bytes of a `config.json` in a `sing-box` directory, and the session-scoped stop contract. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
 `Verifying` slot, marks any `Spawning` slot cancelled (preserving ownership so a returning child is bound and retired),
 and stops any running Core without dropping an unconfirmed child before unpublishing its Windows runtime port registry
 entry; under systemd the unit's control group does the same.

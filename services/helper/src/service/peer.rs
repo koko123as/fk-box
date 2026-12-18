@@ -1,7 +1,7 @@
 use crate::service::core::{ensure_core_sha256_configured, release_managed_core_on_shutdown};
 use crate::service::hub::serve_incoming;
 use crate::service::logs::log_message;
-use crate::service::owner::{client_pid, same_sid, TcpConnection};
+use crate::service::owner::{client_pid, is_trusted_token, same_sid, TcpConnection, TokenTrust};
 
 use std::ffi::c_void;
 use std::future::Future;
@@ -18,7 +18,11 @@ use windows_sys::Win32::NetworkManagement::IpHelper::{
     GetExtendedTcpTable, MIB_TCPTABLE_OWNER_PID, TCP_TABLE_OWNER_PID_ALL,
 };
 use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
-use windows_sys::Win32::Security::{GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER};
+use windows_sys::Win32::Security::{
+    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, IsTokenRestricted,
+    TokenIntegrityLevel, TokenIsAppContainer, TokenUser, TOKEN_INFORMATION_CLASS,
+    TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER,
+};
 use windows_sys::Win32::System::Registry::{
     RegCloseKey, RegCreateKeyExW, RegDeleteKeyW, RegSetValueExW, HKEY, HKEY_LOCAL_MACHINE,
     KEY_SET_VALUE, REG_DWORD, REG_OPTION_VOLATILE,
@@ -48,24 +52,27 @@ impl Drop for Handle {
     }
 }
 
-fn process_handle_sid(process: HANDLE) -> IoResult<String> {
-    // SAFETY: `token` closes with its `Handle`; the u64 buffer aligns `TOKEN_USER`.
-    unsafe {
-        let mut token: HANDLE = null_mut();
-        if OpenProcessToken(process, TOKEN_QUERY, &mut token) == 0 {
-            return Err(Error::last_os_error());
-        }
-        let token = Handle(token);
+fn open_token(process: HANDLE) -> IoResult<Handle> {
+    let mut token: HANDLE = null_mut();
+    // SAFETY: a non-null token is owned by the returned `Handle`.
+    if unsafe { OpenProcessToken(process, TOKEN_QUERY, &mut token) } == 0 {
+        return Err(Error::last_os_error());
+    }
+    Ok(Handle(token))
+}
 
+fn token_information(token: &Handle, class: TOKEN_INFORMATION_CLASS) -> IoResult<Vec<u64>> {
+    // SAFETY: the u64 buffer is as long as the first call asked and aligns `TOKEN_*`.
+    unsafe {
         let mut length = 0u32;
-        GetTokenInformation(token.0, TokenUser, null_mut(), 0, &mut length);
+        GetTokenInformation(token.0, class, null_mut(), 0, &mut length);
         if length == 0 {
             return Err(Error::last_os_error());
         }
         let mut buffer = vec![0u64; (length as usize).div_ceil(8)];
         if GetTokenInformation(
             token.0,
-            TokenUser,
+            class,
             buffer.as_mut_ptr() as *mut c_void,
             length,
             &mut length,
@@ -73,9 +80,45 @@ fn process_handle_sid(process: HANDLE) -> IoResult<String> {
         {
             return Err(Error::last_os_error());
         }
+        Ok(buffer)
+    }
+}
+
+fn token_sid(token: &Handle) -> IoResult<String> {
+    let buffer = token_information(token, TokenUser)?;
+    // SAFETY: GetTokenInformation filled the buffer with a `TOKEN_USER`.
+    unsafe {
         let user = &*(buffer.as_ptr() as *const TOKEN_USER);
         sid_to_string(user.User.Sid)
     }
+}
+
+fn token_trust(token: &Handle) -> IoResult<TokenTrust> {
+    let label = token_information(token, TokenIntegrityLevel)?;
+    let container = token_information(token, TokenIsAppContainer)?;
+    // SAFETY: the buffers hold a `TOKEN_MANDATORY_LABEL`, whose SID they own, and a DWORD.
+    unsafe {
+        let label = &*(label.as_ptr() as *const TOKEN_MANDATORY_LABEL);
+        let count = *GetSidSubAuthorityCount(label.Label.Sid);
+        if count == 0 {
+            return Err(Error::other("integrity label has no RID"));
+        }
+        Ok(TokenTrust {
+            integrity_rid: *GetSidSubAuthority(label.Label.Sid, u32::from(count) - 1),
+            app_container: *(container.as_ptr() as *const u32) != 0,
+            restricted: IsTokenRestricted(token.0) != 0,
+        })
+    }
+}
+
+fn process_handle_sid(process: HANDLE) -> IoResult<String> {
+    token_sid(&open_token(process)?)
+}
+
+fn is_owner_process(process: HANDLE, owner_sid: &str) -> IoResult<bool> {
+    let token = open_token(process)?;
+    let owner = same_sid(&token_sid(&token)?, owner_sid);
+    Ok(owner && is_trusted_token(token_trust(&token)?))
 }
 
 fn open_process_for_query(pid: u32) -> IoResult<Handle> {
@@ -174,7 +217,7 @@ fn is_owner_connection(stream: &TcpStream, owner_sid: &str) -> bool {
     if client_pid(&rechecked, client, server) != Some(pid) {
         return false;
     }
-    matches!(process_handle_sid(process.0), Ok(sid) if same_sid(&sid, owner_sid))
+    matches!(is_owner_process(process.0, owner_sid), Ok(true))
 }
 
 /// Loopback TCP has no peer credential, so the TCP table names the process
@@ -288,6 +331,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::service::owner::MEDIUM_INTEGRITY_RID;
     use windows_sys::Win32::System::Registry::{RegGetValueW, RRF_RT_REG_DWORD};
 
     fn v4(address: SocketAddr) -> SocketAddrV4 {
@@ -362,5 +406,15 @@ mod tests {
 
         assert!(is_owner_connection(&accepted, &owner));
         assert!(!is_owner_connection(&accepted, "S-1-5-21-1-2-3-1001"));
+    }
+
+    #[test]
+    fn reads_the_trust_of_this_test_process() {
+        let process = open_process_for_query(std::process::id()).unwrap();
+        let trust = token_trust(&open_token(process.0).unwrap()).unwrap();
+
+        assert!(trust.integrity_rid >= MEDIUM_INTEGRITY_RID);
+        assert!(!trust.app_container);
+        assert!(!trust.restricted);
     }
 }

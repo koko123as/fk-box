@@ -9,6 +9,8 @@ import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'custom.dart';
+
 /// The ways to add a profile, in a menu out of the control [builder] makes.
 class AddProfileMenu extends ConsumerWidget {
   const AddProfileMenu({super.key, required this.builder});
@@ -71,6 +73,10 @@ class AddProfileMenu extends ConsumerWidget {
     }
   }
 
+  void _toCustom(BuildContext context) {
+    unawaited(BaseNavigator.push(context, const CustomProfileEditor()));
+  }
+
   Future<void> _toSendFromPhone(WidgetRef ref) async {
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final systemAction = ref.read(systemActionProvider.notifier);
@@ -123,6 +129,11 @@ class AddProfileMenu extends ConsumerWidget {
             glyph: AppGlyphs.cloudDownload,
             label: appLocalizations.link,
             onPressed: () => _toAdd(context, ref),
+          ),
+          PopupMenuItem(
+            glyph: AppGlyphs.customize,
+            label: appLocalizations.custom,
+            onPressed: () => _toCustom(context),
           ),
           if (system.isTV)
             PopupMenuItem(

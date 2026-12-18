@@ -92,9 +92,23 @@ void main() {
     await server.close();
   });
 
-  test('probes fail while sing-box is stopped', () async {
+  test('while sing-box is stopped the routed lookup leaves straight out and '
+      'a pinned node fails', () async {
+    final routed = await api.outboundIp('', const [
+      'https://www.cloudflare.com/cdn-cgi/trace',
+    ], timeout: 1000);
+    final direct = await api.checkServices('DIRECT', const [
+      'cloudflare',
+    ], timeout: 1000);
+
+    expect(routed.error, isNull);
+    expect(routed.chains, isEmpty);
+    expect(routed.stamp.running, isFalse);
+    expect(direct.single.status, 'available');
+    expect([for (final f in fetched) f.port], [null, null]);
+    expect(server.sent('GET', '/connections'), isEmpty);
     await expectLater(
-      api.outboundIp('', const ['https://x.example'], timeout: 1000),
+      api.outboundIp('jp', const ['https://x.example'], timeout: 1000),
       _failsWith('core_unavailable'),
     );
   });

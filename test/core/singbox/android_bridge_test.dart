@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/singbox/android_bridge.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -69,6 +70,21 @@ void main() {
       );
     },
   );
+
+  test('sing-box log lines reach the app log by their level', () {
+    expect(
+      singBoxLogLines([
+        {'level': 2, 'message': 'initial rule-set: geosite-cn: timeout'},
+        {'level': 3, 'message': 'inbound/tun[tun-in]: slow'},
+        {'level': 'x'},
+      ]),
+      [
+        (LogLevel.error, 'sing-box: initial rule-set: geosite-cn: timeout'),
+        (LogLevel.warning, 'sing-box: inbound/tun[tun-in]: slow'),
+      ],
+    );
+    expect(singBoxLogLines(null), isEmpty);
+  });
 
   test('a sing-box failure keeps sing-box\'s own message', () async {
     messenger.setMockMethodCallHandler(

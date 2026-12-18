@@ -90,6 +90,8 @@ season.us.ci.box.action.STOP
 season.us.ci.box.action.TOGGLE
 ```
 
+On a locked device the action waits for the unlock, as sing-box for Android's toggle shortcut does.
+
 From a computer, the same works over adb:
 
 ```bash

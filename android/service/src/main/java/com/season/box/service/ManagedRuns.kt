@@ -13,9 +13,9 @@ interface RunResources {
     fun stopModules()
 
     /** Null for a service that has none; [failed] ends the run whose Core can no longer carry it. */
-    fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel?
+    fun openTunnel(options: VpnOptions, failed: (String?) -> Unit): Tunnel?
 
-    fun runFailed(run: RunId)
+    fun runFailed(run: RunId, reason: String?)
 }
 
 interface Tunnel {
@@ -50,7 +50,7 @@ class ManagedRuns(
                 resources.startModules()
                 run.modules = true
             }
-            val tunnel = resources.openTunnel(options) { fail(run) } ?: return
+            val tunnel = resources.openTunnel(options) { reason -> fail(run, reason) } ?: return
             synchronized(lock) {
                 // Taken before the Core has it: a Core that fails to take the descriptor still
                 // leaves the system routing into it, so the failure has to release it too.
@@ -76,10 +76,10 @@ class ManagedRuns(
         return run.id
     }
 
-    private fun fail(run: Run) {
+    private fun fail(run: Run, reason: String?) {
         if (!current.compareAndSet(run, null)) return
         releaseLater(run)
-        resources.runFailed(run.id)
+        resources.runFailed(run.id, reason)
     }
 
     private fun releaseLater(run: Run) = releases.execute {

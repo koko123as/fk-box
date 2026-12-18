@@ -27,12 +27,6 @@ void main() {
   });
 
   group('GroupTypeExtension', () {
-    test('maps display names back to enum values', () {
-      expect(GroupTypeExtension.getGroupType('Selector'), GroupType.Selector);
-      expect(GroupTypeExtension.getGroupType('URLTest'), GroupType.URLTest);
-      expect(GroupTypeExtension.getGroupType('missing'), isNull);
-    });
-
     test('marks only computed selection types', () {
       expect(GroupType.URLTest.isComputedSelected, isTrue);
       expect(GroupType.Fallback.isComputedSelected, isTrue);
@@ -51,23 +45,6 @@ void main() {
         PhysicalKeyboardKey.metaLeft,
         PhysicalKeyboardKey.metaRight,
       ]);
-    });
-  });
-
-  group('RuleTarget', () {
-    test('contains built-in target names', () {
-      expect(RuleTarget.baseTargets, {
-        'DIRECT',
-        'REJECT',
-        'REJECT-DROP',
-        'PASS',
-        'PASS-RULE',
-        'COMPATIBLE',
-      });
-    });
-
-    test('lets a rule name the GLOBAL the core adds', () {
-      expect(RuleTarget.ruleTargets, {...RuleTarget.baseTargets, 'GLOBAL'});
     });
   });
 

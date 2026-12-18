@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/singbox/desktop_runner.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,12 +12,20 @@ void main() {
   late List<List<String>> started;
   late List<_FakeProcess> processes;
   late bool exitsOnStop;
+  late List<Map<String, String>?> environments;
+  late bool alive;
+  late Set<int> ownRuns;
+  late List<(int, ProcessSignal)> killed;
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('mewbox_singbox_test_');
     started = [];
     processes = [];
     exitsOnStop = true;
+    environments = [];
+    alive = true;
+    ownRuns = {};
+    killed = [];
   });
 
   tearDown(() => directory.deleteSync(recursive: true));
@@ -26,14 +35,17 @@ void main() {
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
     SingBoxElevation? elevation,
+    Future<bool> Function()? runsSetuid,
+    bool setsAsideForeignState = false,
   }) {
     return SingBoxDesktopRunner(
       executable: 'sing-box',
       workingDirectory: '${directory.path}/work',
       timeout: const Duration(milliseconds: 50),
       reloadsBySignal: reloadsBySignal,
-      start: (executable, arguments) async {
+      start: (executable, arguments, {environment}) async {
         started.add([executable, ...arguments]);
+        environments.add(environment);
         final process = _FakeProcess(
           pid: 100 + processes.length,
           exitsOn: exitsOnStop ? ProcessSignal.sigterm : null,
@@ -44,10 +56,40 @@ void main() {
       run: run,
       onLog: onLog,
       elevation: elevation,
+      runsSetuid: runsSetuid,
+      setsAsideForeignState: setsAsideForeignState,
+      isMacOS: false,
+      alive: (_) async => alive,
+      isOwnRun: (pid, executable, directory) async => ownRuns.contains(pid),
+      killPid: (pid, signal) {
+        killed.add((pid, signal));
+        alive = false;
+        return true;
+      },
+      watchInterval: const Duration(milliseconds: 5),
     );
   }
 
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 30));
+
   const tunConfig = '{"inbounds":[{"type":"tun","tag":"tun-in"}]}';
+
+  test('reads the level off each shape of a sing-box line', () {
+    expect(
+      singBoxLineLevel('+0800 2026-12-18 10:00:00 WARN inbound/mixed: x'),
+      LogLevel.warning,
+    );
+    expect(
+      singBoxLineLevel('ERROR [123 5ms] dial tcp: timeout'),
+      LogLevel.error,
+    );
+    expect(singBoxLineLevel('FATAL[0000] start service: bad'), LogLevel.error);
+    expect(singBoxLineLevel('INFO[0001] sing-box started'), LogLevel.info);
+    expect(singBoxLineLevel('DEBUG router: match'), LogLevel.debug);
+    expect(singBoxLineLevel('goroutine 1 [running]:'), isNull);
+    expect(singBoxLineLevel('an INFO in the middle'), isNull);
+  });
 
   test('only a config with a TUN inbound needs sing-box elevated', () {
     expect(singBoxNeedsElevation(tunConfig), isTrue);
@@ -139,13 +181,81 @@ void main() {
     },
   );
 
-  test('an elevated stop the Helper refuses is reported', () async {
+  test('an elevated stop the Helper refuses keeps the run and blocks the '
+      'next start', () async {
     final elevation = _FakeElevation()..failStop = true;
     final subject = runner(elevation: elevation);
     await subject.start(tunConfig);
 
     expect(await subject.stop(), isFalse);
+    expect(subject.isRunning, isTrue);
+    await expectLater(
+      subject.start(tunConfig),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.stopFailed,
+        ),
+      ),
+    );
+    expect(elevation.started, hasLength(1));
+  });
+
+  test('a run the Helper cannot stop but is gone counts as stopped', () async {
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation);
+    await subject.start(tunConfig);
+
+    alive = false;
+    expect(await subject.stop(), isTrue);
     expect(subject.isRunning, isFalse);
+  });
+
+  test(
+    'an elevated run that ends on its own is forgotten and reported',
+    () async {
+      final exits = <int?>[];
+      final elevation = _FakeElevation();
+      final subject = runner(elevation: elevation)..onExit = exits.add;
+      await subject.start(tunConfig);
+
+      alive = false;
+      await settle();
+
+      expect(exits, [null]);
+      expect(subject.isRunning, isFalse);
+      expect(elevation.stopped, [elevation.started.single.sessionId]);
+    },
+  );
+
+  test(
+    'an elevated run stopped on request is not reported as an exit',
+    () async {
+      final exits = <int?>[];
+      final subject = runner(elevation: _FakeElevation())..onExit = exits.add;
+      await subject.start(tunConfig);
+
+      await subject.stop();
+      alive = false;
+      await settle();
+
+      expect(exits, isEmpty);
+    },
+  );
+
+  test('an elevated pid the app cannot see is neither watched nor taken '
+      'for stopped', () async {
+    alive = false;
+    final exits = <int?>[];
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation)..onExit = exits.add;
+    await subject.start(tunConfig);
+    await settle();
+
+    expect(exits, isEmpty);
+    expect(await subject.stop(), isFalse);
+    expect(subject.isRunning, isTrue);
   });
 
   test('check passes a temporary config to sing-box check', () async {
@@ -198,6 +308,119 @@ void main() {
     expect(singBoxCheckMessage('\n  \n'), isEmpty);
   });
 
+  test('the config sing-box runs is readable by its owner alone', () async {
+    final subject = runner();
+    await subject.start('{}');
+
+    expect(File(subject.configPath).statSync().mode & 0x1ff, 0x180);
+  }, testOn: 'linux || mac-os');
+
+  test('the config is replaced whole, with no staging file left', () async {
+    final subject = runner();
+    await subject.start('{}');
+    await subject.reload('{"b":2}');
+
+    final work = Directory('${directory.path}/work');
+    final names = work.listSync().map((entry) => entry.uri.pathSegments.last);
+    expect(names, unorderedEquals(['config.json', 'run.json']));
+    expect(File(subject.configPath).statSync().mode & 0x1ff, 0x180);
+  }, testOn: 'linux || mac-os');
+
+  test('a refused setuid config never reaches the disk', () async {
+    final subject = runner(runsSetuid: () async => true);
+    await subject.start('{}');
+    await subject.stop();
+
+    await expectLater(
+      subject.start('{"outbounds":[{"type":"tor"}]}'),
+      throwsA(isA<SingBoxException>()),
+    );
+
+    expect(File(subject.configPath).readAsStringSync(), '{}');
+  });
+
+  test('start records the run and a stop forgets it', () async {
+    final subject = runner();
+    await subject.start('{}');
+
+    final record = File(subject.runRecordPath);
+    expect(jsonDecode(record.readAsStringSync()), {'pid': 100});
+
+    expect(await subject.stop(), isTrue);
+    expect(record.existsSync(), isFalse);
+  });
+
+  test('a sing-box an earlier app left running is stopped first', () async {
+    final subject = runner();
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":77}');
+    ownRuns = {77};
+
+    await subject.start('{}');
+
+    expect(killed, [(77, ProcessSignal.sigterm)]);
+    expect(started, hasLength(1));
+    final record = jsonDecode(File(subject.runRecordPath).readAsStringSync());
+    expect(record, {'pid': 100});
+  });
+
+  test('a recorded pid that no longer runs sing-box is left alone', () async {
+    final subject = runner();
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":77}');
+
+    await subject.start('{}');
+
+    expect(killed, isEmpty);
+    expect(started, hasLength(1));
+  });
+
+  test('a left sing-box that cannot be stopped blocks the start', () async {
+    final subject = SingBoxDesktopRunner(
+      executable: 'sing-box',
+      workingDirectory: '${directory.path}/work',
+      timeout: const Duration(milliseconds: 50),
+      start: (executable, arguments, {environment}) =>
+          throw StateError('started'),
+      alive: (_) async => true,
+      isOwnRun: (pid, executable, directory) async => true,
+      killPid: (pid, signal) => true,
+    );
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":77}');
+
+    await expectLater(
+      subject.start('{}'),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.stopFailed,
+        ),
+      ),
+    );
+  });
+
+  test('an elevated run left behind is released through the Helper', () async {
+    final elevation = _FakeElevation();
+    final subject = runner(elevation: elevation);
+    const session = '0123456789abcdef0123456789abcdef';
+    File(subject.runRecordPath)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"pid":4242,"session":"$session"}');
+
+    await subject.start(tunConfig);
+
+    expect(elevation.stopped, [session]);
+    expect(killed, isEmpty);
+    final record = jsonDecode(File(subject.runRecordPath).readAsStringSync());
+    final restarted = elevation.started.single.sessionId;
+    expect(record, {'pid': 4242, 'session': restarted});
+  });
+
   test('start writes the config and runs sing-box with it', () async {
     final lines = <String>[];
     final subject = runner(onLog: lines.add);
@@ -242,6 +465,130 @@ void main() {
     expect(subject.pid, 101);
   });
 
+  group('a setuid sing-box', () {
+    const tailnetConfig =
+        '{"endpoints":[{"type":"tailscale","tag":"ts"},'
+        '{"type":"tailscale","tag":"own","state_directory":"mine"}]}';
+
+    Future<ProcessResult> ids(String executable, List<String> arguments) async {
+      if (executable == 'id') {
+        return ProcessResult(1, 0, arguments.single == '-u' ? '501' : '20', '');
+      }
+      return ProcessResult(1, 0, '0\n', '');
+    }
+
+    test('hands what it creates to the user and keeps its Tailscale state '
+        'apart', () async {
+      final subject = runner(run: ids, runsSetuid: () async => true);
+
+      await subject.start(tailnetConfig);
+
+      expect(environments.single, {'SUDO_UID': '501', 'SUDO_GID': '20'});
+      final written = jsonDecode(File(subject.configPath).readAsStringSync());
+      final endpoints = (written as Map)['endpoints'] as List;
+      expect(endpoints.first['state_directory'], 'tailscale-elevated');
+      expect(endpoints.last['state_directory'], 'mine');
+
+      await subject.reload(tailnetConfig);
+      expect(
+        File(subject.configPath).readAsStringSync(),
+        contains('tailscale-elevated'),
+      );
+    });
+
+    test(
+      'leaves an ordinary run its own state and sets root\'s aside',
+      () async {
+        final work = Directory('${directory.path}/work')..createSync();
+        File('${work.path}/cache.db').writeAsStringSync('root');
+        Directory('${work.path}/tailscale').createSync();
+        final lines = <String>[];
+        final subject = runner(
+          run: ids,
+          runsSetuid: () async => false,
+          onLog: lines.add,
+        );
+
+        await subject.start(tailnetConfig);
+
+        expect(environments.single, isNull);
+        expect(File(subject.configPath).readAsStringSync(), tailnetConfig);
+        expect(File('${work.path}/cache.db').existsSync(), isFalse);
+        expect(Directory('${work.path}/tailscale').existsSync(), isFalse);
+        expect(
+          work.listSync().map((entry) => entry.path.split('/').last),
+          containsAll([
+            startsWith('cache.db.root-'),
+            startsWith('tailscale.root-'),
+          ]),
+        );
+        expect(lines, hasLength(2));
+      },
+    );
+  });
+
+  test('an ordinary run beside the Linux Helper sets root\'s state aside, '
+      'not an elevated one', () async {
+    final work = Directory('${directory.path}/work')..createSync();
+    File('${work.path}/cache.db').writeAsStringSync('root');
+    final elevation = _FakeElevation();
+    Future<ProcessResult> owners(String executable, List<String> _) async =>
+        ProcessResult(1, 0, executable == 'id' ? '1000' : '0', '');
+    final subject = runner(
+      run: owners,
+      elevation: elevation,
+      setsAsideForeignState: true,
+    );
+
+    await subject.start(tunConfig);
+    expect(File('${work.path}/cache.db').existsSync(), isTrue);
+
+    await subject.start('{}');
+    expect(File('${work.path}/cache.db').existsSync(), isFalse);
+    expect(
+      work.listSync().map((entry) => entry.path.split('/').last),
+      contains(startsWith('cache.db.root-')),
+    );
+  });
+
+  test('a setuid sing-box is held to the elevated config policy', () async {
+    const tor = '{"outbounds":[{"type":"tor"}]}';
+    final subject = runner(runsSetuid: () async => true);
+
+    await expectLater(
+      subject.start(tor),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.insecureFeature,
+        ),
+      ),
+    );
+    expect(started, isEmpty);
+
+    await subject.start('{}');
+    await expectLater(
+      subject.reload('{"log":{"output":"/etc/box.log"}}'),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.externalPath,
+        ),
+      ),
+    );
+    expect(processes.single.signals, isEmpty);
+  });
+
+  test('a sing-box run as the user is not held to it', () async {
+    final subject = runner(runsSetuid: () async => false);
+
+    await subject.start('{"outbounds":[{"type":"tor"}]}');
+
+    expect(started, hasLength(1));
+  });
+
   test('reload fails while sing-box is not running', () async {
     await expectLater(
       runner().reload('{}'),
@@ -277,16 +624,22 @@ void main() {
     ]);
   });
 
-  test('stop reports a process that outlives the kill', () async {
-    exitsOnStop = false;
-    final subject = runner();
-    await subject.start('{}');
+  test(
+    'a process that outlives the kill stays and blocks the next start',
+    () async {
+      exitsOnStop = false;
+      final subject = runner();
+      await subject.start('{}');
 
-    expect(await subject.stop(), isFalse);
-  });
+      expect(await subject.stop(), isFalse);
+      expect(subject.isRunning, isTrue);
+      await expectLater(subject.start('{}'), throwsA(isA<SingBoxException>()));
+      expect(started, hasLength(1));
+    },
+  );
 
   test('a process that exits on its own is forgotten and reported', () async {
-    final exits = <int>[];
+    final exits = <int?>[];
     final subject = runner()..onExit = exits.add;
     await subject.start('{}');
 
@@ -298,7 +651,7 @@ void main() {
   });
 
   test('a process stopped on request is not reported as an exit', () async {
-    final exits = <int>[];
+    final exits = <int?>[];
     final subject = runner()..onExit = exits.add;
     await subject.start('{}');
 

@@ -84,36 +84,75 @@ class ApplicationState extends ConsumerState<Application> {
   }
 
   void _initLink() {
-    linkManager.initAppLinksListen((url) async {
-      unawaited(window?.show());
-      final parsed = Uri.tryParse(url);
-      final shownUrl = parsed != null && parsed.userInfo.isNotEmpty
-          ? parsed.replace(userInfo: '***').toString()
-          : url;
-      final message = currentAppLocalizations.createProfileFromUrlTip(shownUrl);
-      final parts = message.split(shownUrl);
-      final res = await dialogs.showMessage(
-        title: currentAppLocalizations.addProfile,
-        message: TextSpan(
-          children: [
-            TextSpan(text: parts.first),
-            TextSpan(
-              text: shownUrl,
-              style: TextStyle(
-                color: context.colorScheme.primary,
-                decoration: TextDecoration.underline,
-                decorationColor: context.colorScheme.primary,
-              ),
+    linkManager.initAppLinksListen(
+      (link) => unawaited(_confirmProfileUrl(link.url, label: link.label)),
+      onProfileFile: (path) => unawaited(_importProfileFile(path)),
+    );
+  }
+
+  Future<void> _confirmProfileUrl(String url, {String? label}) async {
+    unawaited(window?.show());
+    final parsed = Uri.tryParse(url);
+    final shownUrl = parsed != null && parsed.userInfo.isNotEmpty
+        ? parsed.replace(userInfo: '***').toString()
+        : url;
+    final message = currentAppLocalizations.createProfileFromUrlTip(shownUrl);
+    final parts = message.split(shownUrl);
+    final res = await dialogs.showMessage(
+      title: currentAppLocalizations.addProfile,
+      message: TextSpan(
+        children: [
+          TextSpan(text: parts.first),
+          TextSpan(
+            text: shownUrl,
+            style: TextStyle(
+              color: context.colorScheme.primary,
+              decoration: TextDecoration.underline,
+              decorationColor: context.colorScheme.primary,
             ),
-            if (parts.length > 1) TextSpan(text: parts.last),
-          ],
-        ),
-      );
-      if (res != true) return;
-      unawaited(
-        ref.read(profilesActionProvider.notifier).addProfileFromLink(url),
-      );
+          ),
+          if (parts.length > 1) TextSpan(text: parts.last),
+        ],
+      ),
+    );
+    if (res != true) return;
+    unawaited(
+      ref
+          .read(profilesActionProvider.notifier)
+          .addProfileFromLink(url, label: label),
+    );
+  }
+
+  Future<void> _importProfileFile(String path) async {
+    unawaited(window?.show());
+    final profile = await globalState.safeRun(() async {
+      try {
+        final imported = await readImportedProfile(path);
+        return imported;
+      } on FormatException {
+        throw MessageException(currentAppLocalizations.unsupportedProfileFile);
+      } on PlatformException {
+        throw MessageException(currentAppLocalizations.unsupportedProfileFile);
+      }
     });
+    if (profile == null || !mounted) return;
+    switch (profile) {
+      case ImportedRemoteProfile(:final url, :final label):
+        await _confirmProfileUrl(url, label: label);
+      case ImportedLocalProfile(:final content, :final label):
+        final res = await dialogs.showMessage(
+          title: currentAppLocalizations.addProfile,
+          message: TextSpan(
+            text: currentAppLocalizations.importProfileFileTip(label),
+          ),
+        );
+        if (res != true) return;
+        unawaited(
+          ref
+              .read(profilesActionProvider.notifier)
+              .addProfileFromBytes(content, label: label),
+        );
+    }
   }
 
   void _autoUpdateProfilesTask() {

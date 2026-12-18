@@ -729,12 +729,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @seconds.
-  ///
-  /// In en, this message translates to:
-  /// **'seconds'**
-  String get seconds;
-
   /// No description provided for @qrcode.
   ///
   /// In en, this message translates to:
@@ -1605,12 +1599,6 @@ abstract class AppLocalizations {
   /// **'or'**
   String get conditionOr;
 
-  /// No description provided for @upstream.
-  ///
-  /// In en, this message translates to:
-  /// **'Upstream'**
-  String get upstream;
-
   /// No description provided for @connectionPath.
   ///
   /// In en, this message translates to:
@@ -2001,24 +1989,6 @@ abstract class AppLocalizations {
   /// **'Subscription info'**
   String get subscriptionInfo;
 
-  /// No description provided for @server.
-  ///
-  /// In en, this message translates to:
-  /// **'Server'**
-  String get server;
-
-  /// No description provided for @sniffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Sniffer'**
-  String get sniffer;
-
-  /// No description provided for @ports.
-  ///
-  /// In en, this message translates to:
-  /// **'Ports'**
-  String get ports;
-
   /// No description provided for @discardChanges.
   ///
   /// In en, this message translates to:
@@ -2114,12 +2084,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update profiles'**
   String get actionUpdateProfiles;
-
-  /// No description provided for @agree.
-  ///
-  /// In en, this message translates to:
-  /// **'Agree'**
-  String get agree;
 
   /// No description provided for @hotkeyManagement.
   ///
@@ -2294,12 +2258,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get system;
-
-  /// No description provided for @interfaceName.
-  ///
-  /// In en, this message translates to:
-  /// **'Interface name'**
-  String get interfaceName;
 
   /// No description provided for @copyEnvVar.
   ///
@@ -3309,12 +3267,6 @@ abstract class AppLocalizations {
   /// **'Strategy'**
   String get strategy;
 
-  /// No description provided for @tolerance.
-  ///
-  /// In en, this message translates to:
-  /// **'Tolerance'**
-  String get tolerance;
-
   /// No description provided for @helperCorruptTip.
   ///
   /// In en, this message translates to:
@@ -3939,23 +3891,11 @@ abstract class AppLocalizations {
   /// **'Cache'**
   String get cache;
 
-  /// No description provided for @yes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get yes;
-
   /// No description provided for @no.
   ///
   /// In en, this message translates to:
   /// **'No'**
   String get no;
-
-  /// No description provided for @username.
-  ///
-  /// In en, this message translates to:
-  /// **'Username'**
-  String get username;
 
   /// No description provided for @emptyFallback.
   ///
@@ -4059,12 +3999,6 @@ abstract class AppLocalizations {
   /// **'Outbound'**
   String get outbound;
 
-  /// No description provided for @routingMark.
-  ///
-  /// In en, this message translates to:
-  /// **'Routing mark'**
-  String get routingMark;
-
   /// No description provided for @initFailed.
   ///
   /// In en, this message translates to:
@@ -4107,23 +4041,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 item} other{{count} items}}'**
   String itemsCount(num count);
 
-  /// No description provided for @clientPrivateKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Client private key'**
-  String get clientPrivateKey;
-
   /// No description provided for @skipCertVerify.
   ///
   /// In en, this message translates to:
   /// **'Skip certificate verification'**
   String get skipCertVerify;
-
-  /// No description provided for @ipVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'IP version'**
-  String get ipVersion;
 
   /// No description provided for @failedItem.
   ///
@@ -4149,53 +4071,11 @@ abstract class AppLocalizations {
   /// **'Hostname'**
   String get hostname;
 
-  /// No description provided for @cipher.
-  ///
-  /// In en, this message translates to:
-  /// **'Cipher'**
-  String get cipher;
-
   /// No description provided for @protocol.
   ///
   /// In en, this message translates to:
   /// **'Protocol'**
   String get protocol;
-
-  /// No description provided for @protocolParam.
-  ///
-  /// In en, this message translates to:
-  /// **'Protocol parameter'**
-  String get protocolParam;
-
-  /// No description provided for @obfs.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation'**
-  String get obfs;
-
-  /// No description provided for @obfsParam.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation parameter'**
-  String get obfsParam;
-
-  /// No description provided for @obfsPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation password'**
-  String get obfsPassword;
-
-  /// No description provided for @obfsMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation mode'**
-  String get obfsMode;
-
-  /// No description provided for @obfsHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation host'**
-  String get obfsHost;
 
   /// No description provided for @plugin.
   ///
@@ -4203,95 +4083,11 @@ abstract class AppLocalizations {
   /// **'Plugin'**
   String get plugin;
 
-  /// No description provided for @pluginMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin mode'**
-  String get pluginMode;
-
-  /// No description provided for @pluginHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin host'**
-  String get pluginHost;
-
-  /// No description provided for @pluginPath.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin path'**
-  String get pluginPath;
-
-  /// No description provided for @pluginUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin username'**
-  String get pluginUsername;
-
-  /// No description provided for @pluginPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin password'**
-  String get pluginPassword;
-
   /// No description provided for @privateKey.
   ///
   /// In en, this message translates to:
   /// **'Private key'**
   String get privateKey;
-
-  /// No description provided for @publicKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Public key'**
-  String get publicKey;
-
-  /// No description provided for @privateKeyPassphrase.
-  ///
-  /// In en, this message translates to:
-  /// **'Private key passphrase'**
-  String get privateKeyPassphrase;
-
-  /// No description provided for @preSharedKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Pre-shared key'**
-  String get preSharedKey;
-
-  /// No description provided for @transport.
-  ///
-  /// In en, this message translates to:
-  /// **'Transport'**
-  String get transport;
-
-  /// No description provided for @protocolVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Protocol version'**
-  String get protocolVersion;
-
-  /// No description provided for @hopInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Hop interval'**
-  String get hopInterval;
-
-  /// No description provided for @udpRelayMode.
-  ///
-  /// In en, this message translates to:
-  /// **'UDP relay mode'**
-  String get udpRelayMode;
-
-  /// No description provided for @disableSni.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable SNI'**
-  String get disableSni;
-
-  /// No description provided for @serverIp.
-  ///
-  /// In en, this message translates to:
-  /// **'Server IP'**
-  String get serverIp;
 
   /// No description provided for @token.
   ///
@@ -4299,185 +4095,11 @@ abstract class AppLocalizations {
   /// **'Token'**
   String get token;
 
-  /// No description provided for @heartbeatInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Heartbeat interval (ms)'**
-  String get heartbeatInterval;
-
-  /// No description provided for @requestTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Request timeout (ms)'**
-  String get requestTimeout;
-
-  /// No description provided for @handshakeTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake timeout (s)'**
-  String get handshakeTimeout;
-
-  /// No description provided for @keepAliveInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep-alive interval (ms)'**
-  String get keepAliveInterval;
-
-  /// No description provided for @persistentKeepalive.
-  ///
-  /// In en, this message translates to:
-  /// **'Persistent keepalive (s)'**
-  String get persistentKeepalive;
-
-  /// No description provided for @packetEncoding.
-  ///
-  /// In en, this message translates to:
-  /// **'Packet encoding'**
-  String get packetEncoding;
-
-  /// No description provided for @encryption.
-  ///
-  /// In en, this message translates to:
-  /// **'Encryption'**
-  String get encryption;
-
-  /// No description provided for @portRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Port range'**
-  String get portRange;
-
-  /// No description provided for @multiplexing.
-  ///
-  /// In en, this message translates to:
-  /// **'Multiplexing'**
-  String get multiplexing;
-
-  /// No description provided for @hostKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Host keys'**
-  String get hostKey;
-
-  /// No description provided for @hostKeyAlgorithms.
-  ///
-  /// In en, this message translates to:
-  /// **'Host key algorithms'**
-  String get hostKeyAlgorithms;
-
-  /// No description provided for @idleSessionCheckInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Idle session check interval (s)'**
-  String get idleSessionCheckInterval;
-
-  /// No description provided for @idleSessionTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Idle session timeout (s)'**
-  String get idleSessionTimeout;
-
-  /// No description provided for @maxOpenStreams.
-  ///
-  /// In en, this message translates to:
-  /// **'Max open streams'**
-  String get maxOpenStreams;
-
-  /// No description provided for @insecureConcurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Insecure concurrency'**
-  String get insecureConcurrency;
-
-  /// No description provided for @maxDatagramFrameSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Max datagram frame size'**
-  String get maxDatagramFrameSize;
-
-  /// No description provided for @streamReceiveWindow.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream receive window'**
-  String get streamReceiveWindow;
-
-  /// No description provided for @disableMtuDiscovery.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable MTU discovery'**
-  String get disableMtuDiscovery;
-
-  /// No description provided for @disableReuse.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable connection reuse'**
-  String get disableReuse;
-
-  /// No description provided for @clientMetadata.
-  ///
-  /// In en, this message translates to:
-  /// **'Client metadata'**
-  String get clientMetadata;
-
-  /// No description provided for @handshakeMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake mode'**
-  String get handshakeMode;
-
-  /// No description provided for @trafficPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Traffic pattern'**
-  String get trafficPattern;
-
   /// No description provided for @padding.
   ///
   /// In en, this message translates to:
   /// **'Padding'**
   String get padding;
-
-  /// No description provided for @statistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get statistics;
-
-  /// No description provided for @quicVersions.
-  ///
-  /// In en, this message translates to:
-  /// **'QUIC versions'**
-  String get quicVersions;
-
-  /// No description provided for @keyDirection.
-  ///
-  /// In en, this message translates to:
-  /// **'Key direction'**
-  String get keyDirection;
-
-  /// No description provided for @dataCiphers.
-  ///
-  /// In en, this message translates to:
-  /// **'Data ciphers'**
-  String get dataCiphers;
-
-  /// No description provided for @peerInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Peer info'**
-  String get peerInfo;
-
-  /// No description provided for @remoteDnsResolve.
-  ///
-  /// In en, this message translates to:
-  /// **'Remote DNS resolution'**
-  String get remoteDnsResolve;
-
-  /// No description provided for @clientFingerprint.
-  ///
-  /// In en, this message translates to:
-  /// **'Client fingerprint'**
-  String get clientFingerprint;
 
   /// No description provided for @required.
   ///
@@ -5127,6 +4749,12 @@ abstract class AppLocalizations {
   /// **'The VPN service could not start.'**
   String get vpnServiceStartFailed;
 
+  /// No description provided for @vpnServiceStartFailedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN service could not start: {reason}'**
+  String vpnServiceStartFailedReason(Object reason);
+
   /// No description provided for @statusCode.
   ///
   /// In en, this message translates to:
@@ -5160,7 +4788,7 @@ abstract class AppLocalizations {
   /// No description provided for @tailnetEnableHint.
   ///
   /// In en, this message translates to:
-  /// **'The current profile has no tailscale endpoint.'**
+  /// **'Enable Tailscale to connect to devices on your network.'**
   String get tailnetEnableHint;
 
   /// No description provided for @tailnetWaiting.
@@ -5571,6 +5199,12 @@ abstract class AppLocalizations {
   /// **'sing-box could not be stopped'**
   String get singBoxStopFailedTip;
 
+  /// No description provided for @singBoxHelperExitedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box, run by the Helper, exited unexpectedly'**
+  String get singBoxHelperExitedTip;
+
   /// No description provided for @singBoxNoReleaseTip.
   ///
   /// In en, this message translates to:
@@ -5618,6 +5252,586 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tailscale ping failed'**
   String get tailscalePingFailedTip;
+
+  /// No description provided for @vpnService.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN service'**
+  String get vpnService;
+
+  /// No description provided for @allowBypass.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow VPN bypass'**
+  String get allowBypass;
+
+  /// No description provided for @vpnHttpProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'System HTTP proxy'**
+  String get vpnHttpProxy;
+
+  /// No description provided for @dynamicNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic notification'**
+  String get dynamicNotification;
+
+  /// No description provided for @managedPerAppProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude China apps'**
+  String get managedPerAppProxy;
+
+  /// No description provided for @managedPerAppProxyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude China apps ({count} excluded)'**
+  String managedPerAppProxyCount(Object count);
+
+  /// No description provided for @addToggleShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Add home screen shortcut'**
+  String get addToggleShortcut;
+
+  /// No description provided for @shortcutUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This launcher can’t pin shortcuts'**
+  String get shortcutUnsupported;
+
+  /// No description provided for @memoryProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory protection'**
+  String get memoryProtection;
+
+  /// No description provided for @oomKillerEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable memory protection'**
+  String get oomKillerEnabled;
+
+  /// No description provided for @oomKillerDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable core memory killer'**
+  String get oomKillerDisabled;
+
+  /// No description provided for @memoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit'**
+  String get memoryLimit;
+
+  /// No description provided for @memoryLimitRangeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The memory limit must be between 10 and 4096 MiB'**
+  String get memoryLimitRangeTip;
+
+  /// No description provided for @restartVpnToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the VPN to apply this change'**
+  String get restartVpnToApply;
+
+  /// No description provided for @importProfileFileTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile from {name}?'**
+  String importProfileFileTip(Object name);
+
+  /// No description provided for @unsupportedProfileFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file holds no sing-box profile MewBox can import'**
+  String get unsupportedProfileFile;
+  /// No description provided for @extend.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend'**
+  String get extend;
+
+  /// No description provided for @extendAdditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Additions'**
+  String get extendAdditions;
+
+  /// No description provided for @extendAdditionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Added after the script runs. Route and DNS rules go ahead of the profile’s own; every other entry is added after the profile’s, replacing one with the same tag.'**
+  String get extendAdditionsDesc;
+
+  /// No description provided for @extendOutbounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbounds'**
+  String get extendOutbounds;
+
+  /// No description provided for @extendEndpoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoints'**
+  String get extendEndpoints;
+
+  /// No description provided for @extendRouteRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Route rules'**
+  String get extendRouteRules;
+
+  /// No description provided for @extendDnsServers.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS servers'**
+  String get extendDnsServers;
+
+  /// No description provided for @extendDnsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS rules'**
+  String get extendDnsRules;
+
+  /// No description provided for @jsonOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON override'**
+  String get jsonOverride;
+
+  /// No description provided for @jsonOverrideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged onto the profile before the script runs: objects merge key by key, anything else, arrays included, replaces what is there, and null removes the key.'**
+  String get jsonOverrideDesc;
+
+  /// No description provided for @goToConfigureScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to script configuration'**
+  String get goToConfigureScript;
+
+  /// No description provided for @extendNotJsonTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The extension is not valid JSON: {detail}'**
+  String extendNotJsonTip(Object detail);
+
+  /// No description provided for @extendNotObjectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The top level of the extension must be a JSON object.'**
+  String get extendNotObjectTip;
+
+  /// No description provided for @extendNotListTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{section} must be a list of JSON objects.'**
+  String extendNotListTip(Object section);
+
+  /// No description provided for @tailnetStopTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Any active Tailscale connection will end. This device won’t reconnect automatically.'**
+  String get tailnetStopTip;
+
+  /// No description provided for @tailnetJoinAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale will restart the connection process. You may need to sign in or request approval again.'**
+  String get tailnetJoinAgain;
+
+  /// No description provided for @tailnetReconnectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale will disconnect and reconnect.'**
+  String get tailnetReconnectTip;
+
+  /// No description provided for @tailnetMayInterrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'This may interrupt the current Tailscale connection.'**
+  String get tailnetMayInterrupt;
+
+  /// No description provided for @tailnetSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'You may need to sign in again.'**
+  String get tailnetSignInAgain;
+
+  /// No description provided for @tailnetTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off Tailscale?'**
+  String get tailnetTurnOff;
+
+  /// No description provided for @tailnetChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Tailscale settings?'**
+  String get tailnetChange;
+
+  /// No description provided for @tailnetReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Change and reconnect'**
+  String get tailnetReconnect;
+
+  /// No description provided for @enableTailscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Tailscale'**
+  String get enableTailscale;
+
+  /// No description provided for @meshTunOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without TUN, only apps that use the proxy can reach this network.'**
+  String get meshTunOffNote;
+
+  /// No description provided for @ephemeralDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ephemeral device'**
+  String get ephemeralDevice;
+
+  /// No description provided for @tailnetRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing'**
+  String get tailnetRouting;
+
+  /// No description provided for @acceptSubnetRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept subnet routes'**
+  String get acceptSubnetRoutes;
+
+  /// No description provided for @exitNodeLanAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow LAN access with an exit node'**
+  String get exitNodeLanAccess;
+
+  /// No description provided for @tailnetProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Upstream proxy'**
+  String get tailnetProxy;
+
+  /// No description provided for @tailnetProxyNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a profile to set a proxy.'**
+  String get tailnetProxyNoProfile;
+
+  /// No description provided for @tailnetProxyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale uses this proxy for its own connections. This setting applies only to “{name}”. Each profile has its own setting.'**
+  String tailnetProxyNote(Object name);
+
+  /// No description provided for @optionalUsesOfficialControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, empty uses official Tailscale'**
+  String get optionalUsesOfficialControl;
+
+  /// No description provided for @optionalUsesNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, empty uses {name}'**
+  String optionalUsesNamed(Object name);
+
+  /// No description provided for @tailnetOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale'**
+  String get tailnetOfficial;
+
+  /// No description provided for @signOutAuthKeyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'This node’s auth key won’t be used automatically again on this device.'**
+  String get signOutAuthKeyTip;
+
+  /// No description provided for @authKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth key'**
+  String get authKey;
+
+  /// No description provided for @tailnetBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a browser'**
+  String get tailnetBrowser;
+
+  /// No description provided for @tailnetSavedExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved exit node: {name}'**
+  String tailnetSavedExit(Object name);
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearText;
+
+  /// No description provided for @tailnetProfileOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'The current profile has its own Tailscale endpoint, which runs as the profile sets it. These settings apply only to profiles without one.'**
+  String get tailnetProfileOwned;
+
+  /// No description provided for @advertiseRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertised routes'**
+  String get advertiseRoutes;
+
+  /// No description provided for @advertiseRoutesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertised subnets are offered to the tailnet through this device once approved in the admin console.'**
+  String get advertiseRoutesNote;
+
+  /// No description provided for @invalidCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a CIDR such as 192.168.1.0/24'**
+  String get invalidCidr;
+
+  /// No description provided for @tailnetQrTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with a signed-in device to sign this device in.'**
+  String get tailnetQrTip;
+  /// No description provided for @addedRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Added rules'**
+  String get addedRules;
+
+  /// No description provided for @globalAdvancedSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all profiles'**
+  String get globalAdvancedSwitch;
+
+  /// No description provided for @globalAdvancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to every profile after its script runs and before the profile’s own Extend, which wins on the same tag. While off, nothing is added.'**
+  String get globalAdvancedDesc;
+
+  /// No description provided for @dnsNameservers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nameservers'**
+  String get dnsNameservers;
+
+  /// No description provided for @dnsNameserversDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate with commas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto or local. The first becomes the final server; one given by domain is resolved through the bootstrap server.'**
+  String get dnsNameserversDesc;
+
+  /// No description provided for @dnsBootstrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Bootstrap server'**
+  String get dnsBootstrap;
+
+  /// No description provided for @dnsBootstrapIpTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The bootstrap server must be an IP address or local'**
+  String get dnsBootstrapIpTip;
+
+  /// No description provided for @dnsStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain strategy'**
+  String get dnsStrategy;
+
+  /// No description provided for @dnsDisableCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable cache'**
+  String get dnsDisableCache;
+
+  /// No description provided for @dnsDisableExpire.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable cache expiry'**
+  String get dnsDisableExpire;
+
+  /// No description provided for @dnsIndependentCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent cache'**
+  String get dnsIndependentCache;
+
+  /// No description provided for @dnsOptimistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimistic cache'**
+  String get dnsOptimistic;
+
+  /// No description provided for @dnsReverseMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse mapping'**
+  String get dnsReverseMapping;
+
+  /// No description provided for @dnsCacheCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache capacity'**
+  String get dnsCacheCapacity;
+
+  /// No description provided for @dnsClientSubnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Client subnet'**
+  String get dnsClientSubnet;
+
+  /// No description provided for @dnsOptionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Default keeps the profile’s own value. Independent cache is deprecated in sing-box 1.14, and optimistic cache conflicts with disabling the cache or its expiry.'**
+  String get dnsOptionsDesc;
+
+  /// No description provided for @fakeIpInet4Range.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv4 range'**
+  String get fakeIpInet4Range;
+
+  /// No description provided for @fakeIpInet6Range.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 range'**
+  String get fakeIpInet6Range;
+
+  /// No description provided for @fakeIpFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded domains'**
+  String get fakeIpFilter;
+
+  /// No description provided for @fakeIpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A and AAAA queries get a fake address from the range, except for domains ending in an excluded suffix. The profile still needs inbound sniffing and DNS hijacking.'**
+  String get fakeIpDesc;
+
+  /// No description provided for @editAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as JSON'**
+  String get editAsJson;
+
+  /// No description provided for @addedRulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Go ahead of the profile’s own route rules. A rule naming an outbound or rule set the profile lacks is skipped for that profile.'**
+  String get addedRulesDesc;
+
+  /// No description provided for @matchType.
+  ///
+  /// In en, this message translates to:
+  /// **'Match type'**
+  String get matchType;
+
+  /// No description provided for @joinSelectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to selector groups'**
+  String get joinSelectors;
+
+  /// No description provided for @customProxiesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box outbounds and endpoints added to every profile, replacing one with the same tag. Added to selector groups, they can be picked in each selector.'**
+  String get customProxiesDesc;
+
+  /// No description provided for @ruleSetFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get ruleSetFormat;
+
+  /// No description provided for @ruleSetPath.
+  ///
+  /// In en, this message translates to:
+  /// **'File path'**
+  String get ruleSetPath;
+
+  /// No description provided for @downloadDetour.
+  ///
+  /// In en, this message translates to:
+  /// **'Download via'**
+  String get downloadDetour;
+
+  /// No description provided for @tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get tag;
+
+  /// No description provided for @entryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get entryType;
+
+  /// No description provided for @ruleSetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself.'**
+  String get ruleSetsDesc;
+
+  /// No description provided for @tunDnsHijack.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijack DNS in TUN'**
+  String get tunDnsHijack;
+
+  /// No description provided for @tunDnsHijackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'With TUN on, DNS queries to port 53 go to sing-box\'s DNS. A profile with a hijack-dns rule of its own is left as it is.'**
+  String get tunDnsHijackDesc;
+
+  /// No description provided for @ruleSetImportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Import copies the file into the app\'s data directory and names it by a path inside it, which a TUN run with elevated rights can read.'**
+  String get ruleSetImportDesc;
+
+  /// No description provided for @ruleSetOutsideTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A local rule set outside the app\'s data directory may be unreadable to a TUN run with elevated rights, macOS\'s privacy protection especially. Import it again to copy it in.'**
+  String get ruleSetOutsideTip;
+
+  /// No description provided for @elevatedInsecureFeatureTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} is considered insecure while sing-box runs with elevated rights, so it was not started.'**
+  String elevatedInsecureFeatureTip(Object feature);
+
+  /// No description provided for @elevatedExternalPathTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to {path} (outside of sing-box’s working directory) is considered insecure while sing-box runs with elevated rights, so it was not started. Move the file into the working directory.'**
+  String elevatedExternalPathTip(Object path);
 }
 
 class _AppLocalizationsDelegate

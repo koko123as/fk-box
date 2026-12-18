@@ -19,6 +19,10 @@ sing-box names each connection's app. `SingBoxInjection.findProcess` reads the s
 calls `CoreApi.reinject` when it flips: `SingBoxBackend.reinject` builds the applied profile again and runs it only if
 the config changed, so a profile that sets `find_process` itself is not reloaded.
 
+`NetworkProps.tunDnsHijack` takes the same way: `SingBoxInjection.hijackDns` reads it at each build, which adds the
+TUN's DNS hijack rules, and `CoreManager` calls `CoreApi.reinject` when it flips, on Android as on desktop. A run
+without a TUN, or a profile with a `hijack-dns` rule of its own, builds the same config either way and is not reloaded.
+
 ## Update
 
 `CoreManager` hands each change of `updateParamsProvider` to `SetupAction.updateConfigDebounce`. `updateConfig` then sends
@@ -48,10 +52,11 @@ Prefer update whenever the Core can change the setting in place, because an appl
 `CoreManager` answers each change of `setupPatchProvider` with `applyProfileDebounce(silence: true)`. That call
 rebuilds the sing-box config (`buildSingBoxConfig`) and hands it to the Core through `setupConfig`.
 
-`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig`.
-`inputsApplied` compares it, and `setupPatchProvider` is it with `PatchClashConfig.setupOnly`, so only what update does
-not carry is left: today `global-ua`. A value the build takes from another settings object is
-added to `ConfigInputs`.
+`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig` and `TailscaleSettings`.
+`inputsApplied` compares it, and `setupPatchProvider` is it with `PatchClashConfig.setupOnly` and the Tailscale exit
+node cleared, so only what update does not carry is left: `global-ua` and the Tailscale node. The exit node is set on the
+running node live (`TailnetExit`), so writing it back must not reload the profile; a start still compares it and
+applies again when it differs. A value the build takes from another settings object is added to `ConfigInputs`.
 
 `applyProfileDebounce` waits for the changes to stop for at least 2 s, and no less than the last push to the Core
 took, up to 10 s. The floor takes in a few switches flipped in a row and keeps a change made just before leaving a page
@@ -80,7 +85,12 @@ update and JSON overrides once instead of watching them. Content is applied expl
   changing the config's MD5 is enough for the apply to go through.
 - A profile switch runs `fullSetup`.
 - A start applies again with `force` unless the last apply saw the same inputs (`inputsApplied`), the `CoreOptions`
-  in `SetupParams` included.
+  in `SetupParams` included. The inputs hold the text of the profile's JSON override, its extension,
+  `global_advanced.json` and the script it runs as the build read them (`ProfileSources`, read before the build), so a
+  start after one of them was saved while stopped, or after a stop cancelled the apply a script edit had scheduled,
+  applies again instead of keeping the config built before the save.
+- Importing a local rule set on desktop only copies the file and fills the form's path; like any rule-set edit it reaches
+  the run once the form is saved, which the Rule sets page writes through `saveSingBoxAdvanced`.
 
 ## Restart
 
@@ -130,6 +140,8 @@ Each path watches its own provider, so a single setting can take more than one o
 - `allowLan` (the switch on the dashboard's intranet IP card): update has desktop listen on `0.0.0.0` instead of
   `127.0.0.1` in the mixed inbound it adds; on Android a proxy-only run reads it at start, so the restart notice follows.
 - TUN switch: update rebuilds the desktop TUN. On Android the update reaches no TUN; the VPN switch is a restart.
+- Tailscale settings: apply rebuilds the profile with the node; the settings page asks first when the change would
+  reconnect a running node. The exit node takes no path of its own: the status page sets it on the node live.
 
 ## Choosing The Path
 

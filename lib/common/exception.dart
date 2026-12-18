@@ -15,6 +15,8 @@ enum SingBoxError {
   wrongVersion,
   noBinary,
   downloadFailed,
+  insecureFeature,
+  externalPath,
 }
 
 /// A sing-box failure that `userFacingErrorMessage` words for the user.
@@ -40,6 +42,9 @@ enum ProfileConfigError {
   notUtf8,
   overrideNotJson,
   overrideNotObject,
+  extendNotJson,
+  extendNotObject,
+  extendNotList,
   inboundsNotList,
   checkFailed,
   scriptFailed,

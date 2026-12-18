@@ -333,9 +333,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
-  String get seconds => 'секунд';
-
-  @override
   String get qrcode => 'QR-код';
 
   @override
@@ -811,9 +808,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conditionOr => 'или';
 
   @override
-  String get upstream => 'Вышестоящий сервер';
-
-  @override
   String get connectionPath => 'Маршрут';
 
   @override
@@ -1013,15 +1007,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get subscriptionInfo => 'Информация о подписке';
 
   @override
-  String get server => 'Сервер';
-
-  @override
-  String get sniffer => 'Сниффер';
-
-  @override
-  String get ports => 'Порты';
-
-  @override
   String get discardChanges => 'Отменить изменения?';
 
   @override
@@ -1068,9 +1053,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'Обновить профили';
-
-  @override
-  String get agree => 'Согласен';
 
   @override
   String get hotkeyManagement => 'Горячие клавиши';
@@ -1164,9 +1146,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get system => 'Система';
-
-  @override
-  String get interfaceName => 'Имя интерфейса';
 
   @override
   String get copyEnvVar => 'Копировать переменные окружения';
@@ -1809,9 +1788,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get strategy => 'Стратегия';
 
   @override
-  String get tolerance => 'Допуск';
-
-  @override
   String get helperCorruptTip =>
       'Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите MewBox.';
 
@@ -2145,13 +2121,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cache => 'Кэш';
 
   @override
-  String get yes => 'Да';
-
-  @override
   String get no => 'Нет';
-
-  @override
-  String get username => 'Имя пользователя';
 
   @override
   String get emptyFallback => 'Резерв для пустой группы';
@@ -2206,9 +2176,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get outbound => 'Исходящие';
 
   @override
-  String get routingMark => 'Метка маршрутизации';
-
-  @override
   String get initFailed => 'Не удалось запустить';
 
   @override
@@ -2244,13 +2211,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'Закрытый ключ клиента';
-
-  @override
   String get skipCertVerify => 'Пропускать проверку сертификата';
-
-  @override
-  String get ipVersion => 'Версия IP';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2269,170 +2230,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hostname => 'Имя хоста';
 
   @override
-  String get cipher => 'Шифр';
-
-  @override
   String get protocol => 'Протокол';
-
-  @override
-  String get protocolParam => 'Параметр протокола';
-
-  @override
-  String get obfs => 'Обфускация';
-
-  @override
-  String get obfsParam => 'Параметр обфускации';
-
-  @override
-  String get obfsPassword => 'Пароль обфускации';
-
-  @override
-  String get obfsMode => 'Режим обфускации';
-
-  @override
-  String get obfsHost => 'Хост обфускации';
 
   @override
   String get plugin => 'Плагин';
 
   @override
-  String get pluginMode => 'Режим плагина';
-
-  @override
-  String get pluginHost => 'Хост плагина';
-
-  @override
-  String get pluginPath => 'Путь плагина';
-
-  @override
-  String get pluginUsername => 'Имя пользователя плагина';
-
-  @override
-  String get pluginPassword => 'Пароль плагина';
-
-  @override
   String get privateKey => 'Закрытый ключ';
-
-  @override
-  String get publicKey => 'Открытый ключ';
-
-  @override
-  String get privateKeyPassphrase => 'Пароль закрытого ключа';
-
-  @override
-  String get preSharedKey => 'Общий ключ';
-
-  @override
-  String get transport => 'Транспорт';
-
-  @override
-  String get protocolVersion => 'Версия протокола';
-
-  @override
-  String get hopInterval => 'Интервал перескока';
-
-  @override
-  String get udpRelayMode => 'Режим ретрансляции UDP';
-
-  @override
-  String get disableSni => 'Отключить SNI';
-
-  @override
-  String get serverIp => 'IP сервера';
 
   @override
   String get token => 'Токен';
 
   @override
-  String get heartbeatInterval => 'Интервал пульса (мс)';
-
-  @override
-  String get requestTimeout => 'Тайм-аут запроса (мс)';
-
-  @override
-  String get handshakeTimeout => 'Тайм-аут рукопожатия (с)';
-
-  @override
-  String get keepAliveInterval => 'Интервал keep-alive (мс)';
-
-  @override
-  String get persistentKeepalive => 'Постоянный keepalive (с)';
-
-  @override
-  String get packetEncoding => 'Кодирование пакетов';
-
-  @override
-  String get encryption => 'Шифрование';
-
-  @override
-  String get portRange => 'Диапазон портов';
-
-  @override
-  String get multiplexing => 'Мультиплексирование';
-
-  @override
-  String get hostKey => 'Ключи хоста';
-
-  @override
-  String get hostKeyAlgorithms => 'Алгоритмы ключей хоста';
-
-  @override
-  String get idleSessionCheckInterval =>
-      'Интервал проверки простаивающих сессий (с)';
-
-  @override
-  String get idleSessionTimeout => 'Тайм-аут простаивающей сессии (с)';
-
-  @override
-  String get maxOpenStreams => 'Макс. число открытых потоков';
-
-  @override
-  String get insecureConcurrency => 'Небезопасный параллелизм';
-
-  @override
-  String get maxDatagramFrameSize => 'Макс. размер кадра датаграммы';
-
-  @override
-  String get streamReceiveWindow => 'Окно приёма потока';
-
-  @override
-  String get disableMtuDiscovery => 'Отключить определение MTU';
-
-  @override
-  String get disableReuse => 'Не использовать соединения повторно';
-
-  @override
-  String get clientMetadata => 'Метаданные клиента';
-
-  @override
-  String get handshakeMode => 'Режим рукопожатия';
-
-  @override
-  String get trafficPattern => 'Шаблон трафика';
-
-  @override
   String get padding => 'Заполнение';
-
-  @override
-  String get statistics => 'Статистика';
-
-  @override
-  String get quicVersions => 'Версии QUIC';
-
-  @override
-  String get keyDirection => 'Направление ключа';
-
-  @override
-  String get dataCiphers => 'Шифры данных';
-
-  @override
-  String get peerInfo => 'Сведения об узле';
-
-  @override
-  String get remoteDnsResolve => 'Удалённое разрешение DNS';
-
-  @override
-  String get clientFingerprint => 'Отпечаток клиента';
 
   @override
   String get required => 'Обязательно';
@@ -2835,6 +2645,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vpnServiceStartFailed => 'Не удалось запустить службу VPN.';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'Не удалось запустить службу VPN: $reason';
+  }
+
+  @override
   String get statusCode => 'Код ответа';
 
   @override
@@ -2850,7 +2665,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tailnetThisDevice => 'Это устройство';
 
   @override
-  String get tailnetEnableHint => 'В текущем профиле нет эндпоинта tailscale.';
+  String get tailnetEnableHint =>
+      'Включите Tailscale для подключения к устройствам вашей сети.';
 
   @override
   String get tailnetWaiting => 'Ожидание запуска службы';
@@ -3104,6 +2920,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get singBoxStopFailedTip => 'Не удалось остановить sing-box';
 
   @override
+  String get singBoxHelperExitedTip =>
+      'sing-box, запущенный через Helper, неожиданно завершился';
+
+  @override
   String get singBoxNoReleaseTip =>
       'Для этой платформы нет официального выпуска sing-box';
 
@@ -3133,4 +2953,335 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping не удался';
+
+  @override
+  String get vpnService => 'Служба VPN';
+
+  @override
+  String get allowBypass => 'Разрешить обход VPN';
+
+  @override
+  String get vpnHttpProxy => 'Системный HTTP-прокси';
+
+  @override
+  String get dynamicNotification => 'Динамическое уведомление';
+
+  @override
+  String get managedPerAppProxy => 'Исключить китайские приложения';
+
+  @override
+  String managedPerAppProxyCount(Object count) {
+    return 'Исключить китайские приложения (исключено: $count)';
+  }
+
+  @override
+  String get addToggleShortcut => 'Добавить ярлык на главный экран';
+
+  @override
+  String get shortcutUnsupported => 'Этот лаунчер не может закреплять ярлыки';
+
+  @override
+  String get memoryProtection => 'Защита памяти';
+
+  @override
+  String get oomKillerEnabled => 'Включить защиту памяти';
+
+  @override
+  String get oomKillerDisabled => 'Отключить OOM killer ядра';
+
+  @override
+  String get memoryLimit => 'Предел памяти';
+
+  @override
+  String get memoryLimitRangeTip =>
+      'Предел памяти должен быть от 10 до 4096 МиБ';
+
+  @override
+  String get restartVpnToApply =>
+      'Перезапустите VPN, чтобы применить изменение';
+
+  @override
+  String importProfileFileTip(Object name) {
+    return 'Добавить профиль из $name?';
+  }
+
+  @override
+  String get unsupportedProfileFile =>
+      'В этом файле нет профиля sing-box, который MewBox может импортировать';
+  String get extend => 'Расширение';
+
+  @override
+  String get extendAdditions => 'Добавления';
+
+  @override
+  String get extendAdditionsDesc =>
+      'Добавляются после скрипта. Правила маршрутизации и DNS идут перед правилами профиля; остальные записи добавляются после записей профиля и заменяют запись с тем же тегом.';
+
+  @override
+  String get extendOutbounds => 'Исходящие';
+
+  @override
+  String get extendEndpoints => 'Конечные точки';
+
+  @override
+  String get extendRouteRules => 'Правила маршрутизации';
+
+  @override
+  String get extendDnsServers => 'DNS-серверы';
+
+  @override
+  String get extendDnsRules => 'Правила DNS';
+
+  @override
+  String get jsonOverride => 'Перезапись JSON';
+
+  @override
+  String get jsonOverrideDesc =>
+      'Накладывается на профиль до скрипта: объекты объединяются по ключам, остальные значения, включая массивы, заменяются, а null удаляет ключ.';
+
+  @override
+  String get goToConfigureScript => 'Перейти к настройке скриптов';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return 'Расширение не является корректным JSON: $detail';
+  }
+
+  @override
+  String get extendNotObjectTip =>
+      'Верхний уровень расширения должен быть объектом JSON.';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section должен быть массивом объектов JSON.';
+  }
+
+  @override
+  String get tailnetStopTip =>
+      'Активное подключение Tailscale завершится. Устройство не будет подключаться автоматически.';
+
+  @override
+  String get tailnetJoinAgain =>
+      'Tailscale начнёт подключение заново. Может потребоваться повторный вход или одобрение.';
+
+  @override
+  String get tailnetReconnectTip =>
+      'Tailscale отключится и подключится заново.';
+
+  @override
+  String get tailnetMayInterrupt =>
+      'Текущее подключение Tailscale может прерваться.';
+
+  @override
+  String get tailnetSignInAgain => 'Может потребоваться повторный вход.';
+
+  @override
+  String get tailnetTurnOff => 'Выключить Tailscale?';
+
+  @override
+  String get tailnetChange => 'Изменить настройки Tailscale?';
+
+  @override
+  String get tailnetReconnect => 'Изменить и переподключиться';
+
+  @override
+  String get enableTailscale => 'Включить Tailscale';
+
+  @override
+  String get meshTunOffNote =>
+      'Без TUN эта сеть доступна только приложениям, использующим прокси.';
+
+  @override
+  String get ephemeralDevice => 'Временное устройство';
+
+  @override
+  String get tailnetRouting => 'Маршрутизация';
+
+  @override
+  String get acceptSubnetRoutes => 'Принимать маршруты подсетей';
+
+  @override
+  String get exitNodeLanAccess => 'Доступ к локальной сети при выходном узле';
+
+  @override
+  String get tailnetProxy => 'Вышестоящий прокси';
+
+  @override
+  String get tailnetProxyNoProfile => 'Выберите профиль для настройки прокси.';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale использует этот прокси для собственных подключений. Настройка действует только для профиля «$name». У каждого профиля своя настройка.';
+  }
+
+  @override
+  String get optionalUsesOfficialControl => 'Необязательно: иначе Tailscale';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return 'Необязательно: иначе $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale';
+
+  @override
+  String get signOutAuthKeyTip =>
+      'Текущий узел на этом устройстве больше не будет автоматически использовать этот ключ авторизации.';
+
+  @override
+  String get authKey => 'Ключ авторизации';
+
+  @override
+  String get tailnetBrowser => 'Вход через браузер';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return 'Сохранённый выход — $name';
+  }
+
+  @override
+  String get clearText => 'Очистить';
+
+  @override
+  String get tailnetProfileOwned =>
+      'В текущем профиле есть своя конечная точка Tailscale, и она работает по настройкам профиля. Эти настройки действуют только для профилей без неё.';
+
+  @override
+  String get advertiseRoutes => 'Анонсируемые маршруты';
+
+  @override
+  String get advertiseRoutesNote =>
+      'Анонсируемые подсети становятся доступны в tailnet через это устройство после одобрения в консоли администратора.';
+
+  @override
+  String get invalidCidr => 'Введите CIDR, например 192.168.1.0/24';
+
+  @override
+  String get tailnetQrTip =>
+      'Отсканируйте на устройстве, где вы уже вошли, чтобы войти на этом.';
+  String get addedRules => 'Добавленные правила';
+
+  @override
+  String get globalAdvancedSwitch => 'Применять ко всем профилям';
+
+  @override
+  String get globalAdvancedDesc =>
+      'Добавляется ко всем профилям после их скрипта и перед собственным расширением профиля, которое важнее при совпадении тега. Пока выключено, ничего не добавляется.';
+
+  @override
+  String get dnsNameservers => 'DNS-серверы';
+
+  @override
+  String get dnsNameserversDesc =>
+      'Через запятую: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto или local. Первый становится итоговым сервером; заданный доменом разрешается через загрузочный сервер.';
+
+  @override
+  String get dnsBootstrap => 'Загрузочный сервер';
+
+  @override
+  String get dnsBootstrapIpTip =>
+      'Загрузочный сервер должен быть IP-адресом или local';
+
+  @override
+  String get dnsStrategy => 'Стратегия доменов';
+
+  @override
+  String get dnsDisableCache => 'Отключить кэш';
+
+  @override
+  String get dnsDisableExpire => 'Отключить истечение кэша';
+
+  @override
+  String get dnsIndependentCache => 'Независимый кэш';
+
+  @override
+  String get dnsOptimistic => 'Оптимистичный кэш';
+
+  @override
+  String get dnsReverseMapping => 'Обратное сопоставление';
+
+  @override
+  String get dnsCacheCapacity => 'Ёмкость кэша';
+
+  @override
+  String get dnsClientSubnet => 'Подсеть клиента';
+
+  @override
+  String get dnsOptionsDesc =>
+      'По умолчанию сохраняется значение профиля. Независимый кэш устарел в sing-box 1.14, а оптимистичный кэш несовместим с отключением кэша или его истечения.';
+
+  @override
+  String get fakeIpInet4Range => 'Диапазон IPv4';
+
+  @override
+  String get fakeIpInet6Range => 'Диапазон IPv6';
+
+  @override
+  String get fakeIpFilter => 'Исключённые домены';
+
+  @override
+  String get fakeIpDesc =>
+      'Запросы A и AAAA получают поддельный адрес из диапазона, кроме доменов с исключённым суффиксом. Профилю по-прежнему нужны анализ входящих и перехват DNS.';
+
+  @override
+  String get editAsJson => 'Изменить как JSON';
+
+  @override
+  String get addedRulesDesc =>
+      'Идут перед собственными правилами маршрутизации профиля. Правило, указывающее исходящий или набор правил, которого нет в профиле, для него пропускается.';
+
+  @override
+  String get matchType => 'Тип совпадения';
+
+  @override
+  String get joinSelectors => 'Добавлять в группы выбора';
+
+  @override
+  String get customProxiesDesc =>
+      'Исходящие и конечные точки sing-box, добавляемые ко всем профилям вместо одноимённых по тегу. Добавленные в группы выбора, их можно выбрать в каждой группе.';
+
+  @override
+  String get ruleSetFormat => 'Формат';
+
+  @override
+  String get ruleSetPath => 'Путь к файлу';
+
+  @override
+  String get downloadDetour => 'Загружать через';
+
+  @override
+  String get tag => 'Тег';
+
+  @override
+  String get entryType => 'Тип';
+
+  @override
+  String get ruleSetsDesc =>
+      'Добавляется ко всем профилям вместо одноимённого по тегу. Указывайте тег в добавленных правилах или правилах DNS; удалённый набор sing-box загружает сам.';
+
+  @override
+  String get tunDnsHijack => 'Перехват DNS в TUN';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'При включённом TUN DNS-запросы на порт 53 обрабатывает DNS sing-box. Профиль со своим правилом hijack-dns не изменяется.';
+
+  @override
+  String get ruleSetImportDesc =>
+      'Импорт копирует файл в каталог данных приложения и ссылается на него по пути внутри каталога, который может прочитать TUN с повышенными правами.';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'Локальный набор правил вне каталога данных приложения может быть недоступен для TUN с повышенными правами, особенно под защитой конфиденциальности macOS. Импортируйте его снова, чтобы скопировать.';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature считается небезопасным, когда sing-box работает с повышенными правами, поэтому он не запущен.';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return 'Доступ к $path (за пределами рабочего каталога sing-box) считается небезопасным, когда sing-box работает с повышенными правами, поэтому он не запущен. Переместите файл в рабочий каталог.';
+  }
 }

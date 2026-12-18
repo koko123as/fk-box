@@ -10,6 +10,19 @@ import io.flutter.plugin.common.MethodChannel
 @Suppress("UNUSED_PARAMETER")
 fun restoreSingBox(context: Context) {}
 
+@Suppress("UNUSED_PARAMETER")
+fun reloadSingBoxSetup(context: Context) {}
+
+fun reloadSingBoxRun(): Boolean = false
+
+fun singBoxSystemProxyStatus(): Map<String, Boolean>? = null
+
+@Suppress("UNUSED_PARAMETER")
+fun setSingBoxSystemProxyEnabled(enabled: Boolean): Unit = error("this build has no sing-box core")
+
+@Suppress("UNUSED_PARAMETER")
+fun decodeSingBoxProfile(data: ByteArray): Map<String, Any?> = error("this build has no sing-box core")
+
 class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
 
@@ -25,6 +38,8 @@ class SingBoxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "status", "stop" -> result.success(singBoxStatus(available = false, selected = false, running = false))
+
+            "runningConfig" -> result.success(null)
 
             else -> result.error("unavailable", "this build has no sing-box core", null)
         }

@@ -10,7 +10,7 @@ import com.season.box.service.models.VpnOptions
 
 /**
  * The config one sing-box run takes from the one Dart sent, as that run's [VpnOptions] set it. With the
- * VPN on, the TUN takes only, or spares, the apps access control lists, as the VPN service's own TUN did; with it
+ * VPN on, the config keeps or gains a TUN, and [packages] go to it as libbox's override, as SFA's do; with it
  * off, sing-box runs as a proxy alone: no TUN, and a mixed inbound on the proxy port, open to the LAN when
  * asked, if the config has no proxy inbound of its own.
  */
@@ -22,58 +22,37 @@ internal object SingBoxRunConfig {
     const val MIXED_TAG = "mixed-in"
     const val DEFAULT_PORT = 7890
 
-    fun of(config: String, options: VpnOptions, ownPackage: String): String {
+    data class Packages(val include: List<String>, val exclude: List<String>)
+
+    fun of(config: String, options: VpnOptions): String {
         val root = JsonParser.parseString(config).asJsonObject
         val inbounds = root.get("inbounds")?.takeIf { it.isJsonArray }?.asJsonArray ?: JsonArray()
-        root.add(
-            "inbounds",
-            if (options.enable) withTun(inbounds, options, ownPackage) else proxyOnly(inbounds, options),
-        )
+        root.add("inbounds", if (options.enable) withTun(inbounds) else proxyOnly(inbounds, options))
         return gson.toJson(root)
     }
 
-    private fun withTun(inbounds: JsonArray, options: VpnOptions, ownPackage: String): JsonArray {
-        val result = JsonArray()
-        var hasTun = false
-        for (inbound in inbounds) {
-            if (inbound.typeOf() == "tun") {
-                hasTun = true
-                result.add(withPackages(inbound.asJsonObject.deepCopy(), options, ownPackage))
-            } else {
-                result.add(inbound)
-            }
+    fun packages(options: VpnOptions, ownPackage: String): Packages {
+        val access = options.accessControlProps
+        if (!options.enable || !access.enable) return Packages(emptyList(), emptyList())
+        return when (access.mode) {
+            AccessControlMode.ACCEPT_SELECTED -> Packages((access.acceptList + ownPackage).distinct(), emptyList())
+            AccessControlMode.REJECT_SELECTED -> Packages(emptyList(), (access.rejectList - ownPackage).distinct())
         }
-        if (!hasTun) {
-            val tun = JsonObject().apply {
-                addProperty("type", "tun")
-                addProperty("tag", TUN_TAG)
-                add("address", strings(listOf("172.19.0.1/30", "fdfe:dcba:9876::1/126")))
-                addProperty("auto_route", true)
-                addProperty("strict_route", true)
-            }
-            val withTun = JsonArray()
-            withTun.add(withPackages(tun, options, ownPackage))
-            withTun.addAll(result)
-            return withTun
-        }
-        return result
     }
 
-    private fun withPackages(tun: JsonObject, options: VpnOptions, ownPackage: String): JsonObject {
-        tun.remove("include_package")
-        tun.remove("exclude_package")
-        val access = options.accessControlProps
-        if (!access.enable) return tun
-        when (access.mode) {
-            AccessControlMode.ACCEPT_SELECTED ->
-                tun.add("include_package", strings((access.acceptList + ownPackage).distinct()))
-
-            AccessControlMode.REJECT_SELECTED -> {
-                val spared = access.rejectList.filter { it != ownPackage }.distinct()
-                if (spared.isNotEmpty()) tun.add("exclude_package", strings(spared))
-            }
+    private fun withTun(inbounds: JsonArray): JsonArray {
+        if (inbounds.any { it.typeOf() == "tun" }) return inbounds
+        val tun = JsonObject().apply {
+            addProperty("type", "tun")
+            addProperty("tag", TUN_TAG)
+            add("address", strings(listOf("172.19.0.1/30", "fdfe:dcba:9876::1/126")))
+            addProperty("auto_route", true)
+            addProperty("strict_route", true)
         }
-        return tun
+        return JsonArray().apply {
+            add(tun)
+            addAll(inbounds)
+        }
     }
 
     private fun proxyOnly(inbounds: JsonArray, options: VpnOptions): JsonArray {

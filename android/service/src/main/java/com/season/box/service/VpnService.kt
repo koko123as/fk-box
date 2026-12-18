@@ -17,6 +17,7 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         try {
             runs.end()
         } finally {
+            modules.stop()
             super.onDestroy()
         }
     }
@@ -34,8 +35,9 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Android starts always-on VPN through this callback instead of MewBox's bound-service
-        // path. Notify the app layer so it can restore Core and fully initialize the VPN service.
+        if (intent.isAppStop()) return leaveForeground(modules, startId)
+        if (intent.isAppStart()) return enterForeground(modules)
+        // Only always-on VPN starts the service without the app's mark.
         notifyVpnStartRequested()
         return super.onStartCommand(intent, flags, startId)
     }
@@ -49,10 +51,10 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
         revoked?.let(::notifyVpnRevoked)
     }
 
-    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel =
+    override fun openTunnel(options: VpnOptions, failed: (String?) -> Unit): Tunnel =
         TunEngines.require().open(this, options, failed)
 
-    override fun runFailed(run: RunId) = notifyRunFailed(run)
+    override fun runFailed(run: RunId, reason: String?) = notifyRunFailed(run, reason)
 
     override fun start(run: RunId, options: VpnOptions, admitted: () -> Boolean) =
         runs.start(run, options, admitted)

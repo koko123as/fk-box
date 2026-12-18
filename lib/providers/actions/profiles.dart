@@ -60,13 +60,116 @@ class ProfilesAction extends _$ProfilesAction {
     } else {
       parseSingBoxOverride(source);
       await file.parent.create(recursive: true);
-      await file.safeWriteAsString(source);
+      await file.writeAsStringAtomically(source);
     }
     if (profileId == ref.read(currentProfileIdProvider)) {
       ref
           .read(setupActionProvider.notifier)
           .applyProfileDebounce(silence: true);
     }
+  }
+
+  Future<void> saveSingBoxExtend(int profileId, String source) async {
+    final file = File(await appPath.getSingBoxExtendPath(profileId));
+    if (source.trim().isEmpty) {
+      await file.safeDelete();
+    } else {
+      parseSingBoxExtend(source);
+      await file.parent.create(recursive: true);
+      await file.writeAsStringAtomically(source);
+    }
+    if (profileId == ref.read(currentProfileIdProvider)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
+  }
+
+  /// Throws what sing-box says of the run [override] or [extend] makes.
+  Future<void> checkExtension(
+    int profileId, {
+    String? override,
+    String? extend,
+  }) => _checkRun(profileId, override: override, extend: extend);
+
+  /// sing-box checks the JSON an apply would write with these sources.
+  Future<void> _checkRun(
+    int profileId, {
+    String? override,
+    String? extend,
+    String? advanced,
+  }) async {
+    const builder = _SetupProfileBuilder();
+    final setupState = await ref.read(setupStateProvider(profileId).future);
+    final read = await builder.sources(setupState);
+    final built = await builder.build(
+      setupState: setupState,
+      sources: (
+        override: override ?? read.override,
+        extend: extend ?? read.extend,
+        advanced: advanced ?? read.advanced,
+        script: read.script,
+      ),
+      tailscale: ref.read(tailscaleSettingProvider),
+    );
+    final issue = await validateConfigWithData(utf8.encode(built.json));
+    if (issue != null) throw MessageException(issue);
+  }
+
+  Future<TailnetProxies> tailnetTargets(int profileId) async {
+    final profile = ref.read(profilesProvider).getProfile(profileId);
+    final merged = await const _SetupProfileBuilder().merge(
+      profileId,
+      scriptId: profile?.scriptId,
+    );
+    return tailnetProxiesOf(jsonDecode(merged.json) as Map<String, Object?>);
+  }
+
+  Future<SingBoxAdvanced> loadSingBoxAdvanced() async {
+    final file = File(await appPath.singBoxAdvancedPath);
+    if (!await file.exists()) return const SingBoxAdvanced();
+    return SingBoxAdvanced.parse(await file.readAsString());
+  }
+
+  /// Keeps [advanced] once sing-box accepts the current profile's run with it.
+  Future<void> saveSingBoxAdvanced(SingBoxAdvanced advanced) async {
+    final source = advanced.encode();
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId != null) await _checkRun(profileId, advanced: source);
+    final file = File(await appPath.singBoxAdvancedPath);
+    if (source.isEmpty) {
+      await file.safeDelete();
+    } else {
+      await file.parent.create(recursive: true);
+      await file.writeAsStringAtomically(source);
+    }
+    if (profileId != null) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
+  }
+
+  Future<SingBoxTags> currentSingBoxTags() async {
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId == null) return noSingBoxTags;
+    final profile = ref.read(profilesProvider).getProfile(profileId);
+    try {
+      final merged = await const _SetupProfileBuilder().merge(
+        profileId,
+        scriptId: profile?.scriptId,
+      );
+      return singBoxTagsOf(jsonDecode(merged.json) as Map<String, Object?>);
+    } on Exception {
+      return noSingBoxTags;
+    }
+  }
+
+  Future<void> addCustomProfile(String label, Uint8List content) async {
+    final profile = await Profile.normal(
+      label: label,
+    ).saveFile(content, validate: _validateProfile);
+    putProfile(profile);
   }
 
   Future<String?> validateConfigWithData(List<int> data) async {
@@ -174,26 +277,25 @@ class ProfilesAction extends _$ProfilesAction {
     final platformFile = await globalState.safeRun(picker.pickerFile);
     if (platformFile == null) return;
     final bytes = await platformFile.readBytes();
+    await addProfileFromBytes(bytes, label: platformFile.name);
+  }
+
+  Future<void> addProfileFromBytes(
+    Uint8List bytes, {
+    required String label,
+  }) async {
     globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
     ref.read(currentPageLabelProvider.notifier).toProfiles();
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,
       () => Profile.normal(
-        label: platformFile.name,
+        label: label,
       ).saveFile(bytes, validate: _validateProfile),
       title: currentAppLocalizations.addProfile,
     );
     if (profile != null) {
       putProfile(profile);
     }
-  }
-
-  void touchProfile(int id) {
-    final profile = ref.read(profilesProvider).getProfile(id);
-    if (profile == null) return;
-    ref
-        .read(profilesProvider.notifier)
-        .put(profile.copyWith(lastUpdateDate: DateTime.now()));
   }
 
   void _showProfiles() {
@@ -238,5 +340,6 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> _deleteFiles(int profileId) async {
     await File(await appPath.getProfilePath('$profileId')).safeDelete();
     await File(await appPath.getSingBoxOverridePath(profileId)).safeDelete();
+    await File(await appPath.getSingBoxExtendPath(profileId)).safeDelete();
   }
 }
