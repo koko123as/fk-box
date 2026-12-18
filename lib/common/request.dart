@@ -434,22 +434,61 @@ String? getFileNameForDisposition(String? disposition) {
   } on HttpException {
     return null;
   }
-  final fileNamePointKey = parameters.keys.firstWhere(
-    (key) => key == 'filename*',
-    orElse: () => '',
-  );
-  if (fileNamePointKey.isNotEmpty) {
-    final res = parameters[fileNamePointKey]?.split("''") ?? [];
-    // RFC 6266 §3: a field that does not decode is ignored.
-    final decoded = res.length >= 2 ? _tryDecodeComponent(res[1]) : null;
-    if (decoded != null) {
-      return decoded;
-    }
+  // RFC 6266 §3: a field that does not decode is ignored.
+  final extended = _rfc5987FileName(parameters['filename*']);
+  if (extended != null) return extended;
+  final plain = parameters['filename'];
+  return plain == null ? null : _plainFileName(plain);
+}
+
+final _extendedValue = RegExp(r"^([^']*)'[^']*'(.*)$");
+final _hexByte = RegExp(r'^[0-9A-Fa-f]{2}$');
+
+String? _rfc5987FileName(String? value) {
+  final match = value == null ? null : _extendedValue.firstMatch(value);
+  if (match == null) return null;
+  final Encoding? encoding = switch (match[1]!.toLowerCase()) {
+    'utf-8' => utf8,
+    'iso-8859-1' => latin1,
+    _ => null,
+  };
+  final bytes = _percentDecoded(match[2]!);
+  if (encoding == null || bytes == null) return null;
+  try {
+    return encoding.decode(bytes);
+  } on FormatException {
+    return null;
   }
-  final fileNameKey = parameters.keys.firstWhere(
-    (key) => key == 'filename',
-    orElse: () => '',
-  );
-  if (fileNameKey.isEmpty) return null;
-  return parameters[fileNameKey];
+}
+
+/// A UTF-8 `filename=` arrives as one Latin-1 char per byte.
+String _plainFileName(String value) {
+  final units = value.codeUnits;
+  if (units.any((unit) => unit > 0xFF)) return value;
+  final bytes = units.any((unit) => unit > 0x7F)
+      ? units
+      : _percentDecoded(value);
+  if (bytes == null) return value;
+  try {
+    return utf8.decode(bytes);
+  } on FormatException {
+    return value;
+  }
+}
+
+List<int>? _percentDecoded(String value) {
+  final units = utf8.encode(value);
+  final bytes = <int>[];
+  for (var i = 0; i < units.length; i++) {
+    if (units[i] != 0x25) {
+      bytes.add(units[i]);
+      continue;
+    }
+    if (i + 3 > units.length) return null;
+    final hex = String.fromCharCodes(units, i + 1, i + 3);
+    if (!_hexByte.hasMatch(hex)) return null;
+    bytes.add(int.parse(hex, radix: 16));
+    i += 2;
+  }
+  return bytes;
 }
