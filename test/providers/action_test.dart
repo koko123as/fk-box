@@ -15,6 +15,7 @@ import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
 import 'package:mew_box/providers/database.dart';
 import 'package:mew_box/providers/state.dart';
+import 'package:mew_box/views/profiles/custom.dart' show customProfileTemplate;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -248,6 +249,35 @@ void main() {
 
         await action().saveSingBoxExtend(profile.id, ' ');
         expect(file.existsSync(), isFalse);
+      });
+
+      test('a custom profile is added once sing-box accepts it', () async {
+        await action().addCustomProfile(
+          'Written',
+          utf8.encode(customProfileTemplate),
+        );
+
+        final added = container
+            .read(profilesProvider)
+            .where((item) => item.label == 'Written')
+            .single;
+        expect(added.type, ProfileType.file);
+        expect(
+          File(await appPath.getProfilePath('${added.id}')).readAsStringSync(),
+          customProfileTemplate,
+        );
+        expect(checked.single, customProfileTemplate);
+        expect(jsonDecode(customProfileTemplate), isA<Map<String, Object?>>());
+      });
+
+      test('a custom profile sing-box refuses is not added', () async {
+        issues = [const IssueInfo(message: 'missing outbound')];
+
+        await expectLater(
+          action().addCustomProfile('Broken', utf8.encode('{}')),
+          throwsA(isA<MessageException>()),
+        );
+        expect(container.read(profilesProvider), [profile]);
       });
     });
   });

@@ -102,6 +102,13 @@ class ProfilesAction extends _$ProfilesAction {
     if (issue != null) throw MessageException(issue);
   }
 
+  Future<void> addCustomProfile(String label, Uint8List content) async {
+    final profile = await Profile.normal(
+      label: label,
+    ).saveFile(content, validate: _validateProfile);
+    putProfile(profile);
+  }
+
   Future<String?> validateConfigWithData(List<int> data) async {
     return _core.validateConfigWithData(data);
   }
