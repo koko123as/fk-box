@@ -62,8 +62,7 @@ Future<SingBoxDesktopRunner> _desktopRunner() async {
   );
 }
 
-/// Warnings and errors, as Android's CommandClient hands them over; the log
-/// watch lists the rest. A line with no level, such as a panic's trace, stays.
+/// What Android's CommandClient hands over, and a line with no level.
 void _logSingBoxLine(String line) {
   final level = singBoxLineLevel(line);
   if (level == LogLevel.debug || level == LogLevel.info) return;
