@@ -76,7 +76,10 @@ class SetupAction extends _$SetupAction
   /// a run the app quit to install an update for.
   @protected
   Future<int?> restoreService(bool autoRun) async {
-    final resume = await preferences.takeResumeAfterUpdate(clock.now());
+    final resume = await preferences.takeResumeAfterUpdate(
+      clock.now(),
+      version: _runningReleaseVersion(),
+    );
     return autoRun || resume ? 0 : null;
   }
 

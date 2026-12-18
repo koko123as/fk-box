@@ -180,28 +180,76 @@ void main() {
 
   group('resume after update', () {
     final quit = DateTime(2026, 12, 18, 10);
+    final relaunch = quit.add(const Duration(minutes: 2));
 
-    test('resumes once for a relaunch within the window', () async {
-      await preferences.markResumeAfterUpdate(quit);
+    test(
+      'resumes once for a relaunch on a new version within the window',
+      () async {
+        await preferences.markResumeAfterUpdate(quit, version: 'v1.0.0');
 
-      final relaunch = quit.add(const Duration(minutes: 2));
-      expect(await preferences.takeResumeAfterUpdate(relaunch), isTrue);
-      expect(await preferences.takeResumeAfterUpdate(relaunch), isFalse);
+        expect(
+          await preferences.takeResumeAfterUpdate(relaunch, version: 'v1.0.1'),
+          isTrue,
+        );
+        expect(
+          await preferences.takeResumeAfterUpdate(relaunch, version: 'v1.0.1'),
+          isFalse,
+        );
+        expect(store.containsKey(resumeAfterUpdateKey), isFalse);
+        expect(store.containsKey(resumeAfterUpdateVersionKey), isFalse);
+      },
+    );
+
+    test('a relaunch on the version that quit resumes nothing', () async {
+      await preferences.markResumeAfterUpdate(quit, version: 'v1.0.0');
+
+      expect(
+        await preferences.takeResumeAfterUpdate(relaunch, version: 'v1.0.0'),
+        isFalse,
+      );
+      expect(store.containsKey(resumeAfterUpdateKey), isFalse);
+      expect(store.containsKey(resumeAfterUpdateVersionKey), isFalse);
+    });
+
+    test('a failed install clears the mark', () async {
+      await preferences.markResumeAfterUpdate(quit, version: 'v1.0.0');
+
+      await preferences.clearResumeAfterUpdate();
+
+      expect(
+        await preferences.takeResumeAfterUpdate(relaunch, version: 'v1.0.1'),
+        isFalse,
+      );
+    });
+
+    test('a mark without the version that quit resumes nothing', () async {
+      await store.setInt(resumeAfterUpdateKey, quit.millisecondsSinceEpoch);
+
+      expect(
+        await preferences.takeResumeAfterUpdate(relaunch, version: 'v1.0.1'),
+        isFalse,
+      );
       expect(store.containsKey(resumeAfterUpdateKey), isFalse);
     });
 
     test('drops a mark an install left without relaunching', () async {
-      await preferences.markResumeAfterUpdate(quit);
+      await preferences.markResumeAfterUpdate(quit, version: 'v1.0.0');
 
       final later = quit.add(
         resumeAfterUpdateWindow + const Duration(minutes: 1),
       );
-      expect(await preferences.takeResumeAfterUpdate(later), isFalse);
+      expect(
+        await preferences.takeResumeAfterUpdate(later, version: 'v1.0.1'),
+        isFalse,
+      );
       expect(store.containsKey(resumeAfterUpdateKey), isFalse);
     });
 
     test('resumes nothing without a mark', () async {
-      expect(await preferences.takeResumeAfterUpdate(quit), isFalse);
+      expect(
+        await preferences.takeResumeAfterUpdate(quit, version: 'v1.0.1'),
+        isFalse,
+      );
     });
   });
 }

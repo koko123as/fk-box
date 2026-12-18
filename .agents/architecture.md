@@ -91,7 +91,10 @@ Android:
   The desktop has no `SfaSettings` and shows neither group: `sfaSettingsHost` is null there. Its counterparts are
   FlClash's own: the system proxy and TUN switches, the macOS menu bar speed, the start/stop hotkey and tray item.
   Its in-app update on Windows and macOS quits with `resumeAfterUpdateKey` stamped when a run was on, and
-  `SetupAction.restoreService` takes that stamp once, within `resumeAfterUpdateWindow`, as if auto-run were on.
+  `SetupAction.restoreService` takes that stamp once, within `resumeAfterUpdateWindow`, as if auto-run were on. The
+  stamp carries the version that quit (`resumeAfterUpdateVersionKey`) and resumes only a relaunch on another version,
+  as SFA resumes on `MY_PACKAGE_REPLACED`, so an install that failed or was cancelled starts nothing; a macOS install
+  failure `settle` reports also clears it.
 - `sing-box://import-remote-profile` links and files opened with MewBox reach Dart through `LinkPlugin` like any
   link (the desktop takes the same links through `desktopLinks`, and opens no files); a file arrives as a `file://` copy in the cache's `import` directory. `readImportedProfile` reads it as SFA's
   `BoxProfiles.decode` does: a JSON document is a local config, anything else goes to libbox's

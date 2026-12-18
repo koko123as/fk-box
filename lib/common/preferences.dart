@@ -196,18 +196,35 @@ class Preferences {
     await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
-  Future<void> markResumeAfterUpdate(DateTime at) async {
+  /// [version] is the one quitting, so a relaunch still on it (the install
+  /// failed or was cancelled) resumes nothing.
+  Future<void> markResumeAfterUpdate(
+    DateTime at, {
+    required String version,
+  }) async {
     final store = await _store.value;
     await store?.setInt(resumeAfterUpdateKey, at.millisecondsSinceEpoch);
+    await store?.setString(resumeAfterUpdateVersionKey, version);
+  }
+
+  Future<void> clearResumeAfterUpdate() async {
+    final store = await _store.value;
+    await store?.remove(resumeAfterUpdateKey);
+    await store?.remove(resumeAfterUpdateVersionKey);
   }
 
   /// True once for a mark made at most [resumeAfterUpdateWindow] before
-  /// [now]; an install that never relaunched leaves one that has expired.
-  Future<bool> takeResumeAfterUpdate(DateTime now) async {
+  /// [now] by another [version]; an install that never relaunched leaves one
+  /// that has expired.
+  Future<bool> takeResumeAfterUpdate(
+    DateTime now, {
+    required String version,
+  }) async {
     final store = await _store.value;
     final at = store?.getInt(resumeAfterUpdateKey);
-    if (at == null) return false;
-    await store?.remove(resumeAfterUpdateKey);
+    final from = store?.getString(resumeAfterUpdateVersionKey);
+    await clearResumeAfterUpdate();
+    if (at == null || from == null || from == version) return false;
     final age = now.difference(DateTime.fromMillisecondsSinceEpoch(at));
     return !age.isNegative && age <= resumeAfterUpdateWindow;
   }
