@@ -75,7 +75,7 @@ class SfaSettingsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private fun snapshot(): Map<String, Any?> = SfaSettings.all() + mapOf(
         PIN_SHORTCUT_SUPPORTED to ShortcutManagerCompat.isRequestPinShortcutSupported(context),
-        MANAGED_COUNT to SfaSettings.perAppManagedList.size,
+        MANAGED_COUNT to SfaSettings.perAppManagedExcluded,
         SYSTEM_PROXY to runCatching { singBoxSystemProxyStatus() }.getOrNull(),
     )
 

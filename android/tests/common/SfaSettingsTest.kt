@@ -1,5 +1,6 @@
 package com.season.box.common
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,5 +29,16 @@ class SfaSettingsTest {
     fun `an unknown key is refused`() {
         assertFalse(SfaSettings.accepts("per_app_managed_list", listOf("a")))
         assertFalse(SfaSettings.accepts("unknown", true))
+        assertFalse(SfaSettings.accepts("per_app_managed_excluded", 3))
+    }
+
+    @Test
+    fun `the excluded count takes only managed apps the builder took`() {
+        val managed = setOf("com.tencent.mm", "com.taobao.taobao", "com.eg.android.AlipayGphone")
+        val disallowed = listOf("com.tencent.mm", "com.taobao.taobao", "org.example.own", "com.tencent.mm")
+
+        assertEquals(2, SfaSettings.managedExcludedCount(disallowed, managed))
+        assertEquals(0, SfaSettings.managedExcludedCount(emptyList(), managed))
+        assertEquals(0, SfaSettings.managedExcludedCount(disallowed, emptySet()))
     }
 }

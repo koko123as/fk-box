@@ -1,24 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/plugins/sfa_settings.dart';
+import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/ui.dart';
 
 /// B-box's `ServiceSettingsPage` and the memory rows of its
 /// `CoreSettingsPage`: the options Android's VPN service reads itself, shown
 /// on the General page.
-class SfaServiceSection extends StatefulWidget {
+class SfaServiceSection extends ConsumerStatefulWidget {
   final SfaSettingsHost? host;
 
   const SfaServiceSection({super.key, this.host});
 
   @override
-  State<SfaServiceSection> createState() => _SfaServiceSectionState();
+  ConsumerState<SfaServiceSection> createState() => _SfaServiceSectionState();
 }
 
-class _SfaServiceSectionState extends State<SfaServiceSection> {
+class _SfaServiceSectionState extends ConsumerState<SfaServiceSection> {
   SfaSettings? _settings;
   bool _changing = false;
 
@@ -91,8 +93,8 @@ class _SfaServiceSectionState extends State<SfaServiceSection> {
     );
   }
 
-  /// The count is the size of native's managed package list, which stays
-  /// empty until a managed-mode scan has run with access control on.
+  /// The count is what the last TUN the VPN opened really kept out
+  /// (`LibboxPlatform.openTun`), so it is 0 until a managed run has started.
   String _managedTitle(SfaSettings settings) {
     final l = context.appLocalizations;
     final count = settings.perAppManagedCount;
@@ -111,6 +113,9 @@ class _SfaServiceSectionState extends State<SfaServiceSection> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(runTimeProvider.select((time) => time != null), (_, started) {
+      if (started) unawaited(_load());
+    });
     final settings = _settings;
     if (settings == null) return const SizedBox.shrink();
     final l = context.appLocalizations;

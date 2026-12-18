@@ -23,6 +23,7 @@ object SfaSettings {
     const val BACKGROUND_PROFILE_UPDATE = "background_profile_update"
 
     private const val MANAGED_LIST = "per_app_managed_list"
+    private const val MANAGED_EXCLUDED = "per_app_managed_excluded"
     private const val LAST_RUNNING = "last_running"
 
     const val DEFAULT_OOM_MEMORY_LIMIT_MB = 50L
@@ -104,6 +105,18 @@ object SfaSettings {
     var perAppManagedList: Set<String>
         get() = preferences.getStringSet(MANAGED_LIST, emptySet()).orEmpty()
         set(value) = preferences.edit().putStringSet(MANAGED_LIST, value).apply()
+
+    /** How many managed apps the last TUN the VPN opened actually kept out; 0 before one has. */
+    var perAppManagedExcluded: Int
+        get() = preferences.getLong(MANAGED_EXCLUDED, 0L).toInt().coerceAtLeast(0)
+        set(value) = preferences.edit().putLong(MANAGED_EXCLUDED, value.toLong()).apply()
+
+    /**
+     * The managed apps among those the VPN builder took as disallowed: a name Android did not know is not
+     * counted, and neither is a disallowed app managed mode did not choose.
+     */
+    fun managedExcludedCount(disallowed: Collection<String>, managed: Set<String>): Int =
+        disallowed.toSet().count { it in managed }
 
     /** Whether sing-box ran when the process last told; an update that replaced the app resumes from it, as SFA's `startedByUser`. */
     var lastRunning: Boolean

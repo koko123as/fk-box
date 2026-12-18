@@ -107,11 +107,11 @@ void main() {
 
   testWidgets('the managed toggle counts the apps it excludes', (tester) async {
     stored[SfaSettingKey.perAppManagedMode] = true;
-    stored['per_app_managed_count'] = 156;
+    stored['per_app_managed_count'] = 87;
     await pumpSection(tester);
     final l = currentAppLocalizations;
 
-    expect(find.text(l.managedPerAppProxyCount(156)), findsOneWidget);
+    expect(find.text(l.managedPerAppProxyCount(87)), findsOneWidget);
     expect(find.text(l.managedPerAppProxy), findsNothing);
   });
 
@@ -126,6 +126,22 @@ void main() {
       find.text(currentAppLocalizations.managedPerAppProxy),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a VPN start reads the count that start excluded', (
+    tester,
+  ) async {
+    stored[SfaSettingKey.perAppManagedMode] = true;
+    await pumpSection(tester);
+    final l = currentAppLocalizations;
+    expect(find.text(l.managedPerAppProxy), findsOneWidget);
+
+    stored['per_app_managed_count'] = 12;
+    container.read(runTimeProvider.notifier).value = 1;
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.managedPerAppProxyCount(12)), findsOneWidget);
+    expect(find.text(l.managedPerAppProxy), findsNothing);
   });
 
   testWidgets('a switch writes its own key', (tester) async {

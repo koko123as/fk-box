@@ -95,6 +95,7 @@ class LibboxPlatform(
         options.inet4Address.forEach { builder.addAddress(it.address(), it.prefix()) }
         options.inet6Address.forEach { builder.addAddress(it.address(), it.prefix()) }
 
+        val disallowed = mutableListOf<String>()
         if (options.autoRoute) {
             if (options.dnsMode.value != Libbox.DNSModeDisabled) {
                 options.dnsServerAddress.toList().forEach { builder.addDnsServer(it) }
@@ -104,7 +105,9 @@ class LibboxPlatform(
                 applyPackage("addAllowedApplication", name) { builder.addAllowedApplication(it) }
             }
             options.excludePackage.toList().forEach { name ->
-                applyPackage("addDisallowedApplication", name) { builder.addDisallowedApplication(it) }
+                if (applyPackage("addDisallowedApplication", name) { builder.addDisallowedApplication(it) }) {
+                    disallowed += name
+                }
             }
         }
 
@@ -126,6 +129,11 @@ class LibboxPlatform(
         }
 
         val pfd = builder.establish() ?: error("android: the application is not prepared or is revoked")
+        SfaSettings.perAppManagedExcluded = if (SfaSettings.perAppManagedMode) {
+            SfaSettings.managedExcludedCount(disallowed, SfaSettings.perAppManagedList)
+        } else {
+            0
+        }
         tunnel = pfd
         return pfd.fd
     }
@@ -150,13 +158,13 @@ class LibboxPlatform(
         }
     }
 
-    private fun applyPackage(action: String, name: String, apply: (String) -> Unit) {
-        try {
-            apply(name)
-            Log.d(VPN_TAG, "$action: $name")
-        } catch (e: PackageManager.NameNotFoundException) {
-            Log.e(VPN_TAG, "$action failed", e)
-        }
+    private fun applyPackage(action: String, name: String, apply: (String) -> Unit): Boolean = try {
+        apply(name)
+        Log.d(VPN_TAG, "$action: $name")
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        Log.e(VPN_TAG, "$action failed", e)
+        false
     }
 
     override fun findConnectionOwner(
