@@ -314,12 +314,15 @@ typedef SingBoxScriptRunner =
 /// The profile with its override merged on, then the profile's [script]
 /// given the merged config, whose returned object is what the run takes. The
 /// app's own entries are written over that afterwards, so a script cannot move
-/// the controller. [extend] is added to what the script returns.
+/// the controller. [extend] is added to what the script returns, and then
+/// the app's own Tailscale node when [tailnet] has one and the config so far
+/// has no tailscale endpoint.
 Future<SingBoxProfile> scriptSingBoxProfile({
   required String profile,
   String? override,
   String? script,
   String? extend,
+  SingBoxTailnet? tailnet,
   required SingBoxScriptRunner runScript,
 }) async {
   final long =
@@ -329,7 +332,9 @@ Future<SingBoxProfile> scriptSingBoxProfile({
       ? await _mergedOff(profile, override)
       : _mergedConfig(profile, override);
   final result = script == null ? config : await runScript(script, config);
-  return long ? _profileOff(result, extend) : _profileOf(result, extend);
+  return long
+      ? _profileOff(result, extend, tailnet)
+      : _profileOf(result, extend, tailnet);
 }
 
 Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
@@ -338,7 +343,8 @@ Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
 Future<SingBoxProfile> _profileOff(
   Map<String, Object?> config,
   String? extend,
-) => Isolate.run(() => _profileOf(config, extend));
+  SingBoxTailnet? tailnet,
+) => Isolate.run(() => _profileOf(config, extend, tailnet));
 
 Map<String, Object?> _mergedConfig(String profile, String? override) {
   var config = parseSingBoxProfile(profile);
@@ -348,10 +354,17 @@ Map<String, Object?> _mergedConfig(String profile, String? override) {
   return config;
 }
 
-SingBoxProfile _profileOf(Map<String, Object?> config, String? extend) {
-  final extended = extend == null || extend.trim().isEmpty
-      ? config
-      : extendSingBoxJson(config, parseSingBoxExtend(extend));
+SingBoxProfile _profileOf(
+  Map<String, Object?> config,
+  String? extend,
+  SingBoxTailnet? tailnet,
+) {
+  final extended = withSingBoxTailnet(
+    extend == null || extend.trim().isEmpty
+        ? config
+        : extendSingBoxJson(config, parseSingBoxExtend(extend)),
+    tailnet,
+  );
   return (
     json: const JsonEncoder.withIndent('  ').convert(extended),
     counts: configCountsOf(extended),

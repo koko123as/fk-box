@@ -11,4 +11,5 @@ export 'ip_quality.dart';
 export 'profile.dart';
 export 'record_filter.dart';
 export 'state.dart';
+export 'tailscale.dart';
 export 'tracker_speed_sampler.dart';

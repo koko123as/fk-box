@@ -639,7 +639,10 @@ class SetupAction extends _$SetupAction
   }
 
   Future<BuiltProfile> getProfile({required SetupState setupState}) {
-    return _profileBuilder.build(setupState: setupState);
+    return _profileBuilder.build(
+      setupState: setupState,
+      tailscale: ref.read(tailscaleSettingProvider),
+    );
   }
 
   Future<String> getProfileWithId(int profileId) async {

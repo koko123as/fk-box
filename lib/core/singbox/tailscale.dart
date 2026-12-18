@@ -1,4 +1,5 @@
 import 'package:mew_box/core/api/dto.dart';
+import 'package:mew_box/models/tailscale.dart';
 
 /// The `BackendState` names tailscale's ipn package reports.
 MeshState meshStateOf(Object? backendState) => switch (backendState) {
@@ -90,6 +91,244 @@ List<String> findTailscaleEndpoints(Map<String, Object?> config) => [
   for (final endpoint in config['endpoints'] as List? ?? const [])
     if (endpoint is Map && endpoint['type'] == 'tailscale')
       _string(endpoint['tag']),
+];
+
+/// The rule and group target that stands for the run's Tailscale endpoint,
+/// as FlClash names its own.
+const tailscaleOutbound = 'TAILSCALE';
+const tailnetEndpointTag = 'mewbox-tailscale';
+const tailnetDnsTag = 'mewbox-tailscale-dns';
+const tailnetLocalDnsTag = 'mewbox-local-dns';
+
+/// The app's Tailscale node as a run of one profile takes it, with the
+/// outbound that profile has it reach the control server through.
+typedef SingBoxTailnet = ({TailscaleSettings settings, String? detour});
+
+Map<String, Object?> tailnetEndpointOf(
+  TailscaleSettings settings, {
+  String? detour,
+}) => {
+  'type': 'tailscale',
+  'tag': tailnetEndpointTag,
+  if (settings.hostname.isNotEmpty) 'hostname': settings.hostname,
+  if (settings.authKey.isNotEmpty) 'auth_key': settings.authKey,
+  if (settings.controlUrl.isNotEmpty) 'control_url': settings.controlUrl,
+  if (settings.ephemeral) 'ephemeral': true,
+  if (settings.acceptRoutes) 'accept_routes': true,
+  if (settings.exitNode.isNotEmpty) 'exit_node': settings.exitNode,
+  if (settings.exitNodeAllowLanAccess) 'exit_node_allow_lan_access': true,
+  if (settings.advertiseRoutes.isNotEmpty)
+    'advertise_routes': settings.advertiseRoutes,
+  'detour': ?detour,
+};
+
+/// The outbound and endpoint tags of [config].
+Set<String> singBoxOutboundTags(Map<String, Object?> config) => {
+  for (final section in ['outbounds', 'endpoints'])
+    for (final item in config[section] as List? ?? const [])
+      if (item case {'tag': final String tag} when tag.isNotEmpty) tag,
+};
+
+/// The groups and nodes, each tag with its type, the app's node can reach
+/// the control server through.
+typedef TailnetProxies = ({
+  Map<String, String> groups,
+  Map<String, String> nodes,
+});
+
+extension TailnetTargets on TailnetProxies {
+  bool contains(String name) =>
+      groups.containsKey(name) || nodes.containsKey(name);
+}
+
+TailnetProxies tailnetProxiesOf(Map<String, Object?> config) {
+  const groupTypes = {'selector', 'urltest'};
+  const unusable = {'direct', 'block', 'dns', 'tailscale'};
+  final groups = <String, String>{};
+  final nodes = <String, String>{};
+  for (final section in ['outbounds', 'endpoints']) {
+    for (final item in config[section] as List? ?? const []) {
+      if (item case {
+        'tag': final String tag,
+        'type': final String type,
+      } when tag.isNotEmpty && !unusable.contains(type)) {
+        (groupTypes.contains(type) ? groups : nodes)[tag] = type;
+      }
+    }
+  }
+  return (groups: groups, nodes: nodes);
+}
+
+/// [config] with the app's node added when [tailnet] is on and the profile
+/// brings no tailscale endpoint of its own, then every [tailscaleOutbound]
+/// target pointed at the first tailscale endpoint, or dropped without one.
+Map<String, Object?> withSingBoxTailnet(
+  Map<String, Object?> config,
+  SingBoxTailnet? tailnet,
+) {
+  var result = config;
+  if (tailnet != null &&
+      tailnet.settings.enable &&
+      findTailscaleEndpoints(config).isEmpty) {
+    result = _addTailnet(config, tailnet);
+  }
+  return resolveTailscaleTargets(result);
+}
+
+Map<String, Object?> _addTailnet(
+  Map<String, Object?> config,
+  SingBoxTailnet tailnet,
+) {
+  final detour = tailnet.detour;
+  final endpoint = tailnetEndpointOf(
+    tailnet.settings,
+    detour: detour != null && singBoxOutboundTags(config).contains(detour)
+        ? detour
+        : null,
+  );
+  final dns = _mapOf(config['dns']);
+  final servers = _mapsOf(dns['servers']);
+  final route = _mapOf(config['route']);
+  final rules = _mapsOf(route['rules']);
+  final lead = rules.indexWhere(
+    (rule) =>
+        !const {'sniff', 'resolve', 'hijack-dns'}.contains(rule['action']),
+  );
+  final at = lead == -1 ? rules.length : lead;
+  return {
+    ...config,
+    'endpoints': [..._mapsOf(config['endpoints']), endpoint],
+    'dns': {
+      ...dns,
+      'servers': [
+        if (servers.isEmpty) {'type': 'local', 'tag': tailnetLocalDnsTag},
+        ...servers,
+        {
+          'type': 'tailscale',
+          'tag': tailnetDnsTag,
+          'endpoint': tailnetEndpointTag,
+        },
+      ],
+      'rules': [
+        {
+          'preferred_by': [tailnetDnsTag],
+          'action': 'route',
+          'server': tailnetDnsTag,
+        },
+        ..._mapsOf(dns['rules']),
+      ],
+    },
+    'route': {
+      ...route,
+      'rules': [
+        ...rules.take(at),
+        {
+          'preferred_by': [tailnetEndpointTag],
+          'action': 'route',
+          'outbound': tailnetEndpointTag,
+        },
+        ...rules.skip(at),
+      ],
+    },
+  };
+}
+
+/// Rules, a final outbound and groups that name [tailscaleOutbound] go to
+/// the first tailscale endpoint, unless an outbound carries that tag itself.
+Map<String, Object?> resolveTailscaleTargets(Map<String, Object?> config) {
+  if (!_namesTailscale(config)) return config;
+  if (singBoxOutboundTags(config).contains(tailscaleOutbound)) return config;
+  final target = findTailscaleEndpoints(
+    config,
+  ).where((tag) => tag.isNotEmpty).firstOrNull;
+  final result = {...config};
+  final route = _mapOf(config['route']);
+  if (route.isNotEmpty) {
+    final next = {...route};
+    if (route['rules'] is List) {
+      next['rules'] = [
+        for (final rule in route['rules'] as List)
+          if (rule is Map && rule['outbound'] == tailscaleOutbound)
+            ?(target == null ? null : {...rule, 'outbound': target})
+          else
+            rule,
+      ];
+    }
+    if (route['final'] == tailscaleOutbound) {
+      if (target == null) {
+        next.remove('final');
+      } else {
+        next['final'] = target;
+      }
+    }
+    result['route'] = next;
+  }
+  if (config['outbounds'] is List) {
+    result['outbounds'] = [
+      for (final outbound in config['outbounds'] as List)
+        if (outbound is Map<String, Object?>)
+          _groupWithTarget(outbound, target)
+        else
+          outbound,
+    ];
+  }
+  return result;
+}
+
+Map<String, Object?> _groupWithTarget(
+  Map<String, Object?> outbound,
+  String? target,
+) {
+  final members = outbound['outbounds'];
+  if (members is! List || !members.contains(tailscaleOutbound)) {
+    return outbound;
+  }
+  final next = {
+    ...outbound,
+    'outbounds': [
+      for (final member in members)
+        if (member == tailscaleOutbound) ?target else member,
+    ],
+  };
+  if (outbound['default'] == tailscaleOutbound) {
+    if (target == null) {
+      next.remove('default');
+    } else {
+      next['default'] = target;
+    }
+  }
+  return next;
+}
+
+bool _namesTailscale(Map<String, Object?> config) {
+  final route = config['route'];
+  if (route is Map) {
+    if (route['final'] == tailscaleOutbound) return true;
+    final rules = route['rules'];
+    if (rules is List &&
+        rules.any(
+          (rule) => rule is Map && rule['outbound'] == tailscaleOutbound,
+        )) {
+      return true;
+    }
+  }
+  final outbounds = config['outbounds'];
+  return outbounds is List &&
+      outbounds.any(
+        (outbound) =>
+            outbound is Map &&
+            outbound['outbounds'] is List &&
+            (outbound['outbounds'] as List).contains(tailscaleOutbound),
+      );
+}
+
+Map<String, Object?> _mapOf(Object? value) =>
+    value is Map<String, Object?> ? value : const {};
+
+List<Map<String, Object?>> _mapsOf(Object? value) => [
+  if (value is List)
+    for (final item in value)
+      if (item is Map<String, Object?>) item,
 ];
 
 /// libbox's CommandClient for the running config's tailscale endpoints.
