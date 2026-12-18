@@ -3089,4 +3089,99 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailnetQrTip => '로그인된 기기로 스캔하면 이 기기를 로그인할 수 있습니다.';
+  String get addedRules => '추가 규칙';
+
+  @override
+  String get globalAdvancedSwitch => '모든 프로필에 적용';
+
+  @override
+  String get globalAdvancedDesc =>
+      '스크립트 다음, 프로필 자체 확장 전에 모든 프로필에 추가됩니다. 같은 태그에서는 프로필의 확장이 우선합니다. 꺼져 있으면 아무것도 추가되지 않습니다.';
+
+  @override
+  String get dnsNameservers => '네임서버';
+
+  @override
+  String get dnsNameserversDesc =>
+      '쉼표로 구분: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto 또는 local. 첫 번째가 최종 서버가 되며, 도메인으로 지정한 서버는 부트스트랩 서버로 확인합니다.';
+
+  @override
+  String get dnsBootstrap => '부트스트랩 서버';
+
+  @override
+  String get dnsStrategy => '도메인 전략';
+
+  @override
+  String get dnsDisableCache => '캐시 끄기';
+
+  @override
+  String get dnsDisableExpire => '캐시 만료 끄기';
+
+  @override
+  String get dnsIndependentCache => '독립 캐시';
+
+  @override
+  String get dnsOptimistic => '낙관적 캐시';
+
+  @override
+  String get dnsReverseMapping => '역방향 매핑';
+
+  @override
+  String get dnsCacheCapacity => '캐시 용량';
+
+  @override
+  String get dnsClientSubnet => '클라이언트 서브넷';
+
+  @override
+  String get dnsOptionsDesc =>
+      '기본값은 프로필 자체 값을 유지합니다. 독립 캐시는 sing-box 1.14에서 사용 중단되었고, 낙관적 캐시는 캐시 끄기나 캐시 만료 끄기와 함께 쓸 수 없습니다.';
+
+  @override
+  String get fakeIpInet4Range => 'IPv4 범위';
+
+  @override
+  String get fakeIpInet6Range => 'IPv6 범위';
+
+  @override
+  String get fakeIpFilter => '제외 도메인';
+
+  @override
+  String get fakeIpDesc =>
+      'A 및 AAAA 쿼리는 범위에서 가짜 주소를 받으며, 제외 접미사로 끝나는 도메인은 예외입니다. 프로필에는 여전히 인바운드 스니핑과 DNS 하이재킹이 필요합니다.';
+
+  @override
+  String get editAsJson => 'JSON으로 편집';
+
+  @override
+  String get addedRulesDesc =>
+      '프로필 자체 라우트 규칙보다 앞에 놓입니다. 프로필에 없는 아웃바운드나 규칙 세트를 가리키는 규칙은 그 프로필에서 건너뜁니다.';
+
+  @override
+  String get matchType => '일치 유형';
+
+  @override
+  String get joinSelectors => '선택 그룹에 추가';
+
+  @override
+  String get customProxiesDesc =>
+      '모든 프로필에 추가되는 sing-box 아웃바운드와 엔드포인트로, 같은 태그의 항목을 대체합니다. 선택 그룹에 추가하면 각 선택 그룹에서 고를 수 있습니다.';
+
+  @override
+  String get ruleSetFormat => '형식';
+
+  @override
+  String get ruleSetPath => '파일 경로';
+
+  @override
+  String get downloadDetour => '다운로드 경유';
+
+  @override
+  String get tag => '태그';
+
+  @override
+  String get entryType => '유형';
+
+  @override
+  String get ruleSetsDesc =>
+      '모든 프로필에 추가되며 같은 태그의 항목을 대체합니다. 추가 규칙이나 DNS 규칙에서 태그로 참조하며, 원격 규칙 세트는 sing-box가 직접 내려받습니다.';
 }

@@ -112,6 +112,56 @@ class ProfilesAction extends _$ProfilesAction {
     return tailnetProxiesOf(jsonDecode(merged.json) as Map<String, Object?>);
   }
 
+  Future<SingBoxAdvanced> loadSingBoxAdvanced() async {
+    final file = File(await appPath.singBoxAdvancedPath);
+    if (!await file.exists()) return const SingBoxAdvanced();
+    return SingBoxAdvanced.parse(await file.readAsString());
+  }
+
+  /// Keeps [advanced] once sing-box accepts the current profile's run with it.
+  Future<void> saveSingBoxAdvanced(SingBoxAdvanced advanced) async {
+    final source = advanced.encode();
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId != null) {
+      final profile = ref.read(profilesProvider).getProfile(profileId);
+      final merged = await const _SetupProfileBuilder().merge(
+        profileId,
+        scriptId: profile?.scriptId,
+        advanced: source,
+        tailscale: ref.read(tailscaleSettingProvider),
+      );
+      final issue = await validateConfigWithData(utf8.encode(merged.json));
+      if (issue != null) throw MessageException(issue);
+    }
+    final file = File(await appPath.singBoxAdvancedPath);
+    if (source.isEmpty) {
+      await file.safeDelete();
+    } else {
+      await file.parent.create(recursive: true);
+      await file.safeWriteAsString(source);
+    }
+    if (profileId != null) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
+  }
+
+  Future<SingBoxTags> currentSingBoxTags() async {
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId == null) return noSingBoxTags;
+    final profile = ref.read(profilesProvider).getProfile(profileId);
+    try {
+      final merged = await const _SetupProfileBuilder().merge(
+        profileId,
+        scriptId: profile?.scriptId,
+      );
+      return singBoxTagsOf(jsonDecode(merged.json) as Map<String, Object?>);
+    } on Exception {
+      return noSingBoxTags;
+    }
+  }
+
   Future<void> addCustomProfile(String label, Uint8List content) async {
     final profile = await Profile.normal(
       label: label,

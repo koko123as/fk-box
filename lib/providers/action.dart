@@ -11,6 +11,8 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/common/macos_update.dart';
 import 'package:mew_box/common/release_asset.dart';
 import 'package:mew_box/core/core.dart';
+import 'package:mew_box/core/singbox/advanced.dart'
+    show SingBoxAdvanced, SingBoxTags, noSingBoxTags, singBoxTagsOf;
 import 'package:mew_box/core/singbox/config.dart'
     show
         SingBoxProfile,

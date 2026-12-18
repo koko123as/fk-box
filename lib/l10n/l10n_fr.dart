@@ -3206,4 +3206,99 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tailnetQrTip =>
       'Scannez avec un appareil connecté pour connecter celui-ci.';
+  String get addedRules => 'Règles ajoutées';
+
+  @override
+  String get globalAdvancedSwitch => 'Appliquer à tous les profils';
+
+  @override
+  String get globalAdvancedDesc =>
+      'Ajouté à chaque profil après son script et avant sa propre Extension, qui l’emporte à étiquette égale. Désactivé, rien n’est ajouté.';
+
+  @override
+  String get dnsNameservers => 'Serveurs DNS';
+
+  @override
+  String get dnsNameserversDesc =>
+      'Séparés par des virgules : 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto ou local. Le premier devient le serveur final ; un serveur donné par domaine est résolu par le serveur d’amorçage.';
+
+  @override
+  String get dnsBootstrap => 'Serveur d’amorçage';
+
+  @override
+  String get dnsStrategy => 'Stratégie de domaine';
+
+  @override
+  String get dnsDisableCache => 'Désactiver le cache';
+
+  @override
+  String get dnsDisableExpire => 'Désactiver l’expiration du cache';
+
+  @override
+  String get dnsIndependentCache => 'Cache indépendant';
+
+  @override
+  String get dnsOptimistic => 'Cache optimiste';
+
+  @override
+  String get dnsReverseMapping => 'Correspondance inverse';
+
+  @override
+  String get dnsCacheCapacity => 'Capacité du cache';
+
+  @override
+  String get dnsClientSubnet => 'Sous-réseau client';
+
+  @override
+  String get dnsOptionsDesc =>
+      'Par défaut conserve la valeur du profil. Le cache indépendant est obsolète dans sing-box 1.14, et le cache optimiste est incompatible avec la désactivation du cache ou de son expiration.';
+
+  @override
+  String get fakeIpInet4Range => 'Plage IPv4';
+
+  @override
+  String get fakeIpInet6Range => 'Plage IPv6';
+
+  @override
+  String get fakeIpFilter => 'Domaines exclus';
+
+  @override
+  String get fakeIpDesc =>
+      'Les requêtes A et AAAA reçoivent une fausse adresse de la plage, sauf les domaines finissant par un suffixe exclu. Le profil a toujours besoin du reniflage entrant et du détournement DNS.';
+
+  @override
+  String get editAsJson => 'Modifier en JSON';
+
+  @override
+  String get addedRulesDesc =>
+      'Passent avant les règles de routage du profil. Une règle qui nomme un sortant ou un ensemble de règles absent du profil est ignorée pour ce profil.';
+
+  @override
+  String get matchType => 'Type de correspondance';
+
+  @override
+  String get joinSelectors => 'Ajouter aux groupes de sélection';
+
+  @override
+  String get customProxiesDesc =>
+      'Sortants et points de terminaison sing-box ajoutés à chaque profil, à la place de celui de même étiquette. Ajoutés aux groupes de sélection, ils peuvent y être choisis.';
+
+  @override
+  String get ruleSetFormat => 'Format';
+
+  @override
+  String get ruleSetPath => 'Chemin du fichier';
+
+  @override
+  String get downloadDetour => 'Télécharger via';
+
+  @override
+  String get tag => 'Étiquette';
+
+  @override
+  String get entryType => 'Type';
+
+  @override
+  String get ruleSetsDesc =>
+      'Ajouté à chaque profil à la place de celui de même étiquette. Utilisez l’étiquette dans les Règles ajoutées ou les Règles DNS ; sing-box télécharge lui-même un ensemble distant.';
 }

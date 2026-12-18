@@ -3176,4 +3176,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tailnetQrTip =>
       'Scan with a signed-in device to sign this device in.';
+  String get addedRules => 'Added rules';
+
+  @override
+  String get globalAdvancedSwitch => 'Apply to all profiles';
+
+  @override
+  String get globalAdvancedDesc =>
+      'Added to every profile after its script runs and before the profile’s own Extend, which wins on the same tag. While off, nothing is added.';
+
+  @override
+  String get dnsNameservers => 'Nameservers';
+
+  @override
+  String get dnsNameserversDesc =>
+      'Separate with commas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto or local. The first becomes the final server; one given by domain is resolved through the bootstrap server.';
+
+  @override
+  String get dnsBootstrap => 'Bootstrap server';
+
+  @override
+  String get dnsStrategy => 'Domain strategy';
+
+  @override
+  String get dnsDisableCache => 'Disable cache';
+
+  @override
+  String get dnsDisableExpire => 'Disable cache expiry';
+
+  @override
+  String get dnsIndependentCache => 'Independent cache';
+
+  @override
+  String get dnsOptimistic => 'Optimistic cache';
+
+  @override
+  String get dnsReverseMapping => 'Reverse mapping';
+
+  @override
+  String get dnsCacheCapacity => 'Cache capacity';
+
+  @override
+  String get dnsClientSubnet => 'Client subnet';
+
+  @override
+  String get dnsOptionsDesc =>
+      'Default keeps the profile’s own value. Independent cache is deprecated in sing-box 1.14, and optimistic cache conflicts with disabling the cache or its expiry.';
+
+  @override
+  String get fakeIpInet4Range => 'IPv4 range';
+
+  @override
+  String get fakeIpInet6Range => 'IPv6 range';
+
+  @override
+  String get fakeIpFilter => 'Excluded domains';
+
+  @override
+  String get fakeIpDesc =>
+      'A and AAAA queries get a fake address from the range, except for domains ending in an excluded suffix. The profile still needs inbound sniffing and DNS hijacking.';
+
+  @override
+  String get editAsJson => 'Edit as JSON';
+
+  @override
+  String get addedRulesDesc =>
+      'Go ahead of the profile’s own route rules. A rule naming an outbound or rule set the profile lacks is skipped for that profile.';
+
+  @override
+  String get matchType => 'Match type';
+
+  @override
+  String get joinSelectors => 'Add to selector groups';
+
+  @override
+  String get customProxiesDesc =>
+      'sing-box outbounds and endpoints added to every profile, replacing one with the same tag. Added to selector groups, they can be picked in each selector.';
+
+  @override
+  String get ruleSetFormat => 'Format';
+
+  @override
+  String get ruleSetPath => 'File path';
+
+  @override
+  String get downloadDetour => 'Download via';
+
+  @override
+  String get tag => 'Tag';
+
+  @override
+  String get entryType => 'Type';
+
+  @override
+  String get ruleSetsDesc =>
+      'Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself.';
 }

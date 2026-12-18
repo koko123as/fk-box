@@ -38,6 +38,8 @@ abstract final class BackupEntries {
 
   static String script(Object id) => 'scripts/$id.js';
 
+  static const singBoxAdvanced = singBoxAdvancedFileName;
+
   static List<String> of({
     required Iterable<int> profileIds,
     required Iterable<int> scriptIds,
@@ -49,6 +51,7 @@ abstract final class BackupEntries {
         profileExtend(id),
       ],
       ...scriptIds.map(script),
+      singBoxAdvanced,
     ];
   }
 

@@ -3201,4 +3201,99 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tailnetQrTip =>
       'Escanéalo con un dispositivo con sesión iniciada para iniciar sesión en este.';
+  String get addedRules => 'Reglas añadidas';
+
+  @override
+  String get globalAdvancedSwitch => 'Aplicar a todos los perfiles';
+
+  @override
+  String get globalAdvancedDesc =>
+      'Se añade a todos los perfiles después de su script y antes de su propia Extensión, que prevalece con la misma etiqueta. Desactivado, no se añade nada.';
+
+  @override
+  String get dnsNameservers => 'Servidores DNS';
+
+  @override
+  String get dnsNameserversDesc =>
+      'Separados por comas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto o local. El primero pasa a ser el servidor final; uno dado por dominio se resuelve con el servidor de arranque.';
+
+  @override
+  String get dnsBootstrap => 'Servidor de arranque';
+
+  @override
+  String get dnsStrategy => 'Estrategia de dominio';
+
+  @override
+  String get dnsDisableCache => 'Desactivar caché';
+
+  @override
+  String get dnsDisableExpire => 'Desactivar caducidad de caché';
+
+  @override
+  String get dnsIndependentCache => 'Caché independiente';
+
+  @override
+  String get dnsOptimistic => 'Caché optimista';
+
+  @override
+  String get dnsReverseMapping => 'Mapeo inverso';
+
+  @override
+  String get dnsCacheCapacity => 'Capacidad de caché';
+
+  @override
+  String get dnsClientSubnet => 'Subred del cliente';
+
+  @override
+  String get dnsOptionsDesc =>
+      'Predeterminado conserva el valor del perfil. La caché independiente está obsoleta en sing-box 1.14, y la caché optimista choca con desactivar la caché o su caducidad.';
+
+  @override
+  String get fakeIpInet4Range => 'Rango IPv4';
+
+  @override
+  String get fakeIpInet6Range => 'Rango IPv6';
+
+  @override
+  String get fakeIpFilter => 'Dominios excluidos';
+
+  @override
+  String get fakeIpDesc =>
+      'Las consultas A y AAAA reciben una dirección falsa del rango, salvo los dominios que terminan en un sufijo excluido. El perfil sigue necesitando la detección de entrada y el secuestro de DNS.';
+
+  @override
+  String get editAsJson => 'Editar como JSON';
+
+  @override
+  String get addedRulesDesc =>
+      'Van antes de las reglas de ruta del perfil. Una regla que nombra una salida o un conjunto de reglas que el perfil no tiene se omite en ese perfil.';
+
+  @override
+  String get matchType => 'Tipo de coincidencia';
+
+  @override
+  String get joinSelectors => 'Añadir a grupos de selección';
+
+  @override
+  String get customProxiesDesc =>
+      'Salidas y endpoints de sing-box añadidos a todos los perfiles, en lugar de uno con la misma etiqueta. Añadidos a los grupos de selección, se pueden elegir en cada uno.';
+
+  @override
+  String get ruleSetFormat => 'Formato';
+
+  @override
+  String get ruleSetPath => 'Ruta del archivo';
+
+  @override
+  String get downloadDetour => 'Descargar mediante';
+
+  @override
+  String get tag => 'Etiqueta';
+
+  @override
+  String get entryType => 'Tipo';
+
+  @override
+  String get ruleSetsDesc =>
+      'Se añade a todos los perfiles en lugar de uno con la misma etiqueta. Usa la etiqueta en Reglas añadidas o Reglas DNS; sing-box descarga uno remoto por sí mismo.';
 }

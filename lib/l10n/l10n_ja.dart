@@ -3011,4 +3011,99 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailnetQrTip => 'サインイン済みのデバイスでスキャンすると、このデバイスをサインインできます。';
+  String get addedRules => '追加ルール';
+
+  @override
+  String get globalAdvancedSwitch => 'すべてのプロファイルに適用';
+
+  @override
+  String get globalAdvancedDesc =>
+      'スクリプトの後、プロファイル自身の拡張の前にすべてのプロファイルへ追加されます。同じタグではプロファイルの拡張が優先されます。オフの間は何も追加されません。';
+
+  @override
+  String get dnsNameservers => 'ネームサーバー';
+
+  @override
+  String get dnsNameserversDesc =>
+      'カンマ区切り：223.5.5.5、tcp://、tls://、quic://、https://…/dns-query、h3://、dhcp://auto または local。最初のものが最終サーバーになり、ドメインで指定したサーバーはブートストラップサーバーで解決されます。';
+
+  @override
+  String get dnsBootstrap => 'ブートストラップサーバー';
+
+  @override
+  String get dnsStrategy => 'ドメイン戦略';
+
+  @override
+  String get dnsDisableCache => 'キャッシュを無効化';
+
+  @override
+  String get dnsDisableExpire => 'キャッシュの期限切れを無効化';
+
+  @override
+  String get dnsIndependentCache => '独立キャッシュ';
+
+  @override
+  String get dnsOptimistic => '楽観的キャッシュ';
+
+  @override
+  String get dnsReverseMapping => '逆引きマッピング';
+
+  @override
+  String get dnsCacheCapacity => 'キャッシュ容量';
+
+  @override
+  String get dnsClientSubnet => 'クライアントサブネット';
+
+  @override
+  String get dnsOptionsDesc =>
+      '「デフォルト」はプロファイル自身の値を保ちます。独立キャッシュは sing-box 1.14 で非推奨で、楽観的キャッシュはキャッシュやその期限切れの無効化と両立しません。';
+
+  @override
+  String get fakeIpInet4Range => 'IPv4 範囲';
+
+  @override
+  String get fakeIpInet6Range => 'IPv6 範囲';
+
+  @override
+  String get fakeIpFilter => '除外ドメイン';
+
+  @override
+  String get fakeIpDesc =>
+      'A と AAAA クエリは範囲から偽のアドレスを受け取ります。除外サフィックスで終わるドメインは除きます。プロファイルには引き続きインバウンドのスニッフィングと DNS ハイジャックが必要です。';
+
+  @override
+  String get editAsJson => 'JSON で編集';
+
+  @override
+  String get addedRulesDesc =>
+      'プロファイル自身のルートルールより前に並びます。プロファイルにないアウトバウンドやルールセットを指すルールは、そのプロファイルでは省かれます。';
+
+  @override
+  String get matchType => '一致タイプ';
+
+  @override
+  String get joinSelectors => 'セレクターグループに追加';
+
+  @override
+  String get customProxiesDesc =>
+      'すべてのプロファイルに追加される sing-box のアウトバウンドとエンドポイントで、同じタグのものを置き換えます。セレクターグループに追加すると、各セレクターで選べます。';
+
+  @override
+  String get ruleSetFormat => '形式';
+
+  @override
+  String get ruleSetPath => 'ファイルパス';
+
+  @override
+  String get downloadDetour => 'ダウンロード経由';
+
+  @override
+  String get tag => 'タグ';
+
+  @override
+  String get entryType => 'タイプ';
+
+  @override
+  String get ruleSetsDesc =>
+      'すべてのプロファイルに追加され、同じタグのものを置き換えます。追加ルールや DNS ルールからタグで参照します。リモートのものは sing-box が自分でダウンロードします。';
 }

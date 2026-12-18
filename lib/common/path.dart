@@ -152,6 +152,11 @@ class AppPath {
     return join(await profilesPath, '$profileId.extend.json');
   }
 
+  /// What the global advanced pages add to every sing-box profile's run.
+  Future<String> get singBoxAdvancedPath async {
+    return join(await homeDirPath, singBoxAdvancedFileName);
+  }
+
   Future<String> get scriptsDirPath async {
     final path = await homeDirPath;
     return join(path, 'scripts');

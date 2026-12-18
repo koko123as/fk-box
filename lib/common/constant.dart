@@ -87,6 +87,7 @@ final double kHeaderHeight = getWindowHeaderHeight(
   isMacOS: system.isMacOS,
 );
 const profilesDirectoryName = 'profiles';
+const singBoxAdvancedFileName = 'global_advanced.json';
 const coreTempDirectoryName = 'temp';
 
 const localhost = '127.0.0.1';

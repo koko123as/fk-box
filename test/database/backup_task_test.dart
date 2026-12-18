@@ -185,6 +185,7 @@ void main() {
       writeFile(join(home.path, 'profiles', '9.json'), 'not listed');
       writeFile(join(home.path, 'profiles', '9.override.json'), '{}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
+      writeFile(join(home.path, singBoxAdvancedFileName), '{}');
 
       final archivePath = await backup();
 
@@ -200,6 +201,7 @@ void main() {
         'profiles/1.override.json',
         'profiles/1.extend.json',
         'scripts/2.js',
+        singBoxAdvancedFileName,
       });
     });
 
@@ -209,6 +211,7 @@ void main() {
       writeFile(join(home.path, 'profiles', '1.override.json'), '{"log":{}}');
       writeFile(join(home.path, 'profiles', '1.extend.json'), '{"dns":{}}');
       writeFile(join(home.path, 'scripts', '2.js'), 'body');
+      writeFile(join(home.path, singBoxAdvancedFileName), '{"rules":{}}');
       final archivePath = await backup();
 
       final data = await restore(archivePath);
@@ -222,7 +225,7 @@ void main() {
             BackupEntries.resolve(staging.path, entry),
           ).readAsStringSync(),
         ),
-        ['proxies: []', '{"log":{}}', '{"dns":{}}', 'body'],
+        ['proxies: []', '{"log":{}}', '{"dns":{}}', 'body', '{"rules":{}}'],
       );
     });
 
