@@ -428,9 +428,7 @@ class ListItem<T> extends StatelessWidget {
           position: position,
           onTap: checkboxDelegate.onChanged == null
               ? null
-              : () {
-                  checkboxDelegate.onChanged!(!checkboxDelegate.value);
-                },
+              : () => checkboxDelegate.onChanged!(!checkboxDelegate.value),
           trailingInset: Checkbox.edgeInset,
           trailing: Checkbox(
             value: checkboxDelegate.value,
