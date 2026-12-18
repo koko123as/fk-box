@@ -7,6 +7,7 @@ import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/task.dart';
 
 import 'advanced.dart';
+import 'group_icons.dart';
 import 'tailscale.dart';
 
 const singBoxTunTag = 'tun-in';
@@ -118,6 +119,10 @@ final class SingBoxConfig {
   /// The tags of the config's tailscale endpoints.
   final List<String> tailscaleEndpoints;
 
+  /// The `icon` each selector or urltest outbound carries for the app's
+  /// group listing, by tag; sing-box itself rejects the field.
+  final Map<String, String> groupIcons;
+
   /// The loopback `api` service, which answers the Clash API secret.
   final String? apiServiceController;
 
@@ -128,6 +133,7 @@ final class SingBoxConfig {
     required this.clashModes,
     this.tailscaleEndpoints = const [],
     this.apiServiceController,
+    this.groupIcons = const {},
   });
 
   int? get apiServicePort => switch (apiServiceController) {
@@ -149,6 +155,7 @@ final class SingBoxConfig {
     clashModes: clashModes,
     tailscaleEndpoints: tailscaleEndpoints,
     apiServiceController: apiServiceController,
+    groupIcons: groupIcons,
   );
 }
 
@@ -280,6 +287,7 @@ SingBoxConfig buildSingBoxConfig({
   if (injection.hijackDns?.call() ?? false) {
     config = _withDnsHijack(config);
   }
+  final groupIcons = takeSingBoxGroupIcons(config);
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
     clashApiController: controller,
@@ -287,6 +295,7 @@ SingBoxConfig buildSingBoxConfig({
     clashModes: findClashModes(config),
     tailscaleEndpoints: tailscale,
     apiServiceController: apiService,
+    groupIcons: groupIcons,
   );
 }
 
@@ -331,6 +340,7 @@ SingBoxConfig? runningSingBoxConfig(String json) {
     clashModes: findClashModes(decoded),
     tailscaleEndpoints: findTailscaleEndpoints(decoded),
     apiServiceController: _apiServiceOf(decoded['services']),
+    groupIcons: singBoxGroupIconsOf(decoded),
   );
 }
 

@@ -13,6 +13,7 @@ import 'package:mew_box/plugins/service.dart' show Service;
 import 'clash_api.dart';
 import 'config.dart';
 import 'engine.dart';
+import 'group_icons.dart';
 import 'singbox_core_api.dart';
 
 typedef SingBoxReadyCheck = Future<void> Function(SingBoxConfig config);
@@ -303,8 +304,9 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   Future<List<IssueInfo>> validateProfile(String profilePath) async {
     try {
       final text = await _readText(profilePath);
-      parseSingBoxProfile(text);
-      if (await _engine.check(text) case final issue?) {
+      final config = parseSingBoxProfile(text);
+      takeSingBoxGroupIcons(config);
+      if (await _engine.check(jsonEncode(config)) case final issue?) {
         throw ProfileConfigException(ProfileConfigError.checkFailed, issue);
       }
       return const [];

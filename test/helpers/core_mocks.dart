@@ -71,6 +71,7 @@ void stubSilentFeeds(MockCoreApi api) {
     ),
   );
   when(() => api.watchConnections()).thenAnswer((_) => const Stream.empty());
+  when(() => api.watchDnsQueries()).thenAnswer((_) => const Stream.empty());
   when(() => api.reinject()).thenAnswer((_) async {});
   when(() => api.watchProxies()).thenAnswer((_) => const Stream.empty());
   when(() => api.watchRoute()).thenAnswer((_) => const Stream.empty());

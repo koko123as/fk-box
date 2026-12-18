@@ -217,6 +217,9 @@ abstract interface class CoreApi {
 
   Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug});
 
+  /// The DNS queries the core answers, as they complete.
+  Stream<List<DnsEntry>> watchDnsQueries();
+
   Stream<RouteStampDto> watchRoute();
 
   Stream<List<CoreEventDto>> watchEvents({

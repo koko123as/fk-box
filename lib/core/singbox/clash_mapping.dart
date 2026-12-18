@@ -10,6 +10,13 @@ import 'clash_api.dart';
 /// names the default one, but it is no outbound, so nothing selects it.
 const singBoxGlobalGroup = 'GLOBAL';
 
+/// The `icon` each selector or urltest outbound carries, by tag.
+Map<String, String> iconsOf(Map<String, JsonMap> outbounds) => {
+  for (final MapEntry(key: tag, value: outbound) in outbounds.entries)
+    if (outbound case {'icon': final String icon} when icon.isNotEmpty)
+      tag: icon,
+};
+
 /// The URL a urltest group tests with when its config names none.
 const singBoxDefaultTestUrl = 'https://www.gstatic.com/generate_204';
 
@@ -73,6 +80,7 @@ Map<String, String> testUrlsOf(Map<String, JsonMap> outbounds) => {
 ProxyGroupsDto proxyGroupsOf(
   Map<String, JsonMap> proxies, {
   Map<String, String> testUrls = const {},
+  Map<String, String> icons = const {},
 }) {
   final groups = <GroupInfo>[];
   final nodes = <NodeInfo>[];
@@ -93,7 +101,7 @@ ProxyGroupsDto proxyGroupsOf(
         all: [for (final member in all) member as String],
         testUrl: testUrls[name] ?? '',
         hidden: false,
-        icon: '',
+        icon: icons[name] ?? '',
         emptyFallback: '',
       ),
     );
@@ -119,6 +127,7 @@ String outboundTypeOf(String type) => switch (type) {
 ProxyGroupsDto configProxyGroupsOf(
   Map<String, JsonMap> outbounds, {
   Map<String, String> selection = const {},
+  Map<String, String> icons = const {},
 }) {
   final groups = <GroupInfo>[];
   final nodes = <NodeInfo>[];
@@ -147,7 +156,7 @@ ProxyGroupsDto configProxyGroupsOf(
             ? outbound['url'] as String? ?? singBoxDefaultTestUrl
             : '',
         hidden: false,
-        icon: '',
+        icon: icons[name] ?? outbound['icon'] as String? ?? '',
         emptyFallback: '',
       ),
     );

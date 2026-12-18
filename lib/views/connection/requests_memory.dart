@@ -10,7 +10,8 @@ extension RequestsEntryExt on RequestsEntry {
     RequestsEntry.activeConnections => RecordFilterProps(
       status: ConnectionStatus.active.name,
     ),
-    RequestsEntry.recentConnections => const RecordFilterProps(),
+    RequestsEntry.recentConnections ||
+    RequestsEntry.dns => const RecordFilterProps(),
   };
 }
 

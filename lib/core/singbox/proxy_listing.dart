@@ -92,7 +92,13 @@ extension _ProxyListing on SingBoxCoreApi {
       _picked = selectionsOf(proxies);
       _noteRoute(routeKeyOf(proxies));
       _noteDelays(running, proxies);
-      _listings.add(proxyGroupsOf(proxies, testUrls: running.testUrls));
+      _listings.add(
+        proxyGroupsOf(
+          proxies,
+          testUrls: running.testUrls,
+          icons: running.groupIcons,
+        ),
+      );
     } on CoreMethodException catch (error) {
       if (!_listings.isClosed) _listings.addError(error);
     }
@@ -106,7 +112,11 @@ extension _ProxyListing on SingBoxCoreApi {
     _listings.add(
       outbounds == null
           ? const ProxyGroupsDto()
-          : configProxyGroupsOf(outbounds, selection: _selection),
+          : configProxyGroupsOf(
+              outbounds,
+              selection: _selection,
+              icons: staged?.groupIcons ?? const {},
+            ),
     );
   }
 
@@ -177,6 +187,12 @@ Future<Map<String, JsonMap>> _outboundsOffUi(String json) =>
 
 String _listingKey(ProxyGroupsDto groups) => [
   for (final group in groups.groups)
-    [group.name, group.type, '${group.now}', ...?group.all].join('\u0001'),
+    [
+      group.name,
+      group.type,
+      '${group.now}',
+      group.icon,
+      ...?group.all,
+    ].join('\u0001'),
   for (final node in groups.nodes) '${node.name}\u0001${node.type}',
 ].join('\u0000');
