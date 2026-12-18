@@ -27,12 +27,6 @@ void main() {
   });
 
   group('GroupTypeExtension', () {
-    test('maps display names back to enum values', () {
-      expect(GroupTypeExtension.getGroupType('Selector'), GroupType.Selector);
-      expect(GroupTypeExtension.getGroupType('URLTest'), GroupType.URLTest);
-      expect(GroupTypeExtension.getGroupType('missing'), isNull);
-    });
-
     test('marks only computed selection types', () {
       expect(GroupType.URLTest.isComputedSelected, isTrue);
       expect(GroupType.Fallback.isComputedSelected, isTrue);

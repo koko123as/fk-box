@@ -146,20 +146,6 @@ class WarningInfo {
     this.key,
     this.subject,
   });
-
-  factory WarningInfo.fromJson(JsonMap json) {
-    final subject = _optionalMap(json['subject']);
-    return WarningInfo(
-      level: json['level'] as String,
-      path: json['path'] as String,
-      message: json['message'] as String,
-      code: json['code'] as String?,
-      key: json['key'] as String?,
-      subject: subject == null
-          ? null
-          : (kind: subject['kind'] as String, name: subject['name'] as String),
-    );
-  }
 }
 
 @immutable

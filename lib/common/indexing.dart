@@ -219,46 +219,6 @@ class Indexing {
     final String? i = _incrementInteger(ia);
     return (i == null || i.compareTo(b) < 0) ? i : ia + _midpoint(fa, null);
   }
-
-  List<String?> generateNKeysBetween(String? a, String? b, int n) {
-    if (n <= 0) {
-      return [];
-    }
-    if (n == 1) {
-      return [generateKeyBetween(a, b)];
-    }
-
-    if (b == null) {
-      String? c = generateKeyBetween(a, b);
-      final List<String?> result = [c];
-      for (int i = 1; i < n; i++) {
-        c = generateKeyBetween(c, b);
-        result.add(c);
-      }
-      return result;
-    }
-
-    if (a == null) {
-      String? c = generateKeyBetween(a, b);
-      final List<String?> result = [c];
-      for (int i = 1; i < n; i++) {
-        c = generateKeyBetween(a, c);
-        result.add(c);
-      }
-      return result.reversed.toList();
-    }
-
-    final int mid = n ~/ 2;
-    final String? c = generateKeyBetween(a, b);
-    return generateNKeysBetween(a, c, mid)
-        .followedBy([c])
-        .followedBy(generateNKeysBetween(c, b, n - mid - 1))
-        .toList();
-  }
-
-  List<String?> generateNKeys(int n) {
-    return generateNKeysBetween(null, null, n);
-  }
 }
 
 final indexing = Indexing();
