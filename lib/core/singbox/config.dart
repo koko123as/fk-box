@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/task.dart';
 
+import 'advanced.dart';
 import 'tailscale.dart';
 
 const singBoxTunTag = 'tun-in';
@@ -314,22 +315,28 @@ typedef SingBoxScriptRunner =
 /// The profile with its override merged on, then the profile's [script]
 /// given the merged config, whose returned object is what the run takes. The
 /// app's own entries are written over that afterwards, so a script cannot move
-/// the controller. [extend] is added to what the script returns.
+/// the controller. [advanced], then [extend], is added to what it returns.
 Future<SingBoxProfile> scriptSingBoxProfile({
   required String profile,
   String? override,
   String? script,
+  String? advanced,
   String? extend,
   required SingBoxScriptRunner runScript,
 }) async {
   final long =
-      profile.length + (override?.length ?? 0) + (extend?.length ?? 0) >=
+      profile.length +
+          (override?.length ?? 0) +
+          (advanced?.length ?? 0) +
+          (extend?.length ?? 0) >=
       singBoxOffloadChars;
   final config = long
       ? await _mergedOff(profile, override)
       : _mergedConfig(profile, override);
   final result = script == null ? config : await runScript(script, config);
-  return long ? _profileOff(result, extend) : _profileOf(result, extend);
+  return long
+      ? _profileOff(result, advanced, extend)
+      : _profileOf(result, advanced, extend);
 }
 
 Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
@@ -337,8 +344,9 @@ Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
 
 Future<SingBoxProfile> _profileOff(
   Map<String, Object?> config,
+  String? advanced,
   String? extend,
-) => Isolate.run(() => _profileOf(config, extend));
+) => Isolate.run(() => _profileOf(config, advanced, extend));
 
 Map<String, Object?> _mergedConfig(String profile, String? override) {
   var config = parseSingBoxProfile(profile);
@@ -348,10 +356,15 @@ Map<String, Object?> _mergedConfig(String profile, String? override) {
   return config;
 }
 
-SingBoxProfile _profileOf(Map<String, Object?> config, String? extend) {
+SingBoxProfile _profileOf(
+  Map<String, Object?> config,
+  String? advanced,
+  String? extend,
+) {
+  final global = applySingBoxAdvanced(config, SingBoxAdvanced.parse(advanced));
   final extended = extend == null || extend.trim().isEmpty
-      ? config
-      : extendSingBoxJson(config, parseSingBoxExtend(extend));
+      ? global
+      : extendSingBoxJson(global, parseSingBoxExtend(extend));
   return (
     json: const JsonEncoder.withIndent('  ').convert(extended),
     counts: configCountsOf(extended),

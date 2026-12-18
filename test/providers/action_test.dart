@@ -6,6 +6,7 @@ import 'package:mew_box/common/app_localizations.dart';
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/path.dart';
 import 'package:mew_box/core/core.dart';
+import 'package:mew_box/core/singbox/advanced.dart';
 import 'package:mew_box/database/database.dart' as db;
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
@@ -278,6 +279,84 @@ void main() {
           throwsA(isA<MessageException>()),
         );
         expect(container.read(profilesProvider), [profile]);
+      });
+    });
+
+    group('the global advanced pages', () {
+      late Profile profile;
+      late List<String> checked;
+      late List<IssueInfo> issues;
+      late _ApplyRecordingSetupAction setupAction;
+      late ProviderContainer container;
+
+      setUp(() async {
+        final root = Directory.systemTemp.createTempSync('global_advanced');
+        addTearDown(() => root.deleteSync(recursive: true));
+        await useAppPaths(root);
+        profile = Profile.normal(label: 'Mine');
+        File(await appPath.getProfilePath('${profile.id}'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(
+            '{"outbounds": [{"type": "direct", "tag": "direct"}]}',
+          );
+        checked = [];
+        issues = [];
+        final mocks = coreMocks();
+        when(() => mocks.api.validateConfig(any())).thenAnswer((invocation) {
+          final path = invocation.positionalArguments.single as String;
+          checked.add(File(path).readAsStringSync());
+          return Future.value(issues);
+        });
+        setupAction = _ApplyRecordingSetupAction();
+        container = ProviderContainer(
+          overrides: [
+            currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+            profilesProvider.overrideWith(() => TestProfiles([profile])),
+            coreHandlerProvider.overrideWithValue(mocks.controller),
+            setupActionProvider.overrideWith(() => setupAction),
+          ],
+        );
+        addTearDown(container.dispose);
+      });
+
+      ProfilesAction action() =>
+          container.read(profilesActionProvider.notifier);
+
+      const advanced = SingBoxAdvanced({
+        'rules': {
+          'enabled': true,
+          'items': [
+            {'port': 53, 'action': 'hijack-dns'},
+          ],
+        },
+      });
+
+      test('are kept once sing-box accepts the current run', () async {
+        await action().saveSingBoxAdvanced(advanced);
+
+        final run = jsonDecode(checked.single) as Map<String, Object?>;
+        expect(run['route'], {
+          'rules': [
+            {'port': 53, 'action': 'hijack-dns'},
+          ],
+        });
+        expect((await action().loadSingBoxAdvanced()).json, advanced.json);
+        expect(setupAction.applyCount, 1);
+        expect((await action().currentSingBoxTags()).outbounds, ['direct']);
+
+        await action().saveSingBoxAdvanced(const SingBoxAdvanced());
+        expect(File(await appPath.singBoxAdvancedPath).existsSync(), isFalse);
+      });
+
+      test('are not kept when sing-box refuses the run', () async {
+        issues = [const IssueInfo(message: 'unknown outbound')];
+
+        await expectLater(
+          action().saveSingBoxAdvanced(advanced),
+          throwsA(isA<MessageException>()),
+        );
+        expect((await action().loadSingBoxAdvanced()).isEmpty, isTrue);
+        expect(setupAction.applyCount, 0);
       });
     });
   });

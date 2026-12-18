@@ -3,7 +3,8 @@ part of '../action.dart';
 typedef BuiltProfile = ({String json, String md5, ConfigCounts counts});
 
 /// sing-box runs the profile's own JSON with its override merged on and its
-/// script, when it has one, run over that, then the extension added.
+/// script, when it has one, run over that, then the global advanced pages'
+/// additions and the profile's extension added.
 class _SetupProfileBuilder {
   const _SetupProfileBuilder();
 
@@ -20,6 +21,7 @@ class _SetupProfileBuilder {
     int profileId, {
     int? scriptId,
     String? override,
+    String? advanced,
     String? extend,
   }) async {
     final profile = File(await appPath.getProfilePath('$profileId'));
@@ -29,6 +31,7 @@ class _SetupProfileBuilder {
           override ??
           await _readIfExists(appPath.getSingBoxOverridePath(profileId)),
       script: await _readScript(scriptId),
+      advanced: advanced ?? await _readIfExists(appPath.singBoxAdvancedPath),
       extend:
           extend ??
           await _readIfExists(appPath.getSingBoxExtendPath(profileId)),
