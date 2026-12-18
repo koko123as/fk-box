@@ -2,6 +2,309 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.7",
+      "tag": "v0.9.7",
+      "date": "2026-12-18",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "d71ebcc",
+              "scope": "profiles",
+              "text": "Extend a profile with added outbounds, rules and DNS, a JSON override and a script"
+            },
+            {
+              "id": "e0d5ed3",
+              "scope": "profiles",
+              "text": "Write a custom sing-box profile from the add menu"
+            },
+            {
+              "id": "05da091",
+              "scope": "advanced",
+              "text": "Global advanced configuration adds DNS, rules, proxies and rule sets to every profile",
+              "merges": [
+                "bd686fb"
+              ]
+            },
+            {
+              "id": "857fd4b",
+              "scope": "android",
+              "text": "SFA service options in Advanced configuration, and import of sing-box:// links and opened profile files",
+              "merges": [
+                "ee1952f",
+                "e0f0f25"
+              ]
+            },
+            {
+              "id": "9cee296",
+              "scope": "tailscale",
+              "text": "Tailscale settings and status on Windows, macOS and Linux"
+            },
+            {
+              "id": "0a976e8",
+              "scope": "desktop",
+              "text": "Desktop resumes the proxy after an in-app update"
+            },
+            {
+              "id": "50a0d86",
+              "scope": "desktop",
+              "text": "Desktop opens sing-box://import-remote-profile links"
+            },
+            {
+              "id": "e749a3f",
+              "scope": "network",
+              "text": "Hijack DNS in TUN when the profile does not"
+            },
+            {
+              "id": "c451749",
+              "scope": "rule-sets",
+              "text": "Import local rule sets into the app's data directory on desktop"
+            },
+            {
+              "id": "a8a6240",
+              "scope": "desktop",
+              "text": "An elevated sing-box refuses configs that sing-box’s own daemon would not run as root",
+              "merges": [
+                "50f3a07"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "7d4ddc8",
+              "scope": "desktop",
+              "text": "sing-box left running by a crashed MewBox is stopped on the next start"
+            },
+            {
+              "id": "e0ca97e",
+              "scope": "helper",
+              "text": "Refuse sandboxed and low-integrity callers on Windows"
+            },
+            {
+              "id": "d0e670c",
+              "scope": "helper",
+              "text": "Run sing-box on the config bytes the policy checked, as the owner"
+            },
+            {
+              "id": "8fffac9",
+              "scope": "request",
+              "text": "Decode a non-ASCII profile name from Content-Disposition"
+            },
+            {
+              "id": "b99920e",
+              "scope": "extend",
+              "text": "Keep the other additions when one cannot be read"
+            },
+            {
+              "id": "6b42204",
+              "scope": "profiles",
+              "text": "Check the very JSON an apply writes"
+            },
+            {
+              "id": "686ccc4",
+              "scope": "advanced",
+              "text": "Make the global DNS, rule sets and proxies run on any profile"
+            },
+            {
+              "id": "7ab4226",
+              "scope": "config",
+              "text": "Keep a profile's own per-app lists on Android"
+            },
+            {
+              "id": "e82980d",
+              "scope": "usage",
+              "text": "Turn the dashboard's today over at midnight",
+              "merges": [
+                "dc40df2"
+              ]
+            },
+            {
+              "id": "9caad29",
+              "scope": "config",
+              "text": "Save the global advanced pages one at a time",
+              "merges": [
+                "edb3665"
+              ]
+            },
+            {
+              "id": "7a3f879",
+              "scope": "backup",
+              "text": "Drop the sidecar files a restored backup lacks"
+            },
+            {
+              "id": "058261b",
+              "scope": "backup",
+              "text": "Carry the rule sets in the sing-box directory"
+            },
+            {
+              "id": "fb286f9",
+              "scope": "core",
+              "text": "Reattach to the VPN service's run when the app comes back"
+            },
+            {
+              "id": "1fba51c",
+              "scope": "android",
+              "text": "Drop a sing-box status read before one already reported"
+            },
+            {
+              "id": "62b1056",
+              "scope": "android",
+              "text": "Keep a tile start from hanging on a background permission prompt"
+            },
+            {
+              "id": "5e57b07",
+              "scope": "android",
+              "text": "Run a locked-screen quick action once"
+            },
+            {
+              "id": "278178b",
+              "scope": "core",
+              "text": "Keep the usage sing-box holds when it is stopped"
+            },
+            {
+              "id": "0099967",
+              "scope": "tailscale",
+              "text": "Drop a group TAILSCALE alone filled while Tailscale is off"
+            },
+            {
+              "id": "3d3355e",
+              "scope": "android",
+              "text": "Disable the memory limit input while a setting is applied"
+            },
+            {
+              "id": "1715722",
+              "scope": "update",
+              "text": "Resume only after the update really installed"
+            },
+            {
+              "id": "185dea8",
+              "scope": "config",
+              "text": "Added rules no longer skip ahead of the profile's sniffing and DNS hijack"
+            },
+            {
+              "id": "a34de4f",
+              "scope": "desktop",
+              "text": "The desktop config with its secrets is readable only by you",
+              "merges": [
+                "6749b83"
+              ]
+            },
+            {
+              "id": "aa8f27e",
+              "scope": "config",
+              "text": "A crash while saving no longer leaves a profile or settings file cut off"
+            },
+            {
+              "id": "cb8a0a0",
+              "scope": "setup",
+              "text": "A script edited just before stopping is applied on the next start"
+            },
+            {
+              "id": "0ac2672",
+              "scope": "desktop",
+              "text": "A sing-box that cannot be stopped is no longer joined by a second one"
+            },
+            {
+              "id": "cfbce8e",
+              "scope": "desktop",
+              "text": "The app notices when the elevated sing-box stops on its own"
+            },
+            {
+              "id": "c1a433e",
+              "scope": "android",
+              "text": "Automation apps can toggle the VPN only while the device is unlocked"
+            },
+            {
+              "id": "17945fe",
+              "scope": "core",
+              "text": "The dashboard reaches a VPN started from the tile, the notification or at boot"
+            },
+            {
+              "id": "63369bd",
+              "scope": "android",
+              "text": "A VPN start that fails early no longer crashes the app"
+            },
+            {
+              "id": "c7e0a65",
+              "scope": "setup",
+              "text": "Apply a profile's override, extension or global advanced changes made while stopped on the next start"
+            },
+            {
+              "id": "64ce37d",
+              "scope": "desktop",
+              "text": "Elevated and ordinary runs share one Tailscale state and cache file, handed back to you after a root run",
+              "merges": [
+                "6ce5074",
+                "274f01a",
+                "37508d8",
+                "6b44926"
+              ]
+            },
+            {
+              "id": "7ebe099",
+              "text": "Replace remaining SeasonCat icons with MewBox"
+            },
+            {
+              "id": "ad6ab84",
+              "scope": "android",
+              "text": "Draw the quick settings tile with the MewBox glyph"
+            },
+            {
+              "id": "74fe38f",
+              "scope": "core",
+              "text": "Sample traffic statistics only while sing-box runs"
+            },
+            {
+              "id": "3fc7301",
+              "scope": "core",
+              "text": "Each sing-box warning and error is listed once in the log",
+              "merges": [
+                "4e2aebd"
+              ]
+            },
+            {
+              "id": "daae1c6",
+              "scope": "core",
+              "text": "Show the device's exit, the groups and no stale log banners while stopped"
+            },
+            {
+              "id": "215d46c",
+              "scope": "android",
+              "text": "Reopening the app while the VPN runs shows its traffic, groups and outbound IP again"
+            },
+            {
+              "id": "6a0beda",
+              "scope": "android",
+              "text": "The VPN service starts in the foreground as the official SFA client does"
+            },
+            {
+              "id": "f51a903",
+              "scope": "android",
+              "text": "The VPN no longer routes sing-box's own connections back into itself"
+            },
+            {
+              "id": "4ba2c94",
+              "scope": "android",
+              "text": "The VPN start failure banner shows sing-box's own error"
+            },
+            {
+              "id": "3301212",
+              "scope": "android",
+              "text": "Android starts sing-box the way the official SFA client does"
+            }
+          ]
+        }
+      ],
+      "omit": [
+        "801a399"
+      ]
+    },
+    {
       "version": "0.9.6",
       "tag": "v0.9.6",
       "date": "2026-12-17",
