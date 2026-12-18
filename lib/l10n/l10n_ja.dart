@@ -3003,4 +3003,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping に失敗しました';
+
+  @override
+  String get extend => '拡張';
+
+  @override
+  String get extendAdditions => '追加';
+
+  @override
+  String get extendAdditionsDesc =>
+      'スクリプトの後に追加されます。ルートと DNS のルールはプロファイル自身のルールより前に入り、その他の項目はプロファイルの後に追加され、同じタグの項目を置き換えます。';
+
+  @override
+  String get extendOutbounds => 'アウトバウンド';
+
+  @override
+  String get extendEndpoints => 'エンドポイント';
+
+  @override
+  String get extendRouteRules => 'ルートルール';
+
+  @override
+  String get extendDnsServers => 'DNS サーバー';
+
+  @override
+  String get extendDnsRules => 'DNS ルール';
+
+  @override
+  String get jsonOverride => 'JSON 上書き';
+
+  @override
+  String get jsonOverrideDesc =>
+      'スクリプトの前にプロファイルへマージされます：オブジェクトはキーごとにマージされ、それ以外の値（配列を含む）は置き換えられ、null はキーを削除します。';
+
+  @override
+  String get goToConfigureScript => 'スクリプトの設定へ';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return '拡張が有効な JSON ではありません：$detail';
+  }
+
+  @override
+  String get extendNotObjectTip => '拡張の最上位は JSON オブジェクトである必要があります。';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section は JSON オブジェクトの配列である必要があります。';
+  }
 }

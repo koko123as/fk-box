@@ -2983,4 +2983,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping 失败';
+
+  @override
+  String get extend => '扩展';
+
+  @override
+  String get extendAdditions => '附加';
+
+  @override
+  String get extendAdditionsDesc =>
+      '在脚本之后加入。路由规则和 DNS 规则排在配置自身规则的前面；其他项追加在配置之后，标签相同的项替换配置中的那一项。';
+
+  @override
+  String get extendOutbounds => '出站';
+
+  @override
+  String get extendEndpoints => '端点';
+
+  @override
+  String get extendRouteRules => '路由规则';
+
+  @override
+  String get extendDnsServers => 'DNS 服务器';
+
+  @override
+  String get extendDnsRules => 'DNS 规则';
+
+  @override
+  String get jsonOverride => 'JSON 覆写';
+
+  @override
+  String get jsonOverrideDesc => '在脚本之前合并到配置上：对象逐键合并，其他值（包括数组）整体替换，null 删除该键。';
+
+  @override
+  String get goToConfigureScript => '前往配置脚本';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return '扩展不是有效的 JSON：$detail';
+  }
+
+  @override
+  String get extendNotObjectTip => '扩展的顶层必须是 JSON 对象';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section 必须是由 JSON 对象组成的数组';
+  }
 }

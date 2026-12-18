@@ -314,26 +314,31 @@ typedef SingBoxScriptRunner =
 /// The profile with its override merged on, then the profile's [script]
 /// given the merged config, whose returned object is what the run takes. The
 /// app's own entries are written over that afterwards, so a script cannot move
-/// the controller.
+/// the controller. [extend] is added to what the script returns.
 Future<SingBoxProfile> scriptSingBoxProfile({
   required String profile,
   String? override,
   String? script,
+  String? extend,
   required SingBoxScriptRunner runScript,
 }) async {
-  final long = profile.length + (override?.length ?? 0) >= singBoxOffloadChars;
+  final long =
+      profile.length + (override?.length ?? 0) + (extend?.length ?? 0) >=
+      singBoxOffloadChars;
   final config = long
       ? await _mergedOff(profile, override)
       : _mergedConfig(profile, override);
   final result = script == null ? config : await runScript(script, config);
-  return long ? _profileOff(result) : _profileOf(result);
+  return long ? _profileOff(result, extend) : _profileOf(result, extend);
 }
 
 Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
     Isolate.run(() => _mergedConfig(profile, override));
 
-Future<SingBoxProfile> _profileOff(Map<String, Object?> config) =>
-    Isolate.run(() => _profileOf(config));
+Future<SingBoxProfile> _profileOff(
+  Map<String, Object?> config,
+  String? extend,
+) => Isolate.run(() => _profileOf(config, extend));
 
 Map<String, Object?> _mergedConfig(String profile, String? override) {
   var config = parseSingBoxProfile(profile);
@@ -343,10 +348,150 @@ Map<String, Object?> _mergedConfig(String profile, String? override) {
   return config;
 }
 
-SingBoxProfile _profileOf(Map<String, Object?> config) => (
-  json: const JsonEncoder.withIndent('  ').convert(config),
-  counts: configCountsOf(config),
-);
+SingBoxProfile _profileOf(Map<String, Object?> config, String? extend) {
+  final extended = extend == null || extend.trim().isEmpty
+      ? config
+      : extendSingBoxJson(config, parseSingBoxExtend(extend));
+  return (
+    json: const JsonEncoder.withIndent('  ').convert(extended),
+    counts: configCountsOf(extended),
+  );
+}
+
+/// A list of objects a profile's extension adds to the config at [path].
+/// Rules go ahead of the profile's own, which sing-box matches first; every
+/// other entry is added after the profile's, in place of one with its tag.
+enum SingBoxAddition {
+  outbounds(['outbounds']),
+  endpoints(['endpoints']),
+  routeRules(['route', 'rules'], ahead: true),
+  ruleSets(['route', 'rule_set']),
+  dnsServers(['dns', 'servers']),
+  dnsRules(['dns', 'rules'], ahead: true);
+
+  const SingBoxAddition(this.path, {this.ahead = false});
+
+  final List<String> path;
+  final bool ahead;
+
+  String get key => path.join('.');
+
+  List<Map<String, Object?>> parse(String source) {
+    if (source.trim().isEmpty) return const [];
+    final Object? value;
+    try {
+      value = jsonDecode(source);
+    } on FormatException catch (error) {
+      throw ProfileConfigException(
+        ProfileConfigError.extendNotJson,
+        error.message,
+      );
+    }
+    if (value is! List || value.any((item) => item is! Map<String, Object?>)) {
+      throw ProfileConfigException(ProfileConfigError.extendNotList, key);
+    }
+    return [for (final item in value) item as Map<String, Object?>];
+  }
+
+  List<Map<String, Object?>> of(Map<String, Object?> config) {
+    Object? value = config;
+    for (final key in path) {
+      value = value is Map ? value[key] : null;
+    }
+    return [
+      if (value is List)
+        for (final item in value)
+          if (item is Map<String, Object?>) item,
+    ];
+  }
+
+  Map<String, Object?> put(
+    Map<String, Object?> config,
+    List<Map<String, Object?>> items,
+  ) {
+    Map<String, Object?> at(Map<String, Object?> node, int depth) {
+      final key = path[depth];
+      final child = node[key];
+      final Object value = depth == path.length - 1
+          ? items
+          : at(child is Map<String, Object?> ? child : const {}, depth + 1);
+      final next = {...node};
+      if (value is Iterable && value.isEmpty || value is Map && value.isEmpty) {
+        next.remove(key);
+      } else {
+        next[key] = value;
+      }
+      return next;
+    }
+
+    return at(config, 0);
+  }
+}
+
+Map<String, Object?> parseSingBoxExtend(String source) {
+  final Object? value;
+  try {
+    value = jsonDecode(source);
+  } on FormatException catch (error) {
+    throw ProfileConfigException(
+      ProfileConfigError.extendNotJson,
+      error.message,
+    );
+  }
+  if (value is! Map<String, Object?>) {
+    throw const ProfileConfigException(ProfileConfigError.extendNotObject);
+  }
+  for (final addition in SingBoxAddition.values) {
+    Object? node = value;
+    for (final key in addition.path) {
+      node = node is Map ? node[key] : null;
+    }
+    if (node == null) continue;
+    if (node is! List || node.any((item) => item is! Map<String, Object?>)) {
+      throw ProfileConfigException(
+        ProfileConfigError.extendNotList,
+        addition.key,
+      );
+    }
+  }
+  return value;
+}
+
+Map<String, Object?> extendSingBoxJson(
+  Map<String, Object?> config,
+  Map<String, Object?> extend,
+) {
+  var extended = config;
+  for (final addition in SingBoxAddition.values) {
+    final added = addition.of(extend);
+    if (added.isEmpty) continue;
+    final current = addition.of(extended);
+    extended = addition.put(
+      extended,
+      addition.ahead ? [...added, ...current] : _byTag(current, added),
+    );
+  }
+  return extended;
+}
+
+List<Map<String, Object?>> _byTag(
+  List<Map<String, Object?>> current,
+  List<Map<String, Object?>> added,
+) {
+  final merged = [...current];
+  for (final item in added) {
+    final tag = item['tag'];
+    final index = tag is String
+        ? merged.indexWhere((entry) => entry['tag'] == tag)
+        : -1;
+    if (index == -1) {
+      merged.add(item);
+    } else {
+      merged[index] = item;
+    }
+  }
+  return merged;
+}
 
 Map<String, Object?> parseSingBoxOverride(String source) {
   final Object? value;

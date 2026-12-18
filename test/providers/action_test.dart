@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/app_localizations.dart';
+import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/path.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/database/database.dart' as db;
@@ -34,6 +36,7 @@ void main() {
       final files = [
         File(await appPath.getProfilePath('${only.id}')),
         File(await appPath.getSingBoxOverridePath(only.id)),
+        File(await appPath.getSingBoxExtendPath(only.id)),
       ];
       for (final file in files) {
         file
@@ -145,6 +148,108 @@ void main() {
         expect(container.read(profilesProvider), profiles);
       },
     );
+
+    group('a profile extension', () {
+      late Profile profile;
+      late CoreMocks mocks;
+      late ProviderContainer container;
+      late List<String> checked;
+      late List<IssueInfo> issues;
+
+      setUp(() async {
+        final root = Directory.systemTemp.createTempSync('profiles_extend');
+        addTearDown(() => root.deleteSync(recursive: true));
+        await useAppPaths(root);
+        profile = Profile.normal(label: 'Mine');
+        File(await appPath.getProfilePath('${profile.id}'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(
+            '{"outbounds": [{"type": "direct", "tag": "direct"}]}',
+          );
+        checked = [];
+        issues = [];
+        mocks = coreMocks();
+        when(() => mocks.api.validateConfig(any())).thenAnswer((invocation) {
+          final path = invocation.positionalArguments.single as String;
+          checked.add(File(path).readAsStringSync());
+          return Future.value(issues);
+        });
+        container = ProviderContainer(
+          overrides: [
+            currentProfileIdProvider.overrideWithBuild((_, _) => null),
+            profilesProvider.overrideWith(() => TestProfiles([profile])),
+            coreHandlerProvider.overrideWithValue(mocks.controller),
+          ],
+        );
+        addTearDown(container.dispose);
+      });
+
+      ProfilesAction action() =>
+          container.read(profilesActionProvider.notifier);
+
+      test('has sing-box check the run it makes', () async {
+        await action().checkExtension(
+          profile.id,
+          extend:
+              '{"route": {"rules": [{"port": 53, "action": "hijack-dns"}]}}',
+        );
+        await action().checkExtension(
+          profile.id,
+          override: '{"route": {"final": "direct"}}',
+        );
+
+        final runs = [
+          for (final json in checked) jsonDecode(json) as Map<String, Object?>,
+        ];
+        expect(runs.first['route'], {
+          'rules': [
+            {'port': 53, 'action': 'hijack-dns'},
+          ],
+        });
+        expect(runs.last['route'], {'final': 'direct'});
+      });
+
+      test('throws what sing-box says of a run it refuses', () async {
+        issues = [const IssueInfo(message: 'unknown outbound: nowhere')];
+
+        await expectLater(
+          action().checkExtension(
+            profile.id,
+            extend: '{"route": {"rules": [{"outbound": "nowhere"}]}}',
+          ),
+          throwsA(
+            isA<MessageException>().having(
+              (e) => e.message,
+              'message',
+              'unknown outbound: nowhere',
+            ),
+          ),
+        );
+      });
+
+      test('is kept beside the profile and removed when emptied', () async {
+        final file = File(await appPath.getSingBoxExtendPath(profile.id));
+        const source = '{"outbounds": [{"type": "block", "tag": "reject"}]}';
+
+        await action().saveSingBoxExtend(profile.id, source);
+        expect(file.readAsStringSync(), source);
+
+        await expectLater(
+          action().saveSingBoxExtend(profile.id, '{"outbounds": {}}'),
+          throwsA(
+            isA<ProfileConfigException>().having(
+              (e) => e.kind,
+              'kind',
+              ProfileConfigError.extendNotList,
+            ),
+          ),
+        );
+        expect(file.readAsStringSync(), source);
+
+        await action().saveSingBoxExtend(profile.id, ' ');
+        expect(file.existsSync(), isFalse);
+      });
+    });
   });
 
   group('ScriptsAction', () {

@@ -918,5 +918,19 @@
   "singBoxDownloadFailedTip": "sing-box 下载失败：{detail}",
   "singBoxMissingTip": "此版本未包含 sing-box 内核",
   "tailscalePingTimeoutTip": "Tailscale ping 超时",
-  "tailscalePingFailedTip": "Tailscale ping 失败"
+  "tailscalePingFailedTip": "Tailscale ping 失败",
+  "extend": "扩展",
+  "extendAdditions": "附加",
+  "extendAdditionsDesc": "在脚本之后加入。路由规则和 DNS 规则排在配置自身规则的前面；其他项追加在配置之后，标签相同的项替换配置中的那一项。",
+  "extendOutbounds": "出站",
+  "extendEndpoints": "端点",
+  "extendRouteRules": "路由规则",
+  "extendDnsServers": "DNS 服务器",
+  "extendDnsRules": "DNS 规则",
+  "jsonOverride": "JSON 覆写",
+  "jsonOverrideDesc": "在脚本之前合并到配置上：对象逐键合并，其他值（包括数组）整体替换，null 删除该键。",
+  "goToConfigureScript": "前往配置脚本",
+  "extendNotJsonTip": "扩展不是有效的 JSON：{detail}",
+  "extendNotObjectTip": "扩展的顶层必须是 JSON 对象",
+  "extendNotListTip": "{section} 必须是由 JSON 对象组成的数组"
 }

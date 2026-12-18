@@ -3079,4 +3079,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Tailscale ping에 실패했습니다';
+
+  @override
+  String get extend => '확장';
+
+  @override
+  String get extendAdditions => '추가';
+
+  @override
+  String get extendAdditionsDesc =>
+      '스크립트 다음에 추가됩니다. 라우트 규칙과 DNS 규칙은 프로필 자체 규칙보다 앞에 들어가고, 나머지 항목은 프로필 뒤에 추가되며 태그가 같은 항목을 대체합니다.';
+
+  @override
+  String get extendOutbounds => '아웃바운드';
+
+  @override
+  String get extendEndpoints => '엔드포인트';
+
+  @override
+  String get extendRouteRules => '라우트 규칙';
+
+  @override
+  String get extendDnsServers => 'DNS 서버';
+
+  @override
+  String get extendDnsRules => 'DNS 규칙';
+
+  @override
+  String get jsonOverride => 'JSON 덮어쓰기';
+
+  @override
+  String get jsonOverrideDesc =>
+      '스크립트 전에 프로필에 병합됩니다: 객체는 키별로 병합되고, 그 밖의 값(배열 포함)은 대체되며, null은 키를 삭제합니다.';
+
+  @override
+  String get goToConfigureScript => '스크립트 설정으로 이동';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return '확장이 올바른 JSON이 아닙니다: $detail';
+  }
+
+  @override
+  String get extendNotObjectTip => '확장의 최상위는 JSON 객체여야 합니다.';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section은(는) JSON 객체 배열이어야 합니다.';
+  }
 }

@@ -147,6 +147,11 @@ class AppPath {
     return join(await profilesPath, '$profileId.override.json');
   }
 
+  /// The outbounds, rules and DNS a sing-box profile's run adds to it.
+  Future<String> getSingBoxExtendPath(int profileId) async {
+    return join(await profilesPath, '$profileId.extend.json');
+  }
+
   Future<String> get scriptsDirPath async {
     final path = await homeDirPath;
     return join(path, 'scripts');

@@ -918,5 +918,19 @@
   "singBoxDownloadFailedTip": "sing-box をダウンロードできませんでした：{detail}",
   "singBoxMissingTip": "このビルドには sing-box コアが含まれていません",
   "tailscalePingTimeoutTip": "Tailscale ping がタイムアウトしました",
-  "tailscalePingFailedTip": "Tailscale ping に失敗しました"
+  "tailscalePingFailedTip": "Tailscale ping に失敗しました",
+  "extend": "拡張",
+  "extendAdditions": "追加",
+  "extendAdditionsDesc": "スクリプトの後に追加されます。ルートと DNS のルールはプロファイル自身のルールより前に入り、その他の項目はプロファイルの後に追加され、同じタグの項目を置き換えます。",
+  "extendOutbounds": "アウトバウンド",
+  "extendEndpoints": "エンドポイント",
+  "extendRouteRules": "ルートルール",
+  "extendDnsServers": "DNS サーバー",
+  "extendDnsRules": "DNS ルール",
+  "jsonOverride": "JSON 上書き",
+  "jsonOverrideDesc": "スクリプトの前にプロファイルへマージされます：オブジェクトはキーごとにマージされ、それ以外の値（配列を含む）は置き換えられ、null はキーを削除します。",
+  "goToConfigureScript": "スクリプトの設定へ",
+  "extendNotJsonTip": "拡張が有効な JSON ではありません：{detail}",
+  "extendNotObjectTip": "拡張の最上位は JSON オブジェクトである必要があります。",
+  "extendNotListTip": "{section} は JSON オブジェクトの配列である必要があります。"
 }

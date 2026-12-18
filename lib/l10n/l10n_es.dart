@@ -3180,4 +3180,53 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailscalePingFailedTip => 'Falló el ping de Tailscale';
+
+  @override
+  String get extend => 'Extensión';
+
+  @override
+  String get extendAdditions => 'Añadidos';
+
+  @override
+  String get extendAdditionsDesc =>
+      'Se añaden después del script. Las reglas de ruta y DNS van antes que las del perfil; las demás entradas se añaden después de las del perfil y sustituyen a la que tenga la misma etiqueta.';
+
+  @override
+  String get extendOutbounds => 'Salidas';
+
+  @override
+  String get extendEndpoints => 'Endpoints';
+
+  @override
+  String get extendRouteRules => 'Reglas de ruta';
+
+  @override
+  String get extendDnsServers => 'Servidores DNS';
+
+  @override
+  String get extendDnsRules => 'Reglas DNS';
+
+  @override
+  String get jsonOverride => 'Sobrescritura JSON';
+
+  @override
+  String get jsonOverrideDesc =>
+      'Se fusiona sobre el perfil antes del script: los objetos se fusionan clave por clave, cualquier otro valor, incluidos los arrays, sustituye al existente, y null elimina la clave.';
+
+  @override
+  String get goToConfigureScript => 'Ir a la configuración de scripts';
+
+  @override
+  String extendNotJsonTip(Object detail) {
+    return 'La extensión no es un JSON válido: $detail';
+  }
+
+  @override
+  String get extendNotObjectTip =>
+      'El nivel superior de la extensión debe ser un objeto JSON.';
+
+  @override
+  String extendNotListTip(Object section) {
+    return '$section debe ser una lista de objetos JSON.';
+  }
 }

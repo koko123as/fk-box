@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'add.dart';
 import 'edit.dart';
+import 'extend.dart';
 import 'preview.dart';
 
 Future<void> syncProfile(WidgetRef ref, Profile profile) async {
@@ -370,6 +371,12 @@ class ProfileItem extends ConsumerWidget {
     }
   }
 
+  void _handleExtend(BuildContext context) {
+    unawaited(
+      pushNestedPage<void>(context, ProfileExtendView(profileId: profile.id)),
+    );
+  }
+
   void _handleEdit(BuildContext context) {
     unawaited(showEditProfile(context, profile));
   }
@@ -393,6 +400,11 @@ class ProfileItem extends ConsumerWidget {
         glyph: AppGlyphs.moreCircle,
         label: appLocalizations.more,
         subItems: [
+          PopupMenuItem(
+            glyph: AppGlyphs.puzzle,
+            label: appLocalizations.extend,
+            onPressed: () => _handleExtend(context),
+          ),
           PopupMenuItem(
             glyph: AppGlyphs.eye,
             label: appLocalizations.runtimeConfig,

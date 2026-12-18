@@ -918,5 +918,19 @@
   "singBoxDownloadFailedTip": "Impossible de télécharger sing-box : {detail}",
   "singBoxMissingTip": "Cette version n’inclut pas le cœur sing-box",
   "tailscalePingTimeoutTip": "Le ping Tailscale a expiré",
-  "tailscalePingFailedTip": "Le ping Tailscale a échoué"
+  "tailscalePingFailedTip": "Le ping Tailscale a échoué",
+  "extend": "Extension",
+  "extendAdditions": "Ajouts",
+  "extendAdditionsDesc": "Ajoutés après le script. Les règles de routage et DNS passent avant celles du profil ; les autres entrées sont ajoutées après celles du profil et remplacent celle qui a le même tag.",
+  "extendOutbounds": "Sortants",
+  "extendEndpoints": "Points de terminaison",
+  "extendRouteRules": "Règles de routage",
+  "extendDnsServers": "Serveurs DNS",
+  "extendDnsRules": "Règles DNS",
+  "jsonOverride": "Surcharge JSON",
+  "jsonOverrideDesc": "Fusionnée sur le profil avant le script : les objets fusionnent clé par clé, toute autre valeur, tableaux compris, remplace l’existante, et null supprime la clé.",
+  "goToConfigureScript": "Configurer les scripts",
+  "extendNotJsonTip": "L’extension n’est pas un JSON valide : {detail}",
+  "extendNotObjectTip": "Le niveau supérieur de l’extension doit être un objet JSON.",
+  "extendNotListTip": "{section} doit être une liste d’objets JSON."
 }

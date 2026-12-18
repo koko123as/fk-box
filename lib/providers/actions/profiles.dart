@@ -69,6 +69,39 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
+  Future<void> saveSingBoxExtend(int profileId, String source) async {
+    final file = File(await appPath.getSingBoxExtendPath(profileId));
+    if (source.trim().isEmpty) {
+      await file.safeDelete();
+    } else {
+      parseSingBoxExtend(source);
+      await file.parent.create(recursive: true);
+      await file.safeWriteAsString(source);
+    }
+    if (profileId == ref.read(currentProfileIdProvider)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
+  }
+
+  /// Throws what sing-box says of the run [override] or [extend] makes.
+  Future<void> checkExtension(
+    int profileId, {
+    String? override,
+    String? extend,
+  }) async {
+    final profile = ref.read(profilesProvider).getProfile(profileId);
+    final merged = await const _SetupProfileBuilder().merge(
+      profileId,
+      scriptId: profile?.scriptId,
+      override: override,
+      extend: extend,
+    );
+    final issue = await validateConfigWithData(utf8.encode(merged.json));
+    if (issue != null) throw MessageException(issue);
+  }
+
   Future<String?> validateConfigWithData(List<int> data) async {
     return _core.validateConfigWithData(data);
   }
@@ -238,5 +271,6 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> _deleteFiles(int profileId) async {
     await File(await appPath.getProfilePath('$profileId')).safeDelete();
     await File(await appPath.getSingBoxOverridePath(profileId)).safeDelete();
+    await File(await appPath.getSingBoxExtendPath(profileId)).safeDelete();
   }
 }

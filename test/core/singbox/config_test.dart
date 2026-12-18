@@ -835,4 +835,178 @@ void main() {
       expect(runningSingBoxConfig('not json'), isNull);
     });
   });
+
+  group('a profile extension', () {
+    const profile = {
+      'outbounds': [
+        {'type': 'direct', 'tag': 'direct'},
+        {'type': 'socks', 'tag': 'proxy', 'server': '10.0.0.1'},
+      ],
+      'route': {
+        'rules': [
+          {'domain': 'own.test', 'outbound': 'direct'},
+        ],
+        'final': 'proxy',
+      },
+      'dns': {
+        'servers': [
+          {'type': 'local', 'tag': 'local'},
+        ],
+      },
+    };
+
+    test('puts rules ahead and other entries after, replacing a tag', () {
+      final extended = extendSingBoxJson(profile, {
+        'outbounds': [
+          {'type': 'socks', 'tag': 'proxy', 'server': '10.0.0.2'},
+          {'type': 'block', 'tag': 'reject'},
+        ],
+        'route': {
+          'rules': [
+            {'domain': 'added.test', 'outbound': 'reject'},
+          ],
+          'rule_set': [
+            {'type': 'remote', 'tag': 'ads', 'url': 'https://a.test/ads.srs'},
+          ],
+        },
+        'dns': {
+          'rules': [
+            {'domain': 'added.test', 'server': 'local'},
+          ],
+        },
+      });
+
+      expect(extended['outbounds'], [
+        {'type': 'direct', 'tag': 'direct'},
+        {'type': 'socks', 'tag': 'proxy', 'server': '10.0.0.2'},
+        {'type': 'block', 'tag': 'reject'},
+      ]);
+      expect(extended['route'], {
+        'rules': [
+          {'domain': 'added.test', 'outbound': 'reject'},
+          {'domain': 'own.test', 'outbound': 'direct'},
+        ],
+        'final': 'proxy',
+        'rule_set': [
+          {'type': 'remote', 'tag': 'ads', 'url': 'https://a.test/ads.srs'},
+        ],
+      });
+      expect(extended['dns'], {
+        'servers': [
+          {'type': 'local', 'tag': 'local'},
+        ],
+        'rules': [
+          {'domain': 'added.test', 'server': 'local'},
+        ],
+      });
+      expect(profile['route'], containsPair('rules', hasLength(1)));
+    });
+
+    test('adds an entry without a tag every time', () {
+      final extended = extendSingBoxJson(profile, {
+        'dns': {
+          'servers': [
+            {'type': 'local'},
+          ],
+        },
+      });
+
+      expect(SingBoxAddition.dnsServers.of(extended), hasLength(2));
+    });
+
+    test('runs after the script, which cannot see or drop it', () async {
+      Map<String, Object?>? seen;
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        override: '{"route": {"final": "direct"}}',
+        script: 'main',
+        extend: '{"route": {"rules": [{"port": 53, "action": "hijack-dns"}]}}',
+        runScript: (script, config) async {
+          seen = config;
+          return {...config, 'route': <String, Object?>{}};
+        },
+      );
+
+      expect(SingBoxAddition.routeRules.of(seen!), hasLength(1));
+      final config = jsonDecode(merged.json) as Map<String, Object?>;
+      expect(config['route'], {
+        'rules': [
+          {'port': 53, 'action': 'hijack-dns'},
+        ],
+      });
+      expect(merged.counts.rules, 1);
+    });
+
+    test('is put in off the UI isolate for a long profile', () async {
+      final long = {
+        ...profile,
+        'route': {
+          'rules': [
+            for (var i = 0; i < 4000; i++)
+              {'domain': 'host$i.example.com', 'outbound': 'direct'},
+          ],
+        },
+      };
+
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(long),
+        extend: '{"outbounds": [{"type": "block", "tag": "reject"}]}',
+        runScript: handleEvaluate,
+      );
+
+      final config = jsonDecode(merged.json) as Map<String, Object?>;
+      expect(SingBoxAddition.outbounds.of(config).last['tag'], 'reject');
+      expect(merged.counts.rules, 4000);
+    });
+
+    test('a blank extension changes nothing', () async {
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        extend: ' ',
+        runScript: handleEvaluate,
+      );
+
+      expect(jsonDecode(merged.json), profile);
+    });
+
+    test('refuses anything but lists of objects at its paths', () {
+      expect(
+        () => parseSingBoxExtend('{'),
+        throwsA(_kind(ProfileConfigError.extendNotJson, isNotEmpty)),
+      );
+      expect(
+        () => parseSingBoxExtend('[]'),
+        throwsA(_kind(ProfileConfigError.extendNotObject)),
+      );
+      expect(
+        () => parseSingBoxExtend('{"route": {"rules": {}}}'),
+        throwsA(_kind(ProfileConfigError.extendNotList, 'route.rules')),
+      );
+      expect(
+        () => parseSingBoxExtend('{"outbounds": [1]}'),
+        throwsA(_kind(ProfileConfigError.extendNotList, 'outbounds')),
+      );
+      expect(parseSingBoxExtend('{"log": {}}'), {'log': <String, Object?>{}});
+    });
+
+    test('edits one list at a time, dropping what it empties', () {
+      const addition = SingBoxAddition.dnsRules;
+      final rules = addition.parse('[{"domain": "a.test", "server": "local"}]');
+      final extend = addition.put(const {}, rules);
+
+      expect(extend, {
+        'dns': {'rules': rules},
+      });
+      expect(addition.parse('  '), isEmpty);
+      expect(addition.put(extend, const []), isEmpty);
+      expect(
+        () => addition.parse('{"domain": "a.test"}'),
+        throwsA(_kind(ProfileConfigError.extendNotList, 'dns.rules')),
+      );
+      expect(
+        () => addition.parse('['),
+        throwsA(_kind(ProfileConfigError.extendNotJson)),
+      );
+    });
+  });
 }

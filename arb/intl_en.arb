@@ -1006,5 +1006,19 @@
   "singBoxDownloadFailedTip": "Couldn’t download sing-box: {detail}",
   "singBoxMissingTip": "This build does not include the sing-box core",
   "tailscalePingTimeoutTip": "Tailscale ping timed out",
-  "tailscalePingFailedTip": "Tailscale ping failed"
+  "tailscalePingFailedTip": "Tailscale ping failed",
+  "extend": "Extend",
+  "extendAdditions": "Additions",
+  "extendAdditionsDesc": "Added after the script runs. Route and DNS rules go ahead of the profile’s own; every other entry is added after the profile’s, replacing one with the same tag.",
+  "extendOutbounds": "Outbounds",
+  "extendEndpoints": "Endpoints",
+  "extendRouteRules": "Route rules",
+  "extendDnsServers": "DNS servers",
+  "extendDnsRules": "DNS rules",
+  "jsonOverride": "JSON override",
+  "jsonOverrideDesc": "Merged onto the profile before the script runs: objects merge key by key, anything else, arrays included, replaces what is there, and null removes the key.",
+  "goToConfigureScript": "Go to script configuration",
+  "extendNotJsonTip": "The extension is not valid JSON: {detail}",
+  "extendNotObjectTip": "The top level of the extension must be a JSON object.",
+  "extendNotListTip": "{section} must be a list of JSON objects."
 }
