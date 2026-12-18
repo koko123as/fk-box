@@ -196,6 +196,22 @@ class Preferences {
     await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
+  Future<void> markResumeAfterUpdate(DateTime at) async {
+    final store = await _store.value;
+    await store?.setInt(resumeAfterUpdateKey, at.millisecondsSinceEpoch);
+  }
+
+  /// True once for a mark made at most [resumeAfterUpdateWindow] before
+  /// [now]; an install that never relaunched leaves one that has expired.
+  Future<bool> takeResumeAfterUpdate(DateTime now) async {
+    final store = await _store.value;
+    final at = store?.getInt(resumeAfterUpdateKey);
+    if (at == null) return false;
+    await store?.remove(resumeAfterUpdateKey);
+    final age = now.difference(DateTime.fromMillisecondsSinceEpoch(at));
+    return !age.isNegative && age <= resumeAfterUpdateWindow;
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

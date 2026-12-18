@@ -177,4 +177,31 @@ void main() {
       expect(await preferences.getBootRecord(), isNull);
     });
   });
+
+  group('resume after update', () {
+    final quit = DateTime(2026, 12, 18, 10);
+
+    test('resumes once for a relaunch within the window', () async {
+      await preferences.markResumeAfterUpdate(quit);
+
+      final relaunch = quit.add(const Duration(minutes: 2));
+      expect(await preferences.takeResumeAfterUpdate(relaunch), isTrue);
+      expect(await preferences.takeResumeAfterUpdate(relaunch), isFalse);
+      expect(store.containsKey(resumeAfterUpdateKey), isFalse);
+    });
+
+    test('drops a mark an install left without relaunching', () async {
+      await preferences.markResumeAfterUpdate(quit);
+
+      final later = quit.add(
+        resumeAfterUpdateWindow + const Duration(minutes: 1),
+      );
+      expect(await preferences.takeResumeAfterUpdate(later), isFalse);
+      expect(store.containsKey(resumeAfterUpdateKey), isFalse);
+    });
+
+    test('resumes nothing without a mark', () async {
+      expect(await preferences.takeResumeAfterUpdate(quit), isFalse);
+    });
+  });
 }

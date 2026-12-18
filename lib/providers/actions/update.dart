@@ -289,7 +289,7 @@ class UpdateAction extends _$UpdateAction {
         windowsUpdateArguments(pid),
       );
       if (exitCode != null) {
-        await ref.read(systemActionProvider.notifier).handleExit();
+        await _quitToInstall();
       } else {
         await _showUpdateFailure(
           download.tag,
@@ -320,6 +320,15 @@ class UpdateAction extends _$UpdateAction {
         currentAppLocalizations.updateInstallFailed,
       );
       return;
+    }
+    await _quitToInstall();
+  }
+
+  /// SFA starts its service again after an update; the relaunch the
+  /// installer makes does the same here.
+  Future<void> _quitToInstall() async {
+    if (ref.read(isStartProvider)) {
+      await preferences.markResumeAfterUpdate(clock.now());
     }
     await ref.read(systemActionProvider.notifier).handleExit();
   }

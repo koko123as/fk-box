@@ -97,6 +97,10 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
 const hostCredentialKey = 'host_credential';
+const resumeAfterUpdateKey = 'resume_after_update';
+
+/// How long after quitting to install an update the relaunch still resumes.
+const resumeAfterUpdateWindow = Duration(minutes: 30);
 const repository = 'koko123as/fk-box';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;

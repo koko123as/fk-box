@@ -88,6 +88,10 @@ Android:
   run state, not a setting: it shows only while sing-box reports it available and toggles through the command
   client, as SFA's dashboard does. The notification's rate subscription follows the screen. An app update starts the
   VPN again when it was running before (`UpdateRestoreReceiver`, SFA's `BootReceiver` on `MY_PACKAGE_REPLACED`).
+  The desktop has no `SfaSettings` and shows neither group: `sfaSettingsHost` is null there. Its counterparts are
+  FlClash's own: the system proxy and TUN switches, the macOS menu bar speed, the start/stop hotkey and tray item.
+  Its in-app update on Windows and macOS quits with `resumeAfterUpdateKey` stamped when a run was on, and
+  `SetupAction.restoreService` takes that stamp once, within `resumeAfterUpdateWindow`, as if auto-run were on.
 - `sing-box://import-remote-profile` links and files opened with MewBox reach Dart through `LinkPlugin` like any
   link (the desktop takes the same links through `desktopLinks`, and opens no files); a file arrives as a `file://` copy in the cache's `import` directory. `readImportedProfile` reads it as SFA's
   `BoxProfiles.decode` does: a JSON document is a local config, anything else goes to libbox's
