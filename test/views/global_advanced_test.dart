@@ -174,13 +174,7 @@ void main() {
     testWidgets('edits its servers as JSON', (tester) async {
       await _pump(tester, const DnsView());
 
-      await tester.scrollUntilVisible(
-        find.text(l10n.extendDnsRules),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text(l10n.extendDnsServers));
-      await tester.pumpAndSettle();
+      await _tapRow(tester, l10n.extendDnsServers);
 
       expect(find.byType(EditorPage), findsOneWidget);
     });
@@ -208,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
       await _type(tester, l10n.content, 'ads.test, track.test');
       await _pick(tester, l10n.outbound, 'proxy');
-      await tester.tap(find.byTooltip(l10n.save));
+      await tester.tap(find.text(l10n.save).last);
       await tester.pumpAndSettle();
 
       expect(action.advanced.objects(SingBoxAdvancedSection.rules, 'items'), [
@@ -225,7 +219,7 @@ void main() {
 
       await tester.tap(find.byTooltip(l10n.add));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip(l10n.save));
+      await tester.tap(find.text(l10n.save).last);
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.emptyTip(l10n.content)), findsOne);
@@ -252,7 +246,7 @@ void main() {
       await tester.tap(find.text('port: 53'));
       await tester.pumpAndSettle();
       await _pick(tester, l10n.action, 'reject');
-      await tester.tap(find.byTooltip(l10n.save));
+      await tester.tap(find.text(l10n.save).last);
       await tester.pumpAndSettle();
       expect(
         action.advanced.objects(SingBoxAdvancedSection.rules, 'items').first,
@@ -338,7 +332,7 @@ void main() {
       await _type(tester, l10n.url, 'https://a.test/ads.srs');
       await _pick(tester, l10n.downloadDetour, 'proxy');
       await _type(tester, l10n.interval, '1d');
-      await tester.tap(find.byTooltip(l10n.save));
+      await tester.tap(find.text(l10n.save).last);
       await tester.pumpAndSettle();
 
       expect(
@@ -377,12 +371,12 @@ void main() {
       await tester.pumpAndSettle();
       await _pick(tester, l10n.entryType, 'local');
       await _type(tester, l10n.tag, 'ads');
-      await tester.tap(find.byTooltip(l10n.save));
+      await tester.tap(find.text(l10n.save).last);
       await tester.pumpAndSettle();
       expect(find.text(l10n.existsTip(l10n.tag)), findsOne);
 
       await _type(tester, l10n.tag, 'cn');
-      await tester.tap(find.byTooltip(l10n.save));
+      await tester.tap(find.text(l10n.save).last);
       await tester.pumpAndSettle();
       expect(find.text(l10n.emptyTip(l10n.ruleSetPath)), findsOne);
       expect(action.saved, isEmpty);
