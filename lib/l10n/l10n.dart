@@ -5637,23 +5637,11 @@ abstract class AppLocalizations {
   /// **'Allow VPN bypass'**
   String get allowBypass;
 
-  /// No description provided for @allowBypassDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Apps may choose to connect outside the VPN, through Android’s allowBypass'**
-  String get allowBypassDesc;
-
   /// No description provided for @vpnHttpProxy.
   ///
   /// In en, this message translates to:
   /// **'System HTTP proxy'**
   String get vpnHttpProxy;
-
-  /// No description provided for @vpnHttpProxyDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Hand Android the HTTP proxy the running profile’s tun sets with platform.http_proxy'**
-  String get vpnHttpProxyDesc;
 
   /// No description provided for @dynamicNotification.
   ///
@@ -5661,28 +5649,16 @@ abstract class AppLocalizations {
   /// **'Dynamic notification'**
   String get dynamicNotification;
 
-  /// No description provided for @dynamicNotificationDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Show the upload and download rates sing-box measures in the service notification'**
-  String get dynamicNotificationDesc;
-
   /// No description provided for @managedPerAppProxy.
   ///
   /// In en, this message translates to:
-  /// **'Keep Chinese apps out of the VPN'**
+  /// **'Exclude China apps'**
   String get managedPerAppProxy;
-
-  /// No description provided for @managedPerAppProxyDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Managed mode: with access control on, installed apps are scanned and the Chinese ones bypass the VPN in place of the app list'**
-  String get managedPerAppProxyDesc;
 
   /// No description provided for @managedPerAppProxyCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} apps bypass the VPN'**
+  /// **'Exclude China apps ({count} excluded)'**
   String managedPerAppProxyCount(Object count);
 
   /// No description provided for @addToggleShortcut.
@@ -5690,12 +5666,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add home screen shortcut'**
   String get addToggleShortcut;
-
-  /// No description provided for @addToggleShortcutDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Pin a shortcut that turns the VPN on or off'**
-  String get addToggleShortcutDesc;
 
   /// No description provided for @shortcutUnsupported.
   ///

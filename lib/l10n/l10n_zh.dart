@@ -2991,37 +2991,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allowBypass => '允许绕过 VPN';
 
   @override
-  String get allowBypassDesc => '应用可自行选择不经 VPN 连接（Android allowBypass）';
-
-  @override
   String get vpnHttpProxy => '系统 HTTP 代理';
-
-  @override
-  String get vpnHttpProxyDesc =>
-      '把运行中配置 tun 的 platform.http_proxy 设为 Android 的 HTTP 代理';
 
   @override
   String get dynamicNotification => '动态通知';
 
   @override
-  String get dynamicNotificationDesc => '在服务通知中显示 sing-box 测得的上传和下载速率';
-
-  @override
   String get managedPerAppProxy => '排除国内应用';
 
   @override
-  String get managedPerAppProxyDesc => '受管模式：开启访问控制时扫描已安装应用，国内应用不走 VPN，代替应用列表';
-
-  @override
   String managedPerAppProxyCount(Object count) {
-    return '已排除 $count 个应用';
+    return '排除国内应用（已排除$count个应用）';
   }
 
   @override
   String get addToggleShortcut => '添加桌面快捷方式';
-
-  @override
-  String get addToggleShortcutDesc => '在桌面固定一个开关 VPN 的快捷方式';
 
   @override
   String get shortcutUnsupported => '当前桌面不支持固定快捷方式';

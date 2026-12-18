@@ -3188,42 +3188,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get allowBypass => 'Permitir evitar la VPN';
 
   @override
-  String get allowBypassDesc =>
-      'Las apps pueden elegir conectarse fuera de la VPN (allowBypass de Android)';
-
-  @override
   String get vpnHttpProxy => 'Proxy HTTP del sistema';
-
-  @override
-  String get vpnHttpProxyDesc =>
-      'Pasar a Android el proxy HTTP que fija platform.http_proxy en el tun del perfil en uso';
 
   @override
   String get dynamicNotification => 'Notificación dinámica';
 
   @override
-  String get dynamicNotificationDesc =>
-      'Mostrar en la notificación del servicio las velocidades de subida y bajada que mide sing-box';
-
-  @override
   String get managedPerAppProxy => 'Excluir apps chinas';
 
   @override
-  String get managedPerAppProxyDesc =>
-      'Modo gestionado: con el control de acceso activado, se analizan las apps instaladas y las chinas evitan la VPN en lugar de la lista de apps';
-
-  @override
   String managedPerAppProxyCount(Object count) {
-    return '$count apps evitan la VPN';
+    return 'Excluir apps chinas ($count excluidas)';
   }
 
   @override
   String get addToggleShortcut =>
       'Añadir acceso directo a la pantalla de inicio';
-
-  @override
-  String get addToggleShortcutDesc =>
-      'Fijar un acceso directo que activa o desactiva la VPN';
 
   @override
   String get shortcutUnsupported =>

@@ -7,7 +7,8 @@ import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/ui.dart';
 
 /// B-box's `ServiceSettingsPage` and the memory rows of its
-/// `CoreSettingsPage`: the options Android's VPN service reads itself.
+/// `CoreSettingsPage`: the options Android's VPN service reads itself, shown
+/// on the General page.
 class SfaServiceSection extends StatefulWidget {
   final SfaSettingsHost? host;
 
@@ -80,16 +81,23 @@ class _SfaServiceSectionState extends State<SfaServiceSection> {
 
   Widget _toggle({
     required String title,
-    String? subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
     return ListItem.toggle(
       title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
       value: value,
       onChanged: _changing ? null : onChanged,
     );
+  }
+
+  /// The count is the size of native's managed package list, which stays
+  /// empty until a managed-mode scan has run with access control on.
+  String _managedTitle(SfaSettings settings) {
+    final l = context.appLocalizations;
+    final count = settings.perAppManagedCount;
+    if (!settings.perAppManagedMode || count <= 0) return l.managedPerAppProxy;
+    return l.managedPerAppProxyCount(count);
   }
 
   String? _validateLimit(String? value, String label) {
@@ -114,29 +122,23 @@ class _SfaServiceSectionState extends State<SfaServiceSection> {
           items: [
             _toggle(
               title: l.allowBypass,
-              subtitle: l.allowBypassDesc,
               value: settings.allowBypass,
               onChanged: (value) => _set(SfaSettingKey.allowBypass, value),
             ),
             if (systemProxy != null && systemProxy.available)
               _toggle(
                 title: l.vpnHttpProxy,
-                subtitle: l.vpnHttpProxyDesc,
                 value: systemProxy.enabled,
                 onChanged: _setSystemProxy,
               ),
             _toggle(
               title: l.dynamicNotification,
-              subtitle: l.dynamicNotificationDesc,
               value: settings.dynamicNotification,
               onChanged: (value) =>
                   _set(SfaSettingKey.dynamicNotification, value),
             ),
             _toggle(
-              title: l.managedPerAppProxy,
-              subtitle: settings.perAppManagedMode
-                  ? l.managedPerAppProxyCount(settings.perAppManagedCount)
-                  : l.managedPerAppProxyDesc,
+              title: _managedTitle(settings),
               value: settings.perAppManagedMode,
               onChanged: (value) =>
                   _set(SfaSettingKey.perAppManagedMode, value),
@@ -144,7 +146,6 @@ class _SfaServiceSectionState extends State<SfaServiceSection> {
             if (settings.pinShortcutSupported)
               ListItem(
                 title: Text(l.addToggleShortcut),
-                subtitle: Text(l.addToggleShortcutDesc),
                 onTap: () => unawaited(_pinShortcut()),
               ),
           ],

@@ -6,8 +6,8 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/plugins/sfa_settings.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/state.dart';
+import 'package:mew_box/ui/ui.dart';
 import 'package:mew_box/views/config/sfa_service.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 import '../helpers/host_scaffold.dart';
 import '../helpers/test_app.dart';
@@ -80,6 +80,52 @@ void main() {
     expect(find.text(l.memoryProtection), findsOneWidget);
     expect(find.text('50 MiB'), findsOneWidget);
     expect(find.text(l.vpnHttpProxy), findsNothing);
+    expect(find.text(l.managedPerAppProxy), findsOneWidget);
+  });
+
+  testWidgets('the service rows carry no descriptions', (tester) async {
+    await pumpSection(tester);
+    final l = currentAppLocalizations;
+
+    for (final title in [
+      l.allowBypass,
+      l.dynamicNotification,
+      l.managedPerAppProxy,
+      l.addToggleShortcut,
+    ]) {
+      final row = find.ancestor(
+        of: find.text(title),
+        matching: find.byWidgetPredicate((widget) => widget is ListItem),
+      );
+      expect(
+        tester.widget<ListItem>(row.first).subtitle,
+        isNull,
+        reason: title,
+      );
+    }
+  });
+
+  testWidgets('the managed toggle counts the apps it excludes', (tester) async {
+    stored[SfaSettingKey.perAppManagedMode] = true;
+    stored['per_app_managed_count'] = 156;
+    await pumpSection(tester);
+    final l = currentAppLocalizations;
+
+    expect(find.text(l.managedPerAppProxyCount(156)), findsOneWidget);
+    expect(find.text(l.managedPerAppProxy), findsNothing);
+  });
+
+  testWidgets('the managed toggle drops a count it does not have', (
+    tester,
+  ) async {
+    stored[SfaSettingKey.perAppManagedMode] = true;
+    stored['per_app_managed_count'] = 0;
+    await pumpSection(tester);
+
+    expect(
+      find.text(currentAppLocalizations.managedPerAppProxy),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a switch writes its own key', (tester) async {

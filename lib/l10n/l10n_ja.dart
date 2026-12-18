@@ -3011,40 +3011,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allowBypass => 'VPN の回避を許可';
 
   @override
-  String get allowBypassDesc =>
-      'アプリが VPN を経由せずに接続することを選べます（Android の allowBypass）';
-
-  @override
   String get vpnHttpProxy => 'システム HTTP プロキシ';
-
-  @override
-  String get vpnHttpProxyDesc =>
-      '実行中のプロファイルの tun の platform.http_proxy を Android の HTTP プロキシに設定します';
 
   @override
   String get dynamicNotification => '動的通知';
 
   @override
-  String get dynamicNotificationDesc =>
-      'sing-box が測定したアップロードとダウンロードの速度をサービス通知に表示します';
-
-  @override
   String get managedPerAppProxy => '中国のアプリを VPN から除外';
 
   @override
-  String get managedPerAppProxyDesc =>
-      '管理モード：アクセス制御がオンのとき、インストール済みアプリをスキャンし、中国のアプリはアプリリストの代わりに VPN を経由しません';
-
-  @override
   String managedPerAppProxyCount(Object count) {
-    return '$count 個のアプリが VPN を回避します';
+    return '中国のアプリを VPN から除外（$count 個を除外済み）';
   }
 
   @override
   String get addToggleShortcut => 'ホーム画面にショートカットを追加';
-
-  @override
-  String get addToggleShortcutDesc => 'VPN をオン・オフするショートカットを固定します';
 
   @override
   String get shortcutUnsupported => 'このランチャーはショートカットを固定できません';

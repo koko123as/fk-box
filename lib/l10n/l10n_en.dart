@@ -3167,41 +3167,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowBypass => 'Allow VPN bypass';
 
   @override
-  String get allowBypassDesc =>
-      'Apps may choose to connect outside the VPN, through Android’s allowBypass';
-
-  @override
   String get vpnHttpProxy => 'System HTTP proxy';
-
-  @override
-  String get vpnHttpProxyDesc =>
-      'Hand Android the HTTP proxy the running profile’s tun sets with platform.http_proxy';
 
   @override
   String get dynamicNotification => 'Dynamic notification';
 
   @override
-  String get dynamicNotificationDesc =>
-      'Show the upload and download rates sing-box measures in the service notification';
-
-  @override
-  String get managedPerAppProxy => 'Keep Chinese apps out of the VPN';
-
-  @override
-  String get managedPerAppProxyDesc =>
-      'Managed mode: with access control on, installed apps are scanned and the Chinese ones bypass the VPN in place of the app list';
+  String get managedPerAppProxy => 'Exclude China apps';
 
   @override
   String managedPerAppProxyCount(Object count) {
-    return '$count apps bypass the VPN';
+    return 'Exclude China apps ($count excluded)';
   }
 
   @override
   String get addToggleShortcut => 'Add home screen shortcut';
-
-  @override
-  String get addToggleShortcutDesc =>
-      'Pin a shortcut that turns the VPN on or off';
 
   @override
   String get shortcutUnsupported => 'This launcher can’t pin shortcuts';

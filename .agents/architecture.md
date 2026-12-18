@@ -76,7 +76,9 @@ Android:
 - SFA's own service options live natively in `SfaSettings` (`android/common`), since the VPN builder, libbox's setup,
   the notification and the receivers read them without Flutter. Flutter reads and writes them over
   `${packageName}/sfa_settings` (`SfaSettingsPlugin`, `lib/plugins/sfa_settings.dart`), shown by `SfaServiceSection`
-  in Tools → Advanced configuration. A change follows B-box's `settings.set`: `allow_bypass` and
+  in Tools → General, between Connection and Logs and diagnostics (`GeneralView` takes its host, so tests pass a
+  fake). Its rows carry no descriptions: the managed toggle's title carries the excluded count once native's managed
+  list holds one, and the memory limit row shows its value. A change follows B-box's `settings.set`: `allow_bypass` and
   `dynamic_notification` rerun a running sing-box at once and are put back if the rerun fails
   (`ServiceSettingsChange`); every change reloads libbox's setup options (`Libbox.reloadSetupOptions`); the managed
   per-app mode and the memory options otherwise wait for the next start, which the page says. Managed mode replaces
