@@ -604,6 +604,97 @@ void main() {
       );
     });
 
+    Future<void> restoreStaged(
+      RestoreStrategy strategy,
+      Map<String, String> staged, {
+      List<Profile> profiles = const [],
+    }) async {
+      final staging = Directory.systemTemp.createTempSync('mewbox-staging-');
+      addTearDown(() => staging.deleteSync(recursive: true));
+      for (final MapEntry(key: entry, value: content) in staged.entries) {
+        File(BackupEntries.resolve(staging.path, entry))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(content);
+      }
+      final container = buildContainer();
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(restoreStrategy: strategy));
+      await actionOf(container).applyRestore(
+        MigrationData(
+          snapshot: DatabaseSnapshot(complete: true, profiles: profiles),
+        ),
+        RestoreOption.all,
+        stagingDirPath: staging.path,
+      );
+    }
+
+    File homeFile(String entry) {
+      final file = File(BackupEntries.resolve(home.path, entry));
+      addTearDown(() {
+        if (file.existsSync()) file.deleteSync();
+      });
+      return file;
+    }
+
+    for (final strategy in RestoreStrategy.values) {
+      test('a ${strategy.name} restore drops the override and extend the '
+          'backup lacks', () async {
+        final override = homeFile(BackupEntries.profileOverride(61))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('{"log":{}}');
+        final extend = homeFile(BackupEntries.profileExtend(61))
+          ..writeAsStringSync('{"dns":{}}');
+        final other = homeFile(BackupEntries.profileOverride(62))
+          ..writeAsStringSync('{}');
+        homeFile(BackupEntries.profile(61));
+
+        await restoreStaged(
+          strategy,
+          {BackupEntries.profile(61): '{}'},
+          profiles: [_profile(61, 'Restored')],
+        );
+
+        expect(override.existsSync(), isFalse);
+        expect(extend.existsSync(), isFalse);
+        expect(other.existsSync(), isTrue);
+      });
+    }
+
+    test('an override restore drops the global advanced file the backup '
+        'lacks', () async {
+      final advanced = homeFile(BackupEntries.singBoxAdvanced)
+        ..writeAsStringSync('{"rules":{}}');
+
+      await restoreStaged(RestoreStrategy.override, const {});
+
+      expect(advanced.existsSync(), isFalse);
+    });
+
+    test('a compatible restore keeps the global advanced file the backup '
+        'lacks', () async {
+      final advanced = homeFile(BackupEntries.singBoxAdvanced)
+        ..writeAsStringSync('{"rules":{}}');
+
+      await restoreStaged(RestoreStrategy.compatible, const {});
+
+      expect(advanced.readAsStringSync(), '{"rules":{}}');
+    });
+
+    test('restores the rule sets of the sing-box directory and no other '
+        'file there', () async {
+      final ruleSet = homeFile('sing-box/rule-sets/geosite-cn.srs');
+      final cache = homeFile('sing-box/cache.db');
+
+      await restoreStaged(RestoreStrategy.compatible, {
+        'sing-box/rule-sets/geosite-cn.srs': 'srs',
+        'sing-box/cache.db': 'cache',
+      });
+
+      expect(ruleSet.readAsStringSync(), 'srs');
+      expect(cache.existsSync(), isFalse);
+    });
+
     test('rows that fail to restore take their files back out', () async {
       final replaced = File(await appPath.getProfilePath('41'))
         ..createSync(recursive: true)
