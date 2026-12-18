@@ -424,7 +424,8 @@ Streams replace polling where sing-box offers them, and `CoreManager` opens them
   out of sight and opens it on return, since a paused watch would list everything sent meanwhile as arriving then. A
   line is only listed, an error too: as in SFA, an error banner is for a run that fails to start or a service that
   fails, never for one connection's error. On Android the CommandClient's warnings and errors reach the app log as
-  `sing-box:` lines whether or not the app is in sight.
+  `sing-box:` lines whether or not the app is in sight, so the log watch there
+  (`SingBoxCoreApi.commandClientLogs`) leaves those levels out and each line is listed once.
 - The proxy listing is `GET /proxies`, read on listening, after a pick, a delay test or an attach, and every
   `proxyPollInterval`, and sent only when it differs; while sing-box is stopped it lists the staged config's groups
   without delays, and empty with none staged. `ProxyBook` folds it into

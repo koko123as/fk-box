@@ -139,6 +139,10 @@ final class SingBoxCoreApi implements CoreApi {
   /// libbox's CommandClient on Android; with none, Tailscale is unsupported.
   SingBoxTailnetHost? tailnet;
 
+  /// Set on Android, where libbox's CommandClient already hands the app log
+  /// every warning and error, so the log watch leaves them out.
+  bool commandClientLogs = false;
+
   /// An Android run's proxy port without the VPN, null while the VPN runs.
   int? Function()? serviceProxyPort;
   List<MeshStatus> _tailnets = const [];
@@ -621,9 +625,13 @@ final class SingBoxCoreApi implements CoreApi {
 
   Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {
     final query = {'level': clashLogLevelOf(level)};
+    final logged = commandClientLogs
+        ? {LogLevel.warning.name, LogLevel.error.name}
+        : const <String>{};
     await for (final value in clash.watch(['logs'], query: query)) {
       final time = DateTime.now().millisecondsSinceEpoch;
-      yield [logEntryOf(clashObject(value), time: time)];
+      final entry = logEntryOf(clashObject(value), time: time);
+      if (!logged.contains(entry.level)) yield [entry];
     }
   }
 

@@ -501,6 +501,23 @@ void main() {
     expect(await api.watchLogs(level: LogLevel.silent).toList(), isEmpty);
   });
 
+  test('with the CommandClient logging warnings and errors, the log watch '
+      'leaves them out', () async {
+    api
+      ..commandClientLogs = true
+      ..attach(config());
+    server.socket('/logs', (socket, request) {
+      for (final type in ['error', 'warn', 'info']) {
+        socket.add(jsonEncode({'type': type, 'payload': '$type line'}));
+      }
+      socket.listen((_) {});
+    });
+
+    final batch = await api.watchLogs().first;
+
+    expect(batch.single.text, 'info line');
+  });
+
   test('stats read the memory and open connections', () async {
     api.attach(config());
 
