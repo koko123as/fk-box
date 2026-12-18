@@ -2273,6 +2273,19 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
 the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
 
+Before it starts a Core, `/start` reads the config and holds it to the rules sing-box's own desktop daemon holds an
+elevated Core to with Insecure Mode off (`experimental/boxdd/insecure_mode_supported.go`, `adapter.SecurityPolicy`),
+in `policy.rs`: no NTP `write_to_system`, Tor outbound, Tailscale `ssh_server` or OpenConnect `csd`/`hip`/`tncc`
+`wrapper_path`, and no file sing-box opens through its file manager outside the run directory, judged as boxdd's
+`checkPath` does (lexically, then again with the existing part's symlinks resolved; `$VAR` checked as written and as
+expanded). The file fields are the `*_path`, `*_directory` and similar keys wherever they appear, and `path`/`output`
+only where sing-box reads them as files (`log.output` other than `stderr`/`stdout`, `experimental.cache_file.path`,
+`route.rule_set[].path`, `route.geoip`/`geosite.path`, a `hosts` DNS server's `path`, an `api` service's
+`dashboard.path`, a hysteria2 `masquerade` file directory). A refusal is HTTP 403 with code `insecureFeature` or
+`externalPath` and the feature or path as written as its message; there is no Insecure Mode switch. boxdd checks each
+file access inside the Core; the Helper checks once before the start, so a symlink the owner makes in the run
+directory after that is not seen.
+
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 
 - `MewBoxHelperService.exe install --owner-pid <pid>` reads the account of that process (the app, which Dart names with

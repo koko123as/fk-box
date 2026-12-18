@@ -8,6 +8,7 @@ use crate::service::core::{
     StartFailure, VerifiedCore, EXPECTED_CORE_SHA256, MANAGED_CORE,
 };
 use crate::service::logs::{log_message, snapshot_logs};
+use crate::service::policy::{check_config, Violation};
 use crate::service::protocol::{
     is_allowed_host, is_allowed_run, is_valid_session_id, parse_ping_query, ErrorDetails,
     ErrorResponse, PingParams, StartParams, StartResponse, StopDecision, StopParams, StopResponse,
@@ -146,6 +147,9 @@ fn start_with<V>(
     if let Err(error) = super::linux::ensure_owner_run(&start_params.directory) {
         return error_response("invalidRequest", error.to_string(), StatusCode::BAD_REQUEST);
     }
+    if let Some(refused) = refuse_by_policy(&start_params) {
+        return refused;
+    }
     let started = start_managed_core(
         manager,
         start_params.session_id.clone(),
@@ -188,6 +192,39 @@ fn start_with<V>(
             )
         }
     }
+}
+
+/// The code names the rule and the message carries what broke it, the feature
+/// or the path as the config wrote it, for the app to word.
+fn refuse_by_policy(start_params: &StartParams) -> Option<HttpResponse> {
+    let config = match std::fs::read(&start_params.config) {
+        Ok(config) => config,
+        Err(error) => {
+            return Some(error_response(
+                "invalidRequest",
+                format!("sing-box config could not be read: {error}"),
+                StatusCode::BAD_REQUEST,
+            ))
+        }
+    };
+    let config: serde_json::Value = match serde_json::from_slice(&config) {
+        Ok(config) => config,
+        Err(error) => {
+            return Some(error_response(
+                "invalidRequest",
+                format!("sing-box config is not JSON: {error}"),
+                StatusCode::BAD_REQUEST,
+            ))
+        }
+    };
+    let (code, subject) = match check_config(&config, std::path::Path::new(&start_params.directory))
+    {
+        Ok(()) => return None,
+        Err(Violation::InsecureFeature(feature)) => ("insecureFeature", feature),
+        Err(Violation::ExternalPath(path)) => ("externalPath", path),
+    };
+    log_message(format!("Helper refused an elevated Core: {code} {subject}"));
+    Some(error_response(code, subject, StatusCode::FORBIDDEN))
 }
 
 fn stop_core(stop_params: StopParams) -> HttpResponse {
@@ -1018,6 +1055,47 @@ mod tests {
 
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         assert!(is_idle(&manager));
+    }
+
+    #[tokio::test]
+    async fn start_refuses_a_config_the_policy_forbids_before_core_verification() {
+        let run = TestRunDirectory::new("policy");
+        let cases = [
+            (
+                r#"{"outbounds":[{"type":"tor"}]}"#.to_string(),
+                "insecureFeature",
+                "Tor outbound".to_string(),
+            ),
+            (
+                serde_json::json!({"log": {"output": run.root.join("box.log")}}).to_string(),
+                "externalPath",
+                run.root.join("box.log").to_str().unwrap().to_string(),
+            ),
+            ("not json".to_string(), "invalidRequest", String::new()),
+        ];
+        for (config, code, subject) in cases {
+            std::fs::write(run.config(), config).unwrap();
+            let manager = std::sync::Mutex::new(CoreManager::new());
+
+            let response = start_with(
+                &manager,
+                run.params("0123456789abcdef0123456789abcdef"),
+                || -> Result<(), Error> { panic!("a refused config must not reach verification") },
+                |(), _| panic!("a refused config must not be spawned"),
+            );
+
+            let status = response.status();
+            let body: serde_json::Value =
+                serde_json::from_slice(&response_bytes(response).await).unwrap();
+            assert_eq!(body["code"], code);
+            if code == "invalidRequest" {
+                assert_eq!(status, StatusCode::BAD_REQUEST);
+            } else {
+                assert_eq!(status, StatusCode::FORBIDDEN);
+                assert_eq!(body["message"], subject.as_str());
+            }
+            assert!(is_idle(&manager));
+        }
     }
 
     #[tokio::test]
