@@ -139,9 +139,10 @@ final class SingBoxCoreApi implements CoreApi {
   /// libbox's CommandClient on Android; with none, Tailscale is unsupported.
   SingBoxTailnetHost? tailnet;
 
-  /// Set on Android, where libbox's CommandClient already hands the app log
-  /// every warning and error, so the log watch leaves them out.
-  bool commandClientLogs = false;
+  /// True while the host already hands the app log every warning and error:
+  /// libbox's CommandClient on Android, and the stderr of a sing-box the
+  /// desktop runs unelevated. The log watch then leaves them out.
+  bool Function() hostLogsIssues = _never;
 
   /// An Android run's proxy port without the VPN, null while the VPN runs.
   int? Function()? serviceProxyPort;
@@ -625,7 +626,7 @@ final class SingBoxCoreApi implements CoreApi {
 
   Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {
     final query = {'level': clashLogLevelOf(level)};
-    final logged = commandClientLogs
+    final logged = hostLogsIssues()
         ? {LogLevel.warning.name, LogLevel.error.name}
         : const <String>{};
     await for (final value in clash.watch(['logs'], query: query)) {
@@ -742,3 +743,5 @@ Stream<T> _silent<T>() => Stream<T>.multi((_) {});
 
 /// The one sing-box Clash API client the app reaches sing-box through.
 final singBoxCoreApi = SingBoxCoreApi();
+
+bool _never() => false;

@@ -424,8 +424,10 @@ Streams replace polling where sing-box offers them, and `CoreManager` opens them
   out of sight and opens it on return, since a paused watch would list everything sent meanwhile as arriving then. A
   line is only listed, an error too: as in SFA, an error banner is for a run that fails to start or a service that
   fails, never for one connection's error. On Android the CommandClient's warnings and errors reach the app log as
-  `sing-box:` lines whether or not the app is in sight, so the log watch there
-  (`SingBoxCoreApi.commandClientLogs`) leaves those levels out and each line is listed once.
+  `sing-box:` lines whether or not the app is in sight. The desktop does the same with the stderr of a sing-box it
+  runs unelevated: `singBoxLineLevel` reads each line's level and only warnings, errors and lines with no level reach
+  the app log, at their own level. While either holds (`SingBoxCoreApi.hostLogsIssues`) the log watch leaves those
+  levels out, so each line is listed once; a run the Helper elevates has no stderr here and the watch keeps them.
 - The proxy listing is `GET /proxies`, read on listening, after a pick, a delay test or an attach, and every
   `proxyPollInterval`, and sent only when it differs; while sing-box is stopped it lists the staged config's groups
   without delays, and empty with none staged. `ProxyBook` folds it into

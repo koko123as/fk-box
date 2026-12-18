@@ -501,10 +501,10 @@ void main() {
     expect(await api.watchLogs(level: LogLevel.silent).toList(), isEmpty);
   });
 
-  test('with the CommandClient logging warnings and errors, the log watch '
+  test('with the host logging warnings and errors, the log watch '
       'leaves them out', () async {
     api
-      ..commandClientLogs = true
+      ..hostLogsIssues = (() => true)
       ..attach(config());
     server.socket('/logs', (socket, request) {
       for (final type in ['error', 'warn', 'info']) {
