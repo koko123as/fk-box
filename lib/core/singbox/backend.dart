@@ -192,6 +192,14 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
     unawaited(attach.catchError((Object _) {}));
   }
 
+  /// As SFA's command client reconnects each time its screen comes back,
+  /// the burst of tries [_attachLater] gives up after starts over here.
+  @override
+  void reattach() {
+    if (_closed || !_started || api.isAttached) return;
+    if (_engine.followsVpnService) _attachLater(0);
+  }
+
   /// On Android sing-box keeps running with the VPN service, and the apply
   /// that follows reloads it; on desktop the process stops.
   @override

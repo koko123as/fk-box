@@ -569,6 +569,57 @@ void main() {
       expect(engine.stops, 0);
     });
 
+    test('a run given up on is reached again as the app comes back', () async {
+      final kept = buildSingBoxConfig(
+        profile: jsonEncode(_profile),
+        injection: const SingBoxInjection(
+          clashApiPort: 41000,
+          clashApiSecret: 'k',
+        ),
+      );
+      final engine = _FakeEngine(followsVpnService: true)..running = kept.json;
+      var answers = false;
+      var tries = 0;
+      final subject = SingBoxBackend(
+        engine: engine,
+        api: api,
+        runConfigPath: () async => '${directory.path}/config.json',
+        injection: () async =>
+            const SingBoxInjection(clashApiPort: 9090, clashApiSecret: 's'),
+        ready: (config) async {
+          tries++;
+          if (!answers) throw const MessageException('slow');
+        },
+        attachBackoff: Duration.zero,
+      );
+      await subject.start();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await pumpEventQueue();
+      expect(api.isAttached, isFalse);
+
+      answers = true;
+      subject.reattach();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await pumpEventQueue();
+
+      expect(tries, 4);
+      expect(api.isAttached, isTrue);
+    });
+
+    test('reattaching while attached tries nothing', () async {
+      final engine = _FakeEngine(followsVpnService: true, runs: true);
+      final subject = backend(engine);
+      await subject.start();
+      write('config.json', _profile);
+      await subject.applyProfile(null);
+      expect(api.isAttached, isTrue);
+
+      subject.reattach();
+      await pumpEventQueue();
+
+      expect(readied, hasLength(1));
+    });
+
     test('a start with no run kept attaches nothing', () async {
       final engine = _FakeEngine(followsVpnService: true);
       final subject = backend(engine);

@@ -20,4 +20,8 @@ abstract class CoreBackend {
   Future<CoreLifecycleResult> restart();
 
   Future<CoreLifecycleResult> close();
+
+  /// Tries again to reach a run the app is not attached to, as the app
+  /// comes back to the foreground; nothing when there is none.
+  void reattach() {}
 }
