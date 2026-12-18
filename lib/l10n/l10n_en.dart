@@ -331,9 +331,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
-  String get seconds => 'seconds';
-
-  @override
   String get qrcode => 'QR code';
 
   @override
@@ -810,9 +807,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conditionOr => 'or';
 
   @override
-  String get upstream => 'Upstream';
-
-  @override
   String get connectionPath => 'Path';
 
   @override
@@ -1012,15 +1006,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionInfo => 'Subscription info';
 
   @override
-  String get server => 'Server';
-
-  @override
-  String get sniffer => 'Sniffer';
-
-  @override
-  String get ports => 'Ports';
-
-  @override
   String get discardChanges => 'Discard the changes?';
 
   @override
@@ -1067,9 +1052,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'Update profiles';
-
-  @override
-  String get agree => 'Agree';
 
   @override
   String get hotkeyManagement => 'Hotkey management';
@@ -1163,9 +1145,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get system => 'System';
-
-  @override
-  String get interfaceName => 'Interface name';
 
   @override
   String get copyEnvVar => 'Copy environment variables';
@@ -1811,9 +1790,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strategy => 'Strategy';
 
   @override
-  String get tolerance => 'Tolerance';
-
-  @override
   String get helperCorruptTip =>
       'Helper service unavailable; TUN mode cannot be enabled. Reinstall MewBox to restore it.';
 
@@ -2146,13 +2122,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cache => 'Cache';
 
   @override
-  String get yes => 'Yes';
-
-  @override
   String get no => 'No';
-
-  @override
-  String get username => 'Username';
 
   @override
   String get emptyFallback => 'Empty fallback';
@@ -2207,9 +2177,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outbound => 'Outbound';
 
   @override
-  String get routingMark => 'Routing mark';
-
-  @override
   String get initFailed => 'Startup failed';
 
   @override
@@ -2243,13 +2210,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'Client private key';
-
-  @override
   String get skipCertVerify => 'Skip certificate verification';
-
-  @override
-  String get ipVersion => 'IP version';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2268,169 +2229,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostname => 'Hostname';
 
   @override
-  String get cipher => 'Cipher';
-
-  @override
   String get protocol => 'Protocol';
-
-  @override
-  String get protocolParam => 'Protocol parameter';
-
-  @override
-  String get obfs => 'Obfuscation';
-
-  @override
-  String get obfsParam => 'Obfuscation parameter';
-
-  @override
-  String get obfsPassword => 'Obfuscation password';
-
-  @override
-  String get obfsMode => 'Obfuscation mode';
-
-  @override
-  String get obfsHost => 'Obfuscation host';
 
   @override
   String get plugin => 'Plugin';
 
   @override
-  String get pluginMode => 'Plugin mode';
-
-  @override
-  String get pluginHost => 'Plugin host';
-
-  @override
-  String get pluginPath => 'Plugin path';
-
-  @override
-  String get pluginUsername => 'Plugin username';
-
-  @override
-  String get pluginPassword => 'Plugin password';
-
-  @override
   String get privateKey => 'Private key';
-
-  @override
-  String get publicKey => 'Public key';
-
-  @override
-  String get privateKeyPassphrase => 'Private key passphrase';
-
-  @override
-  String get preSharedKey => 'Pre-shared key';
-
-  @override
-  String get transport => 'Transport';
-
-  @override
-  String get protocolVersion => 'Protocol version';
-
-  @override
-  String get hopInterval => 'Hop interval';
-
-  @override
-  String get udpRelayMode => 'UDP relay mode';
-
-  @override
-  String get disableSni => 'Disable SNI';
-
-  @override
-  String get serverIp => 'Server IP';
 
   @override
   String get token => 'Token';
 
   @override
-  String get heartbeatInterval => 'Heartbeat interval (ms)';
-
-  @override
-  String get requestTimeout => 'Request timeout (ms)';
-
-  @override
-  String get handshakeTimeout => 'Handshake timeout (s)';
-
-  @override
-  String get keepAliveInterval => 'Keep-alive interval (ms)';
-
-  @override
-  String get persistentKeepalive => 'Persistent keepalive (s)';
-
-  @override
-  String get packetEncoding => 'Packet encoding';
-
-  @override
-  String get encryption => 'Encryption';
-
-  @override
-  String get portRange => 'Port range';
-
-  @override
-  String get multiplexing => 'Multiplexing';
-
-  @override
-  String get hostKey => 'Host keys';
-
-  @override
-  String get hostKeyAlgorithms => 'Host key algorithms';
-
-  @override
-  String get idleSessionCheckInterval => 'Idle session check interval (s)';
-
-  @override
-  String get idleSessionTimeout => 'Idle session timeout (s)';
-
-  @override
-  String get maxOpenStreams => 'Max open streams';
-
-  @override
-  String get insecureConcurrency => 'Insecure concurrency';
-
-  @override
-  String get maxDatagramFrameSize => 'Max datagram frame size';
-
-  @override
-  String get streamReceiveWindow => 'Stream receive window';
-
-  @override
-  String get disableMtuDiscovery => 'Disable MTU discovery';
-
-  @override
-  String get disableReuse => 'Disable connection reuse';
-
-  @override
-  String get clientMetadata => 'Client metadata';
-
-  @override
-  String get handshakeMode => 'Handshake mode';
-
-  @override
-  String get trafficPattern => 'Traffic pattern';
-
-  @override
   String get padding => 'Padding';
-
-  @override
-  String get statistics => 'Statistics';
-
-  @override
-  String get quicVersions => 'QUIC versions';
-
-  @override
-  String get keyDirection => 'Key direction';
-
-  @override
-  String get dataCiphers => 'Data ciphers';
-
-  @override
-  String get peerInfo => 'Peer info';
-
-  @override
-  String get remoteDnsResolve => 'Remote DNS resolution';
-
-  @override
-  String get clientFingerprint => 'Client fingerprint';
 
   @override
   String get required => 'Required';

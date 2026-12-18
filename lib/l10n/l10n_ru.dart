@@ -333,9 +333,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
-  String get seconds => 'секунд';
-
-  @override
   String get qrcode => 'QR-код';
 
   @override
@@ -811,9 +808,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conditionOr => 'или';
 
   @override
-  String get upstream => 'Вышестоящий сервер';
-
-  @override
   String get connectionPath => 'Маршрут';
 
   @override
@@ -1013,15 +1007,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get subscriptionInfo => 'Информация о подписке';
 
   @override
-  String get server => 'Сервер';
-
-  @override
-  String get sniffer => 'Сниффер';
-
-  @override
-  String get ports => 'Порты';
-
-  @override
   String get discardChanges => 'Отменить изменения?';
 
   @override
@@ -1068,9 +1053,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'Обновить профили';
-
-  @override
-  String get agree => 'Согласен';
 
   @override
   String get hotkeyManagement => 'Горячие клавиши';
@@ -1164,9 +1146,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get system => 'Система';
-
-  @override
-  String get interfaceName => 'Имя интерфейса';
 
   @override
   String get copyEnvVar => 'Копировать переменные окружения';
@@ -1809,9 +1788,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get strategy => 'Стратегия';
 
   @override
-  String get tolerance => 'Допуск';
-
-  @override
   String get helperCorruptTip =>
       'Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите MewBox.';
 
@@ -2145,13 +2121,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cache => 'Кэш';
 
   @override
-  String get yes => 'Да';
-
-  @override
   String get no => 'Нет';
-
-  @override
-  String get username => 'Имя пользователя';
 
   @override
   String get emptyFallback => 'Резерв для пустой группы';
@@ -2206,9 +2176,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get outbound => 'Исходящие';
 
   @override
-  String get routingMark => 'Метка маршрутизации';
-
-  @override
   String get initFailed => 'Не удалось запустить';
 
   @override
@@ -2244,13 +2211,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'Закрытый ключ клиента';
-
-  @override
   String get skipCertVerify => 'Пропускать проверку сертификата';
-
-  @override
-  String get ipVersion => 'Версия IP';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2269,170 +2230,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hostname => 'Имя хоста';
 
   @override
-  String get cipher => 'Шифр';
-
-  @override
   String get protocol => 'Протокол';
-
-  @override
-  String get protocolParam => 'Параметр протокола';
-
-  @override
-  String get obfs => 'Обфускация';
-
-  @override
-  String get obfsParam => 'Параметр обфускации';
-
-  @override
-  String get obfsPassword => 'Пароль обфускации';
-
-  @override
-  String get obfsMode => 'Режим обфускации';
-
-  @override
-  String get obfsHost => 'Хост обфускации';
 
   @override
   String get plugin => 'Плагин';
 
   @override
-  String get pluginMode => 'Режим плагина';
-
-  @override
-  String get pluginHost => 'Хост плагина';
-
-  @override
-  String get pluginPath => 'Путь плагина';
-
-  @override
-  String get pluginUsername => 'Имя пользователя плагина';
-
-  @override
-  String get pluginPassword => 'Пароль плагина';
-
-  @override
   String get privateKey => 'Закрытый ключ';
-
-  @override
-  String get publicKey => 'Открытый ключ';
-
-  @override
-  String get privateKeyPassphrase => 'Пароль закрытого ключа';
-
-  @override
-  String get preSharedKey => 'Общий ключ';
-
-  @override
-  String get transport => 'Транспорт';
-
-  @override
-  String get protocolVersion => 'Версия протокола';
-
-  @override
-  String get hopInterval => 'Интервал перескока';
-
-  @override
-  String get udpRelayMode => 'Режим ретрансляции UDP';
-
-  @override
-  String get disableSni => 'Отключить SNI';
-
-  @override
-  String get serverIp => 'IP сервера';
 
   @override
   String get token => 'Токен';
 
   @override
-  String get heartbeatInterval => 'Интервал пульса (мс)';
-
-  @override
-  String get requestTimeout => 'Тайм-аут запроса (мс)';
-
-  @override
-  String get handshakeTimeout => 'Тайм-аут рукопожатия (с)';
-
-  @override
-  String get keepAliveInterval => 'Интервал keep-alive (мс)';
-
-  @override
-  String get persistentKeepalive => 'Постоянный keepalive (с)';
-
-  @override
-  String get packetEncoding => 'Кодирование пакетов';
-
-  @override
-  String get encryption => 'Шифрование';
-
-  @override
-  String get portRange => 'Диапазон портов';
-
-  @override
-  String get multiplexing => 'Мультиплексирование';
-
-  @override
-  String get hostKey => 'Ключи хоста';
-
-  @override
-  String get hostKeyAlgorithms => 'Алгоритмы ключей хоста';
-
-  @override
-  String get idleSessionCheckInterval =>
-      'Интервал проверки простаивающих сессий (с)';
-
-  @override
-  String get idleSessionTimeout => 'Тайм-аут простаивающей сессии (с)';
-
-  @override
-  String get maxOpenStreams => 'Макс. число открытых потоков';
-
-  @override
-  String get insecureConcurrency => 'Небезопасный параллелизм';
-
-  @override
-  String get maxDatagramFrameSize => 'Макс. размер кадра датаграммы';
-
-  @override
-  String get streamReceiveWindow => 'Окно приёма потока';
-
-  @override
-  String get disableMtuDiscovery => 'Отключить определение MTU';
-
-  @override
-  String get disableReuse => 'Не использовать соединения повторно';
-
-  @override
-  String get clientMetadata => 'Метаданные клиента';
-
-  @override
-  String get handshakeMode => 'Режим рукопожатия';
-
-  @override
-  String get trafficPattern => 'Шаблон трафика';
-
-  @override
   String get padding => 'Заполнение';
-
-  @override
-  String get statistics => 'Статистика';
-
-  @override
-  String get quicVersions => 'Версии QUIC';
-
-  @override
-  String get keyDirection => 'Направление ключа';
-
-  @override
-  String get dataCiphers => 'Шифры данных';
-
-  @override
-  String get peerInfo => 'Сведения об узле';
-
-  @override
-  String get remoteDnsResolve => 'Удалённое разрешение DNS';
-
-  @override
-  String get clientFingerprint => 'Отпечаток клиента';
 
   @override
   String get required => 'Обязательно';

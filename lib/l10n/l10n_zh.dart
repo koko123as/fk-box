@@ -329,9 +329,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get delete => '删除';
 
   @override
-  String get seconds => '秒';
-
-  @override
   String get qrcode => '二维码';
 
   @override
@@ -785,9 +782,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conditionOr => '或';
 
   @override
-  String get upstream => '上游';
-
-  @override
   String get connectionPath => '链路';
 
   @override
@@ -985,15 +979,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionInfo => '订阅信息';
 
   @override
-  String get server => '服务器';
-
-  @override
-  String get sniffer => '域名嗅探';
-
-  @override
-  String get ports => '端口';
-
-  @override
   String get discardChanges => '是否放弃更改？';
 
   @override
@@ -1040,9 +1025,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => '更新全部配置';
-
-  @override
-  String get agree => '同意';
 
   @override
   String get hotkeyManagement => '快捷键管理';
@@ -1134,9 +1116,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get system => '系统';
-
-  @override
-  String get interfaceName => '网卡名称';
 
   @override
   String get copyEnvVar => '复制环境变量';
@@ -1710,9 +1689,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strategy => '策略';
 
   @override
-  String get tolerance => '容差';
-
-  @override
   String get helperCorruptTip => 'Helper 服务不可用，无法启用 TUN 模式，请重新安装 MewBox。';
 
   @override
@@ -2039,13 +2015,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cache => '缓存';
 
   @override
-  String get yes => '是';
-
-  @override
   String get no => '否';
-
-  @override
-  String get username => '用户名';
 
   @override
   String get emptyFallback => '空组兜底';
@@ -2099,9 +2069,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get outbound => '出站';
 
   @override
-  String get routingMark => '路由标记';
-
-  @override
   String get initFailed => '启动失败';
 
   @override
@@ -2128,13 +2095,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => '客户端私钥';
-
-  @override
   String get skipCertVerify => '跳过证书验证';
-
-  @override
-  String get ipVersion => 'IP 版本';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2153,169 +2114,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostname => '主机名';
 
   @override
-  String get cipher => '加密方式';
-
-  @override
   String get protocol => '协议';
-
-  @override
-  String get protocolParam => '协议参数';
-
-  @override
-  String get obfs => '混淆';
-
-  @override
-  String get obfsParam => '混淆参数';
-
-  @override
-  String get obfsPassword => '混淆密码';
-
-  @override
-  String get obfsMode => '混淆模式';
-
-  @override
-  String get obfsHost => '混淆主机';
 
   @override
   String get plugin => '插件';
 
   @override
-  String get pluginMode => '插件模式';
-
-  @override
-  String get pluginHost => '插件主机';
-
-  @override
-  String get pluginPath => '插件路径';
-
-  @override
-  String get pluginUsername => '插件用户名';
-
-  @override
-  String get pluginPassword => '插件密码';
-
-  @override
   String get privateKey => '私钥';
-
-  @override
-  String get publicKey => '公钥';
-
-  @override
-  String get privateKeyPassphrase => '私钥密码';
-
-  @override
-  String get preSharedKey => '预共享密钥';
-
-  @override
-  String get transport => '传输协议';
-
-  @override
-  String get protocolVersion => '协议版本';
-
-  @override
-  String get hopInterval => '跳跃间隔';
-
-  @override
-  String get udpRelayMode => 'UDP 中继模式';
-
-  @override
-  String get disableSni => '禁用 SNI';
-
-  @override
-  String get serverIp => '服务器 IP';
 
   @override
   String get token => '令牌';
 
   @override
-  String get heartbeatInterval => '心跳间隔（毫秒）';
-
-  @override
-  String get requestTimeout => '请求超时（毫秒）';
-
-  @override
-  String get handshakeTimeout => '握手超时（秒）';
-
-  @override
-  String get keepAliveInterval => '保活间隔（毫秒）';
-
-  @override
-  String get persistentKeepalive => '持久保活（秒）';
-
-  @override
-  String get packetEncoding => '数据包编码';
-
-  @override
-  String get encryption => '加密';
-
-  @override
-  String get portRange => '端口范围';
-
-  @override
-  String get multiplexing => '多路复用';
-
-  @override
-  String get hostKey => '主机密钥';
-
-  @override
-  String get hostKeyAlgorithms => '主机密钥算法';
-
-  @override
-  String get idleSessionCheckInterval => '空闲会话检查间隔（秒）';
-
-  @override
-  String get idleSessionTimeout => '空闲会话超时（秒）';
-
-  @override
-  String get maxOpenStreams => '最大并发流数';
-
-  @override
-  String get insecureConcurrency => '不安全并发数';
-
-  @override
-  String get maxDatagramFrameSize => '数据报帧大小上限';
-
-  @override
-  String get streamReceiveWindow => '流接收窗口';
-
-  @override
-  String get disableMtuDiscovery => '禁用 MTU 探测';
-
-  @override
-  String get disableReuse => '禁用连接复用';
-
-  @override
-  String get clientMetadata => '客户端元数据';
-
-  @override
-  String get handshakeMode => '握手模式';
-
-  @override
-  String get trafficPattern => '流量模式';
-
-  @override
   String get padding => '填充';
-
-  @override
-  String get statistics => '统计';
-
-  @override
-  String get quicVersions => 'QUIC 版本';
-
-  @override
-  String get keyDirection => '密钥方向';
-
-  @override
-  String get dataCiphers => '数据加密算法';
-
-  @override
-  String get peerInfo => '对端信息';
-
-  @override
-  String get remoteDnsResolve => '远程 DNS 解析';
-
-  @override
-  String get clientFingerprint => '客户端指纹';
 
   @override
   String get required => '必填';
