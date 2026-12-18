@@ -29,7 +29,9 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   the settings do not touch it. The endpoint's `detour` is the outbound saved for that profile id
   (`TailscaleSettings.detours`), dropped when the config has no such tag. Rules, `route.final` and group members named
   `TAILSCALE` resolve to the first tailscale endpoint (`resolveTailscaleTargets`), or are dropped without one, unless an
-  outbound carries that tag itself. The node is added in `_profileOf` after the per-profile extension, so it reaches the
+  outbound carries that tag itself. A selector or urltest left with no member is dropped too, as sing-box refuses an
+  empty group, and so on up through the groups holding it; a rule naming a dropped group goes, and a `final`, group
+  `default` or `detour` naming one is unset. The node is added in `_profileOf` after the per-profile extension, so it reaches the
   validation and the run alike. A backup leaves the auth key out and a restore keeps the one on the device.
   On Android `SingBoxAndroidBridge` is also `SingBoxTailnetHost`: the `com.season.box/singbox/tailscale`
   EventChannel streams libbox's `SubscribeTailscaleStatus` and the `tailscaleExitNode`, `tailscaleLogout` and

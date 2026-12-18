@@ -25,7 +25,8 @@
 - Tailscale 设置照 FlClash（工具 → 进阶配置 → Tailscale）：启用、设备名、认证密钥、控制服务器、临时设备、接受子网路由、
   出口节点（状态页选，写回设置）、出口允许局域网、宣告路由、按配置保存的前置代理。配置不带 tailscale 端点时注入
   `mewbox-tailscale` 端点与 `mewbox-tailscale-dns`，配置自带端点时以配置为准；`TAILSCALE` 规则目标、`route.final`
-  和代理组成员解析到 tailscale 端点（#102）。备份不含认证密钥；Taildrop、SSH 未做。桌面端经 sing-box 的 `api` 服务
+  和代理组成员解析到 tailscale 端点（#102）；没有端点时去掉这些引用，只剩 `TAILSCALE` 的代理组整组去掉（sing-box 拒绝
+  空组，FlClash 的 Clash 内核则回落 `COMPATIBLE`），引用它的规则、`final`、`default`、`detour` 一并清掉。备份不含认证密钥；Taildrop、SSH 未做。桌面端经 sing-box 的 `api` 服务
   （gRPC-Web，仅在配置有 tailscale 端点时注入，127.0.0.1，随机端口，与 Clash API 同一 secret）读状态、切出口节点、
   登出和 ping。注入的端点不写 `state_directory`，照 sing-box 官方默认用工作目录下的 `tailscale`，提权（TUN）与
   普通运行共用同一份状态和同一个 `cache.db`；Linux Helper 在提权内核退出后把二者交还给当前用户（某项失败

@@ -241,6 +241,7 @@ Map<String, Object?> resolveTailscaleTargets(Map<String, Object?> config) {
   final target = findTailscaleEndpoints(
     config,
   ).where((tag) => tag.isNotEmpty).firstOrNull;
+  if (target == null) return _withoutOutbounds(config, {tailscaleOutbound});
   final result = {...config};
   final route = _mapOf(config['route']);
   if (route.isNotEmpty) {
@@ -249,18 +250,12 @@ Map<String, Object?> resolveTailscaleTargets(Map<String, Object?> config) {
       next['rules'] = [
         for (final rule in route['rules'] as List)
           if (rule is Map && rule['outbound'] == tailscaleOutbound)
-            ?(target == null ? null : {...rule, 'outbound': target})
+            {...rule, 'outbound': target}
           else
             rule,
       ];
     }
-    if (route['final'] == tailscaleOutbound) {
-      if (target == null) {
-        next.remove('final');
-      } else {
-        next['final'] = target;
-      }
-    }
+    if (route['final'] == tailscaleOutbound) next['final'] = target;
     result['route'] = next;
   }
   if (config['outbounds'] is List) {
@@ -277,27 +272,107 @@ Map<String, Object?> resolveTailscaleTargets(Map<String, Object?> config) {
 
 Map<String, Object?> _groupWithTarget(
   Map<String, Object?> outbound,
-  String? target,
+  String target,
 ) {
   final members = outbound['outbounds'];
   if (members is! List || !members.contains(tailscaleOutbound)) {
     return outbound;
   }
-  final next = {
+  return {
     ...outbound,
     'outbounds': [
       for (final member in members)
-        if (member == tailscaleOutbound) ?target else member,
+        member == tailscaleOutbound ? target : member,
     ],
+    if (outbound['default'] == tailscaleOutbound) 'default': target,
   };
-  if (outbound['default'] == tailscaleOutbound) {
-    if (target == null) {
-      next.remove('default');
-    } else {
-      next['default'] = target;
-    }
+}
+
+/// sing-box refuses a group left with no member ("missing tags",
+/// protocol/group/selector.go, urltest.go), so a group emptied here goes too;
+/// a rule sending to a removed tag is dropped, and a final, default or detour
+/// naming one is unset, leaving sing-box's own default.
+Map<String, Object?> _withoutOutbounds(
+  Map<String, Object?> config,
+  Set<String> gone,
+) {
+  final removed = {...gone};
+  var outbounds = config['outbounds'] is List
+      ? config['outbounds'] as List
+      : const <Object?>[];
+  while (true) {
+    final emptied = <String>{};
+    outbounds = [
+      for (final outbound in outbounds)
+        if (outbound is! Map<String, Object?>)
+          outbound
+        else if (!removed.contains(outbound['tag']))
+          _groupWithout(outbound, removed, emptied),
+    ];
+    if (emptied.isEmpty) break;
+    removed.addAll(emptied);
   }
-  return next;
+  Object? unset(Object? item, String key) =>
+      item is Map<String, Object?> && removed.contains(item[key])
+      ? ({...item}..remove(key))
+      : item;
+  final result = {...config};
+  if (config['outbounds'] is List) {
+    result['outbounds'] = [
+      for (final outbound in outbounds)
+        unset(unset(outbound, 'default'), 'detour'),
+    ];
+  }
+  if (config['endpoints'] is List) {
+    result['endpoints'] = [
+      for (final endpoint in config['endpoints'] as List)
+        unset(endpoint, 'detour'),
+    ];
+  }
+  final route = _mapOf(config['route']);
+  if (route.isNotEmpty) {
+    final next = {...route};
+    if (removed.contains(route['final'])) next.remove('final');
+    if (route['rules'] is List) {
+      next['rules'] = [
+        for (final rule in route['rules'] as List)
+          if (rule is! Map || !removed.contains(rule['outbound'])) rule,
+      ];
+    }
+    if (route['rule_set'] is List) {
+      next['rule_set'] = [
+        for (final ruleSet in route['rule_set'] as List)
+          unset(ruleSet, 'download_detour'),
+      ];
+    }
+    result['route'] = next;
+  }
+  final dns = _mapOf(config['dns']);
+  if (dns['servers'] is List) {
+    result['dns'] = {
+      ...dns,
+      'servers': [
+        for (final server in dns['servers'] as List) unset(server, 'detour'),
+      ],
+    };
+  }
+  return result;
+}
+
+Map<String, Object?> _groupWithout(
+  Map<String, Object?> outbound,
+  Set<String> removed,
+  Set<String> emptied,
+) {
+  final members = outbound['outbounds'];
+  if (members is! List || !members.any(removed.contains)) return outbound;
+  final kept = [
+    for (final member in members)
+      if (!removed.contains(member)) member,
+  ];
+  final tag = outbound['tag'];
+  if (kept.isEmpty && tag is String) emptied.add(tag);
+  return {...outbound, 'outbounds': kept};
 }
 
 bool _namesTailscale(Map<String, Object?> config) {

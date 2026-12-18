@@ -156,6 +156,65 @@ void main() {
       });
     });
 
+    test('drops a group only TAILSCALE filled, and what names it', () {
+      final config = <String, Object?>{
+        'dns': {
+          'servers': [
+            {'type': 'https', 'tag': 'corp', 'detour': 'Tailnet'},
+          ],
+        },
+        'outbounds': [
+          {
+            'type': 'selector',
+            'tag': 'Tailnet',
+            'outbounds': ['TAILSCALE'],
+          },
+          {
+            'type': 'urltest',
+            'tag': 'Office',
+            'outbounds': ['Tailnet'],
+          },
+          {
+            'type': 'selector',
+            'tag': 'Proxy',
+            'outbounds': ['Office', 'hk'],
+            'default': 'Office',
+          },
+          {'type': 'vless', 'tag': 'hk', 'detour': 'Tailnet'},
+        ],
+        'route': {
+          'rules': [
+            {'domain_suffix': 'corp.example', 'outbound': 'Office'},
+            {'rule_set': 'cn', 'outbound': 'Proxy'},
+          ],
+          'rule_set': [
+            {'tag': 'cn', 'type': 'remote', 'download_detour': 'Tailnet'},
+          ],
+          'final': 'Tailnet',
+        },
+      };
+      final run = _run(config, const TailscaleSettings());
+      expect(run['outbounds'], [
+        {
+          'type': 'selector',
+          'tag': 'Proxy',
+          'outbounds': ['hk'],
+        },
+        {'type': 'vless', 'tag': 'hk'},
+      ]);
+      expect(run['route'], {
+        'rules': [
+          {'rule_set': 'cn', 'outbound': 'Proxy'},
+        ],
+        'rule_set': [
+          {'tag': 'cn', 'type': 'remote'},
+        ],
+      });
+      expect((run['dns'] as Map)['servers'], [
+        {'type': 'https', 'tag': 'corp'},
+      ]);
+    });
+
     test('an outbound tagged TAILSCALE keeps its rules', () {
       final config = {
         'outbounds': [
