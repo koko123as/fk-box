@@ -94,7 +94,10 @@ Desktop:
   <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
   directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
-  it cannot write. The runner gets no exit report for a run the Helper owns.
+  it cannot write. The Helper reaps a run that ends on its own without telling the app, so the runner watches that
+  pid every two seconds with `isProcessAlive` (`lib/core/desktop/process_probe.dart`, FlClash's launcher probe) and
+  reports its end as a child's exit with no exit code (`singBoxHelperExitedTip`), asking the Helper to release the
+  session; a pid the app cannot see, as under Linux `hidepid`, goes unwatched.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
   another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet

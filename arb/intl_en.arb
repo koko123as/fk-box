@@ -993,6 +993,7 @@
   "coreStartTimeoutTip": "sing-box did not start in time: its Clash API did not answer.",
   "singBoxExitedTip": "sing-box exited unexpectedly (exit code {code})",
   "singBoxStopFailedTip": "sing-box could not be stopped",
+  "singBoxHelperExitedTip": "sing-box, run by the Helper, exited unexpectedly",
   "singBoxNoReleaseTip": "There is no official sing-box release for this platform",
   "singBoxChecksumTip": "The downloaded sing-box failed its SHA-256 check",
   "singBoxWrongVersionTip": "sing-box {installed} was installed, but {version} was expected",

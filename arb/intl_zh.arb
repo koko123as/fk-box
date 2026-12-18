@@ -911,6 +911,7 @@
   "coreStartTimeoutTip": "sing-box 启动超时：Clash API 无响应",
   "singBoxExitedTip": "sing-box 意外退出（退出码 {code}）",
   "singBoxStopFailedTip": "sing-box 未能停止",
+  "singBoxHelperExitedTip": "由 Helper 运行的 sing-box 意外退出",
   "singBoxNoReleaseTip": "此平台没有官方 sing-box 发行版",
   "singBoxChecksumTip": "sing-box 下载校验失败：SHA-256 不符",
   "singBoxWrongVersionTip": "sing-box 安装后版本为 {installed}，应为 {version}",

@@ -26,6 +26,8 @@
   规则：53 端口只做 DNS 嗅探的 `sniff`，再 `protocol: dns` 的 `hijack-dns`。sing-box 的 `protocol` 只认嗅探结果，
   不限定的 sniff 会改变整份配置的域名匹配，所以不照官方示例放全局 sniff。FlClash Android 的 VPN「DNS 劫持」
   （系统层面，默认关）没有对应项。
+- 桌面经 Helper 提权运行的 sing-box 自己退出时，应用每 2 秒按 pid 检查（沿用 FlClash 的 `isProcessAlive`），发现退出即按崩溃
+  处理并通知 Helper 释放会话；FlClash 靠内核回连的 socket 断开得知，sing-box 没有这条连接。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 - 启动时比较的「已应用输入」包含 JSON 覆写、配置扩展和 `global_advanced.json` 的内容：停止时改了它们再立刻启动，
   启动后随即按新内容强制重新应用（与 Tailscale 设置同一机制），不会一直跑改之前的配置。

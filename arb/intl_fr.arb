@@ -911,6 +911,7 @@
   "coreStartTimeoutTip": "sing-box n’a pas démarré à temps : son API Clash ne répond pas.",
   "singBoxExitedTip": "sing-box s’est arrêté de façon inattendue (code de sortie {code})",
   "singBoxStopFailedTip": "Impossible d’arrêter sing-box",
+  "singBoxHelperExitedTip": "sing-box, lancé par le Helper, s’est arrêté de façon inattendue",
   "singBoxNoReleaseTip": "Aucune version officielle de sing-box n’existe pour cette plateforme",
   "singBoxChecksumTip": "Le sing-box téléchargé n’a pas passé la vérification SHA-256",
   "singBoxWrongVersionTip": "sing-box {installed} a été installé, mais {version} était attendu",

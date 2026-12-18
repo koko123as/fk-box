@@ -3053,6 +3053,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get singBoxStopFailedTip => 'sing-box를 중지하지 못했습니다';
 
   @override
+  String get singBoxHelperExitedTip => 'Helper가 실행한 sing-box가 예기치 않게 종료되었습니다';
+
+  @override
   String get singBoxNoReleaseTip => '이 플랫폼용 공식 sing-box 릴리스가 없습니다';
 
   @override

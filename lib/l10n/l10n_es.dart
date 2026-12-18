@@ -3150,6 +3150,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get singBoxStopFailedTip => 'No se pudo detener sing-box';
 
   @override
+  String get singBoxHelperExitedTip =>
+      'sing-box, ejecutado por el Helper, se cerró inesperadamente';
+
+  @override
   String get singBoxNoReleaseTip =>
       'No hay una versión oficial de sing-box para esta plataforma';
 

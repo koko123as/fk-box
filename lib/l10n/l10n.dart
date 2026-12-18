@@ -5577,6 +5577,12 @@ abstract class AppLocalizations {
   /// **'sing-box could not be stopped'**
   String get singBoxStopFailedTip;
 
+  /// No description provided for @singBoxHelperExitedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box, run by the Helper, exited unexpectedly'**
+  String get singBoxHelperExitedTip;
+
   /// No description provided for @singBoxNoReleaseTip.
   ///
   /// In en, this message translates to:

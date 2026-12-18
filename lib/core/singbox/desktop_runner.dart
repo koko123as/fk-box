@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
+import 'package:mew_box/core/desktop/process_probe.dart';
 import 'package:path/path.dart' as p;
 
 typedef SingBoxProcessStarter =
@@ -13,6 +14,14 @@ typedef SingBoxProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
 
 final _ansi = RegExp(r'\x1B\[[0-9;]*m');
+
+final class _ElevatedRun {
+  final String session;
+  final int pid;
+  Timer? watch;
+
+  _ElevatedRun(this.session, this.pid);
+}
 
 /// Runs sing-box elevated for a config with a TUN inbound.
 abstract interface class SingBoxElevation {
@@ -62,11 +71,13 @@ final class SingBoxDesktopRunner {
   final SingBoxProcessRunner _run;
   final void Function(String line)? _onLog;
   final SingBoxElevation? _elevation;
+  final ProcessLivenessProbe _alive;
+  final Duration watchInterval;
 
-  /// Told the exit code when sing-box exits on its own, not when stopped.
-  void Function(int exitCode)? onExit;
+  /// Told the exit code when sing-box exits on its own; null for a Helper's.
+  void Function(int? exitCode)? onExit;
   Process? _process;
-  ({String session, int pid})? _elevated;
+  _ElevatedRun? _elevated;
   var _checks = 0;
 
   SingBoxDesktopRunner({
@@ -78,12 +89,15 @@ final class SingBoxDesktopRunner {
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
     SingBoxElevation? elevation,
+    ProcessLivenessProbe? alive,
+    this.watchInterval = const Duration(seconds: 2),
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
        _start = start ?? Process.start,
        _run = run ?? Process.run,
        _onLog = onLog,
-       _elevation = elevation;
+       _elevation = elevation,
+       _alive = alive ?? isProcessAlive;
 
   String get configPath => p.join(workingDirectory, 'config.json');
 
@@ -121,7 +135,7 @@ final class SingBoxDesktopRunner {
         config: configPath,
         directory: workingDirectory,
       );
-      _elevated = (session: session, pid: pid);
+      await _watch(_elevated = _ElevatedRun(session, pid));
       return;
     }
     final arguments = [
@@ -141,6 +155,28 @@ final class SingBoxDesktopRunner {
   }
 
   void _log(String line) => _onLog?.call(line);
+
+  /// The Helper reaps a run that ends on its own unannounced; a pid the app
+  /// cannot see, as under `hidepid`, goes unwatched.
+  Future<void> _watch(_ElevatedRun run) async {
+    if (!await _alive(run.pid)) return;
+    var probing = false;
+    run.watch = Timer.periodic(watchInterval, (_) async {
+      if (probing) return;
+      probing = true;
+      try {
+        if (await _alive(run.pid) || !identical(_elevated, run)) return;
+        run.watch?.cancel();
+        _elevated = null;
+        onExit?.call(null);
+        await _elevation?.stop(run.session);
+      } on Exception catch (error) {
+        _log('the Helper could not release the ended sing-box: $error');
+      } finally {
+        probing = false;
+      }
+    });
+  }
 
   void _forget(Process process, int exitCode) {
     if (!identical(_process, process)) return;
@@ -165,6 +201,7 @@ final class SingBoxDesktopRunner {
     final elevated = _elevated;
     if (elevated != null) {
       _elevated = null;
+      elevated.watch?.cancel();
       try {
         await _elevation!.stop(elevated.session);
         return true;
