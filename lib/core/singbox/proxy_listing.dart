@@ -155,9 +155,10 @@ extension _ProxyListing on SingBoxCoreApi {
     for (final MapEntry(key: group, value: url) in running.testUrls.entries) {
       for (final member in proxies[group]?['all'] as List? ?? const []) {
         final key = '$url\u0000$member';
-        if (proxies['$member']?['history']
-            case [{'time': final String time, 'delay': final int delay}, ...]
-            when delay > 0 && _delayTimes[key] != time) {
+        if (proxies['$member']?['history'] case [
+          {'time': final String time, 'delay': final int delay},
+          ...,
+        ] when delay > 0 && _delayTimes[key] != time) {
           _delayTimes[key] = time;
           events.add(
             DelayEvent(DelayResult(name: '$member', url: url, value: delay)),

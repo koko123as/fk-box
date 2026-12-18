@@ -23,10 +23,8 @@ import 'usage_meter.dart';
 
 part 'proxy_listing.dart';
 
-typedef SingBoxClashApiFactory = SingBoxClashApi Function(
-  String controller,
-  String secret,
-);
+typedef SingBoxClashApiFactory =
+    SingBoxClashApi Function(String controller, String secret);
 
 SingBoxClashApi _clashApiOf(String controller, String secret) =>
     SingBoxClashApi(controller: controller, secret: secret);

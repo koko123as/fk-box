@@ -297,8 +297,9 @@ void main() {
 
       test('adds no TUN while the switch is off', () {
         expect(
-          inbounds(build('{}'))
-              .where((inbound) => (inbound! as Map)['type'] == 'tun'),
+          inbounds(
+            build('{}'),
+          ).where((inbound) => (inbound! as Map)['type'] == 'tun'),
           isEmpty,
         );
       });

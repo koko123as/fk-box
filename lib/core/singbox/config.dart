@@ -186,13 +186,11 @@ Map<String, String> singBoxGroupIconsOf(Map<String, Object?> config) => {
   for (final section in ['outbounds', 'endpoints'])
     if (config[section] case final List items)
       for (final item in items)
-        if (item
-            case {
-              'type': 'selector' || 'urltest',
-              'tag': final String tag,
-              'icon': final String icon,
-            }
-            when tag.isNotEmpty && icon.isNotEmpty)
+        if (item case {
+          'type': 'selector' || 'urltest',
+          'tag': final String tag,
+          'icon': final String icon,
+        } when tag.isNotEmpty && icon.isNotEmpty)
           tag: icon,
 };
 
@@ -396,10 +394,11 @@ Future<SingBoxConfig?> runningSingBoxConfigOffUi(String json) {
 typedef SingBoxProfile = ({String json, ConfigCounts counts});
 
 /// Runs a profile's script on the config and returns what replaces it.
-typedef SingBoxScriptRunner = Future<Map<String, Object?>> Function(
-  String script,
-  Map<String, Object?> config,
-);
+typedef SingBoxScriptRunner =
+    Future<Map<String, Object?>> Function(
+      String script,
+      Map<String, Object?> config,
+    );
 
 /// The profile with its override merged on, then the profile's [script]
 /// given the merged config, whose returned object is what the run takes. The
