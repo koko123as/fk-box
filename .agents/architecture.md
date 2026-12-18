@@ -349,7 +349,11 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   The Clash API port and secret are made per Flutter session, so the new session learns the run's from the service:
   `SingBoxBackend.start` asks `runningConfig` (`SingBoxEngine.runningConfig`, the config the running sing-box took)
   before anything is applied, attaches the API to its controller and secret once it answers, and keeps them for the
-  session's later builds. As in SFA and B-box, where a UI that comes back reads the run from the service
+  session's later builds. A run the service starts after the session began (the tile, the notification, boot,
+  always-on VPN) is reached the same way when its status says it runs: the backend reads `runningConfig` again, adopts
+  the run's controller and secret when they differ from the session's config, and retries an attach that does not
+  answer up to three times with a growing pause, as SFA's command client dials the service's own command server
+  (libbox `CommandClient.dialWithRetry`). As in SFA and B-box, where a UI that comes back reads the run from the service
   (`IService.getStatus`, the command socket), the run's state lives with the service and the UI only reattaches; a
   reattach never stops the run or resets its counters, and `resetTraffic` with nothing attached does nothing. A
   Flutter engine torn down after a newer one attached leaves the newer one's `SingBoxEngine` listeners in place.

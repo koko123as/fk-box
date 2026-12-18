@@ -47,6 +47,8 @@
 - Android 前台服务：服务以 `startForegroundService` 拉起但还没调用 `startForeground` 时，应用不再直接 `stopService`（系统会
   让整个应用崩溃），而是发 `EXTRA_APP_STOP` 让服务先发通知再自停；通知发不出时先发占位通知再停。照 SFA 在
   `onStartCommand` 里先进前台、从服务内部停止的做法；FlClash 只绑定服务、不走 `startForegroundService`，没有这个问题。
+- Android 运行接管：会话开始后才由磁贴、通知、开机或始终开启的 VPN 拉起的运行，按服务实际在跑的配置的 Clash API
+  端口和 secret 连接，连不上时最多重试三次（间隔递增），照 libbox `CommandClient` 连接服务自己命令服务器的做法。
 
 ## CI 与发版
 

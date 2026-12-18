@@ -18,6 +18,7 @@ import 'singbox_core_api.dart';
 typedef SingBoxReadyCheck = Future<void> Function(SingBoxConfig config);
 
 const _closedError = 'Core lifecycle is closed';
+const _attachAttempts = 3;
 
 /// Waits until the Clash API [config] injected answers, which is when
 /// sing-box has finished starting.
@@ -62,6 +63,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   final Future<SingBoxInjection> Function() _injection;
   final Future<void> Function()? _prepare;
   final SingBoxReadyCheck _ready;
+  final Duration _attachBackoff;
   final _crashes = StreamController<String>.broadcast();
   final _modes = StreamController<List<String>>.broadcast();
   Future<void> _last = Future<void>.value();
@@ -80,8 +82,10 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
     required Future<SingBoxInjection> Function() injection,
     Future<void> Function()? prepare,
     SingBoxReadyCheck? ready,
+    Duration attachBackoff = const Duration(seconds: 1),
     this.androidService,
   }) : _engine = engine,
+       _attachBackoff = attachBackoff,
        _runConfigPath = runConfigPath,
        _injection = injection,
        _prepare = prepare,
@@ -144,14 +148,47 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   /// pushing an unchanged profile reaches that run only through the config
   /// the service hands back.
   Future<void> _adoptRunning() async {
+    final running = await _serviceRun();
+    if (running == null || _config != null) return;
+    await _adopt(running);
+    _attachLater(0);
+  }
+
+  Future<SingBoxConfig?> _serviceRun() async {
     final text = await _engine.runningConfig();
-    if (text == null || text.trim().isEmpty) return;
-    final config = await runningSingBoxConfigOffUi(text);
-    if (config == null || _config != null) return;
-    _injected = (await _injection()).withClashApiOf(config);
-    _setConfig(config);
-    // A run that never answers stays detached, as a stopped one would.
-    final attach = _serial(() => _attachWhenReady(config));
+    if (text == null || text.trim().isEmpty) return null;
+    return runningSingBoxConfigOffUi(text);
+  }
+
+  Future<SingBoxConfig> _adopt(SingBoxConfig running) async {
+    final current = _config;
+    if (current != null && current.json == running.json) return current;
+    _injected = (await _injection()).withClashApiOf(running);
+    _setConfig(running);
+    return running;
+  }
+
+  /// Reaches the run the service holds, which a tile, boot or always-on VPN
+  /// may have started on another session's Clash API.
+  void _attachLater(int attempt) {
+    final revision = _revision;
+    final attach = _serial(() async {
+      if (revision != _revision || !_started || api.isAttached) return;
+      final running = _engine.followsVpnService ? await _serviceRun() : null;
+      final config = running == null ? _config : await _adopt(running);
+      if (config == null) return;
+      try {
+        await _attachWhenReady(config);
+      } catch (_) {
+        if (running == null || attempt + 1 >= _attachAttempts) rethrow;
+        unawaited(
+          Future<void>.delayed(
+            _attachBackoff * (attempt + 1),
+            () => _attachLater(attempt + 1),
+          ),
+        );
+      }
+    });
     unawaited(attach.catchError((Object _) {}));
   }
 
@@ -304,12 +341,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
       if (reason != null && !_crashes.isClosed) _crashes.add(reason);
       return;
     }
-    final config = _config;
-    if (config == null || api.isAttached) return;
-    // A start that never answers leaves the API detached, as a stopped
-    // sing-box would.
-    final attach = _serial(() => _attachWhenReady(config));
-    unawaited(attach.catchError((Object _) {}));
+    if (!api.isAttached && !_closed) _attachLater(0);
   }
 }
 
