@@ -3,12 +3,19 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/file.dart';
 import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
 import 'package:mew_box/enum/enum.dart' show LogLevel;
 import 'package:path/path.dart' as p;
 
+import 'setuid_state.dart';
+
 typedef SingBoxProcessStarter =
-    Future<Process> Function(String executable, List<String> arguments);
+    Future<Process> Function(
+      String executable,
+      List<String> arguments, {
+      Map<String, String>? environment,
+    });
 
 typedef SingBoxProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
@@ -64,6 +71,16 @@ final class SingBoxDesktopRunner {
   final void Function(String line)? _onLog;
   final SingBoxElevation? _elevation;
 
+  /// Whether the sing-box binary runs as root on its own, setuid on macOS or
+  /// on Linux without the Helper; null where that never happens.
+  final Future<bool> Function()? _runsSetuid;
+
+  /// An ordinary run beside a Helper whose hand-back never came, as when the
+  /// Helper went with its Core or is gone, cannot open root's state either.
+  final bool _setsAsideForeignState;
+  final bool _isMacOS;
+  var _setuid = false;
+
   /// Told the exit code when sing-box exits on its own, not when stopped.
   void Function(int exitCode)? onExit;
   Process? _process;
@@ -79,12 +96,18 @@ final class SingBoxDesktopRunner {
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
     SingBoxElevation? elevation,
+    Future<bool> Function()? runsSetuid,
+    bool setsAsideForeignState = false,
+    bool? isMacOS,
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
        _start = start ?? Process.start,
        _run = run ?? Process.run,
        _onLog = onLog,
-       _elevation = elevation;
+       _elevation = elevation,
+       _runsSetuid = runsSetuid,
+       _setsAsideForeignState = setsAsideForeignState,
+       _isMacOS = isMacOS ?? Platform.isMacOS;
 
   String get configPath => p.join(workingDirectory, 'config.json');
 
@@ -98,7 +121,7 @@ final class SingBoxDesktopRunner {
   Future<String?> check(String config) async {
     await Directory(workingDirectory).create(recursive: true);
     final file = File(p.join(workingDirectory, 'check-${_checks++}.json'));
-    await file.writeAsString(config, flush: true);
+    await file.writeAsStringAtomically(config, private: true);
     try {
       final arguments = ['check', '-c', file.path, '-D', workingDirectory];
       final result = await _run(executable, arguments);
@@ -111,11 +134,12 @@ final class SingBoxDesktopRunner {
 
   Future<void> start(String config) async {
     await stop();
-    await _write(config);
     final elevation = _elevation;
     if (elevation != null &&
         singBoxNeedsElevation(config) &&
         await elevation.ready) {
+      _setuid = false;
+      await _write(config);
       final session = createCoreSessionId();
       final pid = await elevation.start(
         sessionId: session,
@@ -125,6 +149,11 @@ final class SingBoxDesktopRunner {
       _elevated = (session: session, pid: pid);
       return;
     }
+    _setuid = await _runsSetuid?.call() ?? false;
+    if ((_runsSetuid != null || _setsAsideForeignState) && !_setuid) {
+      await _setAsideForeignState();
+    }
+    await _write(config);
     final arguments = [
       'run',
       '-c',
@@ -133,7 +162,11 @@ final class SingBoxDesktopRunner {
       workingDirectory,
       '--disable-color',
     ];
-    final process = await _start(executable, arguments);
+    final process = await _start(
+      executable,
+      arguments,
+      environment: _setuid ? await setuidOwnerEnvironment(_run) : null,
+    );
     _process = process;
     process.stdout.listen((_) {});
     final errors = process.stderr.transform(utf8.decoder);
@@ -193,8 +226,22 @@ final class SingBoxDesktopRunner {
   }
 
   Future<void> _write(String config) async {
+    await File(configPath).writeAsStringAtomically(
+      _setuid ? withSetuidState(config) : config,
+      private: true,
+    );
+  }
+
+  Future<void> _setAsideForeignState() async {
     await Directory(workingDirectory).create(recursive: true);
-    await File(configPath).writeAsString(config, flush: true);
+    final moved = await setAsideForeignState(
+      workingDirectory,
+      _run,
+      isMacOS: _isMacOS,
+    );
+    for (final path in moved) {
+      _log('set aside $path, written by a setuid sing-box');
+    }
   }
 }
 

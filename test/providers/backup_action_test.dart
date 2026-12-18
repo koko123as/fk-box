@@ -371,6 +371,39 @@ void main() {
       expect(workDirs(), isEmpty);
     });
 
+    test('a backup carries Tailscale without its auth key', () async {
+      const settings = TailscaleSettings(
+        enable: true,
+        hostname: 'phone',
+        authKey: 'tskey-auth-1',
+        detours: {'1': 'hk'},
+      );
+      final source = buildContainer();
+      source.read(tailscaleSettingProvider.notifier).value = settings;
+      final archivePath = await backupToKept(actionOf(source));
+
+      final archive = ZipDecoder().decodeBytes(
+        File(archivePath).readAsBytesSync(),
+      );
+      final config = archive.findFile(configJsonName)!;
+      final carried =
+          (jsonDecode(utf8.decode(config.readBytes()!)) as Map)['tailscale']
+              as Map;
+      expect(carried['authKey'], '');
+      expect(carried['hostname'], 'phone');
+
+      final target = buildContainer();
+      target.read(tailscaleSettingProvider.notifier).value =
+          const TailscaleSettings(authKey: 'tskey-auth-2');
+      await actionOf(
+        target,
+      ).restore(RestoreOption.all, (_) async => archivePath);
+      expect(
+        target.read(tailscaleSettingProvider),
+        settings.copyWith(authKey: 'tskey-auth-2'),
+      );
+    });
+
     test('removes the work directory when delivery fails', () async {
       final container = buildContainer();
 

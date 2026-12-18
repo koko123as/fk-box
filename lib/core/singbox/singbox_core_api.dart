@@ -16,6 +16,7 @@ import 'clash_mapping.dart';
 import 'config.dart';
 import 'probe.dart';
 import 'run_feed.dart';
+import 'tailnet_api.dart' show SingBoxApiTarget;
 import 'tailscale.dart';
 import 'usage_meter.dart';
 
@@ -136,13 +137,24 @@ final class SingBoxCoreApi implements CoreApi {
   /// unsupported.
   SingBoxEngineHost? host;
 
-  /// libbox's CommandClient on Android; with none, Tailscale is unsupported.
+  /// libbox's CommandClient on Android, the `api` service on desktop; with
+  /// none, Tailscale is unsupported.
   SingBoxTailnetHost? tailnet;
 
   /// True while the host already hands the app log every warning and error:
   /// libbox's CommandClient on Android, and the stderr of a sing-box the
   /// desktop runs unelevated. The log watch then leaves them out.
   bool Function() hostLogsIssues = _never;
+
+  /// The attached run's `api` service, which desktop reaches Tailscale by.
+  SingBoxApiTarget? get apiService => switch (_running?.config) {
+    SingBoxConfig(
+      apiServiceController: final String controller,
+      :final clashApiSecret,
+    ) =>
+      (controller: controller, secret: clashApiSecret),
+    _ => null,
+  };
 
   /// An Android run's proxy port without the VPN, null while the VPN runs.
   int? Function()? serviceProxyPort;

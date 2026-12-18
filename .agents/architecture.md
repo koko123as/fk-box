@@ -21,14 +21,35 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   `AndroidSingBoxEngine` goes through `SingBoxAndroidBridge` (`android_bridge.dart`, the `com.season.box/singbox`
   MethodChannel: `checkConfig`, `start`, `reload`, `stop`, `status`), and sing-box runs inside the VPN service on the
   tunnel descriptor it opens.
-- Tailscale comes from the profile's own `tailscale` endpoints; the app adds no Tailscale settings. On Android
-  `SingBoxAndroidBridge` is also `SingBoxTailnetHost` (`tailscale.dart`): the `com.season.box/singbox/tailscale`
+- Tailscale comes from the profile's own `tailscale` endpoints or from the app's `TailscaleSettings`
+  (`lib/models/tailscale.dart`, `Config.tailscale`, `tailscaleSettingProvider`): with them on and a profile that has no
+  tailscale endpoint, `withSingBoxTailnet` (`tailscale.dart`) adds endpoint `mewbox-tailscale`, DNS server
+  `mewbox-tailscale-dns` (and a `local` server first when the profile has none), a `preferred_by` DNS rule and a
+  `preferred_by` route rule placed after the leading sniff/resolve/hijack-dns rules. A profile's own endpoint wins and
+  the settings do not touch it. The endpoint's `detour` is the outbound saved for that profile id
+  (`TailscaleSettings.detours`), dropped when the config has no such tag. Rules, `route.final` and group members named
+  `TAILSCALE` resolve to the first tailscale endpoint (`resolveTailscaleTargets`), or are dropped without one, unless an
+  outbound carries that tag itself. A selector or urltest left with no member is dropped too, as sing-box refuses an
+  empty group, and so on up through the groups holding it; a rule naming a dropped group goes, and a `final`, group
+  `default` or `detour` naming one is unset. The node is added in `_profileOf` after the per-profile extension, so it reaches the
+  validation and the run alike. A backup leaves the auth key out and a restore keeps the one on the device.
+  On Android `SingBoxAndroidBridge` is also `SingBoxTailnetHost`: the `com.season.box/singbox/tailscale`
   EventChannel streams libbox's `SubscribeTailscaleStatus` and the `tailscaleExitNode`, `tailscaleLogout` and
   `tailscalePing` methods call the matching `CommandClient` commands (Kotlin `TailscaleCommands`, a standalone client on
   the command socket). `tailscale.dart` maps each `TailscaleEndpointStatus` onto `MeshStatus` (Unix seconds become
   milliseconds; a NeedsLogin `AuthURL` is the login link, which sing-box requests itself). `tailnetEndpointsProvider`
-  reads the endpoint tags from the applied config and the pages show the first one; desktop has no CommandClient, so
-  `tailnetSupportedProvider` is false there and the Tailscale entry and dashboard card stay hidden.
+  reads the endpoint tags from the applied config and the pages show the first one. On desktop, which has no
+  CommandClient, a config with a tailscale endpoint also gets sing-box's `api` service (`services`, tag `mewbox-api`,
+  127.0.0.1 on `SingBoxInjection.apiServicePort`, the Clash API secret, which `withSecret` renews with it), and
+  `SingBoxApiTailnet` (`tailnet_api.dart`) is the `SingBoxTailnetHost`: it calls `daemon.StartedService`'s
+  `SubscribeTailscaleStatus`, `SetTailscaleExitNode`, `TailscaleLogout` and `StartTailscalePing` as gRPC-Web over
+  HTTP/1.1 and decodes the protobuf replies into the maps the Android bridge sends. The app's node sets no
+  `state_directory`, so sing-box keeps its state in `tailscale` under the working directory (`-D`), the same for an
+  elevated (TUN) run and an ordinary one, as sing-box itself and its official clients do, except under a setuid
+  sing-box (Desktop below); a profile's own
+  `state_directory` is kept as written. The entry and the dashboard card show on every platform. The settings page
+  (`lib/views/config/tailscale.dart`, FlClash's layout) asks before a change reconnects a running managed node; an exit
+  node picked on the status page is set live and written back to the settings.
 - `singbox_core_api.dart` (`SingBoxCoreApi`) implements the shared `CoreApi` over sing-box's Clash API
   (`clash_api.dart`, `SingBoxClashApi`), which the config pipeline injects at a loopback port with a fresh secret per
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
@@ -124,8 +145,18 @@ Desktop:
   Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which starts `sing-box run -c
   <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
-  directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
-  it cannot write. The runner gets no exit report for a run the Helper owns.
+  directly. Elevated or not, a run uses the one working directory and its one `cache.db` and `tailscale` state, as
+  sing-box keeps one of each there. What the Helper's Core writes as root the Helper hands back to its owner once that
+  Core stops (Helper below). A setuid sing-box runs every config as root, so the runner (`runsSetuid`, the
+  `CorePrivilege.checkIsAdmin` stat check, asked at each start; `setuid_state.dart`) starts it with `SUDO_UID` and
+  `SUDO_GID` set to the user, which sing-box's command line turns into a chown of every file it creates through its
+  file manager (`cmd/sing-box/cmd.go`, sing's `filemanager.WithDefault`), so `cache.db` stays the user's. tsnet writes
+  its state past that file manager, so a tailscale endpoint without `state_directory` gets `tailscale-elevated` under a
+  setuid run. A run as the user (the binary lost setuid after an update or reinstall, or an ordinary run beside the
+  Linux Helper whose hand-back never came) first renames a `cache.db` or `tailscale` another user owns to
+  `<name>.root-<ms>` and starts fresh beside it, as it could not open them. `config.json` and each `check-<n>.json` are
+  written beside and renamed over, `0600` outside Windows, as they carry the Clash API secret and the auth key. The
+  runner gets no exit report for a run the Helper owns.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
   another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet
@@ -2286,6 +2317,19 @@ cache file, TUN, per-app packages) are written after the script, and sing-box's 
 `services/helper/` is the privileged helper that starts sing-box elevated when a config has a TUN inbound, on Windows
 and on Linux with systemd (see Desktop above). The setup build hook builds it pinned to the bundled sing-box SHA256;
 the Dart side is `HelperClient` and `HelperSingBoxElevation` in `lib/core/desktop/helper_client.dart`.
+
+On Linux the Core runs with root's effective UID, so the `tailscale` state directory and `cache.db` it writes in the
+run directory are root's. When a Core stops, is replaced or exits on its own (`core_gone` in `core.rs`),
+`run_state.rs` chowns what of those two root owns back to the Helper owner: it opens the run directory without
+following a symlink and requires it to be the owner's alone, as `/start` does, walks below it by descriptor
+(`openat` with `O_NOFOLLOW`), skips symlinks and files with a second hard link, and touches nothing else. An entry it
+cannot open, read or chown, or a directory past the depth limit, is recorded and the walk goes on through the rest;
+the Helper log gets one line with the count and every failed path. `/start` also writes the run directory and owner to
+`/var/lib/mewbox/helper-last-run.json` (root's, `0600`, written beside and renamed over), and the Helper hands that
+run back when it starts, so a Core lost with the Helper (SIGKILL, a power cut) leaves no root-owned state behind; the
+uninstall command hands it back once more and removes the record. On Windows
+the SYSTEM Core's files take the inherited ACL of the user's profile folder, which grants the user full control, so
+nothing is handed back there.
 
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 

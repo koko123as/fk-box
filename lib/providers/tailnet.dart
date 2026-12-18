@@ -1,16 +1,21 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/core.dart';
 import 'package:mew_box/core/singbox/platform.dart';
+import 'package:mew_box/core/singbox/tailscale.dart';
 import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/plugins/app.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/banner.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'action.dart';
 import 'app.dart';
+import 'config.dart';
 import 'core.dart';
 import 'state.dart';
 
@@ -23,14 +28,39 @@ final tailnetEndpointsProvider = Provider<List<String>>((ref) {
   return backend.tailscaleEndpoints;
 });
 
-/// Only libbox's CommandClient reports Tailscale.
-final tailnetSupportedProvider = Provider<bool>((_) => system.isAndroid);
-
+/// Tailscale the app's own settings turn on, or a profile's endpoint brings.
 @riverpod
 bool tailnetEnabled(Ref ref) {
-  return ref.watch(tailnetSupportedProvider) &&
+  return ref.watch(tailscaleSettingProvider.select((s) => s.enable)) ||
       ref.watch(tailnetEndpointsProvider).isNotEmpty;
 }
+
+/// The running config has a tailscale endpoint of its own, which the app's
+/// settings leave alone.
+final tailnetProfileOwnedProvider = Provider<bool>((ref) {
+  final endpoints = ref.watch(tailnetEndpointsProvider);
+  return endpoints.isNotEmpty && !endpoints.contains(tailnetEndpointTag);
+});
+
+/// The running config has the node the app's settings describe.
+final tailnetManagedProvider = Provider<bool>(
+  (ref) => ref.watch(tailnetEndpointsProvider).contains(tailnetEndpointTag),
+);
+
+/// The name sing-box gives the node when the settings leave it empty.
+final tailnetDefaultHostnameProvider = FutureProvider<String>((_) async {
+  final names =
+      await app?.getDeviceNames() ?? [Platform.localHostname.split('.').first];
+  return names.firstOrNull ?? '';
+});
+
+/// The groups and nodes [profileId]'s run can reach the control server
+/// through.
+final tailnetTargetsProvider = FutureProvider.autoDispose
+    .family<TailnetProxies, int>(
+      (ref, profileId) =>
+          ref.read(profilesActionProvider.notifier).tailnetTargets(profileId),
+    );
 
 extension TailnetSnapshot on AsyncValue<MeshStatus?> {
   MeshStatus? get current => isLoading || hasError ? null : value;
@@ -43,7 +73,8 @@ Stream<MeshStatus?> tailnetStatus(Ref ref) {
       ref.watch(coreStatusProvider) != CoreStatus.connected) {
     return Stream.value(null);
   }
-  final endpoint = ref.watch(tailnetEndpointsProvider).first;
+  final endpoint = ref.watch(tailnetEndpointsProvider).firstOrNull;
+  if (endpoint == null) return Stream.value(null);
   return ref
       .watch(coreHandlerProvider)
       .api
@@ -146,6 +177,11 @@ class TailnetExit extends _$TailnetExit {
           .read(coreHandlerProvider)
           .api
           .setExitNode(status.endpoint, peer?.id ?? '');
+      if (ref.mounted && status.endpoint == tailnetEndpointTag) {
+        ref
+            .read(tailscaleSettingProvider.notifier)
+            .update((s) => s.copyWith(exitNode: peer?.addrs.firstOrNull ?? ''));
+      }
     } catch (error) {
       dialogs.showBanner(compactError(error), level: BannerLevel.error);
     } finally {

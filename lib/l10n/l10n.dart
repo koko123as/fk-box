@@ -4788,7 +4788,7 @@ abstract class AppLocalizations {
   /// No description provided for @tailnetEnableHint.
   ///
   /// In en, this message translates to:
-  /// **'The current profile has no tailscale endpoint.'**
+  /// **'Enable Tailscale to connect to devices on your network.'**
   String get tailnetEnableHint;
 
   /// No description provided for @tailnetWaiting.
@@ -5425,6 +5425,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{section} must be a list of JSON objects.'**
   String extendNotListTip(Object section);
+
+  /// No description provided for @tailnetStopTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Any active Tailscale connection will end. This device won’t reconnect automatically.'**
+  String get tailnetStopTip;
+
+  /// No description provided for @tailnetJoinAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale will restart the connection process. You may need to sign in or request approval again.'**
+  String get tailnetJoinAgain;
+
+  /// No description provided for @tailnetReconnectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale will disconnect and reconnect.'**
+  String get tailnetReconnectTip;
+
+  /// No description provided for @tailnetMayInterrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'This may interrupt the current Tailscale connection.'**
+  String get tailnetMayInterrupt;
+
+  /// No description provided for @tailnetSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'You may need to sign in again.'**
+  String get tailnetSignInAgain;
+
+  /// No description provided for @tailnetTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off Tailscale?'**
+  String get tailnetTurnOff;
+
+  /// No description provided for @tailnetChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Tailscale settings?'**
+  String get tailnetChange;
+
+  /// No description provided for @tailnetReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Change and reconnect'**
+  String get tailnetReconnect;
+
+  /// No description provided for @enableTailscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Tailscale'**
+  String get enableTailscale;
+
+  /// No description provided for @meshTunOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without TUN, only apps that use the proxy can reach this network.'**
+  String get meshTunOffNote;
+
+  /// No description provided for @ephemeralDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ephemeral device'**
+  String get ephemeralDevice;
+
+  /// No description provided for @tailnetRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing'**
+  String get tailnetRouting;
+
+  /// No description provided for @acceptSubnetRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept subnet routes'**
+  String get acceptSubnetRoutes;
+
+  /// No description provided for @exitNodeLanAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow LAN access with an exit node'**
+  String get exitNodeLanAccess;
+
+  /// No description provided for @tailnetProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Upstream proxy'**
+  String get tailnetProxy;
+
+  /// No description provided for @tailnetProxyNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a profile to set a proxy.'**
+  String get tailnetProxyNoProfile;
+
+  /// No description provided for @tailnetProxyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale uses this proxy for its own connections. This setting applies only to “{name}”. Each profile has its own setting.'**
+  String tailnetProxyNote(Object name);
+
+  /// No description provided for @optionalUsesOfficialControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, empty uses official Tailscale'**
+  String get optionalUsesOfficialControl;
+
+  /// No description provided for @optionalUsesNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, empty uses {name}'**
+  String optionalUsesNamed(Object name);
+
+  /// No description provided for @tailnetOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale'**
+  String get tailnetOfficial;
+
+  /// No description provided for @signOutAuthKeyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'This node’s auth key won’t be used automatically again on this device.'**
+  String get signOutAuthKeyTip;
+
+  /// No description provided for @authKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth key'**
+  String get authKey;
+
+  /// No description provided for @tailnetBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a browser'**
+  String get tailnetBrowser;
+
+  /// No description provided for @tailnetSavedExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved exit node: {name}'**
+  String tailnetSavedExit(Object name);
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearText;
+
+  /// No description provided for @tailnetProfileOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'The current profile has its own Tailscale endpoint, which runs as the profile sets it. These settings apply only to profiles without one.'**
+  String get tailnetProfileOwned;
+
+  /// No description provided for @advertiseRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertised routes'**
+  String get advertiseRoutes;
+
+  /// No description provided for @advertiseRoutesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertised subnets are offered to the tailnet through this device once approved in the admin console.'**
+  String get advertiseRoutesNote;
+
+  /// No description provided for @invalidCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a CIDR such as 192.168.1.0/24'**
+  String get invalidCidr;
+
+  /// No description provided for @tailnetQrTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with a signed-in device to sign this device in.'**
+  String get tailnetQrTip;
 }
 
 class _AppLocalizationsDelegate

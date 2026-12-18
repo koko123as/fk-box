@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mew_box/core/core.dart';
+import 'package:mew_box/core/singbox/tailscale.dart' show tailnetEndpointTag;
 import 'package:mew_box/enum/enum.dart' show CoreStatus, TailnetPhase;
+import 'package:mew_box/models/models.dart' show TailscaleSettings;
 import 'package:mew_box/providers/providers.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/advanced.dart';
@@ -47,19 +49,16 @@ void main() {
 
   tearDown(() => updates.close());
 
-  ProviderContainer containerFor({
-    List<String> endpoints = const ['ts'],
-    bool supported = true,
-  }) {
+  ProviderContainer containerFor({List<String> endpoints = const ['ts']}) {
     final container = ProviderContainer(
       overrides: [
         coreHandlerProvider.overrideWithValue(core.controller),
         tailnetEndpointsProvider.overrideWithValue(endpoints),
-        tailnetSupportedProvider.overrideWithValue(supported),
         isStartProvider.overrideWithValue(true),
       ],
     );
     addTearDown(container.dispose);
+    container.listen(tailscaleSettingProvider, (_, _) {});
     globalState.container = container;
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     return container;
@@ -88,15 +87,10 @@ void main() {
   }
 
   group('providers', () {
-    test('Tailscale is off without an endpoint or off Android', () {
-      expect(
-        containerFor(endpoints: const []).read(tailnetPhaseProvider),
-        TailnetPhase.off,
-      );
-      expect(
-        containerFor(supported: false).read(tailnetEnabledProvider),
-        isFalse,
-      );
+    test('Tailscale is off without an endpoint or the setting', () {
+      final container = containerFor(endpoints: const []);
+      expect(container.read(tailnetPhaseProvider), TailnetPhase.off);
+      expect(container.read(tailnetEnabledProvider), isFalse);
       verifyNever(() => core.api.watchTailnets());
     });
 
@@ -125,16 +119,177 @@ void main() {
       verify(() => core.api.setExitNode('ts', 'r1')).called(1);
       verify(() => core.api.setExitNode('ts', '')).called(1);
       expect(container.read(tailnetExitProvider), isNull);
+      expect(container.read(tailscaleSettingProvider).exitNode, isEmpty);
+    });
+
+    test(
+      'an exit node picked on the app\'s node is kept for the next run',
+      () async {
+        final container = containerFor(endpoints: const [tailnetEndpointTag]);
+        final exit = container.read(tailnetExitProvider.notifier);
+        const status = MeshStatus(
+          endpoint: tailnetEndpointTag,
+          state: MeshState.running,
+        );
+
+        await exit.select(status, _router);
+        expect(container.read(tailscaleSettingProvider).exitNode, '100.64.0.2');
+        await exit.select(status, null);
+        expect(container.read(tailscaleSettingProvider).exitNode, isEmpty);
+      },
+    );
+
+    test('the settings turn Tailscale on before any endpoint runs', () {
+      final container = containerFor(endpoints: const []);
+      container.read(tailscaleSettingProvider.notifier).value =
+          const TailscaleSettings(enable: true);
+
+      expect(container.read(tailnetEnabledProvider), isTrue);
+      expect(container.read(tailnetPhaseProvider), TailnetPhase.connecting);
+      expect(container.read(tailnetManagedProvider), isFalse);
+      expect(container.read(tailnetProfileOwnedProvider), isFalse);
+    });
+
+    test('a profile endpoint is told apart from the app\'s node', () {
+      expect(containerFor().read(tailnetProfileOwnedProvider), isTrue);
+      final managed = containerFor(endpoints: const [tailnetEndpointTag]);
+      expect(managed.read(tailnetManagedProvider), isTrue);
+      expect(managed.read(tailnetProfileOwnedProvider), isFalse);
     });
   });
 
-  testWidgets('the entry is hidden while the config has no endpoint', (
+  testWidgets('the entry always shows, on every platform', (tester) async {
+    await pump(tester, const AdvancedConfigView(), endpoints: const []);
+    expect(find.text('Tailscale'), findsOneWidget);
+  });
+
+  testWidgets('the settings page lays out every FlClash row', (tester) async {
+    await pump(tester, const TailscaleView(), endpoints: const []);
+
+    for (final label in [
+      'Enable Tailscale',
+      'Upstream proxy',
+      'Select a profile to set a proxy.',
+      'This device',
+      'Device name',
+      'Ephemeral device',
+      'Routing',
+      'Accept subnet routes',
+      'Allow LAN access with an exit node',
+      'Advertised routes',
+      'Control server',
+      'Auth key',
+      'Sign in with a browser',
+    ]) {
+      expect(find.text(label), findsWidgets, reason: label);
+    }
+  });
+
+  testWidgets('desktop notes the TUN from the Core settings', (tester) async {
+    const note =
+        'Without TUN, only apps that use the proxy can reach this network.';
+    final container = await pump(
+      tester,
+      const TailscaleView(isAndroid: false),
+      endpoints: const [],
+    );
+    expect(find.text(note), findsOneWidget);
+
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update(
+          (state) => state.copyWith(tun: state.tun.copyWith(enable: true)),
+        );
+    await tester.pumpAndSettle();
+    expect(find.text(note), findsNothing);
+  });
+
+  testWidgets('a change off a running node saves without asking', (
     tester,
   ) async {
-    await pump(tester, const AdvancedConfigView(), endpoints: const []);
-    expect(find.text('Tailscale'), findsNothing);
-    await pump(tester, const AdvancedConfigView());
-    expect(find.text('Tailscale'), findsOneWidget);
+    final container = await pump(tester, const TailscaleView());
+    expect(
+      find.textContaining('has its own Tailscale endpoint'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Enable Tailscale'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Change Tailscale settings?'), findsNothing);
+    expect(container.read(tailscaleSettingProvider).enable, isTrue);
+  });
+
+  testWidgets('a change to the running node asks to reconnect first', (
+    tester,
+  ) async {
+    final container = await pump(
+      tester,
+      const TailscaleView(),
+      endpoints: const [tailnetEndpointTag],
+    );
+    container.read(tailscaleSettingProvider.notifier).value =
+        const TailscaleSettings(enable: true);
+    updates.add(const [
+      MeshStatus(endpoint: tailnetEndpointTag, state: MeshState.running),
+    ]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ephemeral device'));
+    await tester.pumpAndSettle();
+    expect(find.text('Change Tailscale settings?'), findsOneWidget);
+    expect(find.textContaining('may need to sign in again'), findsOneWidget);
+    await tester.tap(find.text('Cancel').hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(container.read(tailscaleSettingProvider).ephemeral, isFalse);
+
+    await tester.tap(find.text('Ephemeral device'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change and reconnect'));
+    await tester.pumpAndSettle();
+    expect(container.read(tailscaleSettingProvider).ephemeral, isTrue);
+
+    await tester.tap(find.text('Enable Tailscale'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off Tailscale?'), findsOneWidget);
+    await tester.tap(find.text('Cancel').hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(container.read(tailscaleSettingProvider).enable, isTrue);
+  });
+
+  testWidgets('the saved exit node can be cleared while connecting', (
+    tester,
+  ) async {
+    final container = await pump(
+      tester,
+      const TailnetView(),
+      endpoints: const [],
+    );
+    container
+        .read(tailscaleSettingProvider.notifier)
+        .value = const TailscaleSettings(
+      enable: true,
+      authKey: 'tskey-auth-1',
+      exitNode: '100.64.0.2',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved exit node: 100.64.0.2'), findsOneWidget);
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(container.read(tailscaleSettingProvider).exitNode, isEmpty);
+  });
+
+  testWidgets('Tailscale that is off offers to turn it on', (tester) async {
+    final container = await pump(
+      tester,
+      const TailnetView(),
+      endpoints: const [],
+    );
+
+    await tester.tap(find.text('Enable Tailscale'));
+    await tester.pumpAndSettle();
+    expect(container.read(tailscaleSettingProvider).enable, isTrue);
   });
 
   testWidgets('a needed login offers the link sing-box reported', (
@@ -153,6 +308,13 @@ void main() {
     expect(find.text('Sign-in needed'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Copy link'), findsOneWidget);
+
+    await tester.tap(find.text('QR code'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Scan with a signed-in device to sign this device in.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a running tailnet lists its devices and picks an exit node', (

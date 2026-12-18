@@ -200,7 +200,6 @@ void main() {
           clashApiPort: 1,
           clashApiSecret: 's',
           cacheFilePath: 'cache.db',
-          elevatedCacheFilePath: 'cache-elevated.db',
           localInbounds: () => (tun: tun, mixedPort: port, allowLan: allowLan),
         ),
       );
@@ -260,7 +259,7 @@ void main() {
         });
         expect(inbounds(config), hasLength(2));
         expect(_decode(config)['route'], {'auto_detect_interface': true});
-        expect(cachePath(config), 'cache-elevated.db');
+        expect(cachePath(config), 'cache.db');
       });
 
       test('keeps the profile\'s TUN and route choice', () {

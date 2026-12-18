@@ -3,16 +3,24 @@ part of '../action.dart';
 typedef BuiltProfile = ({String json, String md5, ConfigCounts counts});
 
 /// sing-box runs the profile's own JSON with its override merged on and its
-/// script, when it has one, run over that, then the extension added.
+/// script, when it has one, run over that, then the extension and the app's
+/// Tailscale node added.
 class _SetupProfileBuilder {
   const _SetupProfileBuilder();
 
-  Future<BuiltProfile> build({required SetupState setupState}) async {
+  Future<BuiltProfile> build({
+    required SetupState setupState,
+    TailscaleSettings? tailscale,
+  }) async {
     final profileId = setupState.profileId;
     if (profileId == null) {
       return (json: '', md5: ''.toMd5(), counts: configCountsOf(const {}));
     }
-    final merged = await merge(profileId, scriptId: setupState.scriptId);
+    final merged = await merge(
+      profileId,
+      scriptId: setupState.scriptId,
+      tailscale: tailscale,
+    );
     return (json: merged.json, md5: merged.json.toMd5(), counts: merged.counts);
   }
 
@@ -21,6 +29,7 @@ class _SetupProfileBuilder {
     int? scriptId,
     String? override,
     String? extend,
+    TailscaleSettings? tailscale,
   }) async {
     final profile = File(await appPath.getProfilePath('$profileId'));
     return scriptSingBoxProfile(
@@ -32,6 +41,9 @@ class _SetupProfileBuilder {
       extend:
           extend ??
           await _readIfExists(appPath.getSingBoxExtendPath(profileId)),
+      tailnet: tailscale == null
+          ? null
+          : (settings: tailscale, detour: tailscale.detourOf(profileId)),
       runScript: handleEvaluate,
     );
   }

@@ -645,8 +645,14 @@ class SetupAction extends _$SetupAction
     }
   }
 
-  Future<BuiltProfile> getProfile({required SetupState setupState}) {
-    return _profileBuilder.build(setupState: setupState);
+  Future<BuiltProfile> getProfile({
+    required SetupState setupState,
+    TailscaleSettings? tailscale,
+  }) {
+    return _profileBuilder.build(
+      setupState: setupState,
+      tailscale: tailscale ?? ref.read(tailscaleSettingProvider),
+    );
   }
 
   Future<String> getProfileWithId(int profileId) async {

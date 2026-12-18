@@ -10,6 +10,7 @@ import 'tailscale.dart';
 
 const singBoxTunTag = 'tun-in';
 const singBoxMixedTag = 'mewbox-mixed-in';
+const singBoxApiServiceTag = 'mewbox-api';
 
 /// The TUN, mixed port and LAN access a desktop build adds inbounds for.
 typedef SingBoxLocalInbounds = ({bool tun, int mixedPort, bool allowLan});
@@ -30,10 +31,10 @@ final class SingBoxInjection {
   final int clashApiPort;
   final String clashApiSecret;
   final String logLevel;
-  final String? cacheFilePath;
 
-  /// Written by an elevated sing-box, so never shared with an ordinary run.
-  final String? elevatedCacheFilePath;
+  /// The one cache file every run shares, elevated or not, as sing-box keeps
+  /// one in its working directory.
+  final String? cacheFilePath;
 
   final SingBoxLocalInbounds Function()? localInbounds;
 
@@ -46,17 +47,21 @@ final class SingBoxInjection {
   /// by, unless the profile sets `route.find_process` itself.
   final bool Function()? findProcess;
 
+  /// The loopback port of the `api` service a desktop run gets for its
+  /// tailscale endpoints, which the Clash API does not report.
+  final int? apiServicePort;
+
   const SingBoxInjection({
     required this.clashApiPort,
     required this.clashApiSecret,
     this.logLevel = 'info',
     this.cacheFilePath,
-    this.elevatedCacheFilePath,
     this.localInbounds,
     this.platformTun = false,
     this.includePackages = const [],
     this.excludePackages = const [],
     this.findProcess,
+    this.apiServicePort,
   });
 
   SingBoxInjection withClashApiOf(SingBoxConfig config) {
@@ -66,12 +71,12 @@ final class SingBoxInjection {
       clashApiSecret: config.clashApiSecret,
       logLevel: logLevel,
       cacheFilePath: cacheFilePath,
-      elevatedCacheFilePath: elevatedCacheFilePath,
       localInbounds: localInbounds,
       platformTun: platformTun,
       includePackages: includePackages,
       excludePackages: excludePackages,
       findProcess: findProcess,
+      apiServicePort: config.apiServicePort ?? apiServicePort,
     );
   }
 
@@ -84,12 +89,12 @@ final class SingBoxInjection {
       clashApiSecret: clashApiSecret,
       logLevel: logLevel,
       cacheFilePath: cacheFilePath,
-      elevatedCacheFilePath: elevatedCacheFilePath,
       localInbounds: local == null ? null : () => local,
       platformTun: platformTun,
       includePackages: includePackages,
       excludePackages: excludePackages,
       findProcess: () => find,
+      apiServicePort: apiServicePort,
     );
   }
 }
@@ -105,19 +110,29 @@ final class SingBoxConfig {
   /// The tags of the config's tailscale endpoints.
   final List<String> tailscaleEndpoints;
 
+  /// The loopback `api` service, which answers the Clash API secret.
+  final String? apiServiceController;
+
   const SingBoxConfig({
     required this.json,
     required this.clashApiController,
     required this.clashApiSecret,
     required this.clashModes,
     this.tailscaleEndpoints = const [],
+    this.apiServiceController,
   });
+
+  int? get apiServicePort => switch (apiServiceController) {
+    final String controller => int.tryParse(controller.split(':').last),
+    null => null,
+  };
 
   bool get hasModeSwitch => clashModes.length > 1;
 
-  /// The same config with its Clash API answering only [secret].
+  /// The same config with its Clash API and `api` service answering only
+  /// [secret].
   SingBoxConfig withSecret(String secret) => SingBoxConfig(
-    json: json.replaceFirst(
+    json: json.replaceAll(
       '"secret": ${jsonEncode(clashApiSecret)}',
       '"secret": ${jsonEncode(secret)}',
     ),
@@ -125,6 +140,7 @@ final class SingBoxConfig {
     clashApiSecret: secret,
     clashModes: clashModes,
     tailscaleEndpoints: tailscaleEndpoints,
+    apiServiceController: apiServiceController,
   );
 }
 
@@ -216,8 +232,6 @@ SingBoxConfig buildSingBoxConfig({
   if (local != null) {
     config['inbounds'] = _withLocalInbounds(config['inbounds'], local);
   }
-  final elevated =
-      local != null && _hasTun(config['inbounds'] as List<Object?>);
   config = mergeSingBoxJson(config, {
     'log': {'level': injection.logLevel},
     'experimental': {
@@ -225,12 +239,7 @@ SingBoxConfig buildSingBoxConfig({
         'external_controller': controller,
         'secret': injection.clashApiSecret,
       },
-      'cache_file': {
-        'enabled': true,
-        'path': ?(elevated
-            ? injection.elevatedCacheFilePath ?? injection.cacheFilePath
-            : injection.cacheFilePath),
-      },
+      'cache_file': {'enabled': true, 'path': ?injection.cacheFilePath},
     },
   });
   if (injection.platformTun) {
@@ -242,12 +251,31 @@ SingBoxConfig buildSingBoxConfig({
   if (local != null && local.tun) {
     config = _withRouteDefault(config, 'auto_detect_interface');
   }
+  final tailscale = findTailscaleEndpoints(config);
+  final apiPort = injection.apiServicePort;
+  final apiService = apiPort != null && tailscale.isNotEmpty
+      ? '127.0.0.1:$apiPort'
+      : null;
+  if (apiPort != null && apiService != null) {
+    config['services'] = [
+      for (final service in config['services'] as List? ?? const [])
+        if (service is! Map || service['tag'] != singBoxApiServiceTag) service,
+      {
+        'type': 'api',
+        'tag': singBoxApiServiceTag,
+        'listen': '127.0.0.1',
+        'listen_port': apiPort,
+        'secret': injection.clashApiSecret,
+      },
+    ];
+  }
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
     clashApiController: controller,
     clashApiSecret: injection.clashApiSecret,
     clashModes: findClashModes(config),
-    tailscaleEndpoints: findTailscaleEndpoints(config),
+    tailscaleEndpoints: tailscale,
+    apiServiceController: apiService,
   );
 }
 
@@ -291,7 +319,21 @@ SingBoxConfig? runningSingBoxConfig(String json) {
     clashApiSecret: secret,
     clashModes: findClashModes(decoded),
     tailscaleEndpoints: findTailscaleEndpoints(decoded),
+    apiServiceController: _apiServiceOf(decoded['services']),
   );
+}
+
+String? _apiServiceOf(Object? services) {
+  for (final service in services is List ? services : const []) {
+    if (service case {
+      'tag': singBoxApiServiceTag,
+      'listen': '127.0.0.1',
+      'listen_port': final int port,
+    }) {
+      return '127.0.0.1:$port';
+    }
+  }
+  return null;
 }
 
 Future<SingBoxConfig?> runningSingBoxConfigOffUi(String json) {
@@ -314,12 +356,15 @@ typedef SingBoxScriptRunner =
 /// The profile with its override merged on, then the profile's [script]
 /// given the merged config, whose returned object is what the run takes. The
 /// app's own entries are written over that afterwards, so a script cannot move
-/// the controller. [extend] is added to what the script returns.
+/// the controller. [extend] is added to what the script returns, and then
+/// the app's own Tailscale node when [tailnet] has one and the config so far
+/// has no tailscale endpoint.
 Future<SingBoxProfile> scriptSingBoxProfile({
   required String profile,
   String? override,
   String? script,
   String? extend,
+  SingBoxTailnet? tailnet,
   required SingBoxScriptRunner runScript,
 }) async {
   final long =
@@ -329,7 +374,9 @@ Future<SingBoxProfile> scriptSingBoxProfile({
       ? await _mergedOff(profile, override)
       : _mergedConfig(profile, override);
   final result = script == null ? config : await runScript(script, config);
-  return long ? _profileOff(result, extend) : _profileOf(result, extend);
+  return long
+      ? _profileOff(result, extend, tailnet)
+      : _profileOf(result, extend, tailnet);
 }
 
 Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
@@ -338,7 +385,8 @@ Future<Map<String, Object?>> _mergedOff(String profile, String? override) =>
 Future<SingBoxProfile> _profileOff(
   Map<String, Object?> config,
   String? extend,
-) => Isolate.run(() => _profileOf(config, extend));
+  SingBoxTailnet? tailnet,
+) => Isolate.run(() => _profileOf(config, extend, tailnet));
 
 Map<String, Object?> _mergedConfig(String profile, String? override) {
   var config = parseSingBoxProfile(profile);
@@ -348,10 +396,17 @@ Map<String, Object?> _mergedConfig(String profile, String? override) {
   return config;
 }
 
-SingBoxProfile _profileOf(Map<String, Object?> config, String? extend) {
-  final extended = extend == null || extend.trim().isEmpty
-      ? config
-      : extendSingBoxJson(config, parseSingBoxExtend(extend));
+SingBoxProfile _profileOf(
+  Map<String, Object?> config,
+  String? extend,
+  SingBoxTailnet? tailnet,
+) {
+  final extended = withSingBoxTailnet(
+    extend == null || extend.trim().isEmpty
+        ? config
+        : extendSingBoxJson(config, parseSingBoxExtend(extend)),
+    tailnet,
+  );
   return (
     json: const JsonEncoder.withIndent('  ').convert(extended),
     counts: configCountsOf(extended),

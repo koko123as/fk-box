@@ -16,7 +16,10 @@ final class _Failed extends SetupResult {
 }
 
 typedef _BuildProfileFn =
-    Future<BuiltProfile> Function({required SetupState setupState});
+    Future<BuiltProfile> Function({
+      required SetupState setupState,
+      TailscaleSettings? tailscale,
+    });
 
 class _SetupConfigApplier {
   _SetupConfigApplier({
@@ -229,7 +232,7 @@ class _SetupConfigApplier {
         final realProfile = await globalState.safeRun(() async {
           final state = await _ref.read(setupStateProvider(profile?.id).future);
           setupState = state;
-          return _buildProfile(setupState: state);
+          return _buildProfile(setupState: state, tailscale: inputs.tailscale);
         }, title: 'build profile');
         profileFailed = realProfile == null;
         final SetupParams setupParams;

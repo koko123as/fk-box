@@ -48,10 +48,11 @@ Prefer update whenever the Core can change the setting in place, because an appl
 `CoreManager` answers each change of `setupPatchProvider` with `applyProfileDebounce(silence: true)`. That call
 rebuilds the sing-box config (`buildSingBoxConfig`) and hands it to the Core through `setupConfig`.
 
-`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig`.
-`inputsApplied` compares it, and `setupPatchProvider` is it with `PatchClashConfig.setupOnly`, so only what update does
-not carry is left: today `global-ua`. A value the build takes from another settings object is
-added to `ConfigInputs`.
+`ConfigInputs` is everything the build takes from the settings: `PatchClashConfig` and `TailscaleSettings`.
+`inputsApplied` compares it, and `setupPatchProvider` is it with `PatchClashConfig.setupOnly` and the Tailscale exit
+node cleared, so only what update does not carry is left: `global-ua` and the Tailscale node. The exit node is set on the
+running node live (`TailnetExit`), so writing it back must not reload the profile; a start still compares it and
+applies again when it differs. A value the build takes from another settings object is added to `ConfigInputs`.
 
 `applyProfileDebounce` waits for the changes to stop for at least 2 s, and no less than the last push to the Core
 took, up to 10 s. The floor takes in a few switches flipped in a row and keeps a change made just before leaving a page
@@ -130,6 +131,8 @@ Each path watches its own provider, so a single setting can take more than one o
 - `allowLan` (the switch on the dashboard's intranet IP card): update has desktop listen on `0.0.0.0` instead of
   `127.0.0.1` in the mixed inbound it adds; on Android a proxy-only run reads it at start, so the restart notice follows.
 - TUN switch: update rebuilds the desktop TUN. On Android the update reaches no TUN; the VPN switch is a restart.
+- Tailscale settings: apply rebuilds the profile with the node; the settings page asks first when the change would
+  reconnect a running node. The exit node takes no path of its own: the status page sets it on the node live.
 
 ## Choosing The Path
 

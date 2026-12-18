@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:convert' show utf8;
+import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io';
 
 import 'package:clock/clock.dart' show clock;
@@ -17,6 +17,8 @@ import 'package:mew_box/core/singbox/config.dart'
         parseSingBoxExtend,
         parseSingBoxOverride,
         scriptSingBoxProfile;
+import 'package:mew_box/core/singbox/tailscale.dart'
+    show TailnetProxies, tailnetProxiesOf;
 import 'package:mew_box/database/database.dart';
 import 'package:mew_box/database/usage.dart';
 import 'package:mew_box/enum/enum.dart';

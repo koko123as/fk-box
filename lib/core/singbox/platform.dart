@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/privilege.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:mew_box/providers/providers.dart';
@@ -15,6 +16,7 @@ import 'core_install.dart';
 import 'desktop_runner.dart';
 import 'engine.dart';
 import 'singbox_core_api.dart';
+import 'tailnet_api.dart';
 
 /// The backend the app runs while sing-box is selected.
 final singBoxBackend = _platformBackend();
@@ -27,7 +29,9 @@ SingBoxBackend _platformBackend() {
       ..hostLogsIssues = _always
       ..serviceProxyPort = _serviceProxyPort;
   } else {
-    singBoxCoreApi.hostLogsIssues = _runnerLogsIssues;
+    singBoxCoreApi
+      ..tailnet = SingBoxApiTailnet(() => singBoxCoreApi.apiService)
+      ..hostLogsIssues = _runnerLogsIssues;
   }
   return SingBoxBackend(
     engine: android != null
@@ -58,6 +62,10 @@ Future<SingBoxDesktopRunner> _desktopRunner() async {
     elevation: system.hasHelperService
         ? HelperSingBoxElevation(helperClient)
         : null,
+    runsSetuid: system.hasHelperService || system.isWindows
+        ? null
+        : corePrivilege.checkIsAdmin,
+    setsAsideForeignState: system.isLinux && system.hasHelperService,
     onLog: _logSingBoxLine,
   );
 }
@@ -85,7 +93,8 @@ Future<void> _ensureSingBox() async {
   }
 }
 
-/// A fresh Clash API port and secret for each app run, the cache file in the
+/// A fresh Clash API port and secret for each app run, on desktop the port
+/// of the `api` service Tailscale is reached by, the cache file in the
 /// sing-box directory and, on Android, the TUN the VPN service opens.
 Future<SingBoxInjection> _injection() async {
   final directory = await appPath.singBoxDirPath;
@@ -94,13 +103,11 @@ Future<SingBoxInjection> _injection() async {
     clashApiPort: await pickLoopbackPort(),
     clashApiSecret: newClashApiSecret(),
     cacheFilePath: p.join(directory, 'cache.db'),
-    elevatedCacheFilePath: system.isAndroid
-        ? null
-        : p.join(directory, 'cache-elevated.db'),
     localInbounds: system.isAndroid ? null : () => singBoxCoreApi.localInbounds,
     platformTun: system.isAndroid,
     findProcess: () =>
         globalState.container.read(appSettingProvider).trafficStatistics,
+    apiServicePort: system.isAndroid ? null : await pickLoopbackPort(),
   );
 }
 

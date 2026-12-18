@@ -2665,7 +2665,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tailnetThisDevice => 'Это устройство';
 
   @override
-  String get tailnetEnableHint => 'В текущем профиле нет эндпоинта tailscale.';
+  String get tailnetEnableHint =>
+      'Включите Tailscale для подключения к устройствам вашей сети.';
 
   @override
   String get tailnetWaiting => 'Ожидание запуска службы';
@@ -3050,4 +3051,109 @@ class AppLocalizationsRu extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section должен быть массивом объектов JSON.';
   }
+
+  @override
+  String get tailnetStopTip =>
+      'Активное подключение Tailscale завершится. Устройство не будет подключаться автоматически.';
+
+  @override
+  String get tailnetJoinAgain =>
+      'Tailscale начнёт подключение заново. Может потребоваться повторный вход или одобрение.';
+
+  @override
+  String get tailnetReconnectTip =>
+      'Tailscale отключится и подключится заново.';
+
+  @override
+  String get tailnetMayInterrupt =>
+      'Текущее подключение Tailscale может прерваться.';
+
+  @override
+  String get tailnetSignInAgain => 'Может потребоваться повторный вход.';
+
+  @override
+  String get tailnetTurnOff => 'Выключить Tailscale?';
+
+  @override
+  String get tailnetChange => 'Изменить настройки Tailscale?';
+
+  @override
+  String get tailnetReconnect => 'Изменить и переподключиться';
+
+  @override
+  String get enableTailscale => 'Включить Tailscale';
+
+  @override
+  String get meshTunOffNote =>
+      'Без TUN эта сеть доступна только приложениям, использующим прокси.';
+
+  @override
+  String get ephemeralDevice => 'Временное устройство';
+
+  @override
+  String get tailnetRouting => 'Маршрутизация';
+
+  @override
+  String get acceptSubnetRoutes => 'Принимать маршруты подсетей';
+
+  @override
+  String get exitNodeLanAccess => 'Доступ к локальной сети при выходном узле';
+
+  @override
+  String get tailnetProxy => 'Вышестоящий прокси';
+
+  @override
+  String get tailnetProxyNoProfile => 'Выберите профиль для настройки прокси.';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale использует этот прокси для собственных подключений. Настройка действует только для профиля «$name». У каждого профиля своя настройка.';
+  }
+
+  @override
+  String get optionalUsesOfficialControl => 'Необязательно: иначе Tailscale';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return 'Необязательно: иначе $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale';
+
+  @override
+  String get signOutAuthKeyTip =>
+      'Текущий узел на этом устройстве больше не будет автоматически использовать этот ключ авторизации.';
+
+  @override
+  String get authKey => 'Ключ авторизации';
+
+  @override
+  String get tailnetBrowser => 'Вход через браузер';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return 'Сохранённый выход — $name';
+  }
+
+  @override
+  String get clearText => 'Очистить';
+
+  @override
+  String get tailnetProfileOwned =>
+      'В текущем профиле есть своя конечная точка Tailscale, и она работает по настройкам профиля. Эти настройки действуют только для профилей без неё.';
+
+  @override
+  String get advertiseRoutes => 'Анонсируемые маршруты';
+
+  @override
+  String get advertiseRoutesNote =>
+      'Анонсируемые подсети становятся доступны в tailnet через это устройство после одобрения в консоли администратора.';
+
+  @override
+  String get invalidCidr => 'Введите CIDR, например 192.168.1.0/24';
+
+  @override
+  String get tailnetQrTip =>
+      'Отсканируйте на устройстве, где вы уже вошли, чтобы войти на этом.';
 }

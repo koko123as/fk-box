@@ -97,9 +97,19 @@ class ProfilesAction extends _$ProfilesAction {
       scriptId: profile?.scriptId,
       override: override,
       extend: extend,
+      tailscale: ref.read(tailscaleSettingProvider),
     );
     final issue = await validateConfigWithData(utf8.encode(merged.json));
     if (issue != null) throw MessageException(issue);
+  }
+
+  Future<TailnetProxies> tailnetTargets(int profileId) async {
+    final profile = ref.read(profilesProvider).getProfile(profileId);
+    final merged = await const _SetupProfileBuilder().merge(
+      profileId,
+      scriptId: profile?.scriptId,
+    );
+    return tailnetProxiesOf(jsonDecode(merged.json) as Map<String, Object?>);
   }
 
   Future<void> addCustomProfile(String label, Uint8List content) async {

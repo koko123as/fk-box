@@ -146,6 +146,13 @@ fn start_with<V>(
     if let Err(error) = super::linux::ensure_owner_run(&start_params.directory) {
         return error_response("invalidRequest", error.to_string(), StatusCode::BAD_REQUEST);
     }
+    #[cfg(target_os = "linux")]
+    if let Ok((uid, gid)) = super::linux::core_owner() {
+        super::run_state::remember_run(
+            &start_params.directory,
+            super::run_state::Recipient { uid, gid },
+        );
+    }
     let started = start_managed_core(
         manager,
         start_params.session_id.clone(),

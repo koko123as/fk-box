@@ -2712,7 +2712,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tailnetEnableHint =>
-      'Le profil actuel n\'a aucun endpoint tailscale.';
+      'Activez Tailscale pour vous connecter aux appareils de votre réseau.';
 
   @override
   String get tailnetWaiting => 'En attente du service';
@@ -3099,4 +3099,111 @@ class AppLocalizationsFr extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section doit être une liste d’objets JSON.';
   }
+
+  @override
+  String get tailnetStopTip =>
+      'Toute connexion Tailscale active sera interrompue. Cet appareil ne se reconnectera plus automatiquement.';
+
+  @override
+  String get tailnetJoinAgain =>
+      'Tailscale relancera la connexion. Vous devrez peut-être vous reconnecter ou demander une nouvelle approbation.';
+
+  @override
+  String get tailnetReconnectTip =>
+      'Tailscale se déconnectera, puis se reconnectera.';
+
+  @override
+  String get tailnetMayInterrupt =>
+      'La connexion Tailscale en cours risque d’être interrompue.';
+
+  @override
+  String get tailnetSignInAgain => 'Vous devrez peut-être vous reconnecter.';
+
+  @override
+  String get tailnetTurnOff => 'Désactiver Tailscale ?';
+
+  @override
+  String get tailnetChange => 'Modifier les réglages de Tailscale ?';
+
+  @override
+  String get tailnetReconnect => 'Modifier et reconnecter';
+
+  @override
+  String get enableTailscale => 'Activer Tailscale';
+
+  @override
+  String get meshTunOffNote =>
+      'Sans TUN, seules les applications utilisant le proxy accèdent à ce réseau.';
+
+  @override
+  String get ephemeralDevice => 'Appareil éphémère';
+
+  @override
+  String get tailnetRouting => 'Routage';
+
+  @override
+  String get acceptSubnetRoutes => 'Accepter les routes de sous-réseau';
+
+  @override
+  String get exitNodeLanAccess => 'Autoriser le LAN avec un nœud de sortie';
+
+  @override
+  String get tailnetProxy => 'Proxy en amont';
+
+  @override
+  String get tailnetProxyNoProfile =>
+      'Sélectionnez un profil pour configurer le proxy.';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale utilise ce proxy pour ses propres connexions. Ce réglage concerne uniquement « $name ». Chaque profil a son propre réglage.';
+  }
+
+  @override
+  String get optionalUsesOfficialControl =>
+      'Facultatif, sinon serveur Tailscale';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return 'Facultatif, sinon $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale';
+
+  @override
+  String get signOutAuthKeyTip =>
+      'Le nœud actuel de cet appareil n’utilisera plus automatiquement cette clé d’authentification.';
+
+  @override
+  String get authKey => 'Clé d’authentification';
+
+  @override
+  String get tailnetBrowser => 'Connexion par navigateur';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return 'Sortie enregistrée : $name';
+  }
+
+  @override
+  String get clearText => 'Effacer';
+
+  @override
+  String get tailnetProfileOwned =>
+      'Le profil actuel a son propre point de terminaison Tailscale, qui suit les réglages du profil. Ces réglages s’appliquent seulement aux profils qui n’en ont pas.';
+
+  @override
+  String get advertiseRoutes => 'Routes annoncées';
+
+  @override
+  String get advertiseRoutesNote =>
+      'Les sous-réseaux annoncés sont proposés au tailnet via cet appareil une fois approuvés dans la console d’administration.';
+
+  @override
+  String get invalidCidr => 'Saisissez un CIDR comme 192.168.1.0/24';
+
+  @override
+  String get tailnetQrTip =>
+      'Scannez avec un appareil connecté pour connecter celui-ci.';
 }

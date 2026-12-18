@@ -2544,7 +2544,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tailnetThisDevice => 'このデバイス';
 
   @override
-  String get tailnetEnableHint => '現在のプロファイルには tailscale エンドポイントがありません。';
+  String get tailnetEnableHint => 'Tailscale を有効にすると、同じネットワークのデバイスに接続できます。';
 
   @override
   String get tailnetWaiting => 'サービスの起動を待っています';
@@ -2913,4 +2913,102 @@ class AppLocalizationsJa extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section は JSON オブジェクトの配列である必要があります。';
   }
+
+  @override
+  String get tailnetStopTip => 'Tailscale の接続を終了します。このデバイスは自動で再接続しません。';
+
+  @override
+  String get tailnetJoinAgain => 'Tailscale の接続をやり直します。再ログインや再承認が必要になる場合があります。';
+
+  @override
+  String get tailnetReconnectTip => 'Tailscale の接続を切って再接続します。';
+
+  @override
+  String get tailnetMayInterrupt => '現在の Tailscale 接続が中断される場合があります。';
+
+  @override
+  String get tailnetSignInAgain => '再ログインが必要になる場合があります。';
+
+  @override
+  String get tailnetTurnOff => 'Tailscale をオフにしますか？';
+
+  @override
+  String get tailnetChange => 'Tailscale の設定を変更しますか？';
+
+  @override
+  String get tailnetReconnect => '変更して再接続';
+
+  @override
+  String get enableTailscale => 'Tailscale を有効にする';
+
+  @override
+  String get meshTunOffNote => 'TUN がオフの場合、プロキシ対応アプリだけがこのネットワークにアクセスできます。';
+
+  @override
+  String get ephemeralDevice => '一時的なデバイス';
+
+  @override
+  String get tailnetRouting => 'ルーティング';
+
+  @override
+  String get acceptSubnetRoutes => 'サブネットルートを受け入れる';
+
+  @override
+  String get exitNodeLanAccess => '出口ノード使用中も LAN アクセスを許可';
+
+  @override
+  String get tailnetProxy => '上流プロキシ';
+
+  @override
+  String get tailnetProxyNoProfile => 'プロファイルを選択すると設定できます。';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale 自体の接続にこのプロキシを使います。現在のプロファイル「$name」にのみ適用され、切り替えると各プロファイルの設定が使われます。';
+  }
+
+  @override
+  String get optionalUsesOfficialControl => '任意。空欄なら Tailscale 公式';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return '任意。空欄なら $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale 公式';
+
+  @override
+  String get signOutAuthKeyTip => 'このデバイスの現在のノードでは、この認証キーは今後自動で使われません。';
+
+  @override
+  String get authKey => '認証キー';
+
+  @override
+  String get tailnetBrowser => 'ブラウザでログイン';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return '保存済みの出口は $name です';
+  }
+
+  @override
+  String get clearText => '消去';
+
+  @override
+  String get tailnetProfileOwned =>
+      '現在のプロファイルには独自の Tailscale エンドポイントがあり、プロファイルの設定で動作します。ここでの設定はエンドポイントのないプロファイルにのみ適用されます。';
+
+  @override
+  String get advertiseRoutes => 'アドバタイズするルート';
+
+  @override
+  String get advertiseRoutesNote =>
+      'アドバタイズしたサブネットは、管理コンソールで承認されるとこのデバイス経由で tailnet に提供されます。';
+
+  @override
+  String get invalidCidr => '192.168.1.0/24 のような CIDR を入力してください';
+
+  @override
+  String get tailnetQrTip => 'サインイン済みのデバイスでスキャンすると、このデバイスをサインインできます。';
 }

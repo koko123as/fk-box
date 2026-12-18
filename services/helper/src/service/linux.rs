@@ -255,6 +255,7 @@ fn install_service() -> Result<()> {
 
 fn uninstall_service() -> Result<()> {
     silence_systemctl(&["disable", "--now", unit_name()]);
+    crate::service::run_state::forget_run();
     match fs::remove_file(UNIT_PATH) {
         Ok(()) => {}
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
@@ -287,6 +288,7 @@ fn run_systemctl(arguments: &[&str]) -> Result<()> {
 fn run_service() -> Result<()> {
     ensure_core_sha256_configured()?;
     let owner = owner_from_env()?;
+    crate::service::run_state::return_shared_state();
     let runtime = Runtime::new().context("create helper runtime")?;
     runtime.block_on(async move {
         let mut terminate = signal(SignalKind::terminate()).context("listen for SIGTERM")?;

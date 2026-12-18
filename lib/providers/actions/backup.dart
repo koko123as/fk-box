@@ -78,7 +78,10 @@ class BackupAction extends _$BackupAction {
       database.profilesDao.query().map((item) => item.id).get(),
       database.scriptsDao.query().map((item) => item.id).get(),
     ).wait;
-    final configMap = ref.read(configProvider).toJson();
+    final config = ref.read(configProvider);
+    final configMap = config
+        .copyWith(tailscale: config.tailscale.copyWith(authKey: ''))
+        .toJson();
     configMap['version'] = await preferences.getVersion();
     final archivePath = join(workDir, 'backup.zip');
     try {
@@ -136,6 +139,9 @@ class BackupAction extends _$BackupAction {
         davProps: config.davProps ?? ref.read(davSettingProvider),
         vpnProps: config.vpnProps.copyWith(
           accessControlProps: accessControlProps,
+        ),
+        tailscale: config.tailscale.copyWith(
+          authKey: ref.read(tailscaleSettingProvider).authKey,
         ),
       ),
     );
