@@ -100,23 +100,6 @@ class RecordFilterController<T> extends ValueNotifier<RecordFilterState> {
   List<T> apply(List<T> items) =>
       isFiltering ? items.whereFilters(facets, filters).toList() : items;
 
-  List<PopupMenuItem> optionMenuItems() {
-    final options = this.options.value;
-    return [
-      for (final facet in facets)
-        for (final (index, option) in (options[facet.kind] ?? []).indexed)
-          PopupMenuItem(
-            label: facet.label(option),
-            checked: filters.contains(RecordFilter(facet.kind, option)),
-            keepsOpen: true,
-            section: index == 0
-                ? PopupMenuSection(title: facet.kind.title)
-                : null,
-            onPressed: () => toggle(RecordFilter(facet.kind, option)),
-          ),
-    ];
-  }
-
   @override
   void dispose() {
     _keywords.dispose();

@@ -4,30 +4,7 @@ import 'package:mew_box/common/common.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/pages/editor.dart';
 import 'package:mew_box/widgets/widgets.dart';
-import 'package:mew_box/ui/icons/icons.dart';
 import 'package:flutter/widgets.dart';
-
-IconButtonData customQuickEditAction(
-  BuildContext context, {
-  required VoidCallback onPressed,
-}) {
-  return IconButtonData(
-    glyph: AppGlyphs.compose,
-    onPressed: onPressed,
-    tooltip: context.appLocalizations.quickEdit,
-  );
-}
-
-IconButtonData customSaveAction(
-  BuildContext context, {
-  required VoidCallback onPressed,
-}) {
-  return IconButtonData(
-    glyph: AppGlyphs.check,
-    onPressed: onPressed,
-    tooltip: context.appLocalizations.save,
-  );
-}
 
 /// Thrown by an `apply` the user called off, which keeps the editor open.
 class QuickEditCancelled implements Exception {

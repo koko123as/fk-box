@@ -215,10 +215,6 @@ class _RecordFeedViewState<T> extends State<RecordFeedView<T>> {
   }
 }
 
-/// The record at [fraction] of [items], for a scrollbar's hint.
-T recordAtFraction<T>(List<T> items, double fraction) =>
-    items[(fraction * (items.length - 1)).round()];
-
 /// Builds [builder] with whether [selected] holds this row's record.
 class RecordSelected<T> extends StatefulWidget {
   final ValueListenable<T?> selected;

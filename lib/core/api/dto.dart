@@ -27,17 +27,7 @@ T _enum<T extends Enum>(List<T> values, Object? name, T fallback) {
   return fallback;
 }
 
-enum EngineState {
-  created,
-  initialized,
-  configured,
-  running,
-  failed,
-  unknown;
-
-  static EngineState parse(Object? name) =>
-      _enum(values, name, EngineState.unknown);
-}
+enum EngineState { created, initialized, configured, running, failed, unknown }
 
 enum FaultService {
   mixed,
@@ -116,12 +106,6 @@ class EngineStatus {
 
   const EngineStatus({required this.state, this.kind, this.faults = const []});
 
-  factory EngineStatus.fromJson(JsonMap json) => EngineStatus(
-    state: EngineState.parse(json['state']),
-    kind: json['kind'] as String?,
-    faults: _list(json['faults'], ServiceFault.fromJson),
-  );
-
   @override
   bool operator ==(Object other) =>
       other is EngineStatus &&
@@ -178,9 +162,6 @@ class WarningInfo {
   }
 }
 
-List<WarningInfo> warningsOf(JsonMap json) =>
-    _list(json['warnings'], WarningInfo.fromJson);
-
 @immutable
 class IssueInfo {
   final String? path;
@@ -189,17 +170,7 @@ class IssueInfo {
   final String message;
 
   const IssueInfo({this.path, this.line, this.column, required this.message});
-
-  factory IssueInfo.fromJson(JsonMap json) => IssueInfo(
-    path: json['path'] as String?,
-    line: json['line'] as int?,
-    column: json['column'] as int?,
-    message: json['message'] as String,
-  );
 }
-
-List<IssueInfo> issuesOf(JsonMap json) =>
-    _list(json['issues'], IssueInfo.fromJson);
 
 @immutable
 class NodeInfo {
@@ -208,12 +179,6 @@ class NodeInfo {
   final String? provider;
 
   const NodeInfo({required this.name, required this.type, this.provider});
-
-  factory NodeInfo.fromJson(JsonMap json) => NodeInfo(
-    name: json['name'] as String,
-    type: json['type'] as String,
-    provider: json['provider'] as String?,
-  );
 }
 
 @immutable
@@ -241,19 +206,6 @@ class GroupInfo {
     required this.icon,
     required this.emptyFallback,
   });
-
-  factory GroupInfo.fromJson(JsonMap json) => GroupInfo(
-    name: json['name'] as String,
-    type: json['type'] as String,
-    now: json['now'] as String?,
-    all: json['all'] == null ? null : _strings(json['all']),
-    testUrl: json['testUrl'] as String,
-    expectedStatus: json['expectedStatus'] as String?,
-    fixed: json['fixed'] as String?,
-    hidden: json['hidden'] as bool,
-    icon: json['icon'] as String,
-    emptyFallback: json['emptyFallback'] as String,
-  );
 }
 
 @immutable
@@ -267,12 +219,6 @@ class ProxyGroupsDto {
     this.groups = const [],
     this.nodes = const [],
   });
-
-  factory ProxyGroupsDto.fromJson(JsonMap json) => ProxyGroupsDto(
-    order: _strings(json['order']),
-    groups: _list(json['groups'], GroupInfo.fromJson),
-    nodes: _list(json['nodes'], NodeInfo.fromJson),
-  );
 }
 
 @immutable
@@ -288,12 +234,6 @@ class DelayResult {
     required this.url,
     required this.value,
   });
-
-  factory DelayResult.fromJson(JsonMap json) => DelayResult(
-    name: json['name'] as String,
-    url: json['url'] as String,
-    value: json['value'] as int,
-  );
 }
 
 @immutable
@@ -332,15 +272,6 @@ class OutboundIp {
     this.error,
     required this.stamp,
   });
-
-  factory OutboundIp.fromJson(JsonMap json) => OutboundIp(
-    url: json['url'] as String,
-    body: json['body'] as String,
-    delay: json['delay'] as int,
-    chains: _strings(json['chains']),
-    error: json['error'] as String?,
-    stamp: RouteStampDto.fromJson(json),
-  );
 }
 
 @immutable
@@ -390,13 +321,6 @@ class TrafficSample {
     required this.totalUp,
     required this.totalDown,
   });
-
-  factory TrafficSample.fromJson(JsonMap json) => TrafficSample(
-    up: json['up'] as int,
-    down: json['down'] as int,
-    totalUp: json['totalUp'] as int,
-    totalDown: json['totalDown'] as int,
-  );
 }
 
 @immutable
@@ -593,17 +517,6 @@ class UsageEntry {
     required this.up,
     required this.down,
   });
-
-  factory UsageEntry.fromJson(JsonMap json) => UsageEntry(
-    slot: json['slot'] as int,
-    app: json['app'] as String,
-    domain: json['domain'] as String,
-    host: json['host'] as String,
-    node: json['node'] as String,
-    direct: json['direct'] as bool,
-    up: json['up'] as int,
-    down: json['down'] as int,
-  );
 }
 
 @immutable
@@ -612,11 +525,6 @@ class UsageBatch {
   final List<UsageEntry> entries;
 
   const UsageBatch({this.id = 0, this.entries = const []});
-
-  factory UsageBatch.fromJson(JsonMap json) => UsageBatch(
-    id: json['id'] as int,
-    entries: _list(json['entries'], UsageEntry.fromJson),
-  );
 }
 
 @immutable
@@ -643,9 +551,6 @@ class ConnectionSnapshot {
   final List<ConnectionInfo> connections;
 
   const ConnectionSnapshot(this.connections);
-
-  factory ConnectionSnapshot.fromJson(JsonMap json) =>
-      ConnectionSnapshot(_list(json['connections'], ConnectionInfo.fromJson));
 }
 
 @immutable
@@ -698,10 +603,4 @@ class LogEntry {
   final String text;
 
   const LogEntry({required this.level, required this.time, required this.text});
-
-  factory LogEntry.fromJson(JsonMap json) => LogEntry(
-    level: json['level'] as String,
-    time: json['time'] as int,
-    text: json['text'] as String,
-  );
 }

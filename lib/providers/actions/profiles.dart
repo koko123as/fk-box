@@ -188,14 +188,6 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
-  void touchProfile(int id) {
-    final profile = ref.read(profilesProvider).getProfile(id);
-    if (profile == null) return;
-    ref
-        .read(profilesProvider.notifier)
-        .put(profile.copyWith(lastUpdateDate: DateTime.now()));
-  }
-
   void _showProfiles() {
     if (globalState.navigatorKey.currentState?.canPop() ?? false) {
       globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
