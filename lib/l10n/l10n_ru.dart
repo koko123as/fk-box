@@ -3291,4 +3291,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get tunDnsHijackDesc =>
       'При включённом TUN DNS-запросы на порт 53 обрабатывает DNS sing-box. Профиль со своим правилом hijack-dns не изменяется.';
+
+  @override
+  String get ruleSetImportDesc =>
+      'Импорт копирует файл в каталог данных приложения и ссылается на него по пути внутри каталога, который может прочитать TUN с повышенными правами.';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'Локальный набор правил вне каталога данных приложения может быть недоступен для TUN с повышенными правами, особенно под защитой конфиденциальности macOS. Импортируйте его снова, чтобы скопировать.';
 }

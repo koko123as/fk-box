@@ -3155,4 +3155,12 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get tunDnsHijackDesc =>
       'TUN がオンのとき、53 番ポートへの DNS クエリを sing-box の DNS で処理します。hijack-dns ルールを持つプロファイルはそのままです。';
+
+  @override
+  String get ruleSetImportDesc =>
+      'ファイルからインポートすると、ファイルをアプリのデータディレクトリにコピーし、その中のパスで参照します。昇格した権限で動く TUN からも読み取れます。';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'アプリのデータディレクトリ外のローカルルールセットは、昇格した権限で動く TUN から読み取れないことがあります（特に macOS のプライバシー保護下）。ファイルから再度インポートするとコピーされます。';
 }

@@ -5900,6 +5900,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With TUN on, DNS queries to port 53 go to sing-box\'s DNS. A profile with a hijack-dns rule of its own is left as it is.'**
   String get tunDnsHijackDesc;
+
+  /// No description provided for @ruleSetImportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Import copies the file into the app\'s data directory and names it by a path inside it, which a TUN run with elevated rights can read.'**
+  String get ruleSetImportDesc;
+
+  /// No description provided for @ruleSetOutsideTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A local rule set outside the app\'s data directory may be unreadable to a TUN run with elevated rights, macOS\'s privacy protection especially. Import it again to copy it in.'**
+  String get ruleSetOutsideTip;
 }
 
 class _AppLocalizationsDelegate

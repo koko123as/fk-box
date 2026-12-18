@@ -3133,4 +3133,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get tunDnsHijackDesc =>
       '开启 TUN 时，发往 53 端口的 DNS 查询交给 sing-box 的 DNS 处理。配置自带 hijack-dns 规则时保持不变。';
+
+  @override
+  String get ruleSetImportDesc =>
+      '通过文件导入会把文件复制到应用数据目录，并以该目录内的路径引用，提权运行的 TUN 也能读取。';
+
+  @override
+  String get ruleSetOutsideTip =>
+      '应用数据目录之外的本地规则集，提权运行的 TUN 可能读不到，macOS 隐私保护下尤其如此。重新通过文件导入即可复制进来。';
 }

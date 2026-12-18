@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:mew_box/common/javascript.dart';
 import 'package:mew_box/core/singbox/advanced.dart';
 import 'package:mew_box/core/singbox/config.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 const _profile = {
   'outbounds': [
@@ -287,6 +289,47 @@ void main() {
       );
 
       expect(jsonDecode(merged.json), _profile);
+    });
+  });
+
+  group('local rule sets', () {
+    late Directory core;
+
+    setUp(() => core = Directory.systemTemp.createTempSync('rule-sets'));
+    tearDown(() => core.deleteSync(recursive: true));
+
+    File inCore(String path) => File(p.join(core.path, path));
+
+    test('copies a picked file in and names it relative to the core', () async {
+      final path = await importSingBoxRuleSet('ads.srs', [1, 2], core.path);
+
+      expect(path, p.join(singBoxRuleSetDirectory, 'ads.srs'));
+      expect(inCore(path).readAsBytesSync(), [1, 2]);
+    });
+
+    test('reuses a same-bytes copy and keeps one that differs', () async {
+      final first = await importSingBoxRuleSet('ads.srs', [1], core.path);
+      final same = await importSingBoxRuleSet('ads.srs', [1], core.path);
+      final other = await importSingBoxRuleSet('ads.srs', [2], core.path);
+
+      expect(same, first);
+      expect(other, p.join(singBoxRuleSetDirectory, 'ads-1.srs'));
+      expect(inCore(first).readAsBytesSync(), [1]);
+      expect(inCore(other).readAsBytesSync(), [2]);
+    });
+
+    test('takes the format from the file name', () {
+      expect(singBoxRuleSetFormatOf('a/ads.json'), 'source');
+      expect(singBoxRuleSetFormatOf('ads.srs'), 'binary');
+      expect(singBoxRuleSetFormatOf('ads'), isNull);
+    });
+
+    test('flags only an absolute path outside the core directory', () {
+      final elsewhere = p.join(Directory.systemTemp.path, 'elsewhere.srs');
+
+      expect(singBoxRuleSetOutside(elsewhere, core.path), isTrue);
+      expect(singBoxRuleSetOutside(inCore('a.srs').path, core.path), isFalse);
+      expect(singBoxRuleSetOutside('rule-sets/a.srs', core.path), isFalse);
     });
   });
 }

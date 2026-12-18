@@ -5,6 +5,7 @@ import 'package:mew_box/core/singbox/advanced.dart';
 import 'package:mew_box/core/singbox/config.dart';
 import 'package:mew_box/features/form/form.dart';
 import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/state.dart';
 import 'package:mew_box/ui/icons/icons.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -78,8 +79,30 @@ class _RuleSetsViewState extends ConsumerState<RuleSetsView>
   @override
   SingBoxAdvancedSection get section => _ruleSets;
 
+  String? _coreDirectory;
+
+  @override
+  void initState() {
+    super.initState();
+    if (system.isDesktop) unawaited(_loadCoreDirectory());
+  }
+
+  Future<void> _loadCoreDirectory() async {
+    final directory = await appPath.singBoxDirPath;
+    if (mounted) setState(() => _coreDirectory = directory);
+  }
+
   List<Map<String, Object?>> get _items =>
       advanced?.objects(_ruleSets, 'items') ?? const [];
+
+  bool _outside(Map<String, Object?> ruleSet) {
+    final directory = _coreDirectory;
+    final path = ruleSet['path'];
+    return directory != null &&
+        ruleSet['type'] == 'local' &&
+        path is String &&
+        singBoxRuleSetOutside(path, directory);
+  }
 
   Future<void> _edit([int? index]) async {
     final items = _items;
@@ -102,6 +125,7 @@ class _RuleSetsViewState extends ConsumerState<RuleSetsView>
       builder: (_) => SingBoxRuleSetForm(
         draft: draft,
         outbounds: tags.outbounds,
+        coreDirectory: _coreDirectory,
         taken: {
           for (final (i, item) in items.indexed)
             if (i != index && item['tag'] is String) item['tag'] as String,
@@ -187,7 +211,10 @@ class _RuleSetsViewState extends ConsumerState<RuleSetsView>
               for (var index = 0; index < items.length; index++)
                 _buildRuleSet(context, index),
             ],
-            footer: appLocalizations.ruleSetsDesc,
+            footer: [
+              appLocalizations.ruleSetsDesc,
+              if (items.any(_outside)) appLocalizations.ruleSetOutsideTip,
+            ].join('\n'),
           ),
           generateSection(
             last: true,
@@ -206,16 +233,30 @@ class _RuleSetsViewState extends ConsumerState<RuleSetsView>
   }
 }
 
+typedef PickedRuleSet = ({String name, List<int> bytes});
+
+Future<PickedRuleSet?> _pickRuleSetFile() async {
+  final file = await globalState.safeRun(picker.pickerFile);
+  if (file == null) return null;
+  return (name: file.name, bytes: await file.readBytes());
+}
+
 class SingBoxRuleSetForm extends StatefulWidget {
   final SingBoxRuleSetDraft? draft;
   final List<String> outbounds;
   final Set<String> taken;
+
+  /// The desktop core's working directory, which a picked file is copied to.
+  final String? coreDirectory;
+  final Future<PickedRuleSet?> Function() pickFile;
 
   const SingBoxRuleSetForm({
     super.key,
     this.draft,
     this.outbounds = const [],
     this.taken = const {},
+    this.coreDirectory,
+    this.pickFile = _pickRuleSetFile,
   });
 
   @override
@@ -253,6 +294,16 @@ class _SingBoxRuleSetFormState extends State<SingBoxRuleSetForm> {
         interval: interval ?? _draft.interval,
       );
     });
+  }
+
+  Future<void> _import(String directory) async {
+    final picked = await widget.pickFile();
+    if (picked == null || !mounted) return;
+    final path = await globalState.safeRun(
+      () => importSingBoxRuleSet(picked.name, picked.bytes, directory),
+    );
+    if (path == null || !mounted) return;
+    _update(source: path, format: singBoxRuleSetFormatOf(path));
   }
 
   void _submit() {
@@ -305,6 +356,7 @@ class _SingBoxRuleSetFormState extends State<SingBoxRuleSetForm> {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final remote = _draft.type == 'remote';
+    final directory = widget.coreDirectory;
     return FormPage(
       title: widget.draft == null
           ? appLocalizations.add
@@ -346,6 +398,19 @@ class _SingBoxRuleSetFormState extends State<SingBoxRuleSetForm> {
             ),
           ],
         ),
+        if (!remote && directory != null)
+          generateSection(
+            last: true,
+            items: [
+              ListItem(
+                title: Text(appLocalizations.importFile),
+                onTap: () => unawaited(_import(directory)),
+              ),
+            ],
+            footer: singBoxRuleSetOutside(_draft.source, directory)
+                ? appLocalizations.ruleSetOutsideTip
+                : appLocalizations.ruleSetImportDesc,
+          ),
         if (remote)
           generateSection(
             last: true,

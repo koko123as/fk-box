@@ -3312,4 +3312,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tunDnsHijackDesc =>
       'With TUN on, DNS queries to port 53 go to sing-box\'s DNS. A profile with a hijack-dns rule of its own is left as it is.';
+
+  @override
+  String get ruleSetImportDesc =>
+      'Import copies the file into the app\'s data directory and names it by a path inside it, which a TUN run with elevated rights can read.';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'A local rule set outside the app\'s data directory may be unreadable to a TUN run with elevated rights, macOS\'s privacy protection especially. Import it again to copy it in.';
 }

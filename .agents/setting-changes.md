@@ -87,6 +87,8 @@ update and JSON overrides once instead of watching them. Content is applied expl
   in `SetupParams` included. The inputs hold the text of the profile's JSON override, its extension and
   `global_advanced.json` as the build read them (`ProfileSources`, read before the build), so a start after one of
   them was saved while stopped applies again instead of keeping the config built before the save.
+- Importing a local rule set on desktop only copies the file and fills the form's path; like any rule-set edit it reaches
+  the run once the form is saved, which the Rule sets page writes through `saveSingBoxAdvanced`.
 
 ## Restart
 

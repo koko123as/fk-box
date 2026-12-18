@@ -194,6 +194,14 @@ rule never stops another profile; custom proxies are outbounds and endpoints by 
 `selector`. Each save goes through `ProfilesAction.saveSingBoxAdvanced`, which has sing-box check the current profile's
 run first and applies it after.
 
+On desktop the core runs with `-D <home>/sing-box` (`appPath.singBoxDirPath`), and sing-box `chdir`s there, so a
+relative rule-set path resolves inside it. A local rule set's Import from file (desktop only) copies the file into
+`<home>/sing-box/rule-sets/` (`importSingBoxRuleSet`, reusing a copy with the same bytes and suffixing `-1`, `-2` on a
+name taken by other bytes), writes the path relative to the working directory, and takes the format from a `.json` or
+`.srs` name: an elevated TUN core, and on macOS one the privacy protection keeps out of the user's Desktop, Documents
+and Downloads, reads it there. A path already typed is never rewritten; an absolute one outside that directory
+(`singBoxRuleSetOutside`) gets a warning under the list and in the form. Android keeps the typed path only.
+
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the
 same parse and then sing-box's own check (`sing-box check` on desktop, libbox on Android). The counts the profile list
