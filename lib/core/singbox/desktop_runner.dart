@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/file.dart';
 import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
 import 'package:path/path.dart' as p;
 
@@ -113,7 +114,7 @@ final class SingBoxDesktopRunner {
   Future<String?> check(String config) async {
     await Directory(workingDirectory).create(recursive: true);
     final file = File(p.join(workingDirectory, 'check-${_checks++}.json'));
-    await file.writeAsString(config, flush: true);
+    await file.writeAsStringAtomically(config, private: true);
     try {
       final arguments = ['check', '-c', file.path, '-D', workingDirectory];
       final result = await _run(executable, arguments);
@@ -216,10 +217,10 @@ final class SingBoxDesktopRunner {
   }
 
   Future<void> _write(String config) async {
-    await Directory(workingDirectory).create(recursive: true);
-    await File(
-      configPath,
-    ).writeAsString(_setuid ? withSetuidState(config) : config, flush: true);
+    await File(configPath).writeAsStringAtomically(
+      _setuid ? withSetuidState(config) : config,
+      private: true,
+    );
   }
 
   Future<void> _setAsideForeignState() async {
