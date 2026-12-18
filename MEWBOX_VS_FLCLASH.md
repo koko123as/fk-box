@@ -34,6 +34,12 @@
   界面给出被拒的功能或路径。没有「不安全模式」开关，FlClash 没有对应检查。
 - 桌面停止旧 sing-box 失败（Helper 拒绝、进程杀不掉）时保留它的会话，启动直接报「sing-box 未能停止」，不再在旧内核旁再起一个；
   Helper 停不掉但 pid 已不在的按已停止处理（同 FlClash 启动器）。
+- Helper 只读一次 `config.json`（拒绝符号链接），检查的就是交给内核的字节：以 `sing-box run -c stdin` 从标准输入传入
+  （官方 `cmd_run.go` 支持），检查后再换文件不会被内核读到。Linux 上内核以 Helper 所有者身份、只带
+  `CAP_NET_ADMIN`/`CAP_NET_RAW`/`CAP_NET_BIND_SERVICE` 运行，同官方 `sing-box.service`（去掉其 `CAP_SYS_PTRACE`、
+  `CAP_DAC_READ_SEARCH`），并经哈希过的文件描述符执行。Windows Helper 拒绝低完整性、AppContainer 与受限令牌的连接。
+- 桌面记下自己启动的 sing-box（`sing-box/run.json`），应用崩溃或被杀后下次启动先停掉遗留的那个：提权的经 Helper 按会话停，
+  直接运行的确认 pid 仍是这个 sing-box 后再发信号。
 - JSON 覆写、配置扩展、`global_advanced.json`、订阅更新的配置文件、导入的规则集和桌面 `config.json` 都先写临时文件再 rename，
   照 sing-box 官方桌面守护进程（`experimental/boxdd`）的 `atomicfile.WriteFile`；中途被杀或断电留下的是旧文件而不是截断的文件。
 - 桌面 `config.json` 与校验用的 `check-N.json` 含 Clash API secret、代理账号等，Linux/macOS 上以 0600 写入，同官方

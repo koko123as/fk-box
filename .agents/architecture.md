@@ -90,8 +90,9 @@ Desktop:
 - `sing-box` runs from `appPath.singBoxPath` beside the executable, with its working directory, `config.json` and
   `cache.db` under `<home>/sing-box`. A config without a TUN inbound runs as an unprivileged child process of the app.
 - A config with a TUN inbound needs sing-box elevated. On Windows and on Linux with systemd the runner asks the
-  Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which starts `sing-box run -c
-  <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
+  Helper (`SingBoxElevation`, `HelperSingBoxElevation`) whenever it is ready, which reads
+  `<home>/sing-box/config.json` once and starts `sing-box run -c stdin -D <home>/sing-box --disable-color` on those
+  bytes, as SYSTEM on Windows and as the owner with the network capabilities on Linux; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
   directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
   it cannot write. A setuid sing-box (`runsSetuid`, the `CorePrivilege.checkIsAdmin` stat check, asked at each
@@ -102,6 +103,11 @@ Desktop:
   pid every two seconds with `isProcessAlive` (`lib/core/desktop/process_probe.dart`, FlClash's launcher probe) and
   reports its end as a child's exit with no exit code (`singBoxHelperExitedTip`), asking the Helper to release the
   session; a pid the app cannot see, as under Linux `hidepid`, goes unwatched.
+- The runner checks a config against the policy before it writes it, and keeps the run it started in
+  `<home>/sing-box/run.json` (its pid, and the Helper session of an elevated run) until it sees that run stop. Nothing
+  ends sing-box with an app that crashed or was killed, so the next start first stops a run the record names: through
+  the Helper by its session, or, for a direct child, by signalling the pid once `isSingBoxRun` confirms it still runs
+  this sing-box on this directory. A run it cannot stop fails the start with `stopFailed`.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
   another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet
@@ -119,8 +125,11 @@ for Windows and Linux pinned to the SHA-256 of the bundled sing-box (`CORE_SHA25
 artifact manifest the app reads), so it starts only that binary, from beside itself (a Program Files copy on
 Windows). `POST /start` takes a session ID, `config` and `directory`; it accepts only `config.json` inside a directory
 named `sing-box` given as a plain absolute path, and on Linux only one owned by the owner and not writable by others.
-It runs `sing-box run -c <config> -D <directory> --disable-color` with nothing on standard input and keeps the
-process until `POST /stop` with the same session. A reload through the Helper is a stop and start.
+It reads the config once, refusing a symlink or reparse point, checks those bytes and runs `sing-box run -c stdin -D
+<directory> --disable-color` on them through standard input (`cmd/sing-box/cmd_run.go` reads `stdin` as a config
+path), so a file swapped after the check never reaches the Core, and a SIGHUP reload finds standard input closed and
+keeps the running config. It keeps the process until `POST /stop` with the same session. A reload through the Helper
+is a stop and start.
 
 ## Profile Config Pipeline
 
@@ -2288,7 +2297,8 @@ only where sing-box reads them as files (`log.output` other than `stderr`/`stdou
 `dashboard.path`, a hysteria2 `masquerade` file directory). A refusal is HTTP 403 with code `insecureFeature` or
 `externalPath` and the feature or path as written as its message; there is no Insecure Mode switch. boxdd checks each
 file access inside the Core; the Helper checks once before the start, so a symlink the owner makes in the run
-directory after that is not seen.
+directory after that is not seen. On Linux the Core then opens those files as the owner, which bounds what such a
+symlink can reach; on Windows it opens them as SYSTEM.
 
 The helper owns its Windows Service Control Manager lifecycle through two elevated commands:
 
@@ -2336,9 +2346,14 @@ password the app asks for and hands to `sudo -S` on stdin. A 126 means the user 
   `/run/mewbox/helper.sock` at mode `0660`, additionally drops any connection whose `SO_PEERCRED` UID is not the
   owner's, logs and retries an `accept` failure instead of letting hyper end the server, and handles SIGTERM so
   `systemctl stop` still runs its own Core teardown.
-- The Core is spawned with the owner's real UID and an effective UID of 0, which is what a setuid Core would have had.
-  It is the signal the Core uses to hand the files it created back to the user; without it a root
-  service would leave a root-owned config tree in the owner's home.
+- The Core runs as the owner (UID, GID, no supplementary groups) with `CAP_NET_ADMIN`, `CAP_NET_RAW` and
+  `CAP_NET_BIND_SERVICE` raised as ambient capabilities, the way sing-box's own unit runs it
+  (`release/config/sing-box.service`) less the unit's `CAP_SYS_PTRACE` and `CAP_DAC_READ_SEARCH`, which would let the
+  owner read any file or process through the Core. So every file it creates in the owner's home is the owner's, and
+  `process_name` rules match the owner's processes only.
+- The Helper's install check and each `/start` require the Helper, the Core and every directory above them up to `/`
+  to be root-owned and not writable by group or others, and the Core is executed through `/proc/self/fd/<fd>` of the
+  descriptor that was hashed, so a path swapped after the hash starts nothing else.
 - An AppImage has neither a stable executable path nor a writable Core, and its FUSE mount is `nosuid`, so
   `system.isAppImage` reports TUN authorization as unavailable instead of prompting for a password that cannot help.
 - A Linux host without systemd (`/run/systemd/system` absent) has no Helper: `system.hasHelperService` is false there,
@@ -2362,8 +2377,8 @@ it never hashes the Core. Protocol version 8 (11 on Windows) uses 32-character l
   releases any previously managed Core, verifies the Core binary and spawns it. If the Helper cannot confine the new
   Core, that `/start` answers HTTP 500 `internalError`, even when retiring the child fails too. A
   Core whose exit cannot be confirmed stays the managed Core: a later `/start` releases it first and, while its exit
-  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. The Core's standard input is
-  closed.
+  stays unconfirmed, answers HTTP 500 `coreStopFailed` without verifying or spawning. The Core's standard input
+  carries the config the policy checked and is then closed.
 - `POST /stop` validates `{sessionId}` and only acts on the matching session; another one is HTTP 409
   `sessionMismatch`, and an empty slot is `notRunning`.
 - `GET /logs` exposes the bounded recent Helper/Core stderr buffer with `no-store` caching.
@@ -2381,10 +2396,12 @@ key, which only administrators can write; `HelperClient` reads it per request an
 from before listens. Who may call them is decided per connection, before any request is read: the Linux
 socket drops a peer whose `SO_PEERCRED` UID is not the owner's, and the Windows listener (`service/peer.rs`) traces the
 connection through the TCP table to the process holding its client end and drops it unless that process runs as the
-owner SID the service was registered with. The Windows Core runs as SYSTEM on whatever config `/start` names, so
+owner SID the service was registered with, from a token at medium integrity or above that is neither an AppContainer
+nor restricted, since a sandbox the owner runs (a browser renderer, a store app) carries the owner's SID too. The
+Windows Core runs as SYSTEM on whatever config `/start` names, so
 without that check any local account would run a SYSTEM Core. What no per-connection check closes is a process that
 runs as the owner itself, on either platform. Lifecycle safety also comes from the fixed executable/hash, the fixed
-`sing-box run` argv on a `config.json` in a `sing-box` directory, and the session-scoped stop contract. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
+`sing-box run -c stdin` argv on the bytes of a `config.json` in a `sing-box` directory, and the session-scoped stop contract. When the Helper service itself shuts down, it marks shutdown monotonically so no new `/start` can commit, clears any
 `Verifying` slot, marks any `Spawning` slot cancelled (preserving ownership so a returning child is bound and retired),
 and stops any running Core without dropping an unconfirmed child before unpublishing its Windows runtime port registry
 entry; under systemd the unit's control group does the same.
