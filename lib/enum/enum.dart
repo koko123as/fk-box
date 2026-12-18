@@ -225,6 +225,7 @@ enum FunctionTag {
   autoLaunch,
   logs,
   requests,
+  dnsQueries,
   saveSharedFile,
   suspend,
   reloadPackages,
@@ -256,7 +257,9 @@ enum StatusCardStyle { classic, bloom }
 enum UsagePeriod { day, week, month }
 
 /// A dashboard card's list, which the requests page can be opened on.
-enum RequestsEntry { activeConnections, recentConnections }
+enum RequestsSegment { connections, dns }
+
+enum RequestsEntry { activeConnections, recentConnections, dns }
 
 /// Each largest first: the newest, the most traffic, the fastest.
 enum ConnectionOrder { time, total, speed }

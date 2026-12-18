@@ -590,3 +590,27 @@ class LogEntry {
 
   const LogEntry({required this.level, required this.time, required this.text});
 }
+
+/// One DNS query the core answered, as its log reported it.
+@immutable
+class DnsEntry {
+  final String domain;
+  final String type;
+  final bool cached;
+  final List<String> answers;
+  final String rcode;
+  final String error;
+  final int delay;
+  final int time;
+
+  const DnsEntry({
+    required this.domain,
+    required this.type,
+    this.cached = false,
+    this.answers = const [],
+    this.rcode = '',
+    this.error = '',
+    this.delay = 0,
+    required this.time,
+  });
+}

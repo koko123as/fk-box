@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'capture_hosts.dart';
 import 'capture_overview.dart';
 import 'requests_connections.dart';
+import 'requests_dns.dart';
 import 'requests_detail_pane.dart';
 
 /// Every connection of this run, open or closed, newest first. The log the
@@ -33,14 +34,10 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         ActivePollingMixin<RequestsView>,
         RouteMotionHoldMixin<RequestsView> {
   late final ConnectionsSegmentController _connections;
-
-  ScrollController? _ownScrollController;
-  late final Widget _list = ConnectionsSegmentList(
-    controller: _connections,
-    scrollController:
-        widget.scrollController ??
-        (_ownScrollController = sheetScrollController(context)),
-  );
+  late final DnsSegmentController _dns;
+  var _segment = RequestsSegment.connections;
+  final _bodies = <RequestsSegment, Widget>{};
+  final _scrollControllers = <RequestsSegment, ScrollController>{};
 
   BuildContext? _sheet;
 
@@ -50,21 +47,34 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   @override
   void initState() {
     super.initState();
+    if (widget.entry == RequestsEntry.dns) {
+      _segment = RequestsSegment.dns;
+    }
     _connections = ConnectionsSegmentController(
       ref: ref,
       entry: widget.entry,
       isMounted: () => mounted,
-      isShowing: () => isPageActive,
+      isShowing: () => isPageActive && _segment == RequestsSegment.connections,
       updateWhenRouteSettled: (update) =>
           updateWhenRouteSettled(update, key: #connections),
       onSelectionGone: _closeSheet,
+    );
+    _dns = DnsSegmentController(
+      ref: ref,
+      isMounted: () => mounted,
+      isShowing: () => isPageActive && _segment == RequestsSegment.dns,
+      updateWhenRouteSettled: (update) =>
+          updateWhenRouteSettled(update, key: #dns),
     );
   }
 
   @override
   void dispose() {
-    _ownScrollController?.dispose();
+    for (final controller in _scrollControllers.values) {
+      controller.dispose();
+    }
     _connections.dispose();
+    _dns.dispose();
     super.dispose();
   }
 
@@ -77,8 +87,86 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   }
 
   @override
-  void didActivatePage() =>
-      updateWhenRouteSettled(_connections.catchUpIfBehind);
+  void didActivatePage() => updateWhenRouteSettled(() {
+    _connections.catchUpIfBehind();
+    _dns.catchUpIfBehind();
+  });
+
+  void _pickSegment(RequestsSegment segment) {
+    if (segment == _segment) {
+      return;
+    }
+    setState(() => _segment = segment);
+    switch (segment) {
+      case RequestsSegment.connections:
+        _connections.catchUpIfBehind();
+      case RequestsSegment.dns:
+        _dns.catchUpIfBehind();
+    }
+    _dropSelectionsBut(segment);
+  }
+
+  void _dropSelectionsBut(RequestsSegment? kept) {
+    if (kept != RequestsSegment.connections) {
+      _connections.clearSelection();
+    }
+    if (kept != RequestsSegment.dns) {
+      _dns.clearSelection();
+    }
+  }
+
+  void _search(String query) => switch (_segment) {
+    RequestsSegment.connections => _connections.search(query),
+    RequestsSegment.dns => _dns.search(query),
+  };
+
+  Widget _body() {
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        for (final segment in RequestsSegment.values)
+          if (segment == _segment || _bodies.containsKey(segment))
+            Offstage(
+              key: ValueKey(segment),
+              offstage: segment != _segment,
+              child: ExcludeFocus(
+                excluding: segment != _segment,
+                child: TickerMode(
+                  enabled: segment == _segment,
+                  child: _bodies[segment] ??= _buildSegment(segment),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _buildSegment(RequestsSegment segment) {
+    final scrollController = _scrollControllers[segment] =
+        _scrollControllers.isEmpty
+        ? widget.scrollController ?? sheetScrollController(context)
+        : sheetScrollController(context);
+    return switch (segment) {
+      RequestsSegment.connections => ConnectionsSegmentList(
+        controller: _connections,
+        scrollController: scrollController,
+      ),
+      RequestsSegment.dns => DnsQueryList(
+        feed: _dns.feed,
+        filters: _dns.filters,
+        scrollController: scrollController,
+        selected: _dns.selected,
+        onSelect: _selectDns,
+        onFollow: _dns.follow,
+      ),
+    };
+  }
+
+  void _selectDns(DnsQuery dnsQuery) {
+    if (_dns.select(dnsQuery, split: _split)) {
+      _showSelected();
+    }
+  }
 
   void _showSelected() {
     if (!_split && _sheet == null) {
@@ -92,25 +180,34 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     }
   }
 
-  /// The selection, which closing the sheet drops.
+  /// The selection of the segment shown, which closing the sheet drops.
   Future<void> _openSheet() async {
+    final segment = _segment;
+    final dnsQuery = _dns.selected.value;
     await showNestedSheet<void>(
       context,
       builder: (context) {
         _sheet = context;
         return RequestsDetailSheet(
+          segment: segment,
           menuActions: _connections.menuActions,
           selected: _connections.selected,
           rows: _connections.rows,
+          dnsQuery: dnsQuery,
           detailTitle: connectionDetailTitle(context),
         );
       },
     );
     _sheet = null;
     if (mounted && !_split) {
-      _connections.clearSelection();
+      _dropSelectionsBut(null);
     }
   }
+
+  bool get _hasSelection => switch (_segment) {
+    RequestsSegment.connections => _connections.selected.value != null,
+    RequestsSegment.dns => _dns.selected.value != null,
+  };
 
   void _closeSheet() {
     final sheet = _sheet;
@@ -121,19 +218,27 @@ class _RequestsViewState extends ConsumerState<RequestsView>
 
   List<PopupMenuItem> _buildMenuItems({required bool hasActive}) {
     final appLocalizations = context.appLocalizations;
-    return [
-      PopupMenuItem(
-        label: appLocalizations.closeActiveConnections,
-        danger: true,
-        onPressed: hasActive
-            ? () => _connections.closeActiveConnections(appLocalizations)
-            : null,
-      ),
-      PopupMenuItem(
-        label: appLocalizations.clearDnsCache,
-        onPressed: () => _connections.clearDnsCache(appLocalizations),
-      ),
-    ];
+    return switch (_segment) {
+      RequestsSegment.connections => [
+        PopupMenuItem(
+          label: appLocalizations.closeActiveConnections,
+          danger: true,
+          onPressed: hasActive
+              ? () => _connections.closeActiveConnections(appLocalizations)
+              : null,
+        ),
+        PopupMenuItem(
+          label: appLocalizations.clearDnsCache,
+          onPressed: () => _connections.clearDnsCache(appLocalizations),
+        ),
+      ],
+      RequestsSegment.dns => [
+        PopupMenuItem(
+          label: appLocalizations.clearDnsCache,
+          onPressed: () => _dns.clearCache(appLocalizations),
+        ),
+      ],
+    };
   }
 
   @override
@@ -155,7 +260,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               );
             }
             return _buildPage(
-              _list,
+              _body(),
               mobile: mobile,
               split: split,
               hasActive: hasActive,
@@ -176,7 +281,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       _closeSheet();
       return;
     }
-    if (_connections.selected.value != null && _sheet == null) {
+    if (_hasSelection && _sheet == null) {
       _openSheet();
     }
   }
@@ -194,10 +299,15 @@ class _RequestsViewState extends ConsumerState<RequestsView>
             onSelect: _select,
             child: body,
           );
-    final header = _RequestsHeader(filters: _connections.filters);
+    final header = _RequestsHeader(
+      segment: _segment,
+      onChanged: _pickSegment,
+      connectionsFilters: _connections.filters,
+      dnsFilters: _dns.filters,
+    );
     return Scaffold(
       title: PageLabel.requests.label,
-      searchState: AppBarSearchState(onSearch: _connections.search),
+      searchState: AppBarSearchState(onSearch: _search),
       header: split ? null : header,
       menuItems: _buildMenuItems(hasActive: hasActive),
       body: split
@@ -205,7 +315,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               header: header,
               list: list,
               detail: RequestsDetailPane(
+                segment: _segment,
                 selected: _connections.selected,
+                dnsSelected: _dns.selected,
                 rows: _connections.rows,
                 detailTitle: connectionDetailTitle(context),
                 top: _headerTop,
@@ -223,17 +335,51 @@ class _RequestsViewState extends ConsumerState<RequestsView>
 }
 
 class _RequestsHeader extends StatelessWidget {
-  final ConnectionFilterController filters;
+  final RequestsSegment segment;
+  final ValueChanged<RequestsSegment> onChanged;
+  final ConnectionFilterController connectionsFilters;
+  final DnsFilterController dnsFilters;
 
-  const _RequestsHeader({required this.filters});
+  const _RequestsHeader({
+    required this.segment,
+    required this.onChanged,
+    required this.connectionsFilters,
+    required this.dnsFilters,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: _headerTop, bottom: 4),
-      child: ConditionFilterRow(
-        controller: filters,
-        order: (context) => connectionOrderButton(context, filters),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.listInsets.margin,
+            ),
+            child: SegmentedControl<RequestsSegment>(
+              segments: [
+                (
+                  RequestsSegment.connections,
+                  context.appLocalizations.connections,
+                ),
+                (RequestsSegment.dns, 'DNS'),
+              ],
+              value: segment,
+              onChanged: onChanged,
+            ),
+          ),
+          switch (segment) {
+            RequestsSegment.connections => ConditionFilterRow(
+              controller: connectionsFilters,
+              order: (context) =>
+                  connectionOrderButton(context, connectionsFilters),
+            ),
+            RequestsSegment.dns => ConditionFilterRow(controller: dnsFilters),
+          },
+        ],
       ),
     );
   }

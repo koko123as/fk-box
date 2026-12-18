@@ -118,6 +118,10 @@ final class SingBoxConfig {
   /// The tags of the config's tailscale endpoints.
   final List<String> tailscaleEndpoints;
 
+  /// The `icon` each selector or urltest outbound carries for the app's
+  /// group listing, by tag; sing-box itself rejects the field.
+  final Map<String, String> groupIcons;
+
   /// The loopback `api` service, which answers the Clash API secret.
   final String? apiServiceController;
 
@@ -128,6 +132,7 @@ final class SingBoxConfig {
     required this.clashModes,
     this.tailscaleEndpoints = const [],
     this.apiServiceController,
+    this.groupIcons = const {},
   });
 
   int? get apiServicePort => switch (apiServiceController) {
@@ -149,6 +154,7 @@ final class SingBoxConfig {
     clashModes: clashModes,
     tailscaleEndpoints: tailscaleEndpoints,
     apiServiceController: apiServiceController,
+    groupIcons: groupIcons,
   );
 }
 
@@ -173,6 +179,35 @@ Map<String, Object?> parseSingBoxProfile(String source) {
     throw const ProfileConfigException(ProfileConfigError.clash);
   }
   return value;
+}
+
+/// The `icon` of each selector or urltest outbound, by tag.
+Map<String, String> singBoxGroupIconsOf(Map<String, Object?> config) => {
+  for (final section in ['outbounds', 'endpoints'])
+    if (config[section] case final List items)
+      for (final item in items)
+        if (item
+            case {
+              'type': 'selector' || 'urltest',
+              'tag': final String tag,
+              'icon': final String icon,
+            }
+            when tag.isNotEmpty && icon.isNotEmpty)
+          tag: icon,
+};
+
+/// [singBoxGroupIconsOf], with every outbound and endpoint `icon` removed:
+/// sing-box rejects the field as unknown, so what it runs carries none.
+Map<String, String> takeSingBoxGroupIcons(Map<String, Object?> config) {
+  final icons = singBoxGroupIconsOf(config);
+  for (final section in ['outbounds', 'endpoints']) {
+    if (config[section] case final List items) {
+      for (final item in items) {
+        if (item is Map) item.remove('icon');
+      }
+    }
+  }
+  return icons;
 }
 
 /// Objects merge key by key; anything else, arrays included, replaces what is
@@ -280,6 +315,7 @@ SingBoxConfig buildSingBoxConfig({
   if (injection.hijackDns?.call() ?? false) {
     config = _withDnsHijack(config);
   }
+  final groupIcons = takeSingBoxGroupIcons(config);
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
     clashApiController: controller,
@@ -287,6 +323,7 @@ SingBoxConfig buildSingBoxConfig({
     clashModes: findClashModes(config),
     tailscaleEndpoints: tailscale,
     apiServiceController: apiService,
+    groupIcons: groupIcons,
   );
 }
 
@@ -331,6 +368,7 @@ SingBoxConfig? runningSingBoxConfig(String json) {
     clashModes: findClashModes(decoded),
     tailscaleEndpoints: findTailscaleEndpoints(decoded),
     apiServiceController: _apiServiceOf(decoded['services']),
+    groupIcons: singBoxGroupIconsOf(decoded),
   );
 }
 
@@ -358,11 +396,10 @@ Future<SingBoxConfig?> runningSingBoxConfigOffUi(String json) {
 typedef SingBoxProfile = ({String json, ConfigCounts counts});
 
 /// Runs a profile's script on the config and returns what replaces it.
-typedef SingBoxScriptRunner =
-    Future<Map<String, Object?>> Function(
-      String script,
-      Map<String, Object?> config,
-    );
+typedef SingBoxScriptRunner = Future<Map<String, Object?>> Function(
+  String script,
+  Map<String, Object?> config,
+);
 
 /// The profile with its override merged on, then the profile's [script]
 /// given the merged config, whose returned object is what the run takes. The

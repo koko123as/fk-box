@@ -1,0 +1,137 @@
+import 'dart:async';
+
+import 'package:mew_box/common/common.dart';
+import 'package:mew_box/core/core.dart';
+import 'package:mew_box/enum/enum.dart';
+import 'package:mew_box/features/features.dart';
+import 'package:mew_box/l10n/l10n.dart';
+import 'package:mew_box/providers/providers.dart';
+import 'package:mew_box/widgets/widgets.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class DnsSegmentController {
+  final WidgetRef _ref;
+  final bool Function() _isMounted;
+  final bool Function() _isShowing;
+  final void Function(VoidCallback) _updateWhenRouteSettled;
+
+  final feed = DnsQueryFeed();
+  final filters = dnsFilters();
+  final selected = ValueNotifier<DnsQuery?>(null);
+  late final _refreshTag = (FunctionTag.dnsQueries, this);
+  StreamSubscription<List<DnsEntry>>? _subscription;
+  final _queries = <DnsQuery>[];
+  var _behind = false;
+
+  DnsSegmentController({
+    required WidgetRef ref,
+    required bool Function() isMounted,
+    required bool Function() isShowing,
+    required void Function(VoidCallback) updateWhenRouteSettled,
+  }) : _ref = ref,
+       _isMounted = isMounted,
+       _isShowing = isShowing,
+       _updateWhenRouteSettled = updateWhenRouteSettled {
+    feed.addListener(_offer);
+    _subscription = _core.api.watchDnsQueries().listen(
+      (entries) {
+        _queries.addAll(entries.map(DnsQuery.of));
+        if (_queries.length > maxDnsQueriesLength) {
+          _queries.removeRange(0, _queries.length - maxDnsQueriesLength);
+        }
+        throttler.call(_refreshTag, () {
+          if (!_isMounted()) {
+            return;
+          }
+          _updateWhenRouteSettled(() {
+            if (_isMounted()) {
+              _setQueries();
+            }
+          });
+        }, duration: renderThrottleDuration);
+      },
+      onError: (Object error) => commonPrint.log(
+        'dns feed: ${compactError(error)}',
+        logLevel: coreFailureLogLevel(error),
+      ),
+    );
+  }
+
+  CoreController get _core => _ref.read(coreHandlerProvider);
+
+  void follow() {
+    feed.following = true;
+    _setQueries();
+  }
+
+  void catchUpIfBehind() {
+    if (!_behind) {
+      return;
+    }
+    _behind = false;
+    _setQueries();
+  }
+
+  void search(String query) => feed.search(query);
+
+  bool select(DnsQuery dnsQuery, {required bool split}) {
+    if (split && identical(selected.value, dnsQuery)) {
+      selected.value = null;
+      return false;
+    }
+    selected.value = dnsQuery;
+    return true;
+  }
+
+  void clearSelection() => selected.value = null;
+
+  Future<void> clearCache(AppLocalizations appLocalizations) async {
+    var cleared = false;
+    try {
+      await _core.api.clearDnsCache();
+      cleared = true;
+    } catch (error) {
+      commonPrint.log(
+        'clearDnsCache error: $error',
+        logLevel: coreFailureLogLevel(error),
+      );
+    }
+    if (!_isMounted()) {
+      return;
+    }
+    dialogs.showBanner(
+      cleared
+          ? appLocalizations.dnsCacheCleared
+          : appLocalizations.clearDnsCacheFailed,
+      level: cleared ? BannerLevel.success : BannerLevel.error,
+    );
+  }
+
+  void dispose() {
+    throttler.cancel(_refreshTag);
+    unawaited(_subscription?.cancel());
+    feed
+      ..removeListener(_offer)
+      ..dispose();
+    filters.dispose();
+    selected.dispose();
+  }
+
+  void _setQueries() {
+    if (!_isShowing() && feed.following) {
+      _behind = true;
+      return;
+    }
+    feed.offer(List.of(_queries));
+  }
+
+  void _offer() {
+    filters.offer(feed.items);
+    final current = selected.value;
+    if (current != null &&
+        !feed.items.any((query) => identical(query, current))) {
+      selected.value = null;
+    }
+  }
+}

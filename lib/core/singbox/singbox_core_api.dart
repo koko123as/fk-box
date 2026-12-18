@@ -14,6 +14,7 @@ import 'package:mew_box/models/clash_config.dart'
 import 'clash_api.dart';
 import 'clash_mapping.dart';
 import 'config.dart';
+import 'dns_log.dart';
 import 'probe.dart';
 import 'run_feed.dart';
 import 'tailnet_api.dart' show SingBoxApiTarget;
@@ -22,8 +23,10 @@ import 'usage_meter.dart';
 
 part 'proxy_listing.dart';
 
-typedef SingBoxClashApiFactory =
-    SingBoxClashApi Function(String controller, String secret);
+typedef SingBoxClashApiFactory = SingBoxClashApi Function(
+  String controller,
+  String secret,
+);
 
 SingBoxClashApi _clashApiOf(String controller, String secret) =>
     SingBoxClashApi(controller: controller, secret: secret);
@@ -46,6 +49,7 @@ final class _Running {
   final SingBoxClashApi clash;
   final Map<String, JsonMap> outbounds;
   final Map<String, String> testUrls;
+  final Map<String, String> groupIcons;
   final int? mixedPort;
   final int? ownMixedPort;
   final bool proxyInbound;
@@ -58,6 +62,7 @@ final class _Running {
       clash,
       outbounds,
       testUrlsOf(outbounds),
+      {...iconsOf(outbounds), ...config.groupIcons},
       mixedPortOf(json),
       mixedPortOf({
         'inbounds': [
@@ -74,6 +79,7 @@ final class _Running {
     this.clash,
     this.outbounds,
     this.testUrls,
+    this.groupIcons,
     this.mixedPort,
     this.ownMixedPort,
     this.proxyInbound,
@@ -655,6 +661,47 @@ final class SingBoxCoreApi implements CoreApi {
   Stream<List<LogEntry>> watchLogs({LogLevel level = LogLevel.debug}) {
     if (level == LogLevel.silent) return const Stream.empty();
     return _whileRunning((clash) => _logs(clash, level));
+  }
+
+  /// sing-box reports no DNS records, so the queries are read off its
+  /// debug log, which names each exchange and its answers.
+  @override
+  Stream<List<DnsEntry>> watchDnsQueries() =>
+      _whileRunning((clash) => _dnsQueries(clash));
+
+  Stream<List<DnsEntry>> _dnsQueries(SingBoxClashApi clash) {
+    final parser = DnsLogParser();
+    late final StreamController<List<DnsEntry>> controller;
+    StreamSubscription<List<LogEntry>>? logs;
+    Timer? flushing;
+    void emit(List<DnsEntry> entries) {
+      if (entries.isNotEmpty && !controller.isClosed) {
+        controller.add(entries);
+      }
+    }
+
+    controller = StreamController<List<DnsEntry>>(
+      onListen: () {
+        logs = _logs(clash, LogLevel.debug).listen(
+          (entries) {
+            for (final entry in entries) {
+              emit(parser.add(entry));
+            }
+          },
+          onError: controller.addError,
+          onDone: () => emit(parser.flush()),
+        );
+        flushing = Timer.periodic(
+          const Duration(milliseconds: 500),
+          (_) => emit(parser.flush()),
+        );
+      },
+      onCancel: () async {
+        flushing?.cancel();
+        await logs?.cancel();
+      },
+    );
+    return controller.stream;
   }
 
   Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {

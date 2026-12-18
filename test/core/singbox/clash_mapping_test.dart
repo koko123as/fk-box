@@ -67,6 +67,7 @@ void main() {
         },
       },
       testUrls: {'auto': 'https://cp.cloudflare.com'},
+      icons: {'Proxy': 'https://x/p.png'},
     );
 
     expect(groups.order, ['auto', 'Proxy']);
@@ -80,6 +81,8 @@ void main() {
     expect(proxy.now, isNull);
     expect(proxy.all, ['auto', 'hk', 'direct']);
     expect(proxy.testUrl, isEmpty);
+    expect(proxy.icon, 'https://x/p.png');
+    expect(auto.icon, isEmpty);
   });
 
   test('the config gives outbounds, test URLs and the mixed port', () {

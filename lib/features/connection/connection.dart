@@ -15,3 +15,5 @@ export 'connection_conditions.dart';
 export 'tracker_app_well.dart';
 export 'tracker_menu.dart';
 export 'tracker_info_detail.dart';
+export 'dns_queries.dart';
+export 'dns_query_detail.dart';

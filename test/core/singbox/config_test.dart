@@ -227,6 +227,25 @@ void main() {
         expect(_decode(config)['route'], isNull);
       });
 
+      test('takes group icons out of what sing-box runs', () {
+        final config = build(
+          '{"outbounds": ['
+          '{"type": "selector", "tag": "Proxy", "icon": "https://x/p.png",'
+          ' "outbounds": ["hk"]},'
+          '{"type": "urltest", "tag": "auto", "icon": "https://x/a.png",'
+          ' "outbounds": ["hk"]},'
+          '{"type": "shadowsocks", "tag": "hk", "icon": "https://x/h.png"}'
+          ']}',
+        );
+
+        expect(config.groupIcons, {
+          'Proxy': 'https://x/p.png',
+          'auto': 'https://x/a.png',
+        });
+        expect(config.json, isNot(contains('"icon"')));
+        expect(config.withSecret('t').groupIcons, config.groupIcons);
+      });
+
       test('opens the added mixed inbound to the LAN when asked', () {
         expect(inbounds(build('{}', port: 2080, allowLan: true)), [
           {
@@ -278,9 +297,8 @@ void main() {
 
       test('adds no TUN while the switch is off', () {
         expect(
-          inbounds(
-            build('{}'),
-          ).where((inbound) => (inbound! as Map)['type'] == 'tun'),
+          inbounds(build('{}'))
+              .where((inbound) => (inbound! as Map)['type'] == 'tun'),
           isEmpty,
         );
       });

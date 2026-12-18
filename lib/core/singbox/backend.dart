@@ -303,8 +303,9 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   Future<List<IssueInfo>> validateProfile(String profilePath) async {
     try {
       final text = await _readText(profilePath);
-      parseSingBoxProfile(text);
-      if (await _engine.check(text) case final issue?) {
+      final config = parseSingBoxProfile(text);
+      takeSingBoxGroupIcons(config);
+      if (await _engine.check(jsonEncode(config)) case final issue?) {
         throw ProfileConfigException(ProfileConfigError.checkFailed, issue);
       }
       return const [];

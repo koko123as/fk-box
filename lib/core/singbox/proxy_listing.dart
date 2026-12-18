@@ -92,7 +92,13 @@ extension _ProxyListing on SingBoxCoreApi {
       _picked = selectionsOf(proxies);
       _noteRoute(routeKeyOf(proxies));
       _noteDelays(running, proxies);
-      _listings.add(proxyGroupsOf(proxies, testUrls: running.testUrls));
+      _listings.add(
+        proxyGroupsOf(
+          proxies,
+          testUrls: running.testUrls,
+          icons: running.groupIcons,
+        ),
+      );
     } on CoreMethodException catch (error) {
       if (!_listings.isClosed) _listings.addError(error);
     }
@@ -106,7 +112,11 @@ extension _ProxyListing on SingBoxCoreApi {
     _listings.add(
       outbounds == null
           ? const ProxyGroupsDto()
-          : configProxyGroupsOf(outbounds, selection: _selection),
+          : configProxyGroupsOf(
+              outbounds,
+              selection: _selection,
+              icons: staged?.groupIcons ?? const {},
+            ),
     );
   }
 
@@ -145,10 +155,9 @@ extension _ProxyListing on SingBoxCoreApi {
     for (final MapEntry(key: group, value: url) in running.testUrls.entries) {
       for (final member in proxies[group]?['all'] as List? ?? const []) {
         final key = '$url\u0000$member';
-        if (proxies['$member']?['history'] case [
-          {'time': final String time, 'delay': final int delay},
-          ...,
-        ] when delay > 0 && _delayTimes[key] != time) {
+        if (proxies['$member']?['history']
+            case [{'time': final String time, 'delay': final int delay}, ...]
+            when delay > 0 && _delayTimes[key] != time) {
           _delayTimes[key] = time;
           events.add(
             DelayEvent(DelayResult(name: '$member', url: url, value: delay)),
@@ -177,6 +186,12 @@ Future<Map<String, JsonMap>> _outboundsOffUi(String json) =>
 
 String _listingKey(ProxyGroupsDto groups) => [
   for (final group in groups.groups)
-    [group.name, group.type, '${group.now}', ...?group.all].join('\u0001'),
+    [
+      group.name,
+      group.type,
+      '${group.now}',
+      group.icon,
+      ...?group.all,
+    ].join('\u0001'),
   for (final node in groups.nodes) '${node.name}\u0001${node.type}',
 ].join('\u0000');
