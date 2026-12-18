@@ -13,6 +13,7 @@ import 'package:mew_box/views/config/scripts.dart';
 import 'package:mew_box/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/icons/icons.dart';
 
 const _encoder = JsonEncoder.withIndent('  ');
 
