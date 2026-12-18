@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
+import 'package:mew_box/common/file.dart';
 import 'package:path/path.dart' as p;
 
 import 'config.dart';
@@ -413,7 +414,7 @@ Future<String> importSingBoxRuleSet(
     final target = File(p.join(directory.path, fileName));
     final relative = p.join(singBoxRuleSetDirectory, fileName);
     if (!await target.exists()) {
-      await target.writeAsBytes(bytes, flush: true);
+      await target.writeAsBytesAtomically(bytes);
       return relative;
     }
     if (const ListEquality<int>().equals(await target.readAsBytes(), bytes)) {

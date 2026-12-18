@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
+import 'package:mew_box/common/file.dart';
 import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
 import 'package:mew_box/core/desktop/process_probe.dart';
 import 'package:path/path.dart' as p;
@@ -237,7 +238,6 @@ final class SingBoxDesktopRunner {
   }
 
   Future<void> _write(String config) async {
-    await Directory(workingDirectory).create(recursive: true);
-    await File(configPath).writeAsString(config, flush: true);
+    await File(configPath).writeAsStringAtomically(config);
   }
 }

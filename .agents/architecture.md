@@ -144,6 +144,10 @@ deleting or picking a script, and saving an override or extension, call `applyPr
 An apply reads the override, the extension, `global_advanced.json` and the script once, as `ProfileSources`, and
 keeps that text in the applied inputs, so a start finds one changed since and applies again (see
 `.agents/setting-changes.md`).
+The override, the extension, `global_advanced.json`, a subscription's profile file, an imported rule set and the
+desktop `config.json` are written to a temporary sibling and renamed over the file (`writeAsStringAtomically`,
+`writeAsBytesAtomically` in `lib/common/file.dart`), as sing-box's desktop daemon writes its config with
+`atomicfile.WriteFile` (`experimental/boxdd/desktop_service.go`), so a kill or power loss mid-write leaves the old file.
 `buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
 extension can move these:
 

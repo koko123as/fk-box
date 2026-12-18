@@ -76,4 +76,17 @@ void main() {
       expect(file.readAsStringSync(), 'mode: rule');
     });
   });
+
+  group('writeAsBytesAtomically', () {
+    test('replaces the file and leaves nothing beside it', () async {
+      final file = File(join(root.path, 'rules.srs'))..writeAsBytesSync([1, 2]);
+
+      await file.writeAsBytesAtomically([3, 4, 5]);
+
+      expect(file.readAsBytesSync(), [3, 4, 5]);
+      expect(root.listSync().map((entry) => basename(entry.path)), [
+        'rules.srs',
+      ]);
+    });
+  });
 }
