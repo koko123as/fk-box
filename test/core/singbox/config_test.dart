@@ -508,15 +508,17 @@ void main() {
       ]);
     });
 
-    test('keeps the profile TUN and replaces its per-app lists', () {
+    test('keeps the profile TUN and its per-app lists, adding the app\'s '
+        'after them', () {
       final config = buildSingBoxConfig(
         profile: '''
-{"inbounds": [{"type": "tun", "tag": "mine", "include_package": ["x"]}]}''',
+{"inbounds": [{"type": "tun", "tag": "mine", "include_package": ["x"],
+  "exclude_package": ["org.example.b"]}]}''',
         injection: const SingBoxInjection(
           clashApiPort: 1,
           clashApiSecret: 's',
           platformTun: true,
-          excludePackages: ['org.example.b'],
+          excludePackages: ['org.example.b', 'org.example.c'],
         ),
       );
 
@@ -524,7 +526,29 @@ void main() {
         {
           'type': 'tun',
           'tag': 'mine',
-          'exclude_package': ['org.example.b'],
+          'include_package': ['x'],
+          'exclude_package': ['org.example.b', 'org.example.c'],
+        },
+      ]);
+    });
+
+    test('keeps the profile\'s per-app lists when the app adds none', () {
+      final config = buildSingBoxConfig(
+        profile: '''
+{"inbounds": [{"type": "tun", "include_package": ["x"],
+  "exclude_package": ["y"]}]}''',
+        injection: const SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          platformTun: true,
+        ),
+      );
+
+      expect(_decode(config)['inbounds'], [
+        {
+          'type': 'tun',
+          'include_package': ['x'],
+          'exclude_package': ['y'],
         },
       ]);
     });
