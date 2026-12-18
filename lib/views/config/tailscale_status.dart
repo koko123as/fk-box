@@ -145,69 +145,78 @@ class _ConnectionPrompt extends ConsumerWidget {
     ),
   );
 
+  TonalButton _button(String label, VoidCallback onPressed) => TonalButton(
+    size: TonalButtonSize.bar,
+    label: label,
+    onPressed: onPressed,
+  );
+
+  Widget _signInPrompt(
+    BuildContext context,
+    WidgetRef ref,
+    MeshStatus? status,
+  ) {
+    final l = context.appLocalizations;
+    final pending = ref.watch(tailnetSignInProvider);
+    final link = status?.loginUrl ?? '';
+    final error = status?.loginError ?? '';
+    return _prompt(
+      context,
+      scene: error.isNotEmpty ? TailnetPhase.failed : phase,
+      label: error.isEmpty ? l.needsSignIn : l.tailnetLoginFailed,
+      description: error.isNotEmpty
+          ? error
+          : pending
+          ? l.tailnetSignInPending
+          : l.tailnetSignInDesc,
+      action: pending
+          ? const ActivityIndicator()
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: infoSectionContentGap,
+              children: [
+                _button(
+                  l.signIn,
+                  () => unawaited(
+                    ref.read(tailnetSignInProvider.notifier).signIn(),
+                  ),
+                ),
+                if (link.isNotEmpty) ...[
+                  TextButton.icon(
+                    onPressed: () {
+                      if (ref.read(tailnetStatusProvider).current?.loginUrl ==
+                          link) {
+                        unawaited(dialogs.copy(link));
+                      }
+                    },
+                    icon: const GlyphIcon(AppGlyphs.copy),
+                    label: Text(l.copyLink),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => unawaited(
+                      dialogs.showQrCode(
+                        title: l.signIn,
+                        data: link,
+                        message: l.tailnetQrTip,
+                      ),
+                    ),
+                    icon: const GlyphIcon(AppGlyphs.qrCode),
+                    label: Text(l.qrcode),
+                  ),
+                ],
+              ],
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final snapshot = ref.watch(tailnetStatusProvider);
     final status = snapshot.current;
     final stopped = status?.state == MeshState.stopped;
-    TonalButton button(String label, VoidCallback onPressed) => TonalButton(
-      size: TonalButtonSize.bar,
-      label: label,
-      onPressed: onPressed,
-    );
-
     if (phase == TailnetPhase.needsLogin) {
-      final pending = ref.watch(tailnetSignInProvider);
-      final link = status?.loginUrl ?? '';
-      final error = status?.loginError ?? '';
-      return _prompt(
-        context,
-        scene: error.isNotEmpty ? TailnetPhase.failed : phase,
-        label: error.isEmpty ? l.needsSignIn : l.tailnetLoginFailed,
-        description: error.isNotEmpty
-            ? error
-            : pending
-            ? l.tailnetSignInPending
-            : l.tailnetSignInDesc,
-        action: pending
-            ? const ActivityIndicator()
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: infoSectionContentGap,
-                children: [
-                  button(
-                    l.signIn,
-                    () => unawaited(
-                      ref.read(tailnetSignInProvider.notifier).signIn(),
-                    ),
-                  ),
-                  if (link.isNotEmpty) ...[
-                    TextButton.icon(
-                      onPressed: () {
-                        if (ref.read(tailnetStatusProvider).current?.loginUrl ==
-                            link) {
-                          unawaited(dialogs.copy(link));
-                        }
-                      },
-                      icon: const GlyphIcon(AppGlyphs.copy),
-                      label: Text(l.copyLink),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => unawaited(
-                        dialogs.showQrCode(
-                          title: l.signIn,
-                          data: link,
-                          message: l.tailnetQrTip,
-                        ),
-                      ),
-                      icon: const GlyphIcon(AppGlyphs.qrCode),
-                      label: Text(l.qrcode),
-                    ),
-                  ],
-                ],
-              ),
-      );
+      return _signInPrompt(context, ref, status);
     }
 
     return switch (phase) {
@@ -216,7 +225,7 @@ class _ConnectionPrompt extends ConsumerWidget {
         scene: phase,
         label: l.tailnetOff,
         description: l.tailnetEnableHint,
-        action: button(
+        action: _button(
           l.enableTailscale,
           () =>
               unawaited(_updateTailscale(ref, (s) => s.copyWith(enable: true))),
@@ -243,7 +252,7 @@ class _ConnectionPrompt extends ConsumerWidget {
         stopped: stopped,
         label: stopped ? l.disconnected : l.tailnetWatchFailed,
         description: l.tailnetRetryHint,
-        action: button(l.retry, () => ref.invalidate(tailnetStatusProvider)),
+        action: _button(l.retry, () => ref.invalidate(tailnetStatusProvider)),
       ),
       TailnetPhase.failed => _prompt(
         context,
@@ -252,7 +261,7 @@ class _ConnectionPrompt extends ConsumerWidget {
         description: status != null && status.error.isNotEmpty
             ? status.error
             : l.tailnetFailureHint,
-        action: button(l.openSettings, () => _openSettings(context)),
+        action: _button(l.openSettings, () => _openSettings(context)),
       ),
       _ when ref.watch(coreStatusProvider) != CoreStatus.connected => _prompt(
         context,

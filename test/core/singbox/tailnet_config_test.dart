@@ -210,7 +210,9 @@ void main() {
     expect(findTailscaleEndpoints(run), [tailnetEndpointTag]);
     expect(
       (run['route'] as Map)['rules'],
-      contains({'ip_cidr': '100.64.0.0/10', 'outbound': tailnetEndpointTag}),
+      contains(
+        equals({'ip_cidr': '100.64.0.0/10', 'outbound': tailnetEndpointTag}),
+      ),
     );
   });
 
