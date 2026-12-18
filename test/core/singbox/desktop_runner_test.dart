@@ -382,7 +382,8 @@ void main() {
       executable: 'sing-box',
       workingDirectory: '${directory.path}/work',
       timeout: const Duration(milliseconds: 50),
-      start: (executable, arguments) => throw StateError('started'),
+      start: (executable, arguments, {environment}) =>
+          throw StateError('started'),
       alive: (_) async => true,
       isOwnRun: (pid, executable, directory) async => true,
       killPid: (pid, signal) => true,
@@ -548,6 +549,8 @@ void main() {
       work.listSync().map((entry) => entry.path.split('/').last),
       contains(startsWith('cache.db.root-')),
     );
+  });
+
   test('a setuid sing-box is held to the elevated config policy', () async {
     const tor = '{"outbounds":[{"type":"tor"}]}';
     final subject = runner(runsSetuid: () async => true);
