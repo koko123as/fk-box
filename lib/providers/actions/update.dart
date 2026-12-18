@@ -1,5 +1,8 @@
 part of '../action.dart';
 
+String _runningReleaseVersion() =>
+    installedReleaseVersion(globalState.packageInfo.version).toString();
+
 @Riverpod(keepAlive: true)
 class UpdateAction extends _$UpdateAction {
   CancelToken? _cancelToken;
@@ -289,7 +292,7 @@ class UpdateAction extends _$UpdateAction {
         windowsUpdateArguments(pid),
       );
       if (exitCode != null) {
-        await ref.read(systemActionProvider.notifier).handleExit();
+        await _quitToInstall();
       } else {
         await _showUpdateFailure(
           download.tag,
@@ -321,6 +324,18 @@ class UpdateAction extends _$UpdateAction {
       );
       return;
     }
+    await _quitToInstall();
+  }
+
+  /// SFA starts its service again after an update; the relaunch the
+  /// installer makes does the same here.
+  Future<void> _quitToInstall() async {
+    if (ref.read(isStartProvider)) {
+      await preferences.markResumeAfterUpdate(
+        clock.now(),
+        version: _runningReleaseVersion(),
+      );
+    }
     await ref.read(systemActionProvider.notifier).handleExit();
   }
 
@@ -332,6 +347,7 @@ class UpdateAction extends _$UpdateAction {
         : null;
     await clearUpdateDownloads();
     if (failure == null) return;
+    await preferences.clearResumeAfterUpdate();
     commonPrint.log(
       'Update install failed: ${failure.reason}',
       logLevel: LogLevel.warning,

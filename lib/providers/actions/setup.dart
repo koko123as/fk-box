@@ -72,9 +72,16 @@ class SetupAction extends _$SetupAction
     null => _DesktopRun(this, ref),
   };
 
-  /// With no service to have kept a run, only auto-run asks for one.
+  /// With no service to have kept a run, auto-run asks for one, and so does
+  /// a run the app quit to install an update for.
   @protected
-  Future<int?> restoreService(bool autoRun) => Future.value(autoRun ? 0 : null);
+  Future<int?> restoreService(bool autoRun) async {
+    final resume = await preferences.takeResumeAfterUpdate(
+      clock.now(),
+      version: _runningReleaseVersion(),
+    );
+    return autoRun || resume ? 0 : null;
+  }
 
   @protected
   Future<void> setListening(bool on) =>
