@@ -36,7 +36,7 @@ class AdvancedConfigView extends StatelessWidget {
             ],
           ),
           Consumer(
-            builder: (_, ref, _) => ref.watch(tailnetEnabledProvider)
+            builder: (_, ref, _) => ref.watch(tailnetSupportedProvider)
                 ? generateSection(
                     title: appLocalizations.meshNetworks,
                     items: const [TailscaleEntry()],

@@ -2810,7 +2810,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tailnetThisDevice => '이 기기';
 
   @override
-  String get tailnetEnableHint => '현재 프로필에 tailscale 엔드포인트가 없습니다.';
+  String get tailnetEnableHint => '같은 네트워크의 기기에 연결하려면 Tailscale을 켜세요.';
 
   @override
   String get tailnetWaiting => '서비스 시작 대기 중';
@@ -3127,4 +3127,104 @@ class AppLocalizationsKo extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section은(는) JSON 객체 배열이어야 합니다.';
   }
+
+  @override
+  String get tailnetStopTip =>
+      '활성 Tailscale 연결이 종료됩니다. 이 기기는 더 이상 자동으로 연결되지 않습니다.';
+
+  @override
+  String get tailnetJoinAgain =>
+      'Tailscale이 연결을 다시 시도합니다. 다시 로그인하거나 승인을 요청해야 할 수 있습니다.';
+
+  @override
+  String get tailnetReconnectTip => 'Tailscale 연결이 끊겼다가 다시 연결됩니다.';
+
+  @override
+  String get tailnetMayInterrupt => '현재 Tailscale 연결이 끊길 수 있습니다.';
+
+  @override
+  String get tailnetSignInAgain => '다시 로그인해야 할 수 있습니다.';
+
+  @override
+  String get tailnetTurnOff => 'Tailscale을 끌까요?';
+
+  @override
+  String get tailnetChange => 'Tailscale 설정을 변경할까요?';
+
+  @override
+  String get tailnetReconnect => '변경 후 다시 연결';
+
+  @override
+  String get enableTailscale => 'Tailscale 사용';
+
+  @override
+  String get meshTunOffNote => 'TUN이 꺼져 있으면 프록시를 지원하는 앱만 이 네트워크에 접근할 수 있습니다.';
+
+  @override
+  String get ephemeralDevice => '임시 기기';
+
+  @override
+  String get tailnetRouting => '라우팅';
+
+  @override
+  String get acceptSubnetRoutes => '서브넷 경로 수락';
+
+  @override
+  String get exitNodeLanAccess => '출구 노드 사용 중 LAN 접근 허용';
+
+  @override
+  String get tailnetProxy => '업스트림 프록시';
+
+  @override
+  String get tailnetProxyNoProfile => '프로필을 선택한 후 설정할 수 있습니다.';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale 자체 연결에 이 프록시를 사용합니다. 현재 프로필 “$name”에만 적용되며 프로필을 전환하면 해당 프로필의 설정을 따릅니다.';
+  }
+
+  @override
+  String get optionalUsesOfficialControl => '선택 사항, 비우면 Tailscale 공식';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return '선택 사항, 비우면 $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale 공식';
+
+  @override
+  String get signOutAuthKeyTip => '이 기기의 현재 노드는 더 이상 이 인증 키를 자동으로 사용하지 않습니다.';
+
+  @override
+  String get authKey => '인증 키';
+
+  @override
+  String get tailnetBrowser => '브라우저로 로그인';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return '저장된 출구 노드 $name';
+  }
+
+  @override
+  String get clearText => '지우기';
+
+  @override
+  String get tailnetProfileOwned =>
+      '현재 프로필에 자체 Tailscale 엔드포인트가 있어 프로필 설정대로 동작합니다. 여기 설정은 엔드포인트가 없는 프로필에만 적용됩니다.';
+
+  @override
+  String get advertiseRoutes => '광고할 경로';
+
+  @override
+  String get advertiseRoutesNote =>
+      '광고한 서브넷은 관리 콘솔에서 승인되면 이 기기를 통해 tailnet에 제공됩니다.';
+
+  @override
+  String get invalidCidr => '192.168.1.0/24 같은 CIDR을 입력하세요';
+
+  @override
+  String get tailnetQrTip => '로그인된 기기로 스캔하면 이 기기를 로그인할 수 있습니다.';
 }

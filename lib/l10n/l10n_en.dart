@@ -2875,7 +2875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tailnetEnableHint =>
-      'The current profile has no tailscale endpoint.';
+      'Enable Tailscale to connect to devices on your network.';
 
   @override
   String get tailnetWaiting => 'Waiting for service';
@@ -3208,4 +3208,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section must be a list of JSON objects.';
   }
+
+  @override
+  String get tailnetStopTip =>
+      'Any active Tailscale connection will end. This device won’t reconnect automatically.';
+
+  @override
+  String get tailnetJoinAgain =>
+      'Tailscale will restart the connection process. You may need to sign in or request approval again.';
+
+  @override
+  String get tailnetReconnectTip => 'Tailscale will disconnect and reconnect.';
+
+  @override
+  String get tailnetMayInterrupt =>
+      'This may interrupt the current Tailscale connection.';
+
+  @override
+  String get tailnetSignInAgain => 'You may need to sign in again.';
+
+  @override
+  String get tailnetTurnOff => 'Turn off Tailscale?';
+
+  @override
+  String get tailnetChange => 'Change Tailscale settings?';
+
+  @override
+  String get tailnetReconnect => 'Change and reconnect';
+
+  @override
+  String get enableTailscale => 'Enable Tailscale';
+
+  @override
+  String get meshTunOffNote =>
+      'Without TUN, only apps that use the proxy can reach this network.';
+
+  @override
+  String get ephemeralDevice => 'Ephemeral device';
+
+  @override
+  String get tailnetRouting => 'Routing';
+
+  @override
+  String get acceptSubnetRoutes => 'Accept subnet routes';
+
+  @override
+  String get exitNodeLanAccess => 'Allow LAN access with an exit node';
+
+  @override
+  String get tailnetProxy => 'Upstream proxy';
+
+  @override
+  String get tailnetProxyNoProfile => 'Select a profile to set a proxy.';
+
+  @override
+  String tailnetProxyNote(Object name) {
+    return 'Tailscale uses this proxy for its own connections. This setting applies only to “$name”. Each profile has its own setting.';
+  }
+
+  @override
+  String get optionalUsesOfficialControl =>
+      'Optional, empty uses official Tailscale';
+
+  @override
+  String optionalUsesNamed(Object name) {
+    return 'Optional, empty uses $name';
+  }
+
+  @override
+  String get tailnetOfficial => 'Tailscale';
+
+  @override
+  String get signOutAuthKeyTip =>
+      'This node’s auth key won’t be used automatically again on this device.';
+
+  @override
+  String get authKey => 'Auth key';
+
+  @override
+  String get tailnetBrowser => 'Sign in with a browser';
+
+  @override
+  String tailnetSavedExit(Object name) {
+    return 'Saved exit node: $name';
+  }
+
+  @override
+  String get clearText => 'Clear';
+
+  @override
+  String get tailnetProfileOwned =>
+      'The current profile has its own Tailscale endpoint, which runs as the profile sets it. These settings apply only to profiles without one.';
+
+  @override
+  String get advertiseRoutes => 'Advertised routes';
+
+  @override
+  String get advertiseRoutesNote =>
+      'Advertised subnets are offered to the tailnet through this device once approved in the admin console.';
+
+  @override
+  String get invalidCidr => 'Enter a CIDR such as 192.168.1.0/24';
+
+  @override
+  String get tailnetQrTip =>
+      'Scan with a signed-in device to sign this device in.';
 }
