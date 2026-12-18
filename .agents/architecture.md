@@ -161,7 +161,10 @@ the JSON override, and the script picker. Each save first builds the run it woul
 `ProfilesAction.checkExtension` (the same `_SetupProfileBuilder.merge` an apply uses) and has sing-box check it, so the
 editor stays open on a refusal and nothing is written. The add menu's Custom (`CustomProfileEditor`,
 `lib/views/profiles/custom.dart`) is SFA's Local > Create New: a name (asked for when the title is left blank) and a
-JSON editor, saved as a `file` profile only once sing-box accepts it.
+JSON editor, saved as a `file` profile only once sing-box accepts it. Both live in the shared Dart pipeline, so the
+override, script and extension reach the desktop run (`config.json` with the local inbounds, `sing-box check` and the
+elevated TUN on Windows, Linux and macOS) exactly as they reach libbox on Android; `config_test.dart` pins both
+injections.
 
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the

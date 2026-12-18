@@ -959,6 +959,60 @@ void main() {
       expect(merged.counts.rules, 4000);
     });
 
+    test('reaches the desktop and the Android run alike', () async {
+      final merged = await scriptSingBoxProfile(
+        profile: jsonEncode(profile),
+        override: '{"route": {"final": "direct"}}',
+        extend: jsonEncode({
+          'outbounds': [
+            {'type': 'block', 'tag': 'reject'},
+          ],
+          'route': {
+            'rules': [
+              {'domain': 'added.test', 'outbound': 'reject'},
+            ],
+          },
+        }),
+        runScript: handleEvaluate,
+      );
+      final runs = {
+        'desktop': SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 's',
+          localInbounds: () => (tun: true, mixedPort: 7890, allowLan: false),
+          findProcess: () => true,
+        ),
+        'android': const SingBoxInjection(
+          clashApiPort: 9090,
+          clashApiSecret: 's',
+          platformTun: true,
+        ),
+      };
+
+      for (final MapEntry(key: platform, value: injection) in runs.entries) {
+        final config = _decode(
+          buildSingBoxConfig(profile: merged.json, injection: injection),
+        );
+        final route = config['route']! as Map<String, Object?>;
+        expect(
+          SingBoxAddition.outbounds.of(config).last['tag'],
+          'reject',
+          reason: platform,
+        );
+        expect(
+          SingBoxAddition.routeRules.of(config).first['domain'],
+          'added.test',
+          reason: platform,
+        );
+        expect(route['final'], 'direct', reason: platform);
+        expect(
+          (config['inbounds']! as List).first,
+          containsPair('type', 'tun'),
+          reason: platform,
+        );
+      }
+    });
+
     test('a blank extension changes nothing', () async {
       final merged = await scriptSingBoxProfile(
         profile: jsonEncode(profile),
