@@ -505,7 +505,7 @@ void main() {
     addTearDown(() => usageDatabase.close());
     final harness = _harness();
     final ledger = _CoreLedger(harness.mocks.api);
-    final container = await _pumpConnected(tester, harness);
+    final container = await _pumpConnected(tester, harness, running: true);
     ledger.order.clear();
 
     container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
