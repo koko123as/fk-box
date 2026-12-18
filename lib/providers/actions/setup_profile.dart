@@ -1,6 +1,17 @@
 part of '../action.dart';
 
-typedef BuiltProfile = ({String json, String md5, ConfigCounts counts});
+typedef BuiltProfile = ({
+  String json,
+  String md5,
+  ConfigCounts counts,
+  ProfileSources sources,
+});
+
+const ProfileSources noProfileSources = (
+  override: null,
+  extend: null,
+  advanced: null,
+);
 
 /// sing-box runs the profile's own JSON with its override merged on and its
 /// script, when it has one, run over that, then the global advanced pages'
@@ -11,10 +22,37 @@ class _SetupProfileBuilder {
   Future<BuiltProfile> build({required SetupState setupState}) async {
     final profileId = setupState.profileId;
     if (profileId == null) {
-      return (json: '', md5: ''.toMd5(), counts: configCountsOf(const {}));
+      return (
+        json: '',
+        md5: ''.toMd5(),
+        counts: configCountsOf(const {}),
+        sources: noProfileSources,
+      );
     }
-    final merged = await merge(profileId, scriptId: setupState.scriptId);
-    return (json: merged.json, md5: merged.json.toMd5(), counts: merged.counts);
+    final read = await sources(profileId);
+    // '' is a file that is absent, which merge would otherwise read again.
+    final merged = await merge(
+      profileId,
+      scriptId: setupState.scriptId,
+      override: read.override ?? '',
+      advanced: read.advanced ?? '',
+      extend: read.extend ?? '',
+    );
+    return (
+      json: merged.json,
+      md5: merged.json.toMd5(),
+      counts: merged.counts,
+      sources: read,
+    );
+  }
+
+  Future<ProfileSources> sources(int? profileId) async {
+    if (profileId == null) return noProfileSources;
+    return (
+      override: await _readIfExists(appPath.getSingBoxOverridePath(profileId)),
+      extend: await _readIfExists(appPath.getSingBoxExtendPath(profileId)),
+      advanced: await _readIfExists(appPath.singBoxAdvancedPath),
+    );
   }
 
   Future<SingBoxProfile> merge(

@@ -84,7 +84,9 @@ update and JSON overrides once instead of watching them. Content is applied expl
   changing the config's MD5 is enough for the apply to go through.
 - A profile switch runs `fullSetup`.
 - A start applies again with `force` unless the last apply saw the same inputs (`inputsApplied`), the `CoreOptions`
-  in `SetupParams` included.
+  in `SetupParams` included. The inputs hold the text of the profile's JSON override, its extension and
+  `global_advanced.json` as the build read them (`ProfileSources`, read before the build), so a start after one of
+  them was saved while stopped applies again instead of keeping the config built before the save.
 
 ## Restart
 
