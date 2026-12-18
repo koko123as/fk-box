@@ -146,12 +146,34 @@ void main() {
     },
   );
 
-  test('an elevated stop the Helper refuses is reported', () async {
+  test('an elevated stop the Helper refuses keeps the run and blocks the '
+      'next start', () async {
     final elevation = _FakeElevation()..failStop = true;
     final subject = runner(elevation: elevation);
     await subject.start(tunConfig);
 
     expect(await subject.stop(), isFalse);
+    expect(subject.isRunning, isTrue);
+    await expectLater(
+      subject.start(tunConfig),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.stopFailed,
+        ),
+      ),
+    );
+    expect(elevation.started, hasLength(1));
+  });
+
+  test('a run the Helper cannot stop but is gone counts as stopped', () async {
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation);
+    await subject.start(tunConfig);
+
+    alive = false;
+    expect(await subject.stop(), isTrue);
     expect(subject.isRunning, isFalse);
   });
 
@@ -187,14 +209,17 @@ void main() {
     },
   );
 
-  test('an elevated pid the app cannot see is not watched', () async {
+  test('an elevated pid the app cannot see is neither watched nor taken '
+      'for stopped', () async {
     alive = false;
     final exits = <int?>[];
-    final subject = runner(elevation: _FakeElevation())..onExit = exits.add;
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation)..onExit = exits.add;
     await subject.start(tunConfig);
     await settle();
 
     expect(exits, isEmpty);
+    expect(await subject.stop(), isFalse);
     expect(subject.isRunning, isTrue);
   });
 
@@ -327,13 +352,19 @@ void main() {
     ]);
   });
 
-  test('stop reports a process that outlives the kill', () async {
-    exitsOnStop = false;
-    final subject = runner();
-    await subject.start('{}');
+  test(
+    'a process that outlives the kill stays and blocks the next start',
+    () async {
+      exitsOnStop = false;
+      final subject = runner();
+      await subject.start('{}');
 
-    expect(await subject.stop(), isFalse);
-  });
+      expect(await subject.stop(), isFalse);
+      expect(subject.isRunning, isTrue);
+      await expectLater(subject.start('{}'), throwsA(isA<SingBoxException>()));
+      expect(started, hasLength(1));
+    },
+  );
 
   test('a process that exits on its own is forgotten and reported', () async {
     final exits = <int?>[];

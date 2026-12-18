@@ -18,6 +18,7 @@ final _ansi = RegExp(r'\x1B\[[0-9;]*m');
 final class _ElevatedRun {
   final String session;
   final int pid;
+  bool visible = false;
   Timer? watch;
 
   _ElevatedRun(this.session, this.pid);
@@ -123,7 +124,7 @@ final class SingBoxDesktopRunner {
   }
 
   Future<void> start(String config) async {
-    await stop();
+    if (!await stop()) throw const SingBoxException(SingBoxError.stopFailed);
     await _write(config);
     final elevation = _elevation;
     if (elevation != null &&
@@ -160,6 +161,7 @@ final class SingBoxDesktopRunner {
   /// cannot see, as under `hidepid`, goes unwatched.
   Future<void> _watch(_ElevatedRun run) async {
     if (!await _alive(run.pid)) return;
+    run.visible = true;
     var probing = false;
     run.watch = Timer.periodic(watchInterval, (_) async {
       if (probing) return;
@@ -199,17 +201,7 @@ final class SingBoxDesktopRunner {
 
   Future<bool> stop() async {
     final elevated = _elevated;
-    if (elevated != null) {
-      _elevated = null;
-      elevated.watch?.cancel();
-      try {
-        await _elevation!.stop(elevated.session);
-        return true;
-      } on Exception catch (error) {
-        _log('the Helper could not stop sing-box: $error');
-        return false;
-      }
-    }
+    if (elevated != null) return _stopElevated(elevated);
     final process = _process;
     if (process == null) return true;
     _process = null;
@@ -224,8 +216,24 @@ final class SingBoxDesktopRunner {
       await process.exitCode.timeout(timeout);
       return true;
     } on TimeoutException {
+      _process ??= process;
       return false;
     }
+  }
+
+  Future<bool> _stopElevated(_ElevatedRun elevated) async {
+    elevated.watch?.cancel();
+    try {
+      await _elevation!.stop(elevated.session);
+    } on Exception catch (error) {
+      if (!elevated.visible || await _alive(elevated.pid)) {
+        _log('the Helper could not stop sing-box: $error');
+        if (identical(_elevated, elevated)) await _watch(elevated);
+        return false;
+      }
+    }
+    if (identical(_elevated, elevated)) _elevated = null;
+    return true;
   }
 
   Future<void> _write(String config) async {

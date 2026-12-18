@@ -294,7 +294,10 @@ behind its one queue, and each public lifecycle call takes a new revision.
   the process.
 - `SingBoxDesktopRunner` owns at most one process. A config change while it runs is a reload: SIGHUP on macOS and
   Linux, a stop and start on Windows, through the Helper, or when the TUN turns on or off. A stop sends SIGTERM and kills the process past the runner's timeout; a stop that
-  cannot confirm the exit throws `SingBoxStopException`.
+  cannot confirm the exit throws `SingBoxStopException`. The runner keeps a run it could not stop (the Helper refused,
+  or the process outlived the kill), and `start` then throws `SingBoxError.stopFailed` instead of starting a second
+  sing-box beside one that may still hold the TUN, routes and ports. A Helper run whose pid is seen gone counts as
+  stopped, as FlClash's launcher releases a Core an unreachable Helper took with it.
 - An exit nobody asked for detaches the Clash API and reports the exit code through `crashes`, which takes the normal
   UI recovery path.
 - `close()` is terminal: it stops sing-box, drops the engine's listener and closes the backend's streams.

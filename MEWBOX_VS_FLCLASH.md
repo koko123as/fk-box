@@ -28,6 +28,8 @@
   （系统层面，默认关）没有对应项。
 - 桌面经 Helper 提权运行的 sing-box 自己退出时，应用每 2 秒按 pid 检查（沿用 FlClash 的 `isProcessAlive`），发现退出即按崩溃
   处理并通知 Helper 释放会话；FlClash 靠内核回连的 socket 断开得知，sing-box 没有这条连接。
+- 桌面停止旧 sing-box 失败（Helper 拒绝、进程杀不掉）时保留它的会话，启动直接报「sing-box 未能停止」，不再在旧内核旁再起一个；
+  Helper 停不掉但 pid 已不在的按已停止处理（同 FlClash 启动器）。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 - 启动时比较的「已应用输入」包含 JSON 覆写、配置扩展和 `global_advanced.json` 的内容：停止时改了它们再立刻启动，
   启动后随即按新内容强制重新应用（与 Tailscale 设置同一机制），不会一直跑改之前的配置。
