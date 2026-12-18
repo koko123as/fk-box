@@ -16,13 +16,6 @@
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="MewBox 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
-
 ## 功能
 
 - **官方 sing-box 内核 1.14.9**：Android 上由 VPN 服务内的 libbox 运行，桌面端直接运行官方 sing-box 程序。桌面端提供 x64 与

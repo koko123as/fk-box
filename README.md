@@ -16,13 +16,6 @@ A native sing-box client for Android, Windows, macOS and Linux. Simple to use, o
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="MewBox dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
-
 ## Features
 
 - **The official sing-box core, 1.14.9**: libbox inside the VPN service on Android, the official sing-box binary on
