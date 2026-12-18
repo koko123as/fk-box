@@ -14,7 +14,15 @@ import 'package:prism_ui/icons/icons.dart';
 
 const _encoder = JsonEncoder.withIndent('  ');
 
-/// A global advanced page: what it edits is read once it opens and written
+Future<void> _saving = Future.value();
+
+Future<T> _serialized<T>(Future<T> Function() run) {
+  final result = _saving.then((_) => run());
+  _saving = result.then<void>((_) {}, onError: (_) {});
+  return result;
+}
+
+/// A global advanced page: each save changes the file as it stands, written
 /// only once sing-box accepts the current profile's run with it.
 mixin SingBoxAdvancedEditor<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
@@ -35,20 +43,32 @@ mixin SingBoxAdvancedEditor<T extends ConsumerStatefulWidget>
     if (mounted) setState(() => advanced = loaded);
   }
 
-  Future<bool> save(SingBoxAdvanced next) async {
-    final saved = await globalState.safeRun<bool>(() async {
-      await ref.read(profilesActionProvider.notifier).saveSingBoxAdvanced(next);
-      return true;
-    }, silence: false);
-    if (saved != true) return false;
-    if (mounted) setState(() => advanced = next);
+  Future<SingBoxAdvanced> _write(
+    SingBoxAdvanced Function(SingBoxAdvanced current) change,
+  ) {
+    final action = ref.read(profilesActionProvider.notifier);
+    return _serialized(() async {
+      final next = change(await action.loadSingBoxAdvanced());
+      await action.saveSingBoxAdvanced(next);
+      return next;
+    });
+  }
+
+  Future<bool> update(
+    SingBoxAdvanced Function(SingBoxAdvanced current) change,
+  ) async {
+    final saved = await globalState.safeRun<SingBoxAdvanced>(
+      () => _write(change),
+      silence: false,
+    );
+    if (saved == null) return false;
+    if (mounted) setState(() => advanced = saved);
     return true;
   }
 
   Future<bool> put(String key, Object? value) {
-    final current = advanced;
-    if (current == null) return Future.value(false);
-    return save(current.put(section, key, value));
+    if (advanced == null) return Future.value(false);
+    return update((current) => current.put(section, key, value));
   }
 
   Widget buildSwitch(BuildContext context) {
@@ -80,13 +100,10 @@ mixin SingBoxAdvancedEditor<T extends ConsumerStatefulWidget>
           content: _encoder.convert(items),
           onSave: (_, content) => globalState.safeRun<EditorSaved?>(() async {
             final parsed = addition.parse(await content.readText());
-            final current = advanced ?? const SingBoxAdvanced();
-            await ref
-                .read(profilesActionProvider.notifier)
-                .saveSingBoxAdvanced(current.put(section, key, parsed));
-            if (mounted) {
-              setState(() => advanced = current.put(section, key, parsed));
-            }
+            final saved = await _write(
+              (current) => current.put(section, key, parsed),
+            );
+            if (mounted) setState(() => advanced = saved);
             return const EditorSaved();
           }, silence: false),
         ),

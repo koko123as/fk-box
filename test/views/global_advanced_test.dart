@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
@@ -8,6 +9,7 @@ import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/state.dart';
 import 'package:mew_box/views/config/added_rules.dart';
 import 'package:mew_box/views/config/advanced.dart';
+import 'package:mew_box/views/config/advanced_editor.dart';
 import 'package:mew_box/views/config/custom_proxies.dart';
 import 'package:mew_box/views/config/dns.dart';
 import 'package:mew_box/views/config/rule_sets.dart';
@@ -27,12 +29,14 @@ class _MemoryProfilesAction extends ProfilesAction {
   SingBoxAdvanced advanced;
   final saved = <SingBoxAdvanced>[];
   Exception? failure;
+  Completer<void>? gate;
 
   @override
   Future<SingBoxAdvanced> loadSingBoxAdvanced() async => advanced;
 
   @override
   Future<void> saveSingBoxAdvanced(SingBoxAdvanced next) async {
+    await gate?.future;
     if (failure case final failure?) throw failure;
     saved.add(next);
     advanced = next;
@@ -191,6 +195,43 @@ void main() {
 
       await _pick(tester, l10n.dnsStrategy, l10n.defaultText);
       expect(action.advanced.value(dns, 'strategy'), isNull);
+    });
+
+    SingBoxAdvancedEditor<DnsView> editorOf(WidgetTester tester) =>
+        tester.state(find.byType(DnsView)) as SingBoxAdvancedEditor<DnsView>;
+
+    testWidgets('a save keeps what another page wrote since this one '
+        'opened', (tester) async {
+      const dns = SingBoxAdvancedSection.dns;
+      const rules = SingBoxAdvancedSection.rules;
+      final action = await _pump(tester, const DnsView(), _enabled(dns));
+      action.advanced = action.advanced.put(rules, 'enabled', true);
+
+      await _tapRow(tester, 'Fake-IP');
+
+      expect(action.advanced.enabled(rules), isTrue);
+      expect(action.advanced.value(dns, 'fakeip'), isTrue);
+      expect(editorOf(tester).advanced?.enabled(rules), isTrue);
+    });
+
+    testWidgets('saves made together each keep the other', (tester) async {
+      const dns = SingBoxAdvancedSection.dns;
+      final action = await _pump(tester, const DnsView(), _enabled(dns));
+      final gate = action.gate = Completer<void>();
+      final editor = editorOf(tester);
+
+      final saves = [
+        editor.put('fakeip', true),
+        editor.put('bootstrap', '223.5.5.5'),
+      ];
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(await Future.wait(saves), [true, true]);
+      expect(action.advanced.value(dns, 'fakeip'), isTrue);
+      expect(action.advanced.text(dns, 'bootstrap'), '223.5.5.5');
+      expect(action.saved, hasLength(2));
     });
 
     testWidgets('edits its servers as JSON', (tester) async {
