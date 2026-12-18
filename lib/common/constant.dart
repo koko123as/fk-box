@@ -90,6 +90,7 @@ final double kHeaderHeight = getWindowHeaderHeight(
 );
 const profilesDirectoryName = 'profiles';
 const singBoxAdvancedFileName = 'global_advanced.json';
+const singBoxDirectoryName = 'sing-box';
 const coreTempDirectoryName = 'temp';
 
 const localhost = '127.0.0.1';

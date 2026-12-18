@@ -75,7 +75,7 @@ class AppPath {
   }
 
   Future<String> get singBoxDirPath async {
-    return join(await homeDirPath, 'sing-box');
+    return join(await homeDirPath, singBoxDirectoryName);
   }
 
   Future<String> get downloadDirPath async {
