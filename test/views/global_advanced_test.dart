@@ -69,6 +69,14 @@ Future<_MemoryProfilesAction> _pump(
 }
 
 Future<void> _tapRow(WidgetTester tester, String row) async {
+  if (find.text(row).evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      find.text(row),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+  }
   final target = find.text(row).last;
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
