@@ -3,18 +3,6 @@ part of 'dto.dart';
 @immutable
 sealed class CoreEventDto {
   const CoreEventDto();
-
-  factory CoreEventDto.fromJson(JsonMap json) => switch (json['type']) {
-    'stateChanged' => StateChangedEvent.fromJson(json),
-    'delay' => DelayEvent(
-      DelayResult(
-        name: json['name'] as String,
-        url: json['url'] as String,
-        value: json['value'] as int,
-      ),
-    ),
-    _ => const UnknownCoreEvent(),
-  };
 }
 
 enum ChangeOrigin { host, controller, core }
@@ -29,24 +17,6 @@ final class StateChangedEvent extends CoreEventDto {
     required this.origin,
     required this.change,
   });
-
-  static CoreEventDto fromJson(JsonMap json) {
-    final origin = ChangeOrigin.values.asNameMap()[json['origin']];
-    final change = _map(json['change']);
-    return StateChangedEvent(
-      seq: json['seq'] as int,
-      origin: origin ?? ChangeOrigin.controller,
-      change: switch (change['type']) {
-        'selected' => SelectedChange(
-          group: change['group'] as String,
-          proxy: change['proxy'] as String,
-        ),
-        'general' => GeneralStateDto.fromJson(change),
-        'applied' => const AppliedChange(),
-        _ => const UnknownStateChange(),
-      },
-    );
-  }
 }
 
 @immutable
@@ -76,20 +46,6 @@ class GeneralSettings {
     required this.logLevel,
     this.mixedPort,
   });
-
-  factory GeneralSettings.fromJson(JsonMap json) => GeneralSettings(
-    mode: json['mode'] as String,
-    logLevel: json['logLevel'] as String,
-    mixedPort: json['mixedPort'] as int?,
-  );
-}
-
-final class AppliedChange extends StateChange {
-  const AppliedChange();
-}
-
-final class UnknownStateChange extends StateChange {
-  const UnknownStateChange();
 }
 
 /// The answer of `config.general`, which a general change carries too.
@@ -105,16 +61,6 @@ final class GeneralStateDto extends StateChange {
     required this.selections,
     this.fellBack = false,
   });
-
-  factory GeneralStateDto.fromJson(JsonMap json) => GeneralStateDto(
-    seq: json['seq'] as int,
-    general: GeneralSettings.fromJson(json),
-    selections: {
-      for (final MapEntry(:key, :value) in _map(json['selections']).entries)
-        key: value as String,
-    },
-    fellBack: json['fellBack'] as bool? ?? false,
-  );
 }
 
 final class DelayEvent extends CoreEventDto {

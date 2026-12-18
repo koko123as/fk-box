@@ -105,10 +105,6 @@ class ProfilesDao extends DatabaseAccessor<Database> with _$ProfilesDaoMixin {
     return query.map((row) => row.read(profiles.id)!);
   }
 
-  Future<Profile?> get(int id) => profiles
-      .readable((row) => row.toProfile(), where: (t) => t.id.equals(id))
-      .getSingleOrNull();
-
   void setAllWithBatch(Batch batch, Iterable<Profile> profiles) {
     final List<ProfilesCompanion> items = [];
     final List<int> ids = [];

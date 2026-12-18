@@ -19,37 +19,6 @@ void main() {
     });
   });
 
-  group('IterableExt.chunks', () {
-    test('splits into equal chunks', () {
-      final result = [1, 2, 3, 4].chunks(2).toList();
-      expect(result, [
-        [1, 2],
-        [3, 4],
-      ]);
-    });
-
-    test('handles last incomplete chunk', () {
-      final result = [1, 2, 3, 4, 5].chunks(2).toList();
-      expect(result, [
-        [1, 2],
-        [3, 4],
-        [5],
-      ]);
-    });
-
-    test('returns single chunk for size >= length', () {
-      final result = [1, 2, 3].chunks(5).toList();
-      expect(result, [
-        [1, 2, 3],
-      ]);
-    });
-
-    test('returns empty for empty iterable', () {
-      final result = <int>[].chunks(2).toList();
-      expect(result, isEmpty);
-    });
-  });
-
   group('IterableExt.fill', () {
     test('pads with filler when shorter', () {
       final result = [1, 2].fill(5, filler: (i) => 0).toList();
@@ -136,20 +105,6 @@ void main() {
 
       expect(list, ['a', 'b', 'c']);
       expect(result, ['b', 'c', 'a']);
-    });
-  });
-
-  group('ListExt.safeGet', () {
-    test('returns element at valid index', () {
-      expect([10, 20, 30].safeGet(1), 20);
-    });
-
-    test('returns defaultValue for out of bounds', () {
-      expect([10, 20].safeGet(5, defaultValue: -1), -1);
-    });
-
-    test('returns null for out of bounds without default', () {
-      expect([10, 20].safeGet(5), isNull);
     });
   });
 

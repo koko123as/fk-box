@@ -209,52 +209,6 @@ class Profiles extends _$Profiles {
     _optimistic(next, () => _serial(() => _putLatest([newProfile.id])));
   }
 
-  /// Applies the changes [body] returns to the state too, so a put landing
-  /// before the rows read back writes them rather than the profile as it was.
-  Future<void> rewriteCustom(
-    Future<Map<int, Profile Function(Profile profile)>> Function() body,
-  ) {
-    return _writes.track(() async {
-      (List<Profile>, List<Profile>)? applied;
-      try {
-        await _serial(
-          () => database.transaction(() async {
-            final changes = await body();
-            final current = state;
-            final next = [
-              for (final item in current) changes[item.id]?.call(item) ?? item,
-            ];
-            applied = (current, next);
-            state = next;
-            for (final (index, item) in next.indexed) {
-              if (item != current[index]) {
-                await database.profiles.put(item.toCompanion());
-              }
-            }
-            for (final MapEntry(key: id, value: change) in changes.entries) {
-              if (current.getProfile(id) != null) {
-                continue;
-              }
-              if (await database.profilesDao.get(id) case final row?) {
-                if (change(row) case final changed when changed != row) {
-                  await database.profiles.put(changed.toCompanion());
-                }
-              }
-            }
-          }),
-        );
-      } catch (e, s) {
-        if (applied case (
-          final previous,
-          final next,
-        ) when identical(state, next)) {
-          state = previous;
-        }
-        Error.throwWithStackTrace(e, s);
-      }
-    });
-  }
-
   Future<void> del(int id) {
     return _optimisticAsync(
       state.where((e) => e.id != id).toList(),

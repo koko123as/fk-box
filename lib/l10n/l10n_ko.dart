@@ -329,9 +329,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get delete => '삭제';
 
   @override
-  String get seconds => '초';
-
-  @override
   String get qrcode => 'QR 코드';
 
   @override
@@ -787,9 +784,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get conditionOr => '또는';
 
   @override
-  String get upstream => '업스트림';
-
-  @override
   String get connectionPath => '경로';
 
   @override
@@ -987,15 +981,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionInfo => '구독 정보';
 
   @override
-  String get server => '서버';
-
-  @override
-  String get sniffer => '스니퍼';
-
-  @override
-  String get ports => '포트';
-
-  @override
   String get discardChanges => '변경 사항을 취소하시겠습니까?';
 
   @override
@@ -1042,9 +1027,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => '프로필 업데이트';
-
-  @override
-  String get agree => '동의';
 
   @override
   String get hotkeyManagement => '단축키 관리';
@@ -1136,9 +1118,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get system => '시스템';
-
-  @override
-  String get interfaceName => '인터페이스 이름';
 
   @override
   String get copyEnvVar => '환경 변수 복사';
@@ -1773,9 +1752,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get strategy => '전략';
 
   @override
-  String get tolerance => '허용 오차';
-
-  @override
   String get helperCorruptTip =>
       '헬퍼 서비스를 사용할 수 없어 TUN 모드를 켤 수 없습니다. MewBox를 다시 설치하여 복구하세요.';
 
@@ -2104,13 +2080,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cache => '캐시';
 
   @override
-  String get yes => '예';
-
-  @override
   String get no => '아니요';
-
-  @override
-  String get username => '사용자 이름';
 
   @override
   String get emptyFallback => '빈 폴백';
@@ -2165,9 +2135,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get outbound => '아웃바운드';
 
   @override
-  String get routingMark => '라우팅 마크';
-
-  @override
   String get initFailed => '시작 실패';
 
   @override
@@ -2200,13 +2167,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => '클라이언트 개인 키';
-
-  @override
   String get skipCertVerify => '인증서 검증 건너뛰기';
-
-  @override
-  String get ipVersion => 'IP 버전';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2225,169 +2186,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hostname => '호스트 이름';
 
   @override
-  String get cipher => '암호화 방식';
-
-  @override
   String get protocol => '프로토콜';
-
-  @override
-  String get protocolParam => '프로토콜 매개변수';
-
-  @override
-  String get obfs => '난독화';
-
-  @override
-  String get obfsParam => '난독화 매개변수';
-
-  @override
-  String get obfsPassword => '난독화 비밀번호';
-
-  @override
-  String get obfsMode => '난독화 모드';
-
-  @override
-  String get obfsHost => '난독화 호스트';
 
   @override
   String get plugin => '플러그인';
 
   @override
-  String get pluginMode => '플러그인 모드';
-
-  @override
-  String get pluginHost => '플러그인 호스트';
-
-  @override
-  String get pluginPath => '플러그인 경로';
-
-  @override
-  String get pluginUsername => '플러그인 사용자 이름';
-
-  @override
-  String get pluginPassword => '플러그인 비밀번호';
-
-  @override
   String get privateKey => '개인 키';
-
-  @override
-  String get publicKey => '공개 키';
-
-  @override
-  String get privateKeyPassphrase => '개인 키 암호';
-
-  @override
-  String get preSharedKey => '사전 공유 키';
-
-  @override
-  String get transport => '전송';
-
-  @override
-  String get protocolVersion => '프로토콜 버전';
-
-  @override
-  String get hopInterval => '호핑 간격';
-
-  @override
-  String get udpRelayMode => 'UDP 릴레이 모드';
-
-  @override
-  String get disableSni => 'SNI 비활성화';
-
-  @override
-  String get serverIp => '서버 IP';
 
   @override
   String get token => '토큰';
 
   @override
-  String get heartbeatInterval => '하트비트 간격(ms)';
-
-  @override
-  String get requestTimeout => '요청 시간 초과(ms)';
-
-  @override
-  String get handshakeTimeout => '핸드셰이크 시간 초과(초)';
-
-  @override
-  String get keepAliveInterval => '킵얼라이브 간격(ms)';
-
-  @override
-  String get persistentKeepalive => '지속 킵얼라이브(초)';
-
-  @override
-  String get packetEncoding => '패킷 인코딩';
-
-  @override
-  String get encryption => '암호화';
-
-  @override
-  String get portRange => '포트 범위';
-
-  @override
-  String get multiplexing => '다중화';
-
-  @override
-  String get hostKey => '호스트 키';
-
-  @override
-  String get hostKeyAlgorithms => '호스트 키 알고리즘';
-
-  @override
-  String get idleSessionCheckInterval => '유휴 세션 확인 간격(초)';
-
-  @override
-  String get idleSessionTimeout => '유휴 세션 시간 초과(초)';
-
-  @override
-  String get maxOpenStreams => '최대 열린 스트림 수';
-
-  @override
-  String get insecureConcurrency => '비보안 동시 연결 수';
-
-  @override
-  String get maxDatagramFrameSize => '데이터그램 프레임 최대 크기';
-
-  @override
-  String get streamReceiveWindow => '스트림 수신 윈도우';
-
-  @override
-  String get disableMtuDiscovery => 'MTU 탐색 비활성화';
-
-  @override
-  String get disableReuse => '연결 재사용 비활성화';
-
-  @override
-  String get clientMetadata => '클라이언트 메타데이터';
-
-  @override
-  String get handshakeMode => '핸드셰이크 모드';
-
-  @override
-  String get trafficPattern => '트래픽 패턴';
-
-  @override
   String get padding => '패딩';
-
-  @override
-  String get statistics => '통계';
-
-  @override
-  String get quicVersions => 'QUIC 버전';
-
-  @override
-  String get keyDirection => '키 방향';
-
-  @override
-  String get dataCiphers => '데이터 암호화 방식';
-
-  @override
-  String get peerInfo => '피어 정보';
-
-  @override
-  String get remoteDnsResolve => '원격 DNS 확인';
-
-  @override
-  String get clientFingerprint => '클라이언트 핑거프린트';
 
   @override
   String get required => '필수';

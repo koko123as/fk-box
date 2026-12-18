@@ -332,9 +332,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get delete => 'Supprimer';
 
   @override
-  String get seconds => 'secondes';
-
-  @override
   String get qrcode => 'Code QR';
 
   @override
@@ -819,9 +816,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get conditionOr => 'ou';
 
   @override
-  String get upstream => 'Serveur amont';
-
-  @override
   String get connectionPath => 'Chemin';
 
   @override
@@ -1022,15 +1016,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get subscriptionInfo => 'Infos d’abonnement';
 
   @override
-  String get server => 'Serveur';
-
-  @override
-  String get sniffer => 'Sniffer';
-
-  @override
-  String get ports => 'Ports';
-
-  @override
   String get discardChanges => 'Abandonner les modifications ?';
 
   @override
@@ -1077,9 +1062,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'Mettre à jour les profils';
-
-  @override
-  String get agree => 'Accepter';
 
   @override
   String get hotkeyManagement => 'Gestion des raccourcis';
@@ -1174,9 +1156,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get system => 'Système';
-
-  @override
-  String get interfaceName => 'Nom de l’interface';
 
   @override
   String get copyEnvVar => 'Copier les variables d’environnement';
@@ -1827,9 +1806,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get strategy => 'Stratégie';
 
   @override
-  String get tolerance => 'Tolérance';
-
-  @override
   String get helperCorruptTip =>
       'Service Helper indisponible ; le mode TUN ne peut pas être activé. Réinstallez MewBox pour le rétablir.';
 
@@ -2166,13 +2142,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cache => 'Cache';
 
   @override
-  String get yes => 'Oui';
-
-  @override
   String get no => 'Non';
-
-  @override
-  String get username => 'Nom d’utilisateur';
 
   @override
   String get emptyFallback => 'Repli si vide';
@@ -2227,9 +2197,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get outbound => 'Sortant';
 
   @override
-  String get routingMark => 'Marque de routage';
-
-  @override
   String get initFailed => 'Échec du démarrage';
 
   @override
@@ -2263,13 +2230,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'Clé privée du client';
-
-  @override
   String get skipCertVerify => 'Ignorer la vérification du certificat';
-
-  @override
-  String get ipVersion => 'Version d’IP';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2288,170 +2249,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hostname => 'Nom d’hôte';
 
   @override
-  String get cipher => 'Chiffrement';
-
-  @override
   String get protocol => 'Protocole';
-
-  @override
-  String get protocolParam => 'Paramètre du protocole';
-
-  @override
-  String get obfs => 'Obfuscation';
-
-  @override
-  String get obfsParam => 'Paramètre d’obfuscation';
-
-  @override
-  String get obfsPassword => 'Mot de passe d’obfuscation';
-
-  @override
-  String get obfsMode => 'Mode d’obfuscation';
-
-  @override
-  String get obfsHost => 'Hôte d’obfuscation';
 
   @override
   String get plugin => 'Plugin';
 
   @override
-  String get pluginMode => 'Mode du plugin';
-
-  @override
-  String get pluginHost => 'Hôte du plugin';
-
-  @override
-  String get pluginPath => 'Chemin du plugin';
-
-  @override
-  String get pluginUsername => 'Nom d’utilisateur du plugin';
-
-  @override
-  String get pluginPassword => 'Mot de passe du plugin';
-
-  @override
   String get privateKey => 'Clé privée';
-
-  @override
-  String get publicKey => 'Clé publique';
-
-  @override
-  String get privateKeyPassphrase => 'Phrase secrète de la clé privée';
-
-  @override
-  String get preSharedKey => 'Clé prépartagée';
-
-  @override
-  String get transport => 'Transport';
-
-  @override
-  String get protocolVersion => 'Version du protocole';
-
-  @override
-  String get hopInterval => 'Intervalle de saut';
-
-  @override
-  String get udpRelayMode => 'Mode de relais UDP';
-
-  @override
-  String get disableSni => 'Désactiver SNI';
-
-  @override
-  String get serverIp => 'IP du serveur';
 
   @override
   String get token => 'Jeton';
 
   @override
-  String get heartbeatInterval => 'Intervalle de battement (ms)';
-
-  @override
-  String get requestTimeout => 'Délai de requête (ms)';
-
-  @override
-  String get handshakeTimeout => 'Délai de négociation (s)';
-
-  @override
-  String get keepAliveInterval => 'Intervalle keep-alive (ms)';
-
-  @override
-  String get persistentKeepalive => 'Keepalive persistant (s)';
-
-  @override
-  String get packetEncoding => 'Encodage des paquets';
-
-  @override
-  String get encryption => 'Chiffrement';
-
-  @override
-  String get portRange => 'Plage de ports';
-
-  @override
-  String get multiplexing => 'Multiplexage';
-
-  @override
-  String get hostKey => 'Clés d’hôte';
-
-  @override
-  String get hostKeyAlgorithms => 'Algorithmes de clé d’hôte';
-
-  @override
-  String get idleSessionCheckInterval =>
-      'Intervalle de vérification des sessions inactives (s)';
-
-  @override
-  String get idleSessionTimeout => 'Expiration des sessions inactives (s)';
-
-  @override
-  String get maxOpenStreams => 'Flux ouverts max.';
-
-  @override
-  String get insecureConcurrency => 'Concurrence non sécurisée';
-
-  @override
-  String get maxDatagramFrameSize => 'Taille max. des trames datagramme';
-
-  @override
-  String get streamReceiveWindow => 'Fenêtre de réception par flux';
-
-  @override
-  String get disableMtuDiscovery => 'Désactiver la découverte du MTU';
-
-  @override
-  String get disableReuse => 'Désactiver la réutilisation des connexions';
-
-  @override
-  String get clientMetadata => 'Métadonnées du client';
-
-  @override
-  String get handshakeMode => 'Mode de négociation';
-
-  @override
-  String get trafficPattern => 'Profil de trafic';
-
-  @override
   String get padding => 'Remplissage';
-
-  @override
-  String get statistics => 'Statistiques';
-
-  @override
-  String get quicVersions => 'Versions de QUIC';
-
-  @override
-  String get keyDirection => 'Sens de la clé';
-
-  @override
-  String get dataCiphers => 'Chiffrements des données';
-
-  @override
-  String get peerInfo => 'Informations du pair';
-
-  @override
-  String get remoteDnsResolve => 'Résolution DNS distante';
-
-  @override
-  String get clientFingerprint => 'Empreinte client';
 
   @override
   String get required => 'Obligatoire';

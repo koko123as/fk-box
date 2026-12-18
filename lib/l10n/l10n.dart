@@ -729,12 +729,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @seconds.
-  ///
-  /// In en, this message translates to:
-  /// **'seconds'**
-  String get seconds;
-
   /// No description provided for @qrcode.
   ///
   /// In en, this message translates to:
@@ -1605,12 +1599,6 @@ abstract class AppLocalizations {
   /// **'or'**
   String get conditionOr;
 
-  /// No description provided for @upstream.
-  ///
-  /// In en, this message translates to:
-  /// **'Upstream'**
-  String get upstream;
-
   /// No description provided for @connectionPath.
   ///
   /// In en, this message translates to:
@@ -2001,24 +1989,6 @@ abstract class AppLocalizations {
   /// **'Subscription info'**
   String get subscriptionInfo;
 
-  /// No description provided for @server.
-  ///
-  /// In en, this message translates to:
-  /// **'Server'**
-  String get server;
-
-  /// No description provided for @sniffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Sniffer'**
-  String get sniffer;
-
-  /// No description provided for @ports.
-  ///
-  /// In en, this message translates to:
-  /// **'Ports'**
-  String get ports;
-
   /// No description provided for @discardChanges.
   ///
   /// In en, this message translates to:
@@ -2114,12 +2084,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update profiles'**
   String get actionUpdateProfiles;
-
-  /// No description provided for @agree.
-  ///
-  /// In en, this message translates to:
-  /// **'Agree'**
-  String get agree;
 
   /// No description provided for @hotkeyManagement.
   ///
@@ -2294,12 +2258,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get system;
-
-  /// No description provided for @interfaceName.
-  ///
-  /// In en, this message translates to:
-  /// **'Interface name'**
-  String get interfaceName;
 
   /// No description provided for @copyEnvVar.
   ///
@@ -3309,12 +3267,6 @@ abstract class AppLocalizations {
   /// **'Strategy'**
   String get strategy;
 
-  /// No description provided for @tolerance.
-  ///
-  /// In en, this message translates to:
-  /// **'Tolerance'**
-  String get tolerance;
-
   /// No description provided for @helperCorruptTip.
   ///
   /// In en, this message translates to:
@@ -3939,23 +3891,11 @@ abstract class AppLocalizations {
   /// **'Cache'**
   String get cache;
 
-  /// No description provided for @yes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get yes;
-
   /// No description provided for @no.
   ///
   /// In en, this message translates to:
   /// **'No'**
   String get no;
-
-  /// No description provided for @username.
-  ///
-  /// In en, this message translates to:
-  /// **'Username'**
-  String get username;
 
   /// No description provided for @emptyFallback.
   ///
@@ -4059,12 +3999,6 @@ abstract class AppLocalizations {
   /// **'Outbound'**
   String get outbound;
 
-  /// No description provided for @routingMark.
-  ///
-  /// In en, this message translates to:
-  /// **'Routing mark'**
-  String get routingMark;
-
   /// No description provided for @initFailed.
   ///
   /// In en, this message translates to:
@@ -4107,23 +4041,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 item} other{{count} items}}'**
   String itemsCount(num count);
 
-  /// No description provided for @clientPrivateKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Client private key'**
-  String get clientPrivateKey;
-
   /// No description provided for @skipCertVerify.
   ///
   /// In en, this message translates to:
   /// **'Skip certificate verification'**
   String get skipCertVerify;
-
-  /// No description provided for @ipVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'IP version'**
-  String get ipVersion;
 
   /// No description provided for @failedItem.
   ///
@@ -4149,53 +4071,11 @@ abstract class AppLocalizations {
   /// **'Hostname'**
   String get hostname;
 
-  /// No description provided for @cipher.
-  ///
-  /// In en, this message translates to:
-  /// **'Cipher'**
-  String get cipher;
-
   /// No description provided for @protocol.
   ///
   /// In en, this message translates to:
   /// **'Protocol'**
   String get protocol;
-
-  /// No description provided for @protocolParam.
-  ///
-  /// In en, this message translates to:
-  /// **'Protocol parameter'**
-  String get protocolParam;
-
-  /// No description provided for @obfs.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation'**
-  String get obfs;
-
-  /// No description provided for @obfsParam.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation parameter'**
-  String get obfsParam;
-
-  /// No description provided for @obfsPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation password'**
-  String get obfsPassword;
-
-  /// No description provided for @obfsMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation mode'**
-  String get obfsMode;
-
-  /// No description provided for @obfsHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Obfuscation host'**
-  String get obfsHost;
 
   /// No description provided for @plugin.
   ///
@@ -4203,95 +4083,11 @@ abstract class AppLocalizations {
   /// **'Plugin'**
   String get plugin;
 
-  /// No description provided for @pluginMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin mode'**
-  String get pluginMode;
-
-  /// No description provided for @pluginHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin host'**
-  String get pluginHost;
-
-  /// No description provided for @pluginPath.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin path'**
-  String get pluginPath;
-
-  /// No description provided for @pluginUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin username'**
-  String get pluginUsername;
-
-  /// No description provided for @pluginPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin password'**
-  String get pluginPassword;
-
   /// No description provided for @privateKey.
   ///
   /// In en, this message translates to:
   /// **'Private key'**
   String get privateKey;
-
-  /// No description provided for @publicKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Public key'**
-  String get publicKey;
-
-  /// No description provided for @privateKeyPassphrase.
-  ///
-  /// In en, this message translates to:
-  /// **'Private key passphrase'**
-  String get privateKeyPassphrase;
-
-  /// No description provided for @preSharedKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Pre-shared key'**
-  String get preSharedKey;
-
-  /// No description provided for @transport.
-  ///
-  /// In en, this message translates to:
-  /// **'Transport'**
-  String get transport;
-
-  /// No description provided for @protocolVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Protocol version'**
-  String get protocolVersion;
-
-  /// No description provided for @hopInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Hop interval'**
-  String get hopInterval;
-
-  /// No description provided for @udpRelayMode.
-  ///
-  /// In en, this message translates to:
-  /// **'UDP relay mode'**
-  String get udpRelayMode;
-
-  /// No description provided for @disableSni.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable SNI'**
-  String get disableSni;
-
-  /// No description provided for @serverIp.
-  ///
-  /// In en, this message translates to:
-  /// **'Server IP'**
-  String get serverIp;
 
   /// No description provided for @token.
   ///
@@ -4299,185 +4095,11 @@ abstract class AppLocalizations {
   /// **'Token'**
   String get token;
 
-  /// No description provided for @heartbeatInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Heartbeat interval (ms)'**
-  String get heartbeatInterval;
-
-  /// No description provided for @requestTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Request timeout (ms)'**
-  String get requestTimeout;
-
-  /// No description provided for @handshakeTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake timeout (s)'**
-  String get handshakeTimeout;
-
-  /// No description provided for @keepAliveInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep-alive interval (ms)'**
-  String get keepAliveInterval;
-
-  /// No description provided for @persistentKeepalive.
-  ///
-  /// In en, this message translates to:
-  /// **'Persistent keepalive (s)'**
-  String get persistentKeepalive;
-
-  /// No description provided for @packetEncoding.
-  ///
-  /// In en, this message translates to:
-  /// **'Packet encoding'**
-  String get packetEncoding;
-
-  /// No description provided for @encryption.
-  ///
-  /// In en, this message translates to:
-  /// **'Encryption'**
-  String get encryption;
-
-  /// No description provided for @portRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Port range'**
-  String get portRange;
-
-  /// No description provided for @multiplexing.
-  ///
-  /// In en, this message translates to:
-  /// **'Multiplexing'**
-  String get multiplexing;
-
-  /// No description provided for @hostKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Host keys'**
-  String get hostKey;
-
-  /// No description provided for @hostKeyAlgorithms.
-  ///
-  /// In en, this message translates to:
-  /// **'Host key algorithms'**
-  String get hostKeyAlgorithms;
-
-  /// No description provided for @idleSessionCheckInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Idle session check interval (s)'**
-  String get idleSessionCheckInterval;
-
-  /// No description provided for @idleSessionTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Idle session timeout (s)'**
-  String get idleSessionTimeout;
-
-  /// No description provided for @maxOpenStreams.
-  ///
-  /// In en, this message translates to:
-  /// **'Max open streams'**
-  String get maxOpenStreams;
-
-  /// No description provided for @insecureConcurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Insecure concurrency'**
-  String get insecureConcurrency;
-
-  /// No description provided for @maxDatagramFrameSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Max datagram frame size'**
-  String get maxDatagramFrameSize;
-
-  /// No description provided for @streamReceiveWindow.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream receive window'**
-  String get streamReceiveWindow;
-
-  /// No description provided for @disableMtuDiscovery.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable MTU discovery'**
-  String get disableMtuDiscovery;
-
-  /// No description provided for @disableReuse.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable connection reuse'**
-  String get disableReuse;
-
-  /// No description provided for @clientMetadata.
-  ///
-  /// In en, this message translates to:
-  /// **'Client metadata'**
-  String get clientMetadata;
-
-  /// No description provided for @handshakeMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake mode'**
-  String get handshakeMode;
-
-  /// No description provided for @trafficPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Traffic pattern'**
-  String get trafficPattern;
-
   /// No description provided for @padding.
   ///
   /// In en, this message translates to:
   /// **'Padding'**
   String get padding;
-
-  /// No description provided for @statistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get statistics;
-
-  /// No description provided for @quicVersions.
-  ///
-  /// In en, this message translates to:
-  /// **'QUIC versions'**
-  String get quicVersions;
-
-  /// No description provided for @keyDirection.
-  ///
-  /// In en, this message translates to:
-  /// **'Key direction'**
-  String get keyDirection;
-
-  /// No description provided for @dataCiphers.
-  ///
-  /// In en, this message translates to:
-  /// **'Data ciphers'**
-  String get dataCiphers;
-
-  /// No description provided for @peerInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Peer info'**
-  String get peerInfo;
-
-  /// No description provided for @remoteDnsResolve.
-  ///
-  /// In en, this message translates to:
-  /// **'Remote DNS resolution'**
-  String get remoteDnsResolve;
-
-  /// No description provided for @clientFingerprint.
-  ///
-  /// In en, this message translates to:
-  /// **'Client fingerprint'**
-  String get clientFingerprint;
 
   /// No description provided for @required.
   ///

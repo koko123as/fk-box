@@ -53,14 +53,14 @@ void main() {
 
   test('a warning keeps the key and subject the Core names', () {
     final warning = warningOf(
-      WarningInfo.fromJson(const {
-        'level': 'warning',
-        'code': 'proxy_option',
-        'path': 'proxies[0]',
-        'message': 'w: ws-path is ignored',
-        'key': 'ws-path',
-        'subject': {'kind': 'node', 'name': 'w'},
-      }),
+      const WarningInfo(
+        level: 'warning',
+        code: 'proxy_option',
+        path: 'proxies[0]',
+        message: 'w: ws-path is ignored',
+        key: 'ws-path',
+        subject: (kind: 'node', name: 'w'),
+      ),
     );
 
     expect(warning.code, 'proxy_option');

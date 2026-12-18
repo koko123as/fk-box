@@ -330,9 +330,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get delete => '削除';
 
   @override
-  String get seconds => '秒';
-
-  @override
   String get qrcode => 'QRコード';
 
   @override
@@ -788,9 +785,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conditionOr => 'または';
 
   @override
-  String get upstream => 'アップストリーム';
-
-  @override
   String get connectionPath => '経路';
 
   @override
@@ -988,15 +982,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionInfo => 'サブスクリプション情報';
 
   @override
-  String get server => 'サーバー';
-
-  @override
-  String get sniffer => 'スニッファー';
-
-  @override
-  String get ports => 'ポート';
-
-  @override
   String get discardChanges => '変更を破棄しますか？';
 
   @override
@@ -1043,9 +1028,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionUpdateProfiles => 'プロファイルを更新';
-
-  @override
-  String get agree => '同意する';
 
   @override
   String get hotkeyManagement => 'ホットキー管理';
@@ -1138,9 +1120,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get system => 'システム';
-
-  @override
-  String get interfaceName => 'インターフェース名';
 
   @override
   String get copyEnvVar => '環境変数をコピー';
@@ -1720,9 +1699,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get strategy => '戦略';
 
   @override
-  String get tolerance => '許容値';
-
-  @override
   String get helperCorruptTip =>
       'Helper サービスが利用できないため、TUN モードを有効にできません。MewBox を再インストールしてください。';
 
@@ -2052,13 +2028,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cache => 'キャッシュ';
 
   @override
-  String get yes => 'はい';
-
-  @override
   String get no => 'いいえ';
-
-  @override
-  String get username => 'ユーザー名';
 
   @override
   String get emptyFallback => '空グループのフォールバック';
@@ -2113,9 +2083,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get outbound => 'アウトバウンド';
 
   @override
-  String get routingMark => 'ルーティングマーク';
-
-  @override
   String get initFailed => '起動に失敗しました';
 
   @override
@@ -2143,13 +2110,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get clientPrivateKey => 'クライアント秘密鍵';
-
-  @override
   String get skipCertVerify => '証明書の検証をスキップ';
-
-  @override
-  String get ipVersion => 'IP バージョン';
 
   @override
   String failedItem(Object label, Object message) {
@@ -2168,169 +2129,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hostname => 'ホスト名';
 
   @override
-  String get cipher => '暗号方式';
-
-  @override
   String get protocol => 'プロトコル';
-
-  @override
-  String get protocolParam => 'プロトコルパラメータ';
-
-  @override
-  String get obfs => '難読化';
-
-  @override
-  String get obfsParam => '難読化パラメータ';
-
-  @override
-  String get obfsPassword => '難読化パスワード';
-
-  @override
-  String get obfsMode => '難読化モード';
-
-  @override
-  String get obfsHost => '難読化ホスト';
 
   @override
   String get plugin => 'プラグイン';
 
   @override
-  String get pluginMode => 'プラグインモード';
-
-  @override
-  String get pluginHost => 'プラグインホスト';
-
-  @override
-  String get pluginPath => 'プラグインパス';
-
-  @override
-  String get pluginUsername => 'プラグインユーザー名';
-
-  @override
-  String get pluginPassword => 'プラグインパスワード';
-
-  @override
   String get privateKey => '秘密鍵';
-
-  @override
-  String get publicKey => '公開鍵';
-
-  @override
-  String get privateKeyPassphrase => '秘密鍵のパスフレーズ';
-
-  @override
-  String get preSharedKey => '事前共有鍵';
-
-  @override
-  String get transport => 'トランスポート';
-
-  @override
-  String get protocolVersion => 'プロトコルバージョン';
-
-  @override
-  String get hopInterval => 'ホップ間隔';
-
-  @override
-  String get udpRelayMode => 'UDP リレーモード';
-
-  @override
-  String get disableSni => 'SNI を無効化';
-
-  @override
-  String get serverIp => 'サーバー IP';
 
   @override
   String get token => 'トークン';
 
   @override
-  String get heartbeatInterval => 'ハートビート間隔（ミリ秒）';
-
-  @override
-  String get requestTimeout => 'リクエストタイムアウト（ミリ秒）';
-
-  @override
-  String get handshakeTimeout => 'ハンドシェイクタイムアウト（秒）';
-
-  @override
-  String get keepAliveInterval => 'キープアライブ間隔（ミリ秒）';
-
-  @override
-  String get persistentKeepalive => '持続キープアライブ（秒）';
-
-  @override
-  String get packetEncoding => 'パケットエンコード';
-
-  @override
-  String get encryption => '暗号化';
-
-  @override
-  String get portRange => 'ポート範囲';
-
-  @override
-  String get multiplexing => '多重化';
-
-  @override
-  String get hostKey => 'ホスト鍵';
-
-  @override
-  String get hostKeyAlgorithms => 'ホスト鍵アルゴリズム';
-
-  @override
-  String get idleSessionCheckInterval => 'アイドルセッションの確認間隔（秒）';
-
-  @override
-  String get idleSessionTimeout => 'アイドルセッションのタイムアウト（秒）';
-
-  @override
-  String get maxOpenStreams => '同時ストリーム数の上限';
-
-  @override
-  String get insecureConcurrency => '安全でない同時接続数';
-
-  @override
-  String get maxDatagramFrameSize => 'データグラムフレームの最大サイズ';
-
-  @override
-  String get streamReceiveWindow => 'ストリーム受信ウィンドウ';
-
-  @override
-  String get disableMtuDiscovery => 'MTU 探索を無効化';
-
-  @override
-  String get disableReuse => '接続の再利用を無効化';
-
-  @override
-  String get clientMetadata => 'クライアントのメタデータ';
-
-  @override
-  String get handshakeMode => 'ハンドシェイクモード';
-
-  @override
-  String get trafficPattern => 'トラフィックパターン';
-
-  @override
   String get padding => 'パディング';
-
-  @override
-  String get statistics => '統計';
-
-  @override
-  String get quicVersions => 'QUIC バージョン';
-
-  @override
-  String get keyDirection => '鍵の方向';
-
-  @override
-  String get dataCiphers => 'データ暗号方式';
-
-  @override
-  String get peerInfo => 'ピア情報';
-
-  @override
-  String get remoteDnsResolve => 'リモート DNS 解決';
-
-  @override
-  String get clientFingerprint => 'クライアントフィンガープリント';
 
   @override
   String get required => '必須';
