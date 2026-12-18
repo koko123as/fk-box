@@ -1,16 +1,19 @@
 //! An ordinary sing-box run shares its working directory with an elevated one,
 //! as sing-box keeps one `tailscale` state directory and one cache file there
 //! whoever runs it. The Core the Linux Helper starts writes as root, so once it
-//! stops what it wrote there is handed back to the Helper owner.
+//! stops what it wrote there is handed back to the Helper owner. The run is
+//! also kept on disk, so a Core lost with the Helper (SIGKILL, a power cut) is
+//! handed back when the Helper starts again.
 
 use crate::service::logs::{lock_surviving_poison, log_message};
 
+use serde::{Deserialize, Serialize};
 use std::ffi::{CStr, CString};
-use std::fs::{File, OpenOptions};
-use std::io::Error;
+use std::fs::{DirBuilder, File, OpenOptions};
+use std::io::{Error, ErrorKind, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -24,31 +27,111 @@ const MAX_DEPTH: usize = 8;
 /// UID 0, which the Core's files carry while it runs with root's effective UID.
 const CORE_UID: u32 = 0;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+const RECORD_PATH: &str = "/var/lib/mewbox/helper-last-run.json";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct Recipient {
     pub(super) uid: u32,
     pub(super) gid: u32,
 }
 
-static LAST_RUN: Mutex<Option<(PathBuf, Recipient)>> = Mutex::new(None);
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct LastRun {
+    directory: PathBuf,
+    recipient: Recipient,
+}
+
+static LAST_RUN: Mutex<Option<LastRun>> = Mutex::new(None);
 
 /// The run directory of the Core just started and the owner it belongs to,
 /// read back by [`return_shared_state`] when that Core is gone.
 pub(super) fn remember_run(directory: &str, recipient: Recipient) {
-    *lock_surviving_poison(&LAST_RUN) = Some((PathBuf::from(directory), recipient));
+    let run = LastRun {
+        directory: PathBuf::from(directory),
+        recipient,
+    };
+    if let Err(error) = write_record(Path::new(RECORD_PATH), &run) {
+        log_message(format!("Helper could not record the sing-box run: {error}"));
+    }
+    *lock_surviving_poison(&LAST_RUN) = Some(run);
 }
 
 /// Hands the shared state of the last run back to its owner; nothing when no
 /// run was remembered or it left nothing behind.
 pub(super) fn return_shared_state() {
-    let Some((directory, recipient)) = lock_surviving_poison(&LAST_RUN).clone() else {
+    let mut last = lock_surviving_poison(&LAST_RUN);
+    if last.is_none() {
+        *last = match read_record(Path::new(RECORD_PATH)) {
+            Ok(run) => run,
+            Err(error) => {
+                log_message(format!("Helper could not read the sing-box run: {error}"));
+                None
+            }
+        };
+    }
+    let Some(LastRun {
+        directory,
+        recipient,
+    }) = last.clone()
+    else {
         return;
     };
+    drop(last);
     let returned = return_state_of(&directory, CORE_UID, recipient, &fchown_to);
     if let Err(error) = returned.into_result() {
         log_message(format!(
             "Helper could not return the sing-box state to its owner: {error}"
         ));
+    }
+}
+
+pub(super) fn forget_run() {
+    return_shared_state();
+    *lock_surviving_poison(&LAST_RUN) = None;
+    let record = Path::new(RECORD_PATH);
+    for removed in [
+        std::fs::remove_file(record),
+        record.parent().map_or(Ok(()), std::fs::remove_dir),
+    ] {
+        if let Err(error) = removed {
+            if error.kind() != ErrorKind::NotFound {
+                log_message(format!("Helper could not remove its run record: {error}"));
+            }
+        }
+    }
+}
+
+/// Written beside itself and renamed over, so a power cut leaves the old record
+/// or the new one, never half of one.
+fn write_record(path: &Path, run: &LastRun) -> Result<(), Error> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| Error::other("no record directory"))?;
+    DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(parent)?;
+    let staged = path.with_extension("tmp");
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(&staged)?;
+    file.write_all(&serde_json::to_vec(run).map_err(Error::other)?)?;
+    file.sync_all()?;
+    std::fs::rename(&staged, path)?;
+    File::open(parent)?.sync_all()
+}
+
+fn read_record(path: &Path) -> Result<Option<LastRun>, Error> {
+    match std::fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map(Some)
+            .map_err(Error::other),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
     }
 }
 
@@ -388,6 +471,31 @@ mod tests {
         assert!(returned.errors[0].contains("tailscaled.state"));
         let error = returned.into_result().unwrap_err().to_string();
         assert!(error.contains("3 returned, 1 failed"), "{error}");
+    }
+
+    #[test]
+    fn the_last_run_survives_on_disk() {
+        let fixture = Fixture::new("record");
+        let record = fixture.root.join("state").join("last-run.json");
+        let (_, recipient) = me();
+        assert_eq!(read_record(&record).unwrap(), None);
+
+        let first = LastRun {
+            directory: fixture.run(),
+            recipient,
+        };
+        write_record(&record, &first).unwrap();
+        let second = LastRun {
+            directory: fixture.root.join("other"),
+            recipient,
+        };
+        write_record(&record, &second).unwrap();
+
+        assert_eq!(read_record(&record).unwrap(), Some(second));
+        let mode = |path: &Path| std::fs::metadata(path).unwrap().mode() & 0o777;
+        assert_eq!(mode(&record), 0o600);
+        assert_eq!(mode(record.parent().unwrap()), 0o700);
+        assert!(!record.with_extension("tmp").exists());
     }
 
     #[test]
