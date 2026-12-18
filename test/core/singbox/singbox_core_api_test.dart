@@ -274,8 +274,10 @@ void main() {
       expect(server.sent('PUT', '/proxies/Proxy'), isEmpty);
 
       api.attach(config());
-      await eventually(() => selected == 'jp');
+      await eventually(() => listings.last.order.first == 'auto');
       await proxies.cancel();
+      expect(selected, 'jp');
+      expect(listings.last.groups.last.now, 'jp');
     });
 
     test('a selector starts on its default, and nothing staged lists '
