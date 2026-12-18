@@ -24,4 +24,3 @@ Map<String, String> takeSingBoxGroupIcons(Map<String, Object?> config) {
   }
   return icons;
 }
-

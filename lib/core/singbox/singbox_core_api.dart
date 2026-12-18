@@ -664,8 +664,9 @@ final class SingBoxCoreApi implements CoreApi {
   /// sing-box reports no DNS records, so the queries are read off its
   /// debug log, which names each exchange and its answers.
   @override
-  Stream<List<DnsEntry>> watchDnsQueries() =>
-      _whileRunning((clash) => dnsEntriesFromLogs(_logs(clash, LogLevel.debug)));
+  Stream<List<DnsEntry>> watchDnsQueries() => _whileRunning(
+    (clash) => dnsEntriesFromLogs(_logs(clash, LogLevel.debug)),
+  );
 
   Stream<List<LogEntry>> _logs(SingBoxClashApi clash, LogLevel level) async* {
     final query = {'level': clashLogLevelOf(level)};
