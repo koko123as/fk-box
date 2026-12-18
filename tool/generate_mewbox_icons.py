@@ -9,11 +9,11 @@ Sources (see .agents/commands.md, "App and tray icons"):
   around its farthest pixel, so a launcher's circle or squircle mask never
   clips an ear or the box.
 * the themed (monochrome) icon: the artwork's dark brown lines alone.
-* the tray and notification glyph: the `#cat` path in
-  assets_source/images/icon/glyph.svg, kept from the previous icon until a
-  glyph is drawn from the new artwork.
-* the quick settings tile glyph: the `#tile` path in
-  assets_source/images/icon/tile.svg, the new artwork as a white silhouette.
+* the silhouette: the `#tile` path in assets_source/images/icon/tile.svg,
+  the new artwork as one white shape. The quick settings tile and the Android
+  notification and files root icon draw it as is; glyph.svg and
+  status_1-status_3.svg (tray and site favicon) carry it scaled to their 240
+  unit box.
 
 Needs Python 3 with Pillow, cairosvg, fontTools and brotli:
 
@@ -59,9 +59,9 @@ GLYPH_COLORS = {
     'status_3': ['#D24A4C', '#EC6236', '#FA953F'],  # TUN
 }
 
-# Tray glyphs draw at 16 to 72 px: their lines are thickened by this many
-# glyph units so they stay at least 1.5 px wide at 18 px.
-GLYPH_BOLD = 6
+# The silhouette's box in the 240 unit tray glyph: centred, this wide.
+GLYPH_CENTER = 120
+GLYPH_WIDTH = 232
 
 # Android adaptive icons: 108 dp layers whose middle 72 dp show, a 66 dp safe
 # circle. The art's enclosing circle is ART_DP across, just inside it.
@@ -89,22 +89,64 @@ TRAY_SCALES = [1, 2, 3, 4]
 DESKTOP_PLATE = 0.92
 
 
-def cat_path() -> str:
-    svg = (SRC / 'glyph.svg').read_text()
-    return re.search(r'<path id="cat"[^>]*\sd="([^"]+)"', svg).group(1)
-
-
-CAT = cat_path()
-
-
 def tile_path() -> str:
     svg = (SRC / 'tile.svg').read_text()
     return re.search(r'<path id="tile"[^>]*\sd="([^"]+)"', svg).group(1)
 
 
+def path_points(d: str) -> list:
+    """(command, [(x, y), ...]) for a path of absolute M, L, C and Z."""
+    out = []
+    for cmd, args in re.findall(r'([MLCZ])([^MLCZ]*)', d):
+        nums = [float(n) for n in re.findall(r'-?\d*\.?\d+(?:e-?\d+)?', args)]
+        out.append((cmd, list(zip(nums[0::2], nums[1::2]))))
+    return out
+
+
+def path_box(segments: list) -> tuple:
+    """The path's bounds, with each cubic sampled along its length."""
+    xs, ys = [], []
+    pen = (0.0, 0.0)
+    for cmd, pts in segments:
+        if cmd == 'C':
+            for i in range(0, len(pts), 3):
+                p1, p2, p3 = pts[i:i + 3]
+                for k in range(1, 33):
+                    t = k / 32
+                    u = 1 - t
+                    xs.append(u**3 * pen[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0])
+                    ys.append(u**3 * pen[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1])
+                pen = p3
+        elif pts:
+            xs += [p[0] for p in pts]
+            ys += [p[1] for p in pts]
+            pen = pts[-1]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def glyph_path() -> str:
+    """tile.svg's silhouette with its box centred on GLYPH_CENTER and
+    GLYPH_WIDTH wide."""
+    segments = path_points(tile_path())
+    x0, y0, x1, y1 = path_box(segments)
+    k = GLYPH_WIDTH / (x1 - x0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    out = []
+    for cmd, pts in segments:
+        coords = ' '.join(
+            f'{fmt((x - cx) * k + GLYPH_CENTER, 2)},{fmt((y - cy) * k + GLYPH_CENTER, 2)}' for x, y in pts
+        )
+        out.append(cmd + coords)
+    return ''.join(out)
+
+
+
 def fmt(v: float, digits: int = 4) -> str:
     s = f'{v:.{digits}f}'.rstrip('0').rstrip('.')
     return '0' if s in ('-0', '') else s
+
+
+GLYPH = glyph_path()
 
 
 # --- the artwork --------------------------------------------------------------
@@ -277,56 +319,18 @@ def ico_bytes(images: list) -> bytes:
     return out + b''.join(pngs)
 
 
-def vector_cat(width_units: float, fill: str, *, size: str = '108dp',
-               gradient: list | None = None, tools_ignore: bool = False) -> str:
-    """The cat as a vector drawable on a 240 unit viewport, `width_units` wide."""
-    k = width_units / 232
-    t = 120 - 120 * k
-    head = ['<vector xmlns:android="http://schemas.android.com/apk/res/android"']
-    if gradient:
-        head.append('    xmlns:aapt="http://schemas.android.com/aapt"')
-    if tools_ignore:
-        head.append('    xmlns:tools="http://schemas.android.com/tools"')
-    head += [
-        f'    android:width="{size}"',
-        f'    android:height="{size}"',
-        '    android:viewportWidth="240"',
-        '    android:viewportHeight="240"',
-    ]
-    if tools_ignore:
-        head.append('    tools:ignore="VectorRaster"')
-    head[-1] += '>'
-    if gradient:
-        n = len(gradient) - 1
-        items = ''.join(
-            f'                    <item android:offset="{fmt(i / n)}" android:color="#FF{c[1:].upper()}" />\n'
-            for i, c in enumerate(gradient)
-        )
-        paint = (
-            '>\n'
-            '            <aapt:attr name="android:fillColor">\n'
-            '                <gradient\n'
-            '                    android:type="linear"\n'
-            '                    android:startX="4"\n'
-            '                    android:startY="120"\n'
-            '                    android:endX="236"\n'
-            '                    android:endY="120">\n'
-            f'{items}'
-            '                </gradient>\n'
-            '            </aapt:attr>\n'
-            '        </path>\n'
-        )
-    else:
-        paint = f'\n            android:fillColor="{fill}" />\n'
+def white_vector(path: str) -> str:
+    """tile.svg's 24 unit silhouette as a 24 dp white vector drawable."""
     return (
-        '\n'.join(head) + '\n'
-        '    <group\n'
-        f'        android:scaleX="{fmt(k, 5)}"\n'
-        f'        android:scaleY="{fmt(k, 5)}"\n'
-        f'        android:translateX="{fmt(t, 3)}"\n'
-        f'        android:translateY="{fmt(t, 3)}">\n'
-        f'        <path android:pathData="{CAT}"{paint}'
-        '    </group>\n'
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    xmlns:tools="http://schemas.android.com/tools"\n'
+        '    android:width="24dp"\n'
+        '    android:height="24dp"\n'
+        '    android:viewportWidth="24"\n'
+        '    android:viewportHeight="24"\n'
+        '    tools:ignore="VectorPath">\n'
+        f'    <path android:pathData="{path}"\n'
+        '        android:fillColor="#FFFFFFFF" />\n'
         '</vector>\n'
     )
 
@@ -346,8 +350,7 @@ def glyph_svg(name: str, colors: list, comment: str) -> str:
         f'{stops}\n'
         '    </linearGradient>\n'
         '  </defs>\n'
-        f'  <path id="cat" fill="url(#fill)" stroke="url(#fill)" stroke-width="{fmt(GLYPH_BOLD)}" '
-        f'stroke-linejoin="round" d="{CAT}"/>\n'
+        f'  <path id="cat" fill="url(#fill)" d="{GLYPH}"/>\n'
         '</svg>\n'
     )
 
@@ -368,9 +371,8 @@ def banner_font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def main() -> None:
-    comment = ('Tray and notification cat glyph (kept from the previous icon): its box is centred on '
-               '(120, 120) and 232 units wide. The Android notification drawable ic_service.xml carries the '
-               'same path.')
+    comment = ('Tray glyph and site favicon: the MewBox cat in its box, the silhouette of tile.svg with its '
+               'box centred on (120, 120) and 232 units wide.')
     for name, colors in GLYPH_COLORS.items():
         note = comment if name == 'glyph' else "glyph.svg's geometry; the state shows only in the colors."
         write(SRC / f'{name}.svg', glyph_svg(name, colors, note))
@@ -467,21 +469,18 @@ def main() -> None:
     draw.text((136 + (172 - (r - l)) / 2 - l, 90 - (t + b) / 2), text, font=font, fill='#5A3C35')
     write(RES / 'mipmap-xhdpi/ic_banner.png', png_bytes(banner, opaque=True))
 
-    # Notification drawable, and the quick settings tile's, which Android
-    # draws by its alpha alone.
-    write(SERVICE_RES / 'drawable/ic_service.xml',
-          vector_cat(232, '', size='240dp', gradient=GLYPH_COLORS['glyph'], tools_ignore=True))
-    write(RES / 'drawable/ic_tile.xml',
-          '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-          '    xmlns:tools="http://schemas.android.com/tools"\n'
-          '    android:width="24dp"\n'
-          '    android:height="24dp"\n'
-          '    android:viewportWidth="24"\n'
-          '    android:viewportHeight="24"\n'
-          '    tools:ignore="VectorPath">\n'
-          f'    <path android:pathData="{tile_path()}"\n'
-          '        android:fillColor="#FFFFFFFF" />\n'
-          '</vector>\n')
+    # The notification small icon (also the files provider's root icon) and
+    # the quick settings tile: Android draws both by their alpha alone.
+    for path in (SERVICE_RES / 'drawable/ic_service.xml', RES / 'drawable/ic_tile.xml'):
+        write(path, white_vector(tile_path()))
+
+    # The site's nav mark, the favicon's silhouette in the text colour.
+    site = ROOT / 'site/index.html'
+    nav = ('<svg class="glyph" viewBox="0 0 240 240" aria-hidden="true">'
+           f'<path fill="currentColor" d="{GLYPH}"/></svg>')
+    html, n = re.subn(r'<svg class="glyph"[^>]*>.*?</svg>', lambda _: nav, site.read_text(), count=1)
+    assert n == 1, 'site/index.html has no nav glyph'
+    write(site, html)
 
     # Tray icons; status_4 (safe mode) keeps its own artwork.
     def glyph_img(name: str, size: int, black: bool = False) -> Image.Image:
