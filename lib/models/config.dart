@@ -338,6 +338,7 @@ abstract class NetworkProps with _$NetworkProps {
     @Default(defaultBypassDomain) List<String> bypassDomain,
     @Default(false) bool pacMode,
     @Default(defaultPacScript) String pacScript,
+    @Default(true) bool tunDnsHijack,
   }) = _NetworkProps;
 
   factory NetworkProps.fromJson(Map<String, Object?>? json) =>

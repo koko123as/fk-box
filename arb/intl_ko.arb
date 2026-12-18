@@ -962,5 +962,7 @@
   "downloadDetour": "다운로드 경유",
   "tag": "태그",
   "entryType": "유형",
-  "ruleSetsDesc": "모든 프로필에 추가되며 같은 태그의 항목을 대체합니다. 추가 규칙이나 DNS 규칙에서 태그로 참조하며, 원격 규칙 세트는 sing-box가 직접 내려받습니다."
+  "ruleSetsDesc": "모든 프로필에 추가되며 같은 태그의 항목을 대체합니다. 추가 규칙이나 DNS 규칙에서 태그로 참조하며, 원격 규칙 세트는 sing-box가 직접 내려받습니다.",
+  "tunDnsHijack": "TUN에서 DNS 자동 하이재킹",
+  "tunDnsHijackDesc": "TUN이 켜져 있으면 53번 포트로 가는 DNS 쿼리를 sing-box의 DNS가 처리합니다. 자체 hijack-dns 규칙이 있는 프로필은 그대로 둡니다."
 }

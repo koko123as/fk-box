@@ -154,6 +154,13 @@ extension can move these:
   switch is on and granted, a TUN inbound (`tun-in`, `auto_route`, `strict_route`, sing-box's default stack) when the
   profile has none, with `route.auto_detect_interface` unless the profile sets it. A patch that changes either calls
   `SingBoxBackend.reinject`, which builds the applied profile again and runs it if the config changed.
+- while Network's TUN DNS hijack switch (`NetworkProps.tunDnsHijack`, on by default, read at each build through
+  `SingBoxInjection.hijackDns`) is on and the run has a TUN, FlClash's `dns-hijack: [any:53]`: two route rules ahead of
+  the profile's, a DNS-only `sniff` of the TUNs' port 53 and a `protocol: dns` `hijack-dns`, both limited to the TUNs'
+  tags, an untagged TUN taking a free one. sing-box sets `protocol` only from a sniff, and an unscoped sniff would sniff
+  every connection of the profile. A profile with any `hijack-dns` rule of its own gets neither. On Android a proxy-only
+  run drops the TUN, which leaves the two rules matching nothing. Flipping the switch has `CoreManager` call
+  `CoreApi.reinject`, as traffic statistics does.
 
 The profile menu's More > Extend (`ProfileExtendView`, `lib/views/profiles/extend.dart`) is MewBox's form of FlClash's
 Extend page, which holds a profile's script and its added rules: a row per addition opening that list in the editor,

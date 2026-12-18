@@ -3126,4 +3126,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ruleSetsDesc =>
       '加入所有配置，替换标签相同的项。在附加规则或 DNS 规则中引用其标签；远程规则集由 sing-box 自行下载。';
+
+  @override
+  String get tunDnsHijack => 'TUN 自动劫持 DNS';
+
+  @override
+  String get tunDnsHijackDesc =>
+      '开启 TUN 时，发往 53 端口的 DNS 查询交给 sing-box 的 DNS 处理。配置自带 hijack-dns 规则时保持不变。';
 }

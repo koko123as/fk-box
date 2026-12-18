@@ -123,4 +123,27 @@ class SingBoxRunConfigTest {
 
         assertEquals(SingBoxRunConfig.DEFAULT_PORT, inbounds(run).single().get("listen_port").asInt)
     }
+
+    @Test
+    fun theTunDnsHijackRulesStayAndMatchNothingOnceAProxyRunDropsTheTun() {
+        val config = """
+            {
+              "inbounds": [{"type": "tun", "tag": "tun-in"}],
+              "route": {"rules": [
+                {"inbound": ["tun-in"], "port": 53, "action": "sniff", "sniffer": ["dns"]},
+                {"inbound": ["tun-in"], "protocol": "dns", "action": "hijack-dns"}
+              ]}
+            }
+        """.trimIndent()
+        val rules = { run: String ->
+            JsonParser.parseString(run).asJsonObject.getAsJsonObject("route").getAsJsonArray("rules")
+        }
+
+        val vpn = SingBoxRunConfig.of(config, options())
+        val proxy = SingBoxRunConfig.of(config, options(vpn = false))
+
+        assertEquals(rules(config), rules(vpn))
+        assertEquals(rules(config), rules(proxy))
+        assertFalse(inbounds(proxy).any { it.get("tag")?.asString == "tun-in" })
+    }
 }

@@ -19,6 +19,10 @@ sing-box names each connection's app. `SingBoxInjection.findProcess` reads the s
 calls `CoreApi.reinject` when it flips: `SingBoxBackend.reinject` builds the applied profile again and runs it only if
 the config changed, so a profile that sets `find_process` itself is not reloaded.
 
+`NetworkProps.tunDnsHijack` takes the same way: `SingBoxInjection.hijackDns` reads it at each build, which adds the
+TUN's DNS hijack rules, and `CoreManager` calls `CoreApi.reinject` when it flips, on Android as on desktop. A run
+without a TUN, or a profile with a `hijack-dns` rule of its own, builds the same config either way and is not reloaded.
+
 ## Update
 
 `CoreManager` hands each change of `updateParamsProvider` to `SetupAction.updateConfigDebounce`. `updateConfig` then sends

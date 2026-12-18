@@ -1050,5 +1050,7 @@
   "downloadDetour": "Download via",
   "tag": "Tag",
   "entryType": "Type",
-  "ruleSetsDesc": "Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself."
+  "ruleSetsDesc": "Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself.",
+  "tunDnsHijack": "Hijack DNS in TUN",
+  "tunDnsHijackDesc": "With TUN on, DNS queries to port 53 go to sing-box's DNS. A profile with a hijack-dns rule of its own is left as it is."
 }

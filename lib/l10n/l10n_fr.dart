@@ -3332,4 +3332,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ruleSetsDesc =>
       'Ajouté à chaque profil à la place de celui de même étiquette. Utilisez l’étiquette dans les Règles ajoutées ou les Règles DNS ; sing-box télécharge lui-même un ensemble distant.';
+
+  @override
+  String get tunDnsHijack => 'Détourner le DNS dans le TUN';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'Avec le TUN activé, les requêtes DNS vers le port 53 passent par le DNS de sing-box. Un profil qui a sa propre règle hijack-dns reste tel quel.';
 }

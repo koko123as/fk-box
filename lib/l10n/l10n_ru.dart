@@ -3284,4 +3284,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ruleSetsDesc =>
       'Добавляется ко всем профилям вместо одноимённого по тегу. Указывайте тег в добавленных правилах или правилах DNS; удалённый набор sing-box загружает сам.';
+
+  @override
+  String get tunDnsHijack => 'Перехват DNS в TUN';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'При включённом TUN DNS-запросы на порт 53 обрабатывает DNS sing-box. Профиль со своим правилом hijack-dns не изменяется.';
 }

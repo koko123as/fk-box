@@ -542,6 +542,28 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('flipping the TUN DNS hijack builds the config again', (
+    tester,
+  ) async {
+    final harness = _harness();
+    _CoreLedger(harness.mocks.api);
+    final container = await _pumpConnected(tester, harness);
+    verifyNever(() => harness.mocks.api.reinject());
+
+    void setSwitch(bool on) => container
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(tunDnsHijack: on));
+    setSwitch(false);
+    await tester.pump();
+    verify(() => harness.mocks.api.reinject()).called(1);
+    setSwitch(true);
+    await tester.pump();
+    verify(() => harness.mocks.api.reinject()).called(1);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('duplicate crash reports disconnect the core only once', (
     tester,
   ) async {

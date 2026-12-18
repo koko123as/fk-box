@@ -5888,6 +5888,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself.'**
   String get ruleSetsDesc;
+
+  /// No description provided for @tunDnsHijack.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijack DNS in TUN'**
+  String get tunDnsHijack;
+
+  /// No description provided for @tunDnsHijackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'With TUN on, DNS queries to port 53 go to sing-box\'s DNS. A profile with a hijack-dns rule of its own is left as it is.'**
+  String get tunDnsHijackDesc;
 }
 
 class _AppLocalizationsDelegate

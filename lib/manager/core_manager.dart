@@ -90,6 +90,10 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         unawaited(_reinject());
       },
     );
+    ref.listenManual(
+      networkSettingProvider.select((state) => state.tunDnsHijack),
+      (_, _) => unawaited(_reinject()),
+    );
     ref.listenManual(coreStatusProvider, (prev, next) {
       if (next == CoreStatus.connected && prev != CoreStatus.connected) {
         _openFeeds();

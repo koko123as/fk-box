@@ -82,6 +82,8 @@ Future<SingBoxInjection> _injection() async {
     platformTun: system.isAndroid,
     findProcess: () =>
         globalState.container.read(appSettingProvider).trafficStatistics,
+    hijackDns: () =>
+        globalState.container.read(networkSettingProvider).tunDnsHijack,
   );
 }
 

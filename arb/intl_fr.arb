@@ -962,5 +962,7 @@
   "downloadDetour": "Télécharger via",
   "tag": "Étiquette",
   "entryType": "Type",
-  "ruleSetsDesc": "Ajouté à chaque profil à la place de celui de même étiquette. Utilisez l’étiquette dans les Règles ajoutées ou les Règles DNS ; sing-box télécharge lui-même un ensemble distant."
+  "ruleSetsDesc": "Ajouté à chaque profil à la place de celui de même étiquette. Utilisez l’étiquette dans les Règles ajoutées ou les Règles DNS ; sing-box télécharge lui-même un ensemble distant.",
+  "tunDnsHijack": "Détourner le DNS dans le TUN",
+  "tunDnsHijackDesc": "Avec le TUN activé, les requêtes DNS vers le port 53 passent par le DNS de sing-box. Un profil qui a sa propre règle hijack-dns reste tel quel."
 }

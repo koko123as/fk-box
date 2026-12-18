@@ -3305,4 +3305,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ruleSetsDesc =>
       'Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself.';
+
+  @override
+  String get tunDnsHijack => 'Hijack DNS in TUN';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'With TUN on, DNS queries to port 53 go to sing-box\'s DNS. A profile with a hijack-dns rule of its own is left as it is.';
 }

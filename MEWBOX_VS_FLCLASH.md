@@ -21,6 +21,11 @@
   走 libbox CommandClient（#74–#76）。
 - 配置就是原生 sing-box JSON。应用只注入：Android/桌面 tun inbound、`experimental.clash_api`、`cache_file`、日志级别、
   分应用列表，以及桌面端系统代理用的 mixed inbound（“允许局域网”打开时 listen 0.0.0.0，否则 127.0.0.1）。
+- TUN 的 DNS 劫持：FlClash TUN 默认 `dns-hijack: [any:53]`。MewBox 在网络页加「TUN 自动劫持 DNS」（默认开，Android 在
+  VPN 段，桌面在 TUN 之后）：运行有 TUN 且配置的 `route.rules` 没有任何 `hijack-dns` 时，在最前面加两条只限 TUN 入站的
+  规则：53 端口只做 DNS 嗅探的 `sniff`，再 `protocol: dns` 的 `hijack-dns`。sing-box 的 `protocol` 只认嗅探结果，
+  不限定的 sniff 会改变整份配置的域名匹配，所以不照官方示例放全局 sniff。FlClash Android 的 VPN「DNS 劫持」
+  （系统层面，默认关）没有对应项。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 
 ## 保留的功能
