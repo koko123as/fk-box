@@ -21,6 +21,11 @@
   Tailscale 走 libbox CommandClient（#74–#76），桌面端 Tailscale 走 sing-box 的 `api` 服务（#102）。
 - 配置就是原生 sing-box JSON。应用只注入：Android/桌面 tun inbound、`experimental.clash_api`、`cache_file`、日志级别、
   分应用列表，以及桌面端系统代理用的 mixed inbound（“允许局域网”打开时 listen 0.0.0.0，否则 127.0.0.1）。
+- TUN 的 DNS 劫持：FlClash TUN 默认 `dns-hijack: [any:53]`。MewBox 在网络页加「TUN 自动劫持 DNS」（默认开，Android 在
+  VPN 段，桌面在 TUN 之后）：运行有 TUN 且配置的 `route.rules` 没有任何 `hijack-dns` 时，在最前面加两条只限 TUN 入站的
+  规则：53 端口只做 DNS 嗅探的 `sniff`，再 `protocol: dns` 的 `hijack-dns`。sing-box 的 `protocol` 只认嗅探结果，
+  不限定的 sniff 会改变整份配置的域名匹配，所以不照官方示例放全局 sniff。FlClash Android 的 VPN「DNS 劫持」
+  （系统层面，默认关）没有对应项。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 - Tailscale 设置照 FlClash（工具 → 进阶配置 → Tailscale）：启用、设备名、认证密钥、控制服务器、临时设备、接受子网路由、
   出口节点（状态页选，写回设置）、出口允许局域网、宣告路由、按配置保存的前置代理。配置不带 tailscale 端点时注入
@@ -35,6 +40,11 @@
   做法把新建文件交还用户，Tailscale 状态因 tsnet 绕过文件管理器改放 `tailscale-elevated`；失去 setuid 后的普通
   运行、以及 Linux Helper 没能交还时的普通运行，会把 root 留下的 `cache.db`/`tailscale` 改名挪开再启动。桌面
   `config.json` 原子写入，Windows 以外为 0600。
+- 启动时比较的「已应用输入」包含 JSON 覆写、配置扩展和 `global_advanced.json` 的内容：停止时改了它们再立刻启动，
+  启动后随即按新内容强制重新应用（与 Tailscale 设置同一机制），不会一直跑改之前的配置。
+- 桌面本地规则集：规则集表单的「通过文件导入」把文件复制到 `<数据目录>/sing-box/rule-sets/`，配置里写相对 sing-box
+  工作目录（`-D`）的路径，提权 TUN（尤其 macOS 隐私保护）也能读；已填的绝对路径不改写，在数据目录之外时列表和表单
+  给出提示。Android 不变，仍手填路径。
 
 ## 保留的功能
 

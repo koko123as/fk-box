@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/singbox/advanced.dart';
 import 'package:mew_box/pages/editor.dart';
@@ -12,8 +14,10 @@ import 'package:mew_box/views/config/rule_sets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:prism_ui/prism_ui.dart';
 
+import '../helpers/app_paths.dart';
 import '../helpers/context_menu.dart';
 import '../helpers/test_app.dart';
 
@@ -107,6 +111,16 @@ SingBoxAdvanced _enabled(
 
 void main() {
   final l10n = currentAppLocalizations;
+  late Directory home;
+
+  setUpAll(() async {
+    home = Directory.systemTemp.createTempSync('mewbox-advanced-');
+    await useAppPaths(home);
+  });
+
+  tearDownAll(() {
+    if (home.existsSync()) home.deleteSync(recursive: true);
+  });
 
   for (final (title, view) in [
     ('DNS', DnsView),
@@ -396,6 +410,57 @@ void main() {
       await tester.tap(find.text(l10n.edit).last);
       await tester.pumpAndSettle();
       expect(find.text('ads.json'), findsOne);
+    });
+
+    testWidgets('a desktop import copies the file into the core directory', (
+      tester,
+    ) async {
+      final core = p.join(home.path, 'import-core');
+      await _pump(
+        tester,
+        SingBoxRuleSetForm(
+          coreDirectory: core,
+          pickFile: () async => (name: 'cn.json', bytes: [7]),
+        ),
+      );
+      await _pick(tester, l10n.entryType, 'local');
+      expect(find.text(l10n.ruleSetImportDesc), findsOne);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.importFile));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+
+      final path = p.join(singBoxRuleSetDirectory, 'cn.json');
+      expect(find.text(path), findsOne);
+      expect(find.text('source'), findsOne);
+      expect(File(p.join(core, path)).readAsBytesSync(), [7]);
+
+      await _type(tester, l10n.ruleSetPath, p.join(home.parent.path, 'x.srs'));
+      expect(find.text(l10n.ruleSetOutsideTip), findsOne);
+    });
+
+    testWidgets('the list warns of a local path outside the core directory '
+        'on desktop', (tester) async {
+      Future<void> pumpWith(String path) => _pump(
+        tester,
+        RuleSetsView(key: ValueKey(path)),
+        _enabled(SingBoxAdvancedSection.ruleSets, {
+          'items': [
+            {'tag': 'ads', 'type': 'local', 'format': 'binary', 'path': path},
+          ],
+        }),
+      );
+
+      await pumpWith(p.join(home.parent.path, 'ads.srs'));
+      expect(
+        find.textContaining(l10n.ruleSetOutsideTip),
+        system.isDesktop ? findsOne : findsNothing,
+      );
+
+      await pumpWith(p.join(singBoxRuleSetDirectory, 'ads.srs'));
+      expect(find.textContaining(l10n.ruleSetOutsideTip), findsNothing);
     });
   });
 }

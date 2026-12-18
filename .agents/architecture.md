@@ -200,6 +200,8 @@ and DNS rules go ahead of the profile's own, so they match first; every other en
 replaces the one with its `tag`. The script never sees the extension and cannot drop it. The override, the script, the
 extension and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them does; editing,
 deleting or picking a script, and saving an override or extension, call `applyProfileDebounce` for the current profile.
+An apply reads the override, the extension and `global_advanced.json` once, as `ProfileSources`, and keeps that text in
+the applied inputs, so a start finds one changed since and applies again (see `.agents/setting-changes.md`).
 `buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
 extension can move these:
 
@@ -216,6 +218,13 @@ extension can move these:
   switch is on and granted, a TUN inbound (`tun-in`, `auto_route`, `strict_route`, sing-box's default stack) when the
   profile has none, with `route.auto_detect_interface` unless the profile sets it. A patch that changes either calls
   `SingBoxBackend.reinject`, which builds the applied profile again and runs it if the config changed.
+- while Network's TUN DNS hijack switch (`NetworkProps.tunDnsHijack`, on by default, read at each build through
+  `SingBoxInjection.hijackDns`) is on and the run has a TUN, FlClash's `dns-hijack: [any:53]`: two route rules ahead of
+  the profile's, a DNS-only `sniff` of the TUNs' port 53 and a `protocol: dns` `hijack-dns`, both limited to the TUNs'
+  tags, an untagged TUN taking a free one. sing-box sets `protocol` only from a sniff, and an unscoped sniff would sniff
+  every connection of the profile. A profile with any `hijack-dns` rule of its own gets neither. On Android a proxy-only
+  run drops the TUN, which leaves the two rules matching nothing. Flipping the switch has `CoreManager` call
+  `CoreApi.reinject`, as traffic statistics does.
 
 The profile menu's More > Extend (`ProfileExtendView`, `lib/views/profiles/extend.dart`) is MewBox's form of FlClash's
 Extend page, which holds a profile's script and its added rules: a row per addition opening that list in the editor,
@@ -249,6 +258,14 @@ added route rule that names an outbound or rule set the profile lacks is left ou
 rule never stops another profile; custom proxies are outbounds and endpoints by tag, optionally added to every
 `selector`. Each save goes through `ProfilesAction.saveSingBoxAdvanced`, which has sing-box check the current profile's
 run first and applies it after.
+
+On desktop the core runs with `-D <home>/sing-box` (`appPath.singBoxDirPath`), and sing-box `chdir`s there, so a
+relative rule-set path resolves inside it. A local rule set's Import from file (desktop only) copies the file into
+`<home>/sing-box/rule-sets/` (`importSingBoxRuleSet`, reusing a copy with the same bytes and suffixing `-1`, `-2` on a
+name taken by other bytes), writes the path relative to the working directory, and takes the format from a `.json` or
+`.srs` name: an elevated TUN core, and on macOS one the privacy protection keeps out of the user's Desktop, Documents
+and Downloads, reads it there. A path already typed is never rewritten; an absolute one outside that directory
+(`singBoxRuleSetOutside`) gets a warning under the list and in the form. Android keeps the typed path only.
 
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the

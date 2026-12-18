@@ -28,12 +28,14 @@ class _SetupConfigApplier {
     required Future<void> Function(CoreRestart? restart) admit,
     required bool Function() admitsTun,
     required _BuildProfileFn buildProfile,
+    required Future<ProfileSources> Function(int? profileId) readSources,
     required Profile? Function() recoverMissing,
   }) : _readRef = ref,
        _core = core,
        _admit = admit,
        _admitsTun = admitsTun,
        _buildProfile = buildProfile,
+       _readSources = readSources,
        _recoverMissing = recoverMissing;
 
   final Ref Function() _readRef;
@@ -41,6 +43,7 @@ class _SetupConfigApplier {
   final Future<void> Function(CoreRestart? restart) _admit;
   final bool Function() _admitsTun;
   final _BuildProfileFn _buildProfile;
+  final Future<ProfileSources> Function(int? profileId) _readSources;
   final Profile? Function() _recoverMissing;
 
   var lastPushDuration = Duration.zero;
@@ -78,12 +81,14 @@ class _SetupConfigApplier {
     }
     final profileId = _ref.read(currentProfileIdProvider);
     final SetupState setupState;
+    final ProfileSources sources;
     try {
       setupState = await _ref.read(setupStateProvider(profileId).future);
+      sources = await _readSources(setupState.profileId);
     } catch (_) {
       return false;
     }
-    return applied == (setupState, _effectiveInputs(), _appliedParams);
+    return applied == (setupState, _effectiveInputs(), _appliedParams, sources);
   }
 
   Future<void> loadConfigWarnings() async {
@@ -242,7 +247,7 @@ class _SetupConfigApplier {
           onceApplied = switch ((setupState, realProfile)) {
             (final state?, final built?) => AppliedRunning(built.md5, (
               counts: built.counts,
-              inputs: (state, inputs, _appliedParams),
+              inputs: (state, inputs, _appliedParams, built.sources),
             )),
             _ => const AppliedFallback(),
           };

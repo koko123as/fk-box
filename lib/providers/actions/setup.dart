@@ -12,6 +12,7 @@ class SetupAction extends _$SetupAction
     admit: _admit,
     admitsTun: _admitsTun,
     buildProfile: getProfile,
+    readSources: _profileBuilder.sources,
     recoverMissing: recoverMissingProfile,
   );
   final _setupScheduler = SerialTaskScheduler();

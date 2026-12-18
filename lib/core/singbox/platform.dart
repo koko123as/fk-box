@@ -108,6 +108,8 @@ Future<SingBoxInjection> _injection() async {
     findProcess: () =>
         globalState.container.read(appSettingProvider).trafficStatistics,
     apiServicePort: system.isAndroid ? null : await pickLoopbackPort(),
+    hijackDns: () =>
+        globalState.container.read(networkSettingProvider).tunDnsHijack,
   );
 }
 

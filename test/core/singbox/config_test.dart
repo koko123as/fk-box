@@ -539,6 +539,138 @@ void main() {
       ]);
     });
 
+    group('DNS hijack', () {
+      const hijack = {
+        'inbound': [singBoxTunTag],
+        'protocol': 'dns',
+        'action': 'hijack-dns',
+      };
+      const sniff = {
+        'inbound': [singBoxTunTag],
+        'port': 53,
+        'action': 'sniff',
+        'sniffer': ['dns'],
+      };
+
+      Map<String, Object?> build(
+        String profile, {
+        bool hijackDns = true,
+        bool platformTun = true,
+        SingBoxLocalInbounds? local,
+      }) => _decode(
+        buildSingBoxConfig(
+          profile: profile,
+          injection: SingBoxInjection(
+            clashApiPort: 1,
+            clashApiSecret: 's',
+            platformTun: platformTun,
+            localInbounds: local == null ? null : () => local,
+            hijackDns: () => hijackDns,
+          ),
+        ),
+      );
+
+      Object? rules(Map<String, Object?> config) =>
+          (config['route'] as Map?)?['rules'];
+
+      test('sniffs and hijacks the TUN\'s port 53 ahead of the profile\'s '
+          'rules', () {
+        final config = build(
+          '{"route": {"rules": [{"action": "sniff"}], "final": "proxy"}}',
+        );
+
+        expect(config['route'], {
+          'rules': [
+            sniff,
+            hijack,
+            {'action': 'sniff'},
+          ],
+          'final': 'proxy',
+        });
+      });
+
+      test('adds a route to a profile without one', () {
+        expect(rules(build('{}')), [sniff, hijack]);
+      });
+
+      test('leaves a profile that hijacks DNS itself alone', () {
+        const own = [
+          {'action': 'sniff'},
+          {'port': 53, 'action': 'hijack-dns'},
+        ];
+        final config = build(
+          jsonEncode({
+            'route': {'rules': own},
+          }),
+        );
+
+        expect(rules(config), own);
+      });
+
+      test('adds nothing while the switch is off', () {
+        expect(build('{}', hijackDns: false)['route'], isNull);
+      });
+
+      test('adds nothing to a run without a TUN', () {
+        final config = build(
+          '{}',
+          platformTun: false,
+          local: (tun: false, mixedPort: 7890, allowLan: false),
+        );
+
+        expect(config['route'], isNull);
+      });
+
+      test('hijacks the desktop TUN the switch adds', () {
+        final config = build(
+          '{}',
+          platformTun: false,
+          local: (tun: true, mixedPort: 7890, allowLan: false),
+        );
+
+        expect(rules(config), [sniff, hijack]);
+      });
+
+      test('names the profile\'s TUNs, tagging an untagged one with a free '
+          'tag', () {
+        final config = build(
+          '{"inbounds": [{"type": "tun", "tag": "mine"}, '
+          '{"type": "mixed", "tag": "$singBoxTunTag"}, {"type": "tun"}]}',
+        );
+        const tags = ['mine', '$singBoxTunTag-1'];
+
+        expect((config['inbounds']! as List)[2], {
+          'type': 'tun',
+          'tag': '$singBoxTunTag-1',
+        });
+        expect(rules(config), [
+          {...sniff, 'inbound': tags},
+          {...hijack, 'inbound': tags},
+        ]);
+      });
+
+      test('reads the switch at each build and settles it for an isolate', () {
+        var on = false;
+        final injection = SingBoxInjection(
+          clashApiPort: 1,
+          clashApiSecret: 's',
+          platformTun: true,
+          hijackDns: () => on,
+        );
+        final settled = injection.settled();
+        on = true;
+
+        expect(settled.hijackDns!(), isFalse);
+        expect(injection.settled().hijackDns!(), isTrue);
+        expect(
+          rules(
+            _decode(buildSingBoxConfig(profile: '{}', injection: injection)),
+          ),
+          [sniff, hijack],
+        );
+      });
+    });
+
     test('rejects inbounds that are not an array', () {
       expect(
         () => buildSingBoxConfig(

@@ -52,6 +52,9 @@ final class SingBoxInjection {
   /// tailscale endpoints, which the Clash API does not report.
   final int? apiServicePort;
 
+  /// FlClash's TUN `dns-hijack: [any:53]`, see `.agents/architecture.md`.
+  final bool Function()? hijackDns;
+
   const SingBoxInjection({
     required this.clashApiPort,
     required this.clashApiSecret,
@@ -63,6 +66,7 @@ final class SingBoxInjection {
     this.excludePackages = const [],
     this.findProcess,
     this.apiServicePort,
+    this.hijackDns,
   });
 
   SingBoxInjection withClashApiOf(SingBoxConfig config) {
@@ -78,13 +82,15 @@ final class SingBoxInjection {
       excludePackages: excludePackages,
       findProcess: findProcess,
       apiServicePort: config.apiServicePort ?? apiServicePort,
+      hijackDns: hijackDns,
     );
   }
 
-  /// What [localInbounds] and [findProcess] read now, sendable to an isolate.
+  /// What the callbacks read now, sendable to an isolate.
   SingBoxInjection settled() {
     final local = localInbounds?.call();
     final find = findProcess?.call() ?? false;
+    final hijack = hijackDns?.call() ?? false;
     return SingBoxInjection(
       clashApiPort: clashApiPort,
       clashApiSecret: clashApiSecret,
@@ -96,6 +102,7 @@ final class SingBoxInjection {
       excludePackages: excludePackages,
       findProcess: () => find,
       apiServicePort: apiServicePort,
+      hijackDns: () => hijack,
     );
   }
 }
@@ -269,6 +276,9 @@ SingBoxConfig buildSingBoxConfig({
         'secret': injection.clashApiSecret,
       },
     ];
+  }
+  if (injection.hijackDns?.call() ?? false) {
+    config = _withDnsHijack(config);
   }
   return SingBoxConfig(
     json: const JsonEncoder.withIndent('  ').convert(config),
@@ -581,6 +591,63 @@ Map<String, Object?> _withRouteDefault(
   return mergeSingBoxJson(config, {
     'route': {key: true},
   });
+}
+
+/// sing-box sets `protocol` only from a sniff, so a DNS-only one goes first.
+Map<String, Object?> _withDnsHijack(Map<String, Object?> config) {
+  final Object? route = config['route'];
+  final Object? rules = route is Map ? route['rules'] : null;
+  if ((route != null && route is! Map) || (rules != null && rules is! List)) {
+    return config;
+  }
+  final own = rules as List?;
+  if (own != null && own.any(_hijacksDns)) return config;
+  final tags = _tunTags(config['inbounds']);
+  if (tags.isEmpty) return config;
+  return {
+    ...config,
+    'route': {
+      ...?(route as Map?)?.cast<String, Object?>(),
+      'rules': [
+        {
+          'inbound': tags,
+          'port': 53,
+          'action': 'sniff',
+          'sniffer': ['dns'],
+        },
+        {'inbound': tags, 'protocol': 'dns', 'action': 'hijack-dns'},
+        ...?own,
+      ],
+    },
+  };
+}
+
+bool _hijacksDns(Object? rule) => rule is Map && rule['action'] == 'hijack-dns';
+
+List<String> _tunTags(Object? inbounds) {
+  if (inbounds is! List) return const [];
+  final taken = <String>{
+    for (final inbound in inbounds)
+      if (inbound is Map && inbound['tag'] is String) inbound['tag'] as String,
+  };
+  final tags = <String>[];
+  for (var i = 0; i < inbounds.length; i++) {
+    final Object? inbound = inbounds[i];
+    if (inbound is! Map || inbound['type'] != 'tun') continue;
+    final Object? own = inbound['tag'];
+    if (own is String && own.isNotEmpty) {
+      tags.add(own);
+      continue;
+    }
+    var tag = singBoxTunTag;
+    for (var n = 1; taken.contains(tag); n++) {
+      tag = '$singBoxTunTag-$n';
+    }
+    taken.add(tag);
+    inbounds[i] = {...inbound, 'tag': tag};
+    tags.add(tag);
+  }
+  return tags;
 }
 
 List<Object?> _inboundList(Object? inbounds) {

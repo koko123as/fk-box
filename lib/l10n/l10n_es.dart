@@ -3296,4 +3296,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ruleSetsDesc =>
       'Se añade a todos los perfiles en lugar de uno con la misma etiqueta. Usa la etiqueta en Reglas añadidas o Reglas DNS; sing-box descarga uno remoto por sí mismo.';
+
+  @override
+  String get tunDnsHijack => 'Secuestrar DNS en TUN';
+
+  @override
+  String get tunDnsHijackDesc =>
+      'Con TUN activado, las consultas DNS al puerto 53 pasan al DNS de sing-box. Un perfil con su propia regla hijack-dns se deja como está.';
+
+  @override
+  String get ruleSetImportDesc =>
+      'Importar copia el archivo en el directorio de datos de la app y lo referencia con una ruta dentro de él, que un TUN con permisos elevados puede leer.';
+
+  @override
+  String get ruleSetOutsideTip =>
+      'Un conjunto de reglas local fuera del directorio de datos de la app puede no ser legible para un TUN con permisos elevados, sobre todo con la protección de privacidad de macOS. Impórtalo de nuevo para copiarlo.';
 }

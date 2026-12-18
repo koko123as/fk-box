@@ -945,5 +945,9 @@
   "downloadDetour": "下载出站",
   "tag": "标签",
   "entryType": "类型",
-  "ruleSetsDesc": "加入所有配置，替换标签相同的项。在附加规则或 DNS 规则中引用其标签；远程规则集由 sing-box 自行下载。"
+  "ruleSetsDesc": "加入所有配置，替换标签相同的项。在附加规则或 DNS 规则中引用其标签；远程规则集由 sing-box 自行下载。",
+  "tunDnsHijack": "TUN 自动劫持 DNS",
+  "tunDnsHijackDesc": "开启 TUN 时，发往 53 端口的 DNS 查询交给 sing-box 的 DNS 处理。配置自带 hijack-dns 规则时保持不变。",
+  "ruleSetImportDesc": "通过文件导入会把文件复制到应用数据目录，并以该目录内的路径引用，提权运行的 TUN 也能读取。",
+  "ruleSetOutsideTip": "应用数据目录之外的本地规则集，提权运行的 TUN 可能读不到，macOS 隐私保护下尤其如此。重新通过文件导入即可复制进来。"
 }

@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
+import 'package:path/path.dart' as p;
+
 import 'config.dart';
 
 const singBoxAdvancedDnsTag = 'global-dns';
@@ -392,3 +395,38 @@ List<String> _tagsOf(List<Map<String, Object?>> items) => [
   for (final item in items)
     if (item['tag'] case final String tag when tag.isNotEmpty) tag,
 ];
+
+const singBoxRuleSetDirectory = 'rule-sets';
+
+/// Where an elevated core reads [name], see `.agents/architecture.md`.
+Future<String> importSingBoxRuleSet(
+  String name,
+  List<int> bytes,
+  String coreDirectory,
+) async {
+  final directory = Directory(p.join(coreDirectory, singBoxRuleSetDirectory));
+  await directory.create(recursive: true);
+  final stem = p.basenameWithoutExtension(name);
+  final suffix = p.extension(name);
+  for (var n = 0; ; n++) {
+    final fileName = n == 0 ? '$stem$suffix' : '$stem-$n$suffix';
+    final target = File(p.join(directory.path, fileName));
+    final relative = p.join(singBoxRuleSetDirectory, fileName);
+    if (!await target.exists()) {
+      await target.writeAsBytes(bytes, flush: true);
+      return relative;
+    }
+    if (const ListEquality<int>().equals(await target.readAsBytes(), bytes)) {
+      return relative;
+    }
+  }
+}
+
+String? singBoxRuleSetFormatOf(String path) => switch (p.extension(path)) {
+  '.json' => 'source',
+  '.srs' => 'binary',
+  _ => null,
+};
+
+bool singBoxRuleSetOutside(String path, String coreDirectory) =>
+    p.isAbsolute(path) && !p.isWithin(coreDirectory, path);
