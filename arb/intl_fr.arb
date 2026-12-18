@@ -923,6 +923,7 @@
   "dnsNameservers": "Serveurs DNS",
   "dnsNameserversDesc": "Séparés par des virgules : 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto ou local. Le premier devient le serveur final ; un serveur donné par domaine est résolu par le serveur d’amorçage.",
   "dnsBootstrap": "Serveur d’amorçage",
+  "dnsBootstrapIpTip": "Le serveur d’amorçage doit être une adresse IP ou local",
   "dnsStrategy": "Stratégie de domaine",
   "dnsDisableCache": "Désactiver le cache",
   "dnsDisableExpire": "Désactiver l’expiration du cache",

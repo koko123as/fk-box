@@ -40,6 +40,18 @@ class _DnsViewState extends ConsumerState<DnsView>
     return null;
   }
 
+  String? _validateBootstrap(String? value, AppLocalizations appLocalizations) {
+    final address = value?.trim() ?? '';
+    if (address.isEmpty) return null;
+    if (singBoxDnsServerOf(address, tag: '') == null) {
+      return appLocalizations.urlTip(address);
+    }
+    if (singBoxDnsServerIsDomain(address)) {
+      return appLocalizations.dnsBootstrapIpTip;
+    }
+    return null;
+  }
+
   Widget _input(
     BuildContext context, {
     required String title,
@@ -120,7 +132,7 @@ class _DnsViewState extends ConsumerState<DnsView>
           context,
           title: appLocalizations.dnsBootstrap,
           value: current.text(_dns, 'bootstrap'),
-          validator: (value) => _validateServers(value, appLocalizations),
+          validator: (value) => _validateBootstrap(value, appLocalizations),
           onChanged: (value) => unawaited(put('bootstrap', value)),
         ),
       ],

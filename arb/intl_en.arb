@@ -1011,6 +1011,7 @@
   "dnsNameservers": "Nameservers",
   "dnsNameserversDesc": "Separate with commas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto or local. The first becomes the final server; one given by domain is resolved through the bootstrap server.",
   "dnsBootstrap": "Bootstrap server",
+  "dnsBootstrapIpTip": "The bootstrap server must be an IP address or local",
   "dnsStrategy": "Domain strategy",
   "dnsDisableCache": "Disable cache",
   "dnsDisableExpire": "Disable cache expiry",

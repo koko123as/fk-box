@@ -5647,6 +5647,12 @@ abstract class AppLocalizations {
   /// **'Bootstrap server'**
   String get dnsBootstrap;
 
+  /// No description provided for @dnsBootstrapIpTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The bootstrap server must be an IP address or local'**
+  String get dnsBootstrapIpTip;
+
   /// No description provided for @dnsStrategy.
   ///
   /// In en, this message translates to:

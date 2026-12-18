@@ -90,16 +90,29 @@ class ProfilesAction extends _$ProfilesAction {
     int profileId, {
     String? override,
     String? extend,
+  }) => _checkRun(profileId, override: override, extend: extend);
+
+  /// sing-box checks the JSON an apply would write with these sources.
+  Future<void> _checkRun(
+    int profileId, {
+    String? override,
+    String? extend,
+    String? advanced,
   }) async {
-    final profile = ref.read(profilesProvider).getProfile(profileId);
-    final merged = await const _SetupProfileBuilder().merge(
-      profileId,
-      scriptId: profile?.scriptId,
-      override: override,
-      extend: extend,
+    const builder = _SetupProfileBuilder();
+    final setupState = await ref.read(setupStateProvider(profileId).future);
+    final read = await builder.sources(setupState);
+    final built = await builder.build(
+      setupState: setupState,
+      sources: (
+        override: override ?? read.override,
+        extend: extend ?? read.extend,
+        advanced: advanced ?? read.advanced,
+        script: read.script,
+      ),
       tailscale: ref.read(tailscaleSettingProvider),
     );
-    final issue = await validateConfigWithData(utf8.encode(merged.json));
+    final issue = await validateConfigWithData(utf8.encode(built.json));
     if (issue != null) throw MessageException(issue);
   }
 
@@ -122,17 +135,7 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> saveSingBoxAdvanced(SingBoxAdvanced advanced) async {
     final source = advanced.encode();
     final profileId = ref.read(currentProfileIdProvider);
-    if (profileId != null) {
-      final profile = ref.read(profilesProvider).getProfile(profileId);
-      final merged = await const _SetupProfileBuilder().merge(
-        profileId,
-        scriptId: profile?.scriptId,
-        advanced: source,
-        tailscale: ref.read(tailscaleSettingProvider),
-      );
-      final issue = await validateConfigWithData(utf8.encode(merged.json));
-      if (issue != null) throw MessageException(issue);
-    }
+    if (profileId != null) await _checkRun(profileId, advanced: source);
     final file = File(await appPath.singBoxAdvancedPath);
     if (source.isEmpty) {
       await file.safeDelete();

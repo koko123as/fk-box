@@ -3225,6 +3225,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dnsBootstrap => 'Servidor de arranque';
 
   @override
+  String get dnsBootstrapIpTip =>
+      'El servidor de arranque debe ser una dirección IP o local';
+
+  @override
   String get dnsStrategy => 'Estrategia de dominio';
 
   @override

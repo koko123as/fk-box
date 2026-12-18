@@ -923,6 +923,7 @@
   "dnsNameservers": "네임서버",
   "dnsNameserversDesc": "쉼표로 구분: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto 또는 local. 첫 번째가 최종 서버가 되며, 도메인으로 지정한 서버는 부트스트랩 서버로 확인합니다.",
   "dnsBootstrap": "부트스트랩 서버",
+  "dnsBootstrapIpTip": "부트스트랩 서버는 IP 주소 또는 local이어야 합니다",
   "dnsStrategy": "도메인 전략",
   "dnsDisableCache": "캐시 끄기",
   "dnsDisableExpire": "캐시 만료 끄기",

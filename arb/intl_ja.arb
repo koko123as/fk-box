@@ -923,6 +923,7 @@
   "dnsNameservers": "ネームサーバー",
   "dnsNameserversDesc": "カンマ区切り：223.5.5.5、tcp://、tls://、quic://、https://…/dns-query、h3://、dhcp://auto または local。最初のものが最終サーバーになり、ドメインで指定したサーバーはブートストラップサーバーで解決されます。",
   "dnsBootstrap": "ブートストラップサーバー",
+  "dnsBootstrapIpTip": "ブートストラップサーバーは IP アドレスまたは local で指定してください",
   "dnsStrategy": "ドメイン戦略",
   "dnsDisableCache": "キャッシュを無効化",
   "dnsDisableExpire": "キャッシュの期限切れを無効化",

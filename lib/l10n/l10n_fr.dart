@@ -3230,6 +3230,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dnsBootstrap => 'Serveur d’amorçage';
 
   @override
+  String get dnsBootstrapIpTip =>
+      'Le serveur d’amorçage doit être une adresse IP ou local';
+
+  @override
   String get dnsStrategy => 'Stratégie de domaine';
 
   @override

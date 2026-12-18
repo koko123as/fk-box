@@ -923,6 +923,7 @@
   "dnsNameservers": "DNS-серверы",
   "dnsNameserversDesc": "Через запятую: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto или local. Первый становится итоговым сервером; заданный доменом разрешается через загрузочный сервер.",
   "dnsBootstrap": "Загрузочный сервер",
+  "dnsBootstrapIpTip": "Загрузочный сервер должен быть IP-адресом или local",
   "dnsStrategy": "Стратегия доменов",
   "dnsDisableCache": "Отключить кэш",
   "dnsDisableExpire": "Отключить истечение кэша",

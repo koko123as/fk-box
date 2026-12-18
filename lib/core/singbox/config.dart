@@ -530,6 +530,15 @@ Map<String, Object?> parseSingBoxExtend(String source) {
   return value;
 }
 
+Map<String, Object?> editableSingBoxExtend(String source) {
+  try {
+    return parseSingBoxExtend(source);
+  } on ProfileConfigException catch (error) {
+    if (error.kind != ProfileConfigError.extendNotList) rethrow;
+    return jsonDecode(source) as Map<String, Object?>;
+  }
+}
+
 Map<String, Object?> extendSingBoxJson(
   Map<String, Object?> config,
   Map<String, Object?> extend,
@@ -724,17 +733,22 @@ List<Object?> _withPlatformTun(Object? inbounds, SingBoxInjection injection) {
   return list;
 }
 
+/// As sing-box's `daemon/instance.go` appends `OverrideOptions` to the TUN's.
 Map<String, Object?> _withPackages(
   Map<String, Object?> inbound,
   SingBoxInjection injection,
 ) {
   final result = {...inbound};
-  result.remove('include_package');
-  result.remove('exclude_package');
-  if (injection.includePackages.isNotEmpty) {
-    result['include_package'] = injection.includePackages;
-  } else if (injection.excludePackages.isNotEmpty) {
-    result['exclude_package'] = injection.excludePackages;
+  for (final (key, added) in [
+    ('include_package', injection.includePackages),
+    ('exclude_package', injection.excludePackages),
+  ]) {
+    if (added.isEmpty) continue;
+    final own = result[key];
+    result[key] = {
+      if (own is List) ...own.whereType<String>(),
+      ...added,
+    }.toList();
   }
   return result;
 }

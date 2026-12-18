@@ -3180,6 +3180,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dnsBootstrap => 'Загрузочный сервер';
 
   @override
+  String get dnsBootstrapIpTip =>
+      'Загрузочный сервер должен быть IP-адресом или local';
+
+  @override
   String get dnsStrategy => 'Стратегия доменов';
 
   @override
