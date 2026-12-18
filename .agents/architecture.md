@@ -43,7 +43,8 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   `SubscribeTailscaleStatus`, `SetTailscaleExitNode`, `TailscaleLogout` and `StartTailscalePing` as gRPC-Web over
   HTTP/1.1 and decodes the protobuf replies into the maps the Android bridge sends. The app's node sets no
   `state_directory`, so sing-box keeps its state in `tailscale` under the working directory (`-D`), the same for an
-  elevated (TUN) run and an ordinary one, as sing-box itself and its official clients do; a profile's own
+  elevated (TUN) run and an ordinary one, as sing-box itself and its official clients do, except under a setuid
+  sing-box (Desktop below); a profile's own
   `state_directory` is kept as written. The entry and the dashboard card show on every platform. The settings page
   (`lib/views/config/tailscale.dart`, FlClash's layout) asks before a change reconnects a running managed node; an exit
   node picked on the status page is set live and written back to the settings.
@@ -113,7 +114,13 @@ Desktop:
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
   directly. Elevated or not, a run uses the one working directory and its one `cache.db` and `tailscale` state, as
   sing-box keeps one of each there. What the Helper's Core writes as root the Helper hands back to its owner once that
-  Core stops (Helper below); a setuid sing-box runs every config as root, so its files stay root's for every run. The
+  Core stops (Helper below). A setuid sing-box runs every config as root, so the runner (`runsSetuid`, the
+  `CorePrivilege.checkIsAdmin` stat check, asked at each start; `setuid_state.dart`) starts it with `SUDO_UID` and
+  `SUDO_GID` set to the user, which sing-box's command line turns into a chown of every file it creates through its
+  file manager (`cmd/sing-box/cmd.go`, sing's `filemanager.WithDefault`), so `cache.db` stays the user's. tsnet writes
+  its state past that file manager, so a tailscale endpoint without `state_directory` gets `tailscale-elevated` under a
+  setuid run. A run as the user (the binary lost setuid after an update or reinstall) first renames a `cache.db` or
+  `tailscale` another user owns to `<name>.root-<ms>` and starts fresh beside it, as it could not open them. The
   runner gets no exit report for a run the Helper owns.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports

@@ -11,12 +11,14 @@ void main() {
   late List<List<String>> started;
   late List<_FakeProcess> processes;
   late bool exitsOnStop;
+  late List<Map<String, String>?> environments;
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('mewbox_singbox_test_');
     started = [];
     processes = [];
     exitsOnStop = true;
+    environments = [];
   });
 
   tearDown(() => directory.deleteSync(recursive: true));
@@ -26,14 +28,16 @@ void main() {
     SingBoxProcessRunner? run,
     void Function(String line)? onLog,
     SingBoxElevation? elevation,
+    Future<bool> Function()? runsSetuid,
   }) {
     return SingBoxDesktopRunner(
       executable: 'sing-box',
       workingDirectory: '${directory.path}/work',
       timeout: const Duration(milliseconds: 50),
       reloadsBySignal: reloadsBySignal,
-      start: (executable, arguments) async {
+      start: (executable, arguments, {environment}) async {
         started.add([executable, ...arguments]);
+        environments.add(environment);
         final process = _FakeProcess(
           pid: 100 + processes.length,
           exitsOn: exitsOnStop ? ProcessSignal.sigterm : null,
@@ -44,6 +48,8 @@ void main() {
       run: run,
       onLog: onLog,
       elevation: elevation,
+      runsSetuid: runsSetuid,
+      isMacOS: false,
     );
   }
 
@@ -240,6 +246,68 @@ void main() {
     expect(processes, hasLength(2));
     expect(processes.first.signals, [ProcessSignal.sigterm]);
     expect(subject.pid, 101);
+  });
+
+  group('a setuid sing-box', () {
+    const tailnetConfig =
+        '{"endpoints":[{"type":"tailscale","tag":"ts"},'
+        '{"type":"tailscale","tag":"own","state_directory":"mine"}]}';
+
+    Future<ProcessResult> ids(String executable, List<String> arguments) async {
+      if (executable == 'id') {
+        return ProcessResult(1, 0, arguments.single == '-u' ? '501' : '20', '');
+      }
+      return ProcessResult(1, 0, '0\n', '');
+    }
+
+    test('hands what it creates to the user and keeps its Tailscale state '
+        'apart', () async {
+      final subject = runner(run: ids, runsSetuid: () async => true);
+
+      await subject.start(tailnetConfig);
+
+      expect(environments.single, {'SUDO_UID': '501', 'SUDO_GID': '20'});
+      final written = jsonDecode(File(subject.configPath).readAsStringSync());
+      final endpoints = (written as Map)['endpoints'] as List;
+      expect(endpoints.first['state_directory'], 'tailscale-elevated');
+      expect(endpoints.last['state_directory'], 'mine');
+
+      await subject.reload(tailnetConfig);
+      expect(
+        File(subject.configPath).readAsStringSync(),
+        contains('tailscale-elevated'),
+      );
+    });
+
+    test(
+      'leaves an ordinary run its own state and sets root\'s aside',
+      () async {
+        final work = Directory('${directory.path}/work')..createSync();
+        File('${work.path}/cache.db').writeAsStringSync('root');
+        Directory('${work.path}/tailscale').createSync();
+        final lines = <String>[];
+        final subject = runner(
+          run: ids,
+          runsSetuid: () async => false,
+          onLog: lines.add,
+        );
+
+        await subject.start(tailnetConfig);
+
+        expect(environments.single, isNull);
+        expect(File(subject.configPath).readAsStringSync(), tailnetConfig);
+        expect(File('${work.path}/cache.db').existsSync(), isFalse);
+        expect(Directory('${work.path}/tailscale').existsSync(), isFalse);
+        expect(
+          work.listSync().map((entry) => entry.path.split('/').last),
+          containsAll([
+            startsWith('cache.db.root-'),
+            startsWith('tailscale.root-'),
+          ]),
+        );
+        expect(lines, hasLength(2));
+      },
+    );
   });
 
   test('reload fails while sing-box is not running', () async {

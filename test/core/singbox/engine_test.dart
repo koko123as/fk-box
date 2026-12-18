@@ -104,7 +104,7 @@ void main() {
         workingDirectory: '${directory.path}/work',
         timeout: const Duration(milliseconds: 50),
         reloadsBySignal: true,
-        start: (executable, arguments) async {
+        start: (executable, arguments, {environment}) async {
           final process = _FakeProcess();
           processes.add(process);
           return process;
