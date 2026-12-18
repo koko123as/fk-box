@@ -62,6 +62,8 @@ final class ConnectionUsageMeter {
   Map<String, _Seen>? _last;
   ({int up, int down})? _totals;
 
+  bool get taken => _last != null;
+
   List<UsageEntry> take(JsonMap snapshot, DateTime now) {
     final last = _last;
     final current = <String, _Seen>{};

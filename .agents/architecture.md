@@ -1619,7 +1619,10 @@ named by sing-box's `find_process`, which the config injects while the switch is
 outbound and whether it went direct. sing-box lists open connections only, so bytes a connection moves after the last
 read before it closes count nowhere; `usageSampleInterval` (15 s) bounds that. A take not yet acked is given again with
 what moved since, under a new id, and `stopUsage` drops the meter, so a recording opened again counts from the
-connections open then.
+connections open then. The connections go with the run, so `SingBoxBackend._halt` calls `keepUsage` before it
+detaches the API: a meter that has taken once reads what moved since (one read at a time, a second at most) and owes
+it to the next take, which a stopped sing-box still answers. A stop the service makes itself (notification, tile,
+revoke) detaches after sing-box has already gone, so up to one interval is still lost there.
 
 `CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected, sing-box runs and the switch
 is on, on Android too. The Core stays connected while sing-box is stopped, so the run is read from `coreIdleProvider`,
@@ -1631,8 +1634,8 @@ each time it is shown. The switch decides every take, so the stats page, the tim
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
 A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
 reconnect delivers it before it takes anything, and the connect event sends it at once if the switch is still off. A
-collection runs only while the Core is connected, and `takeUsage` answers an empty batch without a request while
-sing-box is stopped. Counts the app has not read yet are lost
+collection runs only while the Core is connected, and `takeUsage` answers what is owed, or an empty batch, without
+a request while sing-box is stopped. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
 `UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too; the Android

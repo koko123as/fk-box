@@ -154,6 +154,7 @@ final class SingBoxCoreApi implements CoreApi {
   var _usage = ConnectionUsageMeter();
   var _usageBatch = 0;
   List<UsageEntry> _usageOwed = const [];
+  Future<void> _usageRead = Future<void>.value();
 
   SingBoxCoreApi({
     SingBoxClashApiFactory? clashApi,
@@ -536,14 +537,34 @@ final class SingBoxCoreApi implements CoreApi {
   Future<UsageBatch> takeUsage() async {
     final clash = _running?.clash;
     if (clash == null && _usageOwed.isEmpty) return const UsageBatch();
-    final now = DateTime.now();
     final moved = clash == null
         ? const <UsageEntry>[]
-        : _usage.take(await clash.connections(), now);
+        : await _takeMoved(clash);
     if (moved.isEmpty && _usageOwed.isEmpty) return const UsageBatch();
     _usageOwed = [..._usageOwed, ...moved];
-    _usageBatch = max(_usageBatch + 1, now.millisecondsSinceEpoch);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _usageBatch = max(_usageBatch + 1, now);
     return UsageBatch(id: _usageBatch, entries: _usageOwed);
+  }
+
+  /// The connections close with the run, so a stop reads what moved since
+  /// the last take before [detach] and owes it to the next take. A meter that
+  /// has taken nothing is not recording, so nothing is read.
+  Future<void> keepUsage() async {
+    final clash = _running?.clash;
+    if (clash == null || !_usage.taken) return;
+    final moved = await _takeMoved(clash);
+    if (moved.isNotEmpty) _usageOwed = [..._usageOwed, ...moved];
+  }
+
+  /// One read at a time: the meter diffs each set against the one before.
+  Future<List<UsageEntry>> _takeMoved(SingBoxClashApi clash) {
+    final read = _usageRead.then((_) async {
+      final snapshot = await clash.connections();
+      return _usage.take(snapshot, DateTime.now());
+    });
+    _usageRead = read.then<void>((_) {}, onError: (Object _) {});
+    return read;
   }
 
   @override

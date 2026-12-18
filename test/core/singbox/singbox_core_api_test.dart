@@ -65,6 +65,22 @@ JsonMap _connection(String id, {int upload = 0}) => {
   'rulePayload': '',
 };
 
+/// One connection that opened after the meter did and has sent [up] bytes.
+JsonMap _movingConnections(int up) => {
+  'uploadTotal': up,
+  'downloadTotal': 0,
+  'connections': [
+    {
+      'id': 'a',
+      'start': DateTime.now().add(const Duration(minutes: 1)).toIso8601String(),
+      'upload': up,
+      'download': 0,
+      'chains': ['direct'],
+      'metadata': {'host': 'www.example.com'},
+    },
+  ],
+};
+
 final class _Host implements SingBoxEngineHost {
   _Host(this.onApply);
 
@@ -665,6 +681,29 @@ void main() {
     await api.stopUsage();
     up = 170;
     expect((await api.takeUsage()).entries.single.up, 170);
+  });
+
+  test('usage kept before a detach leaves with the next take', () async {
+    var up = 100;
+    server.on(
+      'GET',
+      '/connections',
+      (_) => (status: 200, body: _movingConnections(up)),
+    );
+    api.attach(config());
+
+    await api.keepUsage();
+    expect(server.sent('GET', '/connections'), isEmpty);
+
+    await api.ackUsage((await api.takeUsage()).id);
+    up = 160;
+    await api.keepUsage();
+    api.detach();
+
+    final last = await api.takeUsage();
+    expect(last.entries.single.up, 60);
+    await api.ackUsage(last.id);
+    expect((await api.takeUsage()).id, 0);
   });
   group('the mode', () {
     test('an app mode the config lacks is left alone until the user asks '
