@@ -60,7 +60,7 @@ class ProfilesAction extends _$ProfilesAction {
     } else {
       parseSingBoxOverride(source);
       await file.parent.create(recursive: true);
-      await file.safeWriteAsString(source);
+      await file.writeAsStringAtomically(source);
     }
     if (profileId == ref.read(currentProfileIdProvider)) {
       ref
@@ -76,7 +76,7 @@ class ProfilesAction extends _$ProfilesAction {
     } else {
       parseSingBoxExtend(source);
       await file.parent.create(recursive: true);
-      await file.safeWriteAsString(source);
+      await file.writeAsStringAtomically(source);
     }
     if (profileId == ref.read(currentProfileIdProvider)) {
       ref
@@ -138,7 +138,7 @@ class ProfilesAction extends _$ProfilesAction {
       await file.safeDelete();
     } else {
       await file.parent.create(recursive: true);
-      await file.safeWriteAsString(source);
+      await file.writeAsStringAtomically(source);
     }
     if (profileId != null) {
       ref

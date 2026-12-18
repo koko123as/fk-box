@@ -848,6 +848,7 @@
   "coreStartTimeoutTip": "sing-box no se inició a tiempo: su API de Clash no responde.",
   "singBoxExitedTip": "sing-box se cerró inesperadamente (código de salida {code})",
   "singBoxStopFailedTip": "No se pudo detener sing-box",
+  "singBoxHelperExitedTip": "sing-box, ejecutado por el Helper, se cerró inesperadamente",
   "singBoxNoReleaseTip": "No hay una versión oficial de sing-box para esta plataforma",
   "singBoxChecksumTip": "El sing-box descargado no superó la verificación SHA-256",
   "singBoxWrongVersionTip": "Se instaló sing-box {installed}, pero se esperaba {version}",

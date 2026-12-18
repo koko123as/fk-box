@@ -141,6 +141,29 @@ void main() {
       expect(seen, [(false, 'sing-box exited unexpectedly (exit code 1)')]);
     });
 
+    test('reports sing-box the Helper ran exiting on its own', () async {
+      var alive = true;
+      final elevated = DesktopSingBoxEngine(
+        () async => SingBoxDesktopRunner(
+          executable: 'sing-box',
+          workingDirectory: '${directory.path}/work',
+          elevation: _Elevation(),
+          alive: (_) async => alive,
+          watchInterval: const Duration(milliseconds: 5),
+        ),
+      );
+      final seen = <(bool, String?)>[];
+      elevated.onRunning = (running, reason) => seen.add((running, reason));
+      await elevated.run('{"inbounds":[{"type":"tun"}]}');
+
+      alive = false;
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(seen, [
+        (false, 'sing-box, run by the Helper, exited unexpectedly'),
+      ]);
+    });
+
     test('stop before any run makes no runner', () async {
       var made = false;
       final idle = DesktopSingBoxEngine(() async {
@@ -153,6 +176,21 @@ void main() {
       expect(made, isFalse);
     });
   });
+}
+
+final class _Elevation implements SingBoxElevation {
+  @override
+  Future<bool> get ready async => true;
+
+  @override
+  Future<int> start({
+    required String sessionId,
+    required String config,
+    required String directory,
+  }) async => 7;
+
+  @override
+  Future<void> stop(String sessionId) async {}
 }
 
 class _FakeProcess implements Process {

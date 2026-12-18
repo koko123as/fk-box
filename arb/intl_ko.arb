@@ -848,6 +848,7 @@
   "coreStartTimeoutTip": "sing-box 시작 시간이 초과되었습니다: Clash API가 응답하지 않습니다.",
   "singBoxExitedTip": "sing-box가 예기치 않게 종료되었습니다(종료 코드 {code})",
   "singBoxStopFailedTip": "sing-box를 중지하지 못했습니다",
+  "singBoxHelperExitedTip": "Helper가 실행한 sing-box가 예기치 않게 종료되었습니다",
   "singBoxNoReleaseTip": "이 플랫폼용 공식 sing-box 릴리스가 없습니다",
   "singBoxChecksumTip": "다운로드한 sing-box의 SHA-256 검증에 실패했습니다",
   "singBoxWrongVersionTip": "sing-box {installed}이(가) 설치되었지만 {version}이(가) 필요합니다",

@@ -2920,6 +2920,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get singBoxStopFailedTip => 'Не удалось остановить sing-box';
 
   @override
+  String get singBoxHelperExitedTip =>
+      'sing-box, запущенный через Helper, неожиданно завершился';
+
+  @override
   String get singBoxNoReleaseTip =>
       'Для этой платформы нет официального выпуска sing-box';
 

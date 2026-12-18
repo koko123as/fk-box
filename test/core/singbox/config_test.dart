@@ -1033,6 +1033,40 @@ void main() {
       expect(profile['route'], containsPair('rules', hasLength(1)));
     });
 
+    test('puts route rules after the profile\'s leading sniff, resolve and '
+        'hijack-dns rules', () {
+      final leading = [
+        {'action': 'sniff'},
+        {'protocol': 'dns', 'action': 'hijack-dns'},
+        {'action': 'resolve'},
+      ];
+      final extended = extendSingBoxJson(
+        {
+          'route': {
+            'rules': [
+              ...leading,
+              {'domain': 'own.test', 'outbound': 'direct'},
+              {'action': 'sniff'},
+            ],
+          },
+        },
+        {
+          'route': {
+            'rules': [
+              {'domain': 'added.test', 'outbound': 'direct'},
+            ],
+          },
+        },
+      );
+
+      expect(SingBoxAddition.routeRules.of(extended), [
+        ...leading,
+        {'domain': 'added.test', 'outbound': 'direct'},
+        {'domain': 'own.test', 'outbound': 'direct'},
+        {'action': 'sniff'},
+      ]);
+    });
+
     test('adds an entry without a tag every time', () {
       final extended = extendSingBoxJson(profile, {
         'dns': {

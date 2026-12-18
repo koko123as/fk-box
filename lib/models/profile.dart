@@ -188,7 +188,7 @@ extension ProfileExtension on Profile {
       if (accept?.call() == false) {
         return null;
       }
-      await tempFile.copy(mFile.path);
+      await mFile.writeAsBytesAtomically(bytes);
     } finally {
       await tempFile.safeDelete();
     }

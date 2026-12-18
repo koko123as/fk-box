@@ -26,6 +26,17 @@
   规则：53 端口只做 DNS 嗅探的 `sniff`，再 `protocol: dns` 的 `hijack-dns`。sing-box 的 `protocol` 只认嗅探结果，
   不限定的 sniff 会改变整份配置的域名匹配，所以不照官方示例放全局 sniff。FlClash Android 的 VPN「DNS 劫持」
   （系统层面，默认关）没有对应项。
+- 桌面经 Helper 提权运行的 sing-box 自己退出时，应用每 2 秒按 pid 检查（沿用 FlClash 的 `isProcessAlive`），发现退出即按崩溃
+  处理并通知 Helper 释放会话；FlClash 靠内核回连的 socket 断开得知，sing-box 没有这条连接。
+- 桌面停止旧 sing-box 失败（Helper 拒绝、进程杀不掉）时保留它的会话，启动直接报「sing-box 未能停止」，不再在旧内核旁再起一个；
+  Helper 停不掉但 pid 已不在的按已停止处理（同 FlClash 启动器）。
+- JSON 覆写、配置扩展、`global_advanced.json`、订阅更新的配置文件、导入的规则集和桌面 `config.json` 都先写临时文件再 rename，
+  照 sing-box 官方桌面守护进程（`experimental/boxdd`）的 `atomicfile.WriteFile`；中途被杀或断电留下的是旧文件而不是截断的文件。
+- 桌面 `config.json` 与校验用的 `check-N.json` 含 Clash API secret、代理账号等，Linux/macOS 上以 0600 写入，同官方
+  `boxdd` 写配置的权限；Windows 沿用目录 ACL。
+- 配置扩展与全局进阶「附加规则」加的路由规则排在配置开头连续的 `sniff`/`resolve`/`hijack-dns` 规则之后、其余规则之前：
+  sing-box 遇到 `sniff`/`resolve` 会继续匹配、遇到 `hijack-dns` 即停止（`route/route.go`），排在前面会让域名规则拿不到嗅探结果、
+  或把 53 端口抢走。DNS 规则仍放在最前。
 - 覆写：配置级 JSON merge；脚本覆写 JSON 进 JSON 出，`main()` 必须返回对象，在应用注入之前执行（#83、#91）。
 - Tailscale 设置照 FlClash（工具 → 进阶配置 → Tailscale）：启用、设备名、认证密钥、控制服务器、临时设备、接受子网路由、
   出口节点（状态页选，写回设置）、出口允许局域网、宣告路由、按配置保存的前置代理。配置不带 tailscale 端点时注入
@@ -40,7 +51,7 @@
   做法把新建文件交还用户，Tailscale 状态因 tsnet 绕过文件管理器改放 `tailscale-elevated`；失去 setuid 后的普通
   运行、以及 Linux Helper 没能交还时的普通运行，会把 root 留下的 `cache.db`/`tailscale` 改名挪开再启动。桌面
   `config.json` 原子写入，Windows 以外为 0600。
-- 启动时比较的「已应用输入」包含 JSON 覆写、配置扩展和 `global_advanced.json` 的内容：停止时改了它们再立刻启动，
+- 启动时比较的「已应用输入」包含 JSON 覆写、配置扩展、`global_advanced.json` 和所用脚本的内容：停止时改了它们再立刻启动，
   启动后随即按新内容强制重新应用（与 Tailscale 设置同一机制），不会一直跑改之前的配置。
 - 桌面本地规则集：规则集表单的「通过文件导入」把文件复制到 `<数据目录>/sing-box/rule-sets/`，配置里写相对 sing-box
   工作目录（`-D`）的路径，提权 TUN（尤其 macOS 隐私保护）也能读；已填的绝对路径不改写，在数据目录之外时列表和表单

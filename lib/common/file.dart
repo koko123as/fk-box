@@ -33,12 +33,23 @@ extension FileExt on File {
   Future<void> writeAsStringAtomically(
     String content, {
     bool private = false,
+  }) => _replaceAtomically(
+    (temp) => temp.writeAsString(content, flush: true),
+    private: private,
+  );
+
+  Future<void> writeAsBytesAtomically(List<int> bytes) =>
+      _replaceAtomically((temp) => temp.writeAsBytes(bytes, flush: true));
+
+  Future<void> _replaceAtomically(
+    Future<void> Function(File temp) write, {
+    bool private = false,
   }) async {
     final temp = File('$path.$pid.tmp');
     try {
       await temp.parent.create(recursive: true);
       if (private && !Platform.isWindows) await temp._makePrivate();
-      await temp.writeAsString(content, flush: true);
+      await write(temp);
       await temp._renameRetryingWhileHeldOpen(path);
     } catch (_) {
       await temp.delete().then((_) {}, onError: (_) {});

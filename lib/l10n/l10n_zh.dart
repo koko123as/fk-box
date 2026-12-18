@@ -2768,6 +2768,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get singBoxStopFailedTip => 'sing-box 未能停止';
 
   @override
+  String get singBoxHelperExitedTip => '由 Helper 运行的 sing-box 意外退出';
+
+  @override
   String get singBoxNoReleaseTip => '此平台没有官方 sing-box 发行版';
 
   @override

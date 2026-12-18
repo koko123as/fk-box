@@ -11,6 +11,7 @@ const ProfileSources _noProfileSources = (
   override: null,
   extend: null,
   advanced: null,
+  script: null,
 );
 
 /// sing-box runs the profile's own JSON with its override merged on and its
@@ -32,7 +33,7 @@ class _SetupProfileBuilder {
         sources: _noProfileSources,
       );
     }
-    final read = await sources(profileId);
+    final read = await sources(setupState);
     // '' is a file that is absent, which merge would otherwise read again.
     final merged = await merge(
       profileId,
@@ -41,6 +42,7 @@ class _SetupProfileBuilder {
       advanced: read.advanced ?? '',
       extend: read.extend ?? '',
       tailscale: tailscale,
+      script: read.script,
     );
     return (
       json: merged.json,
@@ -50,12 +52,17 @@ class _SetupProfileBuilder {
     );
   }
 
-  Future<ProfileSources> sources(int? profileId) async {
+  Future<ProfileSources> sources(SetupState setupState) async {
+    final profileId = setupState.profileId;
     if (profileId == null) return _noProfileSources;
+    final scriptId = setupState.scriptId;
     return (
       override: await _readIfExists(appPath.getSingBoxOverridePath(profileId)),
       extend: await _readIfExists(appPath.getSingBoxExtendPath(profileId)),
       advanced: await _readIfExists(appPath.singBoxAdvancedPath),
+      script: scriptId == null
+          ? null
+          : await _readIfExists(appPath.getScriptPath('$scriptId')),
     );
   }
 
@@ -66,6 +73,7 @@ class _SetupProfileBuilder {
     String? advanced,
     String? extend,
     TailscaleSettings? tailscale,
+    String? script,
   }) async {
     final profile = File(await appPath.getProfilePath('$profileId'));
     return scriptSingBoxProfile(
@@ -73,7 +81,7 @@ class _SetupProfileBuilder {
       override:
           override ??
           await _readIfExists(appPath.getSingBoxOverridePath(profileId)),
-      script: await _readScript(scriptId),
+      script: script ?? await _readScript(scriptId),
       advanced: advanced ?? await _readIfExists(appPath.singBoxAdvancedPath),
       extend:
           extend ??

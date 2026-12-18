@@ -155,8 +155,11 @@ Desktop:
   setuid run. A run as the user (the binary lost setuid after an update or reinstall, or an ordinary run beside the
   Linux Helper whose hand-back never came) first renames a `cache.db` or `tailscale` another user owns to
   `<name>.root-<ms>` and starts fresh beside it, as it could not open them. `config.json` and each `check-<n>.json` are
-  written beside and renamed over, `0600` outside Windows, as they carry the Clash API secret and the auth key. The
-  runner gets no exit report for a run the Helper owns.
+  written beside and renamed over, `0600` outside Windows, as they carry the Clash API secret and the auth key.
+  The Helper reaps a run that ends on its own without telling the app, so the runner watches that
+  pid every two seconds with `isProcessAlive` (`lib/core/desktop/process_probe.dart`, FlClash's launcher probe) and
+  reports its end as a child's exit with no exit code (`singBoxHelperExitedTip`), asking the Helper to release the
+  session; a pid the app cannot see, as under Linux `hidepid`, goes unwatched.
 - `SingBoxCoreInstaller` (`core_install.dart`) keeps the pinned release (`singBoxVersion`) at `appPath.singBoxPath`:
   when the desktop runner is first made, it asks `sing-box version` and, when the binary is missing or reports
   another version, downloads `sing-box-<version>-<os>-<arch>` (`tar.gz`, or `zip` on Windows) from the SagerNet
@@ -197,11 +200,22 @@ to the script's `main(config)` and takes the object it returns as the whole conf
 as FlClash adds a profile's rules after its script, `extendSingBoxJson` puts in the extension: one list of JSON objects
 per `SingBoxAddition` (`outbounds`, `endpoints`, `route.rules`, `route.rule_set`, `dns.servers`, `dns.rules`). Route
 and DNS rules go ahead of the profile's own, so they match first; every other entry is added after the profile's and
-replaces the one with its `tag`. The script never sees the extension and cannot drop it. The override, the script, the
+replaces the one with its `tag`. Added route rules go after the profile's leading run of `sniff`, `resolve` and
+`hijack-dns` rules: sing-box 1.14.9 (`route/route.go` `matchRule`) goes on matching past `sniff` and `resolve`, so a
+domain rule placed before the sniff never sees the sniffed name, and stops at `hijack-dns`, so a broad rule placed
+before it would take port 53 away from the profile's DNS. The global advanced rules are placed the same way. The script never sees the extension and cannot drop it. The override, the script, the
 extension and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them does; editing,
 deleting or picking a script, and saving an override or extension, call `applyProfileDebounce` for the current profile.
-An apply reads the override, the extension and `global_advanced.json` once, as `ProfileSources`, and keeps that text in
-the applied inputs, so a start finds one changed since and applies again (see `.agents/setting-changes.md`).
+An apply reads the override, the extension, `global_advanced.json` and the script once, as `ProfileSources`, and
+keeps that text in the applied inputs, so a start finds one changed since and applies again (see
+`.agents/setting-changes.md`).
+The override, the extension, `global_advanced.json`, a subscription's profile file, an imported rule set and the
+desktop `config.json` are written to a temporary sibling and renamed over the file (`writeAsStringAtomically`,
+`writeAsBytesAtomically` in `lib/common/file.dart`), as sing-box's desktop daemon writes its config with
+`atomicfile.WriteFile` (`experimental/boxdd/desktop_service.go`), so a kill or power loss mid-write leaves the old file.
+The desktop `config.json` and each `check-N.json` carry the Clash API secret, proxy credentials and a Tailscale auth
+key, so they are written 0600 (`private: true`), as that daemon writes its config 0600; Windows keeps the ACL the
+directory gives.
 `buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
 extension can move these:
 
@@ -359,7 +373,10 @@ behind its one queue, and each public lifecycle call takes a new revision.
   the process.
 - `SingBoxDesktopRunner` owns at most one process. A config change while it runs is a reload: SIGHUP on macOS and
   Linux, a stop and start on Windows, through the Helper, or when the TUN turns on or off. A stop sends SIGTERM and kills the process past the runner's timeout; a stop that
-  cannot confirm the exit throws `SingBoxStopException`.
+  cannot confirm the exit throws `SingBoxStopException`. The runner keeps a run it could not stop (the Helper refused,
+  or the process outlived the kill), and `start` then throws `SingBoxError.stopFailed` instead of starting a second
+  sing-box beside one that may still hold the TUN, routes and ports. A Helper run whose pid is seen gone counts as
+  stopped, as FlClash's launcher releases a Core an unreachable Helper took with it.
 - An exit nobody asked for detaches the Clash API and reports the exit code through `crashes`, which takes the normal
   UI recovery path.
 - `close()` is terminal: it stops sing-box, drops the engine's listener and closes the backend's streams.

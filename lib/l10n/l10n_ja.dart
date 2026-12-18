@@ -2788,6 +2788,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get singBoxStopFailedTip => 'sing-box を停止できませんでした';
 
   @override
+  String get singBoxHelperExitedTip => 'Helper で実行中の sing-box が予期せず終了しました';
+
+  @override
   String get singBoxNoReleaseTip => 'このプラットフォーム向けの公式 sing-box リリースはありません';
 
   @override

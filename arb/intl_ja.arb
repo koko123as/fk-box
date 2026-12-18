@@ -848,6 +848,7 @@
   "coreStartTimeoutTip": "sing-box の起動がタイムアウトしました：Clash API が応答しません。",
   "singBoxExitedTip": "sing-box が予期せず終了しました（終了コード {code}）",
   "singBoxStopFailedTip": "sing-box を停止できませんでした",
+  "singBoxHelperExitedTip": "Helper で実行中の sing-box が予期せず終了しました",
   "singBoxNoReleaseTip": "このプラットフォーム向けの公式 sing-box リリースはありません",
   "singBoxChecksumTip": "ダウンロードした sing-box の SHA-256 検証に失敗しました",
   "singBoxWrongVersionTip": "sing-box {installed} がインストールされましたが、{version} が必要です",

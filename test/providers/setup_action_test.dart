@@ -4461,6 +4461,51 @@ void main() {
       expect(await setup.inputsApplied(), isFalse);
     });
 
+    test(
+      'the applied inputs follow the text of the script the profile runs',
+      () async {
+        final profile = Profile.normal(label: 'p').copyWith(scriptId: 7);
+        await _writeProfileFile(profile.id);
+        final scriptFile = File(await appPath.getScriptPath('7'));
+        await scriptFile.parent.create(recursive: true);
+        await scriptFile.writeAsString('const main = (config) => config;');
+        addTearDown(() => scriptFile.safeDelete());
+        final evaluate = scriptEvaluator;
+        scriptEvaluator = ({required script, required config}) async => config;
+        addTearDown(() => scriptEvaluator = evaluate);
+        final mocks = coreMocks();
+        when(() => _applied(mocks.api)).thenAnswer((_) async => const []);
+        final scoped = ProviderContainer(
+          overrides: [
+            profilesProvider.overrideWith(() => TestProfiles([profile])),
+            currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+            setupStateProvider.overrideWith(
+              (_, _) => nullProfileSetupState.copyWith(
+                profileId: profile.id,
+                scriptId: 7,
+              ),
+            ),
+            coreHandlerProvider.overrideWithValue(mocks.controller),
+            setupActionProvider.overrideWith(SetupAction.new),
+          ],
+        );
+        addTearDown(scoped.dispose);
+        globalState.container = scoped;
+        addTearDown(() => globalState.appliedConfig = const AppliedUnknown());
+        final setup = scoped.read(setupActionProvider.notifier);
+
+        expect(await setup.applyProfile(force: true), isTrue);
+        expect(await setup.inputsApplied(), isTrue);
+
+        await scriptFile.writeAsString(
+          'const main = (config) => ({...config});',
+        );
+        expect(await setup.inputsApplied(), isFalse);
+        expect(await setup.applyProfile(force: true), isTrue);
+        expect(await setup.inputsApplied(), isTrue);
+      },
+    );
+
     group('the progress bar', () {
       const settled = Duration(milliseconds: 1100);
 

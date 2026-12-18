@@ -13,6 +13,7 @@ void main() {
   late List<_FakeProcess> processes;
   late bool exitsOnStop;
   late List<Map<String, String>?> environments;
+  late bool alive;
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('mewbox_singbox_test_');
@@ -20,6 +21,7 @@ void main() {
     processes = [];
     exitsOnStop = true;
     environments = [];
+    alive = true;
   });
 
   tearDown(() => directory.deleteSync(recursive: true));
@@ -53,8 +55,13 @@ void main() {
       runsSetuid: runsSetuid,
       setsAsideForeignState: setsAsideForeignState,
       isMacOS: false,
+      alive: (_) async => alive,
+      watchInterval: const Duration(milliseconds: 5),
     );
   }
+
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 30));
 
   const tunConfig = '{"inbounds":[{"type":"tun","tag":"tun-in"}]}';
 
@@ -164,13 +171,81 @@ void main() {
     },
   );
 
-  test('an elevated stop the Helper refuses is reported', () async {
+  test('an elevated stop the Helper refuses keeps the run and blocks the '
+      'next start', () async {
     final elevation = _FakeElevation()..failStop = true;
     final subject = runner(elevation: elevation);
     await subject.start(tunConfig);
 
     expect(await subject.stop(), isFalse);
+    expect(subject.isRunning, isTrue);
+    await expectLater(
+      subject.start(tunConfig),
+      throwsA(
+        isA<SingBoxException>().having(
+          (error) => error.kind,
+          'kind',
+          SingBoxError.stopFailed,
+        ),
+      ),
+    );
+    expect(elevation.started, hasLength(1));
+  });
+
+  test('a run the Helper cannot stop but is gone counts as stopped', () async {
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation);
+    await subject.start(tunConfig);
+
+    alive = false;
+    expect(await subject.stop(), isTrue);
     expect(subject.isRunning, isFalse);
+  });
+
+  test(
+    'an elevated run that ends on its own is forgotten and reported',
+    () async {
+      final exits = <int?>[];
+      final elevation = _FakeElevation();
+      final subject = runner(elevation: elevation)..onExit = exits.add;
+      await subject.start(tunConfig);
+
+      alive = false;
+      await settle();
+
+      expect(exits, [null]);
+      expect(subject.isRunning, isFalse);
+      expect(elevation.stopped, [elevation.started.single.sessionId]);
+    },
+  );
+
+  test(
+    'an elevated run stopped on request is not reported as an exit',
+    () async {
+      final exits = <int?>[];
+      final subject = runner(elevation: _FakeElevation())..onExit = exits.add;
+      await subject.start(tunConfig);
+
+      await subject.stop();
+      alive = false;
+      await settle();
+
+      expect(exits, isEmpty);
+    },
+  );
+
+  test('an elevated pid the app cannot see is neither watched nor taken '
+      'for stopped', () async {
+    alive = false;
+    final exits = <int?>[];
+    final elevation = _FakeElevation()..failStop = true;
+    final subject = runner(elevation: elevation)..onExit = exits.add;
+    await subject.start(tunConfig);
+    await settle();
+
+    expect(exits, isEmpty);
+    expect(await subject.stop(), isFalse);
+    expect(subject.isRunning, isTrue);
   });
 
   test('check passes a temporary config to sing-box check', () async {
@@ -395,16 +470,22 @@ void main() {
     ]);
   });
 
-  test('stop reports a process that outlives the kill', () async {
-    exitsOnStop = false;
-    final subject = runner();
-    await subject.start('{}');
+  test(
+    'a process that outlives the kill stays and blocks the next start',
+    () async {
+      exitsOnStop = false;
+      final subject = runner();
+      await subject.start('{}');
 
-    expect(await subject.stop(), isFalse);
-  });
+      expect(await subject.stop(), isFalse);
+      expect(subject.isRunning, isTrue);
+      await expectLater(subject.start('{}'), throwsA(isA<SingBoxException>()));
+      expect(started, hasLength(1));
+    },
+  );
 
   test('a process that exits on its own is forgotten and reported', () async {
-    final exits = <int>[];
+    final exits = <int?>[];
     final subject = runner()..onExit = exits.add;
     await subject.start('{}');
 
@@ -416,7 +497,7 @@ void main() {
   });
 
   test('a process stopped on request is not reported as an exit', () async {
-    final exits = <int>[];
+    final exits = <int?>[];
     final subject = runner()..onExit = exits.add;
     await subject.start('{}');
 

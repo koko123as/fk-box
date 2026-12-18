@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
+import 'package:mew_box/common/file.dart';
 import 'package:path/path.dart' as p;
 
 import 'config.dart';
@@ -203,9 +204,8 @@ Map<String, Object?>? singBoxDnsServerOf(
   };
 }
 
-/// [config] with what the enabled sections of [advanced] add to it. Route and
-/// DNS rules go ahead of the profile's own; every other entry is added after
-/// the profile's, in place of one with its tag.
+/// [config] with what the enabled sections of [advanced] add to it, placed
+/// as [SingBoxAddition] places a profile extension's.
 Map<String, Object?> applySingBoxAdvanced(
   Map<String, Object?> config,
   SingBoxAdvanced advanced,
@@ -413,7 +413,7 @@ Future<String> importSingBoxRuleSet(
     final target = File(p.join(directory.path, fileName));
     final relative = p.join(singBoxRuleSetDirectory, fileName);
     if (!await target.exists()) {
-      await target.writeAsBytes(bytes, flush: true);
+      await target.writeAsBytesAtomically(bytes);
       return relative;
     }
     if (const ListEquality<int>().equals(await target.readAsBytes(), bytes)) {

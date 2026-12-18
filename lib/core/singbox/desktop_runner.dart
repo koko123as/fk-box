@@ -6,6 +6,7 @@ import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/common/file.dart';
 import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
 import 'package:mew_box/enum/enum.dart' show LogLevel;
+import 'package:mew_box/core/desktop/process_probe.dart';
 import 'package:path/path.dart' as p;
 
 import 'setuid_state.dart';
@@ -21,6 +22,15 @@ typedef SingBoxProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
 
 final _ansi = RegExp(r'\x1B\[[0-9;]*m');
+
+final class _ElevatedRun {
+  final String session;
+  final int pid;
+  bool visible = false;
+  Timer? watch;
+
+  _ElevatedRun(this.session, this.pid);
+}
 
 /// Runs sing-box elevated for a config with a TUN inbound.
 abstract interface class SingBoxElevation {
@@ -70,6 +80,8 @@ final class SingBoxDesktopRunner {
   final SingBoxProcessRunner _run;
   final void Function(String line)? _onLog;
   final SingBoxElevation? _elevation;
+  final ProcessLivenessProbe _alive;
+  final Duration watchInterval;
 
   /// Whether the sing-box binary runs as root on its own, setuid on macOS or
   /// on Linux without the Helper; null where that never happens.
@@ -81,10 +93,10 @@ final class SingBoxDesktopRunner {
   final bool _isMacOS;
   var _setuid = false;
 
-  /// Told the exit code when sing-box exits on its own, not when stopped.
-  void Function(int exitCode)? onExit;
+  /// Told the exit code when sing-box exits on its own; null for a Helper's.
+  void Function(int? exitCode)? onExit;
   Process? _process;
-  ({String session, int pid})? _elevated;
+  _ElevatedRun? _elevated;
   var _checks = 0;
 
   SingBoxDesktopRunner({
@@ -99,6 +111,8 @@ final class SingBoxDesktopRunner {
     Future<bool> Function()? runsSetuid,
     bool setsAsideForeignState = false,
     bool? isMacOS,
+    ProcessLivenessProbe? alive,
+    this.watchInterval = const Duration(seconds: 2),
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
        _start = start ?? Process.start,
@@ -107,7 +121,8 @@ final class SingBoxDesktopRunner {
        _elevation = elevation,
        _runsSetuid = runsSetuid,
        _setsAsideForeignState = setsAsideForeignState,
-       _isMacOS = isMacOS ?? Platform.isMacOS;
+       _isMacOS = isMacOS ?? Platform.isMacOS,
+       _alive = alive ?? isProcessAlive;
 
   String get configPath => p.join(workingDirectory, 'config.json');
 
@@ -133,7 +148,7 @@ final class SingBoxDesktopRunner {
   }
 
   Future<void> start(String config) async {
-    await stop();
+    if (!await stop()) throw const SingBoxException(SingBoxError.stopFailed);
     final elevation = _elevation;
     if (elevation != null &&
         singBoxNeedsElevation(config) &&
@@ -146,7 +161,7 @@ final class SingBoxDesktopRunner {
         config: configPath,
         directory: workingDirectory,
       );
-      _elevated = (session: session, pid: pid);
+      await _watch(_elevated = _ElevatedRun(session, pid));
       return;
     }
     _setuid = await _runsSetuid?.call() ?? false;
@@ -176,6 +191,29 @@ final class SingBoxDesktopRunner {
 
   void _log(String line) => _onLog?.call(line);
 
+  /// The Helper reaps a run that ends on its own unannounced; a pid the app
+  /// cannot see, as under `hidepid`, goes unwatched.
+  Future<void> _watch(_ElevatedRun run) async {
+    if (!await _alive(run.pid)) return;
+    run.visible = true;
+    var probing = false;
+    run.watch = Timer.periodic(watchInterval, (_) async {
+      if (probing) return;
+      probing = true;
+      try {
+        if (await _alive(run.pid) || !identical(_elevated, run)) return;
+        run.watch?.cancel();
+        _elevated = null;
+        onExit?.call(null);
+        await _elevation?.stop(run.session);
+      } on Exception catch (error) {
+        _log('the Helper could not release the ended sing-box: $error');
+      } finally {
+        probing = false;
+      }
+    });
+  }
+
   void _forget(Process process, int exitCode) {
     if (!identical(_process, process)) return;
     _process = null;
@@ -197,16 +235,7 @@ final class SingBoxDesktopRunner {
 
   Future<bool> stop() async {
     final elevated = _elevated;
-    if (elevated != null) {
-      _elevated = null;
-      try {
-        await _elevation!.stop(elevated.session);
-        return true;
-      } on Exception catch (error) {
-        _log('the Helper could not stop sing-box: $error');
-        return false;
-      }
-    }
+    if (elevated != null) return _stopElevated(elevated);
     final process = _process;
     if (process == null) return true;
     _process = null;
@@ -221,8 +250,24 @@ final class SingBoxDesktopRunner {
       await process.exitCode.timeout(timeout);
       return true;
     } on TimeoutException {
+      _process ??= process;
       return false;
     }
+  }
+
+  Future<bool> _stopElevated(_ElevatedRun elevated) async {
+    elevated.watch?.cancel();
+    try {
+      await _elevation!.stop(elevated.session);
+    } on Exception catch (error) {
+      if (!elevated.visible || await _alive(elevated.pid)) {
+        _log('the Helper could not stop sing-box: $error');
+        if (identical(_elevated, elevated)) await _watch(elevated);
+        return false;
+      }
+    }
+    if (identical(_elevated, elevated)) _elevated = null;
+    return true;
   }
 
   Future<void> _write(String config) async {

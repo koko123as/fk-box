@@ -101,8 +101,14 @@ final class DesktopSingBoxEngine implements SingBoxEngine {
     return runner;
   }
 
-  void _onExit(int exitCode) {
-    _listener?.call(false, currentAppLocalizations.singBoxExitedTip(exitCode));
+  void _onExit(int? exitCode) {
+    final l10n = currentAppLocalizations;
+    _listener?.call(
+      false,
+      exitCode == null
+          ? l10n.singBoxHelperExitedTip
+          : l10n.singBoxExitedTip(exitCode),
+    );
   }
 
   @override
