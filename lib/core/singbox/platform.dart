@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/common.dart';
 import 'package:mew_box/core/desktop/helper_client.dart';
+import 'package:mew_box/core/desktop/privilege.dart';
 import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:mew_box/providers/providers.dart';
@@ -46,6 +47,9 @@ Future<SingBoxDesktopRunner> _desktopRunner() async {
     elevation: system.hasHelperService
         ? HelperSingBoxElevation(helperClient)
         : null,
+    runsSetuid: system.hasHelperService || system.isWindows
+        ? null
+        : corePrivilege.checkIsAdmin,
     onLog: (line) => commonPrint.log('sing-box: $line'),
   );
 }

@@ -8,6 +8,8 @@ import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
 import 'package:mew_box/core/desktop/process_probe.dart';
 import 'package:path/path.dart' as p;
 
+import 'elevated_policy.dart';
+
 typedef SingBoxProcessStarter =
     Future<Process> Function(String executable, List<String> arguments);
 
@@ -76,6 +78,10 @@ final class SingBoxDesktopRunner {
   final ProcessLivenessProbe _alive;
   final Duration watchInterval;
 
+  /// A setuid root sing-box: macOS, or Linux without the Helper.
+  final Future<bool> Function()? _runsSetuid;
+  var _setuid = false;
+
   /// Told the exit code when sing-box exits on its own; null for a Helper's.
   void Function(int? exitCode)? onExit;
   Process? _process;
@@ -93,13 +99,15 @@ final class SingBoxDesktopRunner {
     SingBoxElevation? elevation,
     ProcessLivenessProbe? alive,
     this.watchInterval = const Duration(seconds: 2),
+    Future<bool> Function()? runsSetuid,
     this.onExit,
   }) : reloadsBySignal = reloadsBySignal ?? !Platform.isWindows,
        _start = start ?? Process.start,
        _run = run ?? Process.run,
        _onLog = onLog,
        _elevation = elevation,
-       _alive = alive ?? isProcessAlive;
+       _alive = alive ?? isProcessAlive,
+       _runsSetuid = runsSetuid;
 
   String get configPath => p.join(workingDirectory, 'config.json');
 
@@ -140,6 +148,8 @@ final class SingBoxDesktopRunner {
       await _watch(_elevated = _ElevatedRun(session, pid));
       return;
     }
+    _setuid = await _runsSetuid?.call() ?? false;
+    _refuseIfSetuid(config);
     final arguments = [
       'run',
       '-c',
@@ -157,6 +167,19 @@ final class SingBoxDesktopRunner {
   }
 
   void _log(String line) => _onLog?.call(line);
+
+  void _refuseIfSetuid(String config) {
+    if (!_setuid) return;
+    final Object? value;
+    try {
+      value = jsonDecode(config);
+    } on FormatException {
+      return;
+    }
+    if (value is! Map<String, Object?>) return;
+    final violation = elevatedConfigViolation(value, workingDirectory);
+    if (violation != null) throw violation;
+  }
 
   /// The Helper reaps a run that ends on its own unannounced; a pid the app
   /// cannot see, as under `hidepid`, goes unwatched.
@@ -196,6 +219,7 @@ final class SingBoxDesktopRunner {
     if (process == null || !reloadsBySignal || elevates) {
       return start(config);
     }
+    _refuseIfSetuid(config);
     await _write(config);
     process.kill(ProcessSignal.sighup);
   }

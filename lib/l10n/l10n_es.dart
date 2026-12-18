@@ -3345,4 +3345,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ruleSetOutsideTip =>
       'Un conjunto de reglas local fuera del directorio de datos de la app puede no ser legible para un TUN con permisos elevados, sobre todo con la protección de privacidad de macOS. Impórtalo de nuevo para copiarlo.';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature se considera inseguro mientras sing-box se ejecuta con permisos elevados, así que no se inició.';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return 'El acceso a $path (fuera del directorio de trabajo de sing-box) se considera inseguro mientras sing-box se ejecuta con permisos elevados, así que no se inició. Mueve el archivo al directorio de trabajo.';
+  }
 }

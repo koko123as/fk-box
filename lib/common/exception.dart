@@ -15,6 +15,8 @@ enum SingBoxError {
   wrongVersion,
   noBinary,
   downloadFailed,
+  insecureFeature,
+  externalPath,
 }
 
 /// A sing-box failure that `userFacingErrorMessage` words for the user.

@@ -3166,4 +3166,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ruleSetOutsideTip =>
       'アプリのデータディレクトリ外のローカルルールセットは、昇格した権限で動く TUN から読み取れないことがあります（特に macOS のプライバシー保護下）。ファイルから再度インポートするとコピーされます。';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature は、sing-box を昇格した権限で実行する場合は安全でないと見なされるため、起動しませんでした。';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return '$path（sing-box の作業ディレクトリ外）へのアクセスは、sing-box を昇格した権限で実行する場合は安全でないと見なされるため、起動しませんでした。ファイルを作業ディレクトリに移動してください。';
+  }
 }

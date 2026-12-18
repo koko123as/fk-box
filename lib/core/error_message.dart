@@ -4,6 +4,7 @@ import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/l10n/l10n.dart';
 
 import 'api/errors.dart';
+import 'desktop/helper_client.dart';
 import 'desktop/launch_policy.dart';
 import 'network_error.dart';
 
@@ -27,6 +28,10 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
       switch (error) {
         ReleaseNotVerifiedException() => appLocalizations.updateNotVerified,
         SystemDownloadException() => appLocalizations.updateDownloadFailed,
+        HelperException(code: 'insecureFeature', :final message) =>
+          appLocalizations.elevatedInsecureFeatureTip(message),
+        HelperException(code: 'externalPath', :final message) =>
+          appLocalizations.elevatedExternalPathTip(message),
         CoreMethodException(isCoreUnavailable: true) =>
           appLocalizations.coreUnavailableTip,
         CoreMethodException(code: 'unsupported') =>
@@ -92,6 +97,10 @@ String _singBoxMessage(
   SingBoxError.downloadFailed => appLocalizations.singBoxDownloadFailedTip(
     detail,
   ),
+  SingBoxError.insecureFeature => appLocalizations.elevatedInsecureFeatureTip(
+    detail,
+  ),
+  SingBoxError.externalPath => appLocalizations.elevatedExternalPathTip(detail),
 };
 
 String coreSessionLostMessage(

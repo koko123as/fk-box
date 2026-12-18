@@ -3144,4 +3144,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ruleSetOutsideTip =>
       '应用数据目录之外的本地规则集，提权运行的 TUN 可能读不到，macOS 隐私保护下尤其如此。重新通过文件导入即可复制进来。';
+
+  @override
+  String elevatedInsecureFeatureTip(Object feature) {
+    return '$feature 在以提权身份运行的 sing-box 中被视为不安全，未启动。';
+  }
+
+  @override
+  String elevatedExternalPathTip(Object path) {
+    return '访问 $path（位于 sing-box 工作目录之外）在以提权身份运行的 sing-box 中被视为不安全，未启动。请把文件放进工作目录。';
+  }
 }

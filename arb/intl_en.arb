@@ -1055,5 +1055,7 @@
   "tunDnsHijack": "Hijack DNS in TUN",
   "tunDnsHijackDesc": "With TUN on, DNS queries to port 53 go to sing-box's DNS. A profile with a hijack-dns rule of its own is left as it is.",
   "ruleSetImportDesc": "Import copies the file into the app's data directory and names it by a path inside it, which a TUN run with elevated rights can read.",
-  "ruleSetOutsideTip": "A local rule set outside the app's data directory may be unreadable to a TUN run with elevated rights, macOS's privacy protection especially. Import it again to copy it in."
+  "ruleSetOutsideTip": "A local rule set outside the app's data directory may be unreadable to a TUN run with elevated rights, macOS's privacy protection especially. Import it again to copy it in.",
+  "elevatedInsecureFeatureTip": "{feature} is considered insecure while sing-box runs with elevated rights, so it was not started.",
+  "elevatedExternalPathTip": "Access to {path} (outside of sing-box’s working directory) is considered insecure while sing-box runs with elevated rights, so it was not started. Move the file into the working directory."
 }

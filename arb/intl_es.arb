@@ -967,5 +967,7 @@
   "tunDnsHijack": "Secuestrar DNS en TUN",
   "tunDnsHijackDesc": "Con TUN activado, las consultas DNS al puerto 53 pasan al DNS de sing-box. Un perfil con su propia regla hijack-dns se deja como está.",
   "ruleSetImportDesc": "Importar copia el archivo en el directorio de datos de la app y lo referencia con una ruta dentro de él, que un TUN con permisos elevados puede leer.",
-  "ruleSetOutsideTip": "Un conjunto de reglas local fuera del directorio de datos de la app puede no ser legible para un TUN con permisos elevados, sobre todo con la protección de privacidad de macOS. Impórtalo de nuevo para copiarlo."
+  "ruleSetOutsideTip": "Un conjunto de reglas local fuera del directorio de datos de la app puede no ser legible para un TUN con permisos elevados, sobre todo con la protección de privacidad de macOS. Impórtalo de nuevo para copiarlo.",
+  "elevatedInsecureFeatureTip": "{feature} se considera inseguro mientras sing-box se ejecuta con permisos elevados, así que no se inició.",
+  "elevatedExternalPathTip": "El acceso a {path} (fuera del directorio de trabajo de sing-box) se considera inseguro mientras sing-box se ejecuta con permisos elevados, así que no se inició. Mueve el archivo al directorio de trabajo."
 }

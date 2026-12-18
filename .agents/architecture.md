@@ -94,7 +94,11 @@ Desktop:
   <home>/sing-box/config.json -D <home>/sing-box --disable-color` as SYSTEM or root; see Helper below. On macOS, and
   on Linux without systemd, sing-box is made setuid root once (`CorePrivilege.authorizeCore`) and the app starts it
   directly. An elevated run writes `cache-elevated.db`, not `cache.db`, so an ordinary run never meets a cache file
-  it cannot write. The Helper reaps a run that ends on its own without telling the app, so the runner watches that
+  it cannot write. A setuid sing-box (`runsSetuid`, the `CorePrivilege.checkIsAdmin` stat check, asked at each
+  start) runs every config as root without the Helper, so the runner holds each config it starts or reloads there to
+  the Helper's policy (`elevated_policy.dart`, the same rules as `policy.rs`; keep the two in step) and throws
+  `SingBoxException` `insecureFeature`/`externalPath`, worded as the Helper's 403 is (`elevatedInsecureFeatureTip`,
+  `elevatedExternalPathTip`). The Helper reaps a run that ends on its own without telling the app, so the runner watches that
   pid every two seconds with `isProcessAlive` (`lib/core/desktop/process_probe.dart`, FlClash's launcher probe) and
   reports its end as a child's exit with no exit code (`singBoxHelperExitedTip`), asking the Helper to release the
   session; a pid the app cannot see, as under Linux `hidepid`, goes unwatched.

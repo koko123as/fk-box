@@ -28,6 +28,10 @@
   （系统层面，默认关）没有对应项。
 - 桌面经 Helper 提权运行的 sing-box 自己退出时，应用每 2 秒按 pid 检查（沿用 FlClash 的 `isProcessAlive`），发现退出即按崩溃
   处理并通知 Helper 释放会话；FlClash 靠内核回连的 socket 断开得知，sing-box 没有这条连接。
+- 提权运行的 sing-box 照官方桌面守护进程（`experimental/boxdd`，不安全模式关）的规则先查配置：拒绝 NTP `write_to_system`、
+  Tor 出站、Tailscale `ssh_server`、OpenConnect wrapper，以及工作目录之外的文件路径（按 boxdd `checkPath`，含符号链接解析）。
+  Windows/Linux 由 Helper 在启动前检查并返回 403，macOS 与无 Helper 的 Linux setuid 由应用在启动前按同一规则检查；拒绝时
+  界面给出被拒的功能或路径。没有「不安全模式」开关，FlClash 没有对应检查。
 - 桌面停止旧 sing-box 失败（Helper 拒绝、进程杀不掉）时保留它的会话，启动直接报「sing-box 未能停止」，不再在旧内核旁再起一个；
   Helper 停不掉但 pid 已不在的按已停止处理（同 FlClash 启动器）。
 - JSON 覆写、配置扩展、`global_advanced.json`、订阅更新的配置文件、导入的规则集和桌面 `config.json` 都先写临时文件再 rename，
