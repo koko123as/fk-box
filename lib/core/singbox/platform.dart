@@ -24,8 +24,10 @@ SingBoxBackend _platformBackend() {
   if (android != null) {
     singBoxCoreApi
       ..tailnet = const SingBoxAndroidBridge()
-      ..commandClientLogs = true
+      ..hostLogsIssues = _always
       ..serviceProxyPort = _serviceProxyPort;
+  } else {
+    singBoxCoreApi.hostLogsIssues = _runnerLogsIssues;
   }
   return SingBoxBackend(
     engine: android != null
@@ -39,16 +41,32 @@ SingBoxBackend _platformBackend() {
   );
 }
 
+SingBoxDesktopRunner? _runner;
+
+bool _always() => true;
+
+bool _runnerLogsIssues() {
+  final runner = _runner;
+  return runner != null && runner.isRunning && !runner.isElevated;
+}
+
 Future<SingBoxDesktopRunner> _desktopRunner() async {
   await _ensureSingBox();
-  return SingBoxDesktopRunner(
+  return _runner = SingBoxDesktopRunner(
     executable: appPath.singBoxPath,
     workingDirectory: await appPath.singBoxDirPath,
     elevation: system.hasHelperService
         ? HelperSingBoxElevation(helperClient)
         : null,
-    onLog: (line) => commonPrint.log('sing-box: $line'),
+    onLog: _logSingBoxLine,
   );
+}
+
+/// What Android's CommandClient hands over, and a line with no level.
+void _logSingBoxLine(String line) {
+  final level = singBoxLineLevel(line);
+  if (level == LogLevel.debug || level == LogLevel.info) return;
+  commonPrint.log('sing-box: $line', logLevel: level ?? LogLevel.info);
 }
 
 /// A failed update keeps the sing-box that is there.

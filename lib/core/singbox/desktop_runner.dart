@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/desktop/model.dart' show createCoreSessionId;
+import 'package:mew_box/enum/enum.dart' show LogLevel;
 import 'package:path/path.dart' as p;
 
 typedef SingBoxProcessStarter =
@@ -195,4 +196,20 @@ final class SingBoxDesktopRunner {
     await Directory(workingDirectory).create(recursive: true);
     await File(configPath).writeAsString(config, flush: true);
   }
+}
+
+final _linePrefix = RegExp(
+  r'^[-+\d :.]*(TRACE|DEBUG|INFO|WARN|ERROR|FATAL|PANIC)(?:\[\d+\])? ',
+);
+
+/// The level sing-box writes at the head of a line with colors off, after
+/// its timestamp when it has one; null for anything else it prints.
+LogLevel? singBoxLineLevel(String line) {
+  return switch (_linePrefix.firstMatch(line)?.group(1)) {
+    'TRACE' || 'DEBUG' => LogLevel.debug,
+    'INFO' => LogLevel.info,
+    'WARN' => LogLevel.warning,
+    'ERROR' || 'FATAL' || 'PANIC' => LogLevel.error,
+    _ => null,
+  };
 }

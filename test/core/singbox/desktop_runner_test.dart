@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:mew_box/common/exception.dart';
 import 'package:mew_box/core/singbox/desktop_runner.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,6 +49,22 @@ void main() {
   }
 
   const tunConfig = '{"inbounds":[{"type":"tun","tag":"tun-in"}]}';
+
+  test('reads the level off each shape of a sing-box line', () {
+    expect(
+      singBoxLineLevel('+0800 2026-12-18 10:00:00 WARN inbound/mixed: x'),
+      LogLevel.warning,
+    );
+    expect(
+      singBoxLineLevel('ERROR [123 5ms] dial tcp: timeout'),
+      LogLevel.error,
+    );
+    expect(singBoxLineLevel('FATAL[0000] start service: bad'), LogLevel.error);
+    expect(singBoxLineLevel('INFO[0001] sing-box started'), LogLevel.info);
+    expect(singBoxLineLevel('DEBUG router: match'), LogLevel.debug);
+    expect(singBoxLineLevel('goroutine 1 [running]:'), isNull);
+    expect(singBoxLineLevel('an INFO in the middle'), isNull);
+  });
 
   test('only a config with a TUN inbound needs sing-box elevated', () {
     expect(singBoxNeedsElevation(tunConfig), isTrue);
