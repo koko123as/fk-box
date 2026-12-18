@@ -20,7 +20,11 @@ const ProfileSources _noProfileSources = (
 class _SetupProfileBuilder {
   const _SetupProfileBuilder();
 
-  Future<BuiltProfile> build({required SetupState setupState}) async {
+  /// [sources] stand in for what [setupState]'s files hold.
+  Future<BuiltProfile> build({
+    required SetupState setupState,
+    ProfileSources? sources,
+  }) async {
     final profileId = setupState.profileId;
     if (profileId == null) {
       return (
@@ -30,7 +34,7 @@ class _SetupProfileBuilder {
         sources: _noProfileSources,
       );
     }
-    final read = await sources(setupState);
+    final read = sources ?? await this.sources(setupState);
     // '' is a file that is absent, which merge would otherwise read again.
     final merged = await merge(
       profileId,
