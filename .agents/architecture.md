@@ -297,7 +297,12 @@ Android publishes the service state to Flutter on the service observation EventC
   lost, and replies, `restore` and the published state all read it that way. A revoke or a lost binding drops
   `runtime`, settles the request it satisfied and publishes before it returns; releasing what the run held waits for
   the transition in flight. The tile collects the state on
-  `Dispatchers.Main`, never inline, so its `updateTile` call runs after the lock is left.
+  `Dispatchers.Main`, never inline, so its `updateTile` call runs after the lock is left. Each update also sets the
+  tile's icon (`ic_tile`), label and content description (the app label), because SystemUI may keep those of the
+  version the tile was added under; the subtitle stays unset so the system shows the on and off state under the name.
+  The service's notification small icon and the files provider's root icon are `ic_service`, the same white MewBox
+  silhouette as `ic_tile`; `AppTray.getTrayIcon` picks the desktop `status_1`–`status_4` tray icons drawn from it
+  (see App and tray icons in [commands.md](commands.md)).
 - Both services keep their run in `ManagedRuns`. `end()` (a stop, a revoke, `onDestroy`) ends the run at once,
   without waiting for a start in flight, and hands the release of only what that run took, its modules and the
   tunnel the Core holds, to a background thread: `onRevoke` and `onDestroy` run on the main thread and never wait for

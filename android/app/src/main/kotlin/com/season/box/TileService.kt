@@ -3,6 +3,7 @@ package com.season.box
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import com.season.box.common.GlobalState
@@ -43,8 +44,16 @@ class TileService : android.service.quicksettings.TileService() {
         super.onStopListening()
     }
 
+    // SystemUI may keep the icon and label of the version the tile was added
+    // under; setting them on every update replaces them on the first one.
+    private val tileIcon by lazy { Icon.createWithResource(this, R.drawable.ic_tile) }
+    private val tileLabel by lazy { applicationInfo.loadLabel(packageManager) }
+
     private fun updateTile(runState: RunState) {
         qsTile?.apply {
+            icon = tileIcon
+            label = tileLabel
+            contentDescription = tileLabel
             state = when (runState) {
                 RunState.STARTED -> Tile.STATE_ACTIVE
                 RunState.STARTING, RunState.STOPPING -> Tile.STATE_UNAVAILABLE
