@@ -147,8 +147,10 @@ fn is_plain(component: Component<'_>) -> bool {
     }
 }
 
-pub(super) fn core_arguments<'a>(config: &'a str, directory: &'a str) -> [&'a str; 6] {
-    ["run", "-c", config, "-D", directory, "--disable-color"]
+/// The config arrives on standard input, read once by the Helper and checked
+/// before it is sent (`run_config.rs`), never from the path in the request.
+pub(super) fn core_arguments(directory: &str) -> [&str; 6] {
+    ["run", "-c", "stdin", "-D", directory, "--disable-color"]
 }
 
 pub(super) fn is_valid_session_id(value: &str) -> bool {
@@ -232,15 +234,8 @@ mod tests {
     #[test]
     fn builds_the_sing_box_run_command_line() {
         assert_eq!(
-            core_arguments("/d/sing-box/config.json", "/d/sing-box"),
-            [
-                "run",
-                "-c",
-                "/d/sing-box/config.json",
-                "-D",
-                "/d/sing-box",
-                "--disable-color",
-            ]
+            core_arguments("/d/sing-box"),
+            ["run", "-c", "stdin", "-D", "/d/sing-box", "--disable-color"]
         );
     }
 }

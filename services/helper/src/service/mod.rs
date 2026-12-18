@@ -13,5 +13,6 @@ pub mod owner;
 pub mod peer;
 mod policy;
 mod protocol;
+mod run_config;
 #[cfg(all(feature = "windows-service", target_os = "windows"))]
 pub mod windows;
