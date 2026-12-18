@@ -7,7 +7,7 @@ typedef BuiltProfile = ({
   ProfileSources sources,
 });
 
-const ProfileSources noProfileSources = (
+const ProfileSources _noProfileSources = (
   override: null,
   extend: null,
   advanced: null,
@@ -26,7 +26,7 @@ class _SetupProfileBuilder {
         json: '',
         md5: ''.toMd5(),
         counts: configCountsOf(const {}),
-        sources: noProfileSources,
+        sources: _noProfileSources,
       );
     }
     final read = await sources(profileId);
@@ -47,7 +47,7 @@ class _SetupProfileBuilder {
   }
 
   Future<ProfileSources> sources(int? profileId) async {
-    if (profileId == null) return noProfileSources;
+    if (profileId == null) return _noProfileSources;
     return (
       override: await _readIfExists(appPath.getSingBoxOverridePath(profileId)),
       extend: await _readIfExists(appPath.getSingBoxExtendPath(profileId)),
