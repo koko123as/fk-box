@@ -9,6 +9,7 @@ use std::ffi::{CStr, CString};
 use std::fs::{File, OpenOptions};
 use std::io::Error;
 use std::os::fd::{AsRawFd, FromRawFd};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -43,79 +44,160 @@ pub(super) fn return_shared_state() {
     let Some((directory, recipient)) = lock_surviving_poison(&LAST_RUN).clone() else {
         return;
     };
-    if let Err(error) = return_state_of(&directory, CORE_UID, recipient) {
+    let returned = return_state_of(&directory, CORE_UID, recipient, &fchown_to);
+    if let Err(error) = returned.into_result() {
         log_message(format!(
             "Helper could not return the sing-box state to its owner: {error}"
         ));
     }
 }
 
+/// What a walk changed, and every entry it could not hand back.
+#[derive(Debug, Default)]
+struct Returned {
+    count: usize,
+    errors: Vec<String>,
+}
+
+impl Returned {
+    fn fail(&mut self, path: &Path, error: impl std::fmt::Display) {
+        self.errors.push(format!("{}: {error}", path.display()));
+    }
+
+    fn into_result(self) -> Result<usize, Error> {
+        if self.errors.is_empty() {
+            Ok(self.count)
+        } else {
+            Err(Error::other(format!(
+                "{} returned, {} failed: {}",
+                self.count,
+                self.errors.len(),
+                self.errors.join("; ")
+            )))
+        }
+    }
+}
+
+type Chown = dyn Fn(&File, &Path, Recipient) -> Result<(), Error>;
+
+fn fchown_to(entry: &File, _path: &Path, recipient: Recipient) -> Result<(), Error> {
+    std::os::unix::fs::fchown(entry, Some(recipient.uid), Some(recipient.gid))
+}
+
 /// Chowns what [`SHARED_STATE`] names in `directory` from `core_uid` to
-/// `recipient`, and says how many entries it changed.
+/// `recipient`. An entry that fails is recorded and the walk goes on.
 ///
 /// Everything is opened relative to the run directory without following a
 /// symlink, the run directory must be the recipient's alone, a symlink is left
 /// alone, and a file with a second hard link is skipped, so the owner cannot
 /// point the Helper at a file outside the directory.
-fn return_state_of(directory: &Path, core_uid: u32, recipient: Recipient) -> Result<usize, Error> {
+fn return_state_of(
+    directory: &Path,
+    core_uid: u32,
+    recipient: Recipient,
+    chown: &Chown,
+) -> Returned {
+    let mut returned = Returned::default();
     let run = match OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
         .open(directory)
     {
         Ok(run) => run,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(0),
-        Err(error) => return Err(error),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return returned,
+        Err(error) => {
+            returned.fail(directory, error);
+            return returned;
+        }
     };
-    let held = run.metadata()?;
+    let held = match run.metadata() {
+        Ok(held) => held,
+        Err(error) => {
+            returned.fail(directory, error);
+            return returned;
+        }
+    };
     if !held.is_dir() || held.uid() != recipient.uid || held.mode() & 0o022 != 0 {
-        return Err(Error::other(
-            "sing-box directory is not the Helper owner's alone",
-        ));
+        returned.fail(directory, "not the Helper owner's alone");
+        return returned;
     }
-    let mut returned = 0;
     for name in SHARED_STATE {
+        let path = directory.join(name);
         let name = CString::new(name).expect("no NUL in a fixed name");
-        returned += return_entry(&run, &name, core_uid, recipient, 0)?;
+        return_entry(
+            &run,
+            &name,
+            &path,
+            Walk {
+                core_uid,
+                recipient,
+                chown,
+            },
+            0,
+            &mut returned,
+        );
     }
-    Ok(returned)
+    returned
+}
+
+#[derive(Clone, Copy)]
+struct Walk<'a> {
+    core_uid: u32,
+    recipient: Recipient,
+    chown: &'a Chown,
 }
 
 fn return_entry(
     parent: &File,
     name: &CStr,
-    core_uid: u32,
-    recipient: Recipient,
+    path: &Path,
+    walk: Walk<'_>,
     depth: usize,
-) -> Result<usize, Error> {
+    returned: &mut Returned,
+) {
     let flags =
         libc::O_RDONLY | libc::O_NOFOLLOW | libc::O_NONBLOCK | libc::O_NOCTTY | libc::O_CLOEXEC;
     // SAFETY: `parent` is an open directory and `name` a NUL-terminated name.
     let fd = unsafe { libc::openat(parent.as_raw_fd(), name.as_ptr(), flags) };
     if fd < 0 {
-        // Missing, a symlink (ELOOP), or nothing a file can open: not ours.
-        return Ok(0);
+        let error = Error::last_os_error();
+        // Missing, a symlink (ELOOP), or a socket (ENXIO): not ours.
+        if !matches!(
+            error.raw_os_error(),
+            Some(libc::ENOENT | libc::ELOOP | libc::ENXIO)
+        ) {
+            returned.fail(path, error);
+        }
+        return;
     }
     // SAFETY: `fd` was just opened and is owned by nothing else.
     let entry = unsafe { File::from_raw_fd(fd) };
-    let held = entry.metadata()?;
-    let written = held.uid() == core_uid;
-    let mut returned = 0;
-    if held.is_dir() {
-        if written {
-            std::os::unix::fs::fchown(&entry, Some(recipient.uid), Some(recipient.gid))?;
-            returned += 1;
+    let held = match entry.metadata() {
+        Ok(held) => held,
+        Err(error) => return returned.fail(path, error),
+    };
+    let written = held.uid() == walk.core_uid;
+    let hand_back = written && (held.is_dir() || (held.is_file() && held.nlink() == 1));
+    if hand_back {
+        match (walk.chown)(&entry, path, walk.recipient) {
+            Ok(()) => returned.count += 1,
+            Err(error) => returned.fail(path, error),
         }
-        if depth < MAX_DEPTH {
-            for child in entry_names(&entry)? {
-                returned += return_entry(&entry, &child, core_uid, recipient, depth + 1)?;
-            }
-        }
-    } else if held.is_file() && held.nlink() == 1 && written {
-        std::os::unix::fs::fchown(&entry, Some(recipient.uid), Some(recipient.gid))?;
-        returned += 1;
     }
-    Ok(returned)
+    if !held.is_dir() {
+        return;
+    }
+    if depth >= MAX_DEPTH {
+        return returned.fail(path, "deeper than the Helper walks");
+    }
+    let names = match entry_names(&entry) {
+        Ok(names) => names,
+        Err(error) => return returned.fail(path, error),
+    };
+    for child in names {
+        let child_path = path.join(std::ffi::OsStr::from_bytes(child.to_bytes()));
+        return_entry(&entry, &child, &child_path, walk, depth + 1, returned);
+    }
 }
 
 fn entry_names(directory: &File) -> Result<Vec<CString>, Error> {
@@ -184,6 +266,10 @@ mod tests {
         }
     }
 
+    fn walk(directory: &Path, core: u32, recipient: Recipient) -> Result<usize, Error> {
+        return_state_of(directory, core, recipient, &fchown_to).into_result()
+    }
+
     /// The test process stands in for the Core: chowning to itself is allowed
     /// without root, so the count says which entries would change hands.
     fn me() -> (u32, Recipient) {
@@ -203,7 +289,7 @@ mod tests {
         std::fs::write(run.join("config.json"), b"{}").unwrap();
         let (core, recipient) = me();
 
-        assert_eq!(return_state_of(&run, core, recipient).unwrap(), 5);
+        assert_eq!(walk(&run, core, recipient).unwrap(), 5);
     }
 
     #[test]
@@ -214,7 +300,7 @@ mod tests {
         std::fs::write(run.join("cache.db"), b"").unwrap();
         let (core, recipient) = me();
 
-        assert_eq!(return_state_of(&run, core + 1, recipient).unwrap(), 0);
+        assert_eq!(walk(&run, core + 1, recipient).unwrap(), 0);
     }
 
     #[test]
@@ -228,7 +314,7 @@ mod tests {
         std::fs::hard_link(outside.join("secret"), run.join("cache.db")).unwrap();
         let (core, recipient) = me();
 
-        assert_eq!(return_state_of(&run, core, recipient).unwrap(), 0);
+        assert_eq!(walk(&run, core, recipient).unwrap(), 0);
 
         std::fs::remove_file(run.join("tailscale")).unwrap();
         std::fs::create_dir(run.join("tailscale")).unwrap();
@@ -238,7 +324,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(return_state_of(&run, core, recipient).unwrap(), 1);
+        assert_eq!(walk(&run, core, recipient).unwrap(), 1);
     }
 
     #[test]
@@ -248,13 +334,13 @@ mod tests {
         std::fs::set_permissions(&run, std::fs::Permissions::from_mode(0o777)).unwrap();
         let (core, recipient) = me();
 
-        assert!(return_state_of(&run, core, recipient).is_err());
+        assert!(walk(&run, core, recipient).is_err());
         let other = Recipient {
             uid: recipient.uid + 1,
             gid: recipient.gid,
         };
         std::fs::set_permissions(&run, std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert!(return_state_of(&run, core, other).is_err());
+        assert!(walk(&run, core, other).is_err());
     }
 
     #[test]
@@ -263,7 +349,7 @@ mod tests {
         let (core, recipient) = me();
 
         assert_eq!(
-            return_state_of(&fixture.root.join("gone"), core, recipient).unwrap(),
+            walk(&fixture.root.join("gone"), core, recipient).unwrap(),
             0
         );
     }
@@ -275,6 +361,50 @@ mod tests {
         symlink(fixture.run(), &linked).unwrap();
         let (core, recipient) = me();
 
-        assert!(return_state_of(&linked, core, recipient).is_err());
+        assert!(walk(&linked, core, recipient).is_err());
+    }
+
+    #[test]
+    fn a_failed_entry_leaves_the_rest_returned_and_is_reported() {
+        let fixture = Fixture::new("partial");
+        let run = fixture.run();
+        std::fs::create_dir_all(run.join("tailscale")).unwrap();
+        std::fs::write(run.join("tailscale").join("tailscaled.state"), b"{}").unwrap();
+        std::fs::write(run.join("tailscale").join("derpmap.cached.json"), b"{}").unwrap();
+        std::fs::write(run.join("cache.db"), b"").unwrap();
+        let (core, recipient) = me();
+        let refuse_state = |entry: &File, path: &Path, recipient: Recipient| {
+            if path.ends_with("tailscaled.state") {
+                Err(Error::from_raw_os_error(libc::EPERM))
+            } else {
+                fchown_to(entry, path, recipient)
+            }
+        };
+
+        let returned = return_state_of(&run, core, recipient, &refuse_state);
+
+        assert_eq!(returned.count, 3);
+        assert_eq!(returned.errors.len(), 1);
+        assert!(returned.errors[0].contains("tailscaled.state"));
+        let error = returned.into_result().unwrap_err().to_string();
+        assert!(error.contains("3 returned, 1 failed"), "{error}");
+    }
+
+    #[test]
+    fn a_tree_past_the_depth_limit_is_reported_not_dropped() {
+        let fixture = Fixture::new("deep");
+        let run = fixture.run();
+        let mut deep = run.join("tailscale");
+        for level in 0..=MAX_DEPTH {
+            deep = deep.join(format!("d{level}"));
+        }
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(run.join("cache.db"), b"").unwrap();
+        let (core, recipient) = me();
+
+        let returned = return_state_of(&run, core, recipient, &fchown_to);
+
+        assert_eq!(returned.count, MAX_DEPTH + 2);
+        assert_eq!(returned.errors.len(), 1);
     }
 }

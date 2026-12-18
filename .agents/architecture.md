@@ -2241,7 +2241,9 @@ On Linux the Core runs with root's effective UID, so the `tailscale` state direc
 run directory are root's. When a Core stops, is replaced or exits on its own (`core_gone` in `core.rs`),
 `run_state.rs` chowns what of those two root owns back to the Helper owner: it opens the run directory without
 following a symlink and requires it to be the owner's alone, as `/start` does, walks below it by descriptor
-(`openat` with `O_NOFOLLOW`), skips symlinks and files with a second hard link, and touches nothing else. On Windows
+(`openat` with `O_NOFOLLOW`), skips symlinks and files with a second hard link, and touches nothing else. An entry it
+cannot open, read or chown, or a directory past the depth limit, is recorded and the walk goes on through the rest;
+the Helper log gets one line with the count and every failed path. On Windows
 the SYSTEM Core's files take the inherited ACL of the user's profile folder, which grants the user full control, so
 nothing is handed back there.
 

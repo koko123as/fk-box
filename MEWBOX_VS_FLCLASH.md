@@ -28,7 +28,8 @@
   和代理组成员解析到 tailscale 端点（#102）。备份不含认证密钥；Taildrop、SSH 未做。桌面端经 sing-box 的 `api` 服务
   （gRPC-Web，仅在配置有 tailscale 端点时注入，127.0.0.1，随机端口，与 Clash API 同一 secret）读状态、切出口节点、
   登出和 ping。注入的端点不写 `state_directory`，照 sing-box 官方默认用工作目录下的 `tailscale`，提权（TUN）与
-  普通运行共用同一份状态和同一个 `cache.db`；Linux Helper 在提权内核退出后把二者交还给当前用户。
+  普通运行共用同一份状态和同一个 `cache.db`；Linux Helper 在提权内核退出后把二者交还给当前用户（某项失败
+  记下后继续处理其余各项）。
 
 ## 保留的功能
 
