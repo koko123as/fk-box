@@ -14,6 +14,8 @@ import 'package:mew_box/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_clash_server.dart';
+
 final _cjk = RegExp(r'[\u4e00-\u9fff]');
 
 const _profile = {
@@ -391,6 +393,57 @@ void main() {
       expect(engine.listener, isNull);
       expect(api.host, isNull);
       await expectLater(subject.start(), throwsStateError);
+    });
+
+    test('a stop reads the usage sing-box still holds before it lets go of '
+        'the API', () async {
+      final server = await FakeClashServer.start();
+      addTearDown(server.close);
+      var up = 100;
+      server.on('GET', '/connections', (_) {
+        final start = DateTime.now().add(const Duration(minutes: 1));
+        return (
+          status: 200,
+          body: {
+            'uploadTotal': up,
+            'downloadTotal': 0,
+            'connections': [
+              {
+                'id': 'a',
+                'start': start.toIso8601String(),
+                'upload': up,
+                'download': 0,
+                'chains': ['direct'],
+                'metadata': {'host': 'www.example.com'},
+              },
+            ],
+          },
+        );
+      });
+      final engine = _FakeEngine(followsVpnService: false);
+      final subject = SingBoxBackend(
+        engine: engine,
+        api: api,
+        runConfigPath: () async => '${directory.path}/config.json',
+        injection: () async => SingBoxInjection(
+          clashApiPort: int.parse(server.controller.split(':').last),
+          clashApiSecret: server.secret,
+        ),
+        ready: (config) async => readied.add(config),
+      );
+      await subject.start();
+      write('config.json', _profile);
+      await subject.applyProfile(null);
+      await subject.startEngine();
+      await api.ackUsage((await api.takeUsage()).id);
+
+      up = 160;
+      await subject.stopEngine();
+
+      expect(engine.stops, 1);
+      expect(api.isAttached, isFalse);
+      final last = await api.takeUsage();
+      expect(last.entries.single.up, 60);
     });
   });
 

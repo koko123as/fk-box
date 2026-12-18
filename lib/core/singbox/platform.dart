@@ -24,6 +24,7 @@ SingBoxBackend _platformBackend() {
   if (android != null) {
     singBoxCoreApi
       ..tailnet = const SingBoxAndroidBridge()
+      ..commandClientLogs = true
       ..serviceProxyPort = _serviceProxyPort;
   }
   return SingBoxBackend(

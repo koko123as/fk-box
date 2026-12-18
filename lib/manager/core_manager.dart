@@ -8,6 +8,7 @@ import 'package:mew_box/providers/action.dart';
 import 'package:mew_box/providers/app.dart';
 import 'package:mew_box/providers/config.dart';
 import 'package:mew_box/providers/core.dart';
+import 'package:mew_box/providers/core_features.dart';
 import 'package:mew_box/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,12 +30,11 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
   StreamSubscription<String>? _crashes;
   ProviderSubscription<ConfigPatch>? _edits;
   bool _away = false;
-  var _shownSince = 0;
   bool _usageOn = false;
   bool _metering = false;
   Timer? _usageTimer;
 
-  static const _pausedAway = ['connections', 'logs'];
+  static const _pausedAway = ['connections'];
 
   @override
   void initState() {
@@ -107,6 +107,10 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       }
       _syncUsage();
     }, fireImmediately: true);
+    ref.listenManual(coreIdleProvider, (_, stopped) {
+      if (stopped && _metering) _collectUsage();
+      _syncUsage();
+    });
   }
 
   Future<void> _reinject() async {
@@ -120,11 +124,13 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     }
   }
 
-  /// Samples sing-box every [usageSampleInterval] on every platform.
+  /// Samples sing-box every [usageSampleInterval] on every platform while
+  /// its service runs: the Core stays connected while sing-box is stopped.
   void _syncUsage() {
     final android = !ref.read(separateCoreProvider);
     final metering =
         ref.read(coreStatusProvider) == CoreStatus.connected &&
+        !ref.read(coreIdleProvider) &&
         ref.read(appSettingProvider).trafficStatistics;
     final on = metering && (!android || ref.read(appVisibleProvider));
     if (metering != _metering) {
@@ -194,9 +200,6 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       return;
     }
     _away = away;
-    if (!away) {
-      _shownSince = DateTime.now().millisecondsSinceEpoch;
-    }
     for (final name in _pausedAway) {
       if (away) {
         _feeds[name]?.pause();
@@ -205,6 +208,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       }
     }
     _syncGroupsFeed();
+    _syncLogFeed();
   }
 
   /// sing-box is polled for its groups, so nobody looking stops the polls,
@@ -227,11 +231,13 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     _feeds.clear();
   }
 
+  /// Closed while out of sight rather than paused: sing-box's lines carry no
+  /// time, so a paused feed would list them all as arriving on return.
   void _syncLogFeed() {
     if (ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;
     }
-    if (ref.read(appSettingProvider).openLogs) {
+    if (!_away && ref.read(appSettingProvider).openLogs) {
       final level = ref.read(patchClashConfigProvider).logLevel;
       _feed('logs', _core.api.watchLogs(level: level), _onLogs);
     } else {
@@ -345,22 +351,12 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     }
   }
 
+  /// A line, an error too, is only listed: as in SFA, a banner is for a
+  /// run that fails, never for one connection.
   void _onLogs(List<LogEntry> entries) {
     if (entries.isEmpty) return;
     final logs = entries.map(logOf).toList(growable: false);
     ref.read(logsProvider.notifier).update((state) => state.appendAll(logs));
-    for (final (index, log) in logs.indexed) {
-      if (log.logLevel == LogLevel.error &&
-          entries[index].time >= _shownSince) {
-        throttler.call(
-          FunctionTag.coreErrorNotifier,
-          () => dialogs.showBanner(log.payload, level: BannerLevel.error),
-          duration: const Duration(seconds: 3),
-          fire: true,
-        );
-        break;
-      }
-    }
   }
 
   void _onEngineStatus(EngineStatus status) {

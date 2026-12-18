@@ -20,6 +20,9 @@ typedef SingBoxReadyCheck = Future<void> Function(SingBoxConfig config);
 const _closedError = 'Core lifecycle is closed';
 const _attachAttempts = 3;
 
+/// A stop waits this long at most for the usage sing-box still holds.
+const _keepUsage = Duration(seconds: 1);
+
 /// Waits until the Clash API [config] injected answers, which is when
 /// sing-box has finished starting.
 Future<void> waitForSingBoxClashApi(
@@ -316,6 +319,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
 
   void _setConfig(SingBoxConfig? config) {
     _config = config;
+    api.stage(config);
     if (!_modes.isClosed) _modes.add(clashModes);
   }
 
@@ -339,6 +343,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
   }
 
   Future<void> _halt() async {
+    await api.keepUsage().timeout(_keepUsage).catchError((Object _) {});
     api.detach();
     await _engine.stop();
   }

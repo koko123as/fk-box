@@ -84,10 +84,7 @@ extension _ProxyListing on SingBoxCoreApi {
 
   Future<void> _read() async {
     final running = _running;
-    if (running == null) {
-      if (!_listings.isClosed) _listings.add(const ProxyGroupsDto());
-      return;
-    }
+    if (running == null) return _readStaged();
     try {
       await _settled;
       final proxies = await running.clash.proxies();
@@ -99,6 +96,38 @@ extension _ProxyListing on SingBoxCoreApi {
     } on CoreMethodException catch (error) {
       if (!_listings.isClosed) _listings.addError(error);
     }
+  }
+
+  Future<void> _readStaged() async {
+    final staged = _staged;
+    final outbounds = await (_stagedOutbounds ?? _outboundsOfStaged());
+    if (_running != null || !identical(staged, _staged)) return;
+    if (_listings.isClosed) return;
+    _listings.add(
+      outbounds == null
+          ? const ProxyGroupsDto()
+          : configProxyGroupsOf(outbounds, selection: _selection),
+    );
+  }
+
+  Future<Map<String, JsonMap>>? _outboundsOfStaged() {
+    final json = _staged?.json;
+    if (json == null) return null;
+    return _stagedOutbounds = _outboundsOffUi(json);
+  }
+
+  /// A pick made while stopped is kept for [_settle] to make on the next run.
+  Future<SelectResult> _selectStaged(String group, String proxy) async {
+    final outbounds = await (_stagedOutbounds ?? _outboundsOfStaged());
+    final members = outbounds?[group]?['outbounds'];
+    if (outbounds?[group]?['type'] != 'selector' ||
+        members is! List ||
+        !members.contains(proxy)) {
+      throw _notRunning;
+    }
+    _selection = {..._selection, group: proxy};
+    _changed();
+    return (changed: false, seq: _seq);
   }
 
   void _noteRoute(String key) {
@@ -137,6 +166,14 @@ extension _ProxyListing on SingBoxCoreApi {
     return isUsableMixedPort(port) ? port : defaultMixedPort;
   }
 }
+
+Map<String, JsonMap> _outboundsOfJson(String json) =>
+    outboundsOf(decodeSingBoxConfig(json));
+
+Future<Map<String, JsonMap>> _outboundsOffUi(String json) =>
+    json.length < singBoxOffloadChars
+    ? Future.value(_outboundsOfJson(json))
+    : Isolate.run(() => _outboundsOfJson(json));
 
 String _listingKey(ProxyGroupsDto groups) => [
   for (final group in groups.groups)

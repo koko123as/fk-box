@@ -34,7 +34,9 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   app run. The API attaches once the Clash API answers (`waitForSingBoxClashApi`) and detaches when sing-box stops;
   on Android a session that finds the VPN service already running sing-box attaches to that run's controller and
   secret (see Android Service Lifecycle);
-  while detached a call fails as a Core out of reach and a feed stays idle. What sing-box does not offer, such as
+  while detached a call fails as a Core out of reach and a feed stays idle, except three answers read off the config
+  `SingBoxBackend` stages with `SingBoxCoreApi.stage`: the proxy listing, a selector pick (kept for the next run's
+  `_settle`, as FlClash and SFA take a pick made while stopped) and an outbound's definition. What sing-box does not offer, such as
   rule set dumps or Tailscale without a `SingBoxTailnetHost`, throws a `CoreMethodException` with code `unsupported`; streams sing-box never reports
   (DNS queries, core events) stay open and quiet.
 - `probe.dart` runs the outbound IP and service checks in Dart: a plain GET through the config's first mixed inbound
@@ -45,9 +47,12 @@ Gradle module. `lib/core/singbox/` is the whole integration:
   (`blocked`) and 5xx (`unavailable`); a `cdn-cgi/trace` page also gives the region and address, and ChatGPT seen from
   a region OpenAI does not serve is `unsupported-region`. No other region scraping. The chain comes from the newest
   `/connections` entry to the host, read while the request is still open. sing-box cannot pin one request to a node,
-  so a pinned node (anything but the routed lookup or `DIRECT`) answers `unsupported`.
+  so a pinned node (anything but the routed lookup or `DIRECT`) answers `unsupported`. While sing-box is stopped
+  the routed lookup and `DIRECT` leave straight out and show the device's own exit, as FlClash does; a pinned node
+  fails as `core_unavailable`.
 - `clash_mapping.dart` turns Clash API answers into app models: selectors are select groups, urltest outbounds url-test
-  groups, sing-box's `GLOBAL` stand-in is no outbound, and `ConnectionIds` gives sing-box's connection UUIDs the int ids
+  groups, sing-box's `GLOBAL` stand-in is no outbound; `configProxyGroupsOf` lists a stopped config's outbounds the same
+  way, a selector on the saved pick, else its `default`, else its first member, a urltest group on none, and `ConnectionIds` gives sing-box's connection UUIDs the int ids
   the app keys connections by.
 - `run_feed.dart` re-opens a feed for each run, so a stream opened before sing-box starts follows it instead of
   failing.
@@ -457,9 +462,16 @@ Streams replace polling where sing-box offers them, and `CoreManager` opens them
   `SingBoxClashApi.watch` decodes a message of `clashOffloadChars` or more off the UI isolate, keeping the order.
 - A log watch carries what is at the level asked for or more severe, whatever the config's `log.level`
   (`getLogs` in `experimental/clashapi/server.go`; the clash API makes every entry observable), and nothing while
-  sing-box is stopped. `CoreManager` asks for the logs page's level and opens the watch again when it changes.
+  sing-box is stopped. `CoreManager` asks for the logs page's level and opens the watch again when it changes. Its
+  lines carry no time, so the app stamps them as they arrive; `CoreManager` therefore closes the watch while the app is
+  out of sight and opens it on return, since a paused watch would list everything sent meanwhile as arriving then. A
+  line is only listed, an error too: as in SFA, an error banner is for a run that fails to start or a service that
+  fails, never for one connection's error. On Android the CommandClient's warnings and errors reach the app log as
+  `sing-box:` lines whether or not the app is in sight, so the log watch there
+  (`SingBoxCoreApi.commandClientLogs`) leaves those levels out and each line is listed once.
 - The proxy listing is `GET /proxies`, read on listening, after a pick, a delay test or an attach, and every
-  `proxyPollInterval`, and sent only when it differs; it is empty while sing-box is stopped. `ProxyBook` folds it into
+  `proxyPollInterval`, and sent only when it differs; while sing-box is stopped it lists the staged config's groups
+  without delays, and empty with none staged. `ProxyBook` folds it into
   what `ProxiesAction` shows.
 - A delay test is the Clash API's delay endpoint; sing-box reads `timeout` as int16, which caps a single test.
 - `closeConnections` with no ids closes all, which also resets sing-box's network as its Clash API does;
@@ -1650,16 +1662,23 @@ named by sing-box's `find_process`, which the config injects while the switch is
 outbound and whether it went direct. sing-box lists open connections only, so bytes a connection moves after the last
 read before it closes count nowhere; `usageSampleInterval` (15 s) bounds that. A take not yet acked is given again with
 what moved since, under a new id, and `stopUsage` drops the meter, so a recording opened again counts from the
-connections open then.
+connections open then. The connections go with the run, so `SingBoxBackend._halt` calls `keepUsage` before it
+detaches the API: a meter that has taken once reads what moved since (one read at a time, a second at most) and owes
+it to the next take, which a stopped sing-box still answers. A stop the service makes itself (notification, tile,
+revoke) detaches after sing-box has already gone, so up to one interval is still lost there.
 
-`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected and the switch is on, on
-Android too, and `UsageAction` also collects on connect and on return
-to the foreground; a Core is collected once more before it is restarted or closed. The statistics page collects once
+`CoreManager` runs one `Timer.periodic(usageSampleInterval)` while the Core is connected, sing-box runs and the switch
+is on, on Android too. The Core stays connected while sing-box is stopped, so the run is read from `coreIdleProvider`,
+true while `runTime` is null, which follows the service's own run on Android and the run request on desktop, as SFA
+samples only in `Status.Started`; `isStartProvider` is the newest intent on Android and is not used. `UsageAction` also
+collects as sing-box starts or connects and on return to the foreground, and once as sing-box stops before the timer is
+cancelled; a Core is collected once more before it is restarted or closed. The statistics page collects once
 each time it is shown. The switch decides every take, so the stats page, the timer, the foreground, a restart and an
 exit never reopen a recording that was stopped. Closing the switch takes its last batch and always sends `usage.stop`.
 A close made while disconnected takes none and leaves its stop owed in the queue: the first collection after the
 reconnect delivers it before it takes anything, and the connect event sends it at once if the switch is still off. A
-collection runs only while the Core is connected. Counts the app has not read yet are lost
+collection runs only while the Core is connected, and `takeUsage` answers what is owed, or an empty batch, without
+a request while sing-box is stopped. Counts the app has not read yet are lost
 when the app process dies, which on Android means sampling stops while the system has the Flutter engine suspended.
 
 `UsageAction` asks the Core on Android as on desktop, so closing the switch drops the meter there too; the Android
