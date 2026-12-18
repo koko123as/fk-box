@@ -12,6 +12,8 @@ Sources (see .agents/commands.md, "App and tray icons"):
 * the tray and notification glyph: the `#cat` path in
   assets_source/images/icon/glyph.svg, kept from the previous icon until a
   glyph is drawn from the new artwork.
+* the quick settings tile glyph: the `#tile` path in
+  assets_source/images/icon/tile.svg, the new artwork as a white silhouette.
 
 Needs Python 3 with Pillow, cairosvg, fontTools and brotli:
 
@@ -93,6 +95,11 @@ def cat_path() -> str:
 
 
 CAT = cat_path()
+
+
+def tile_path() -> str:
+    svg = (SRC / 'tile.svg').read_text()
+    return re.search(r'<path id="tile"[^>]*\sd="([^"]+)"', svg).group(1)
 
 
 def fmt(v: float, digits: int = 4) -> str:
@@ -362,7 +369,7 @@ def banner_font(size: int) -> ImageFont.FreeTypeFont:
 
 def main() -> None:
     comment = ('Tray and notification cat glyph (kept from the previous icon): its box is centred on '
-               '(120, 120) and 232 units wide. The Android drawables ic.xml and ic_service.xml carry the '
+               '(120, 120) and 232 units wide. The Android notification drawable ic_service.xml carries the '
                'same path.')
     for name, colors in GLYPH_COLORS.items():
         note = comment if name == 'glyph' else "glyph.svg's geometry; the state shows only in the colors."
@@ -460,11 +467,21 @@ def main() -> None:
     draw.text((136 + (172 - (r - l)) / 2 - l, 90 - (t + b) / 2), text, font=font, fill='#5A3C35')
     write(RES / 'mipmap-xhdpi/ic_banner.png', png_bytes(banner, opaque=True))
 
-    # Notification and quick settings tile drawables.
+    # Notification drawable, and the quick settings tile's, which Android
+    # draws by its alpha alone.
     write(SERVICE_RES / 'drawable/ic_service.xml',
           vector_cat(232, '', size='240dp', gradient=GLYPH_COLORS['glyph'], tools_ignore=True))
-    write(SERVICE_RES / 'drawable/ic.xml',
-          vector_cat(232, '#FFFFFFFF', size='240dp', tools_ignore=True))
+    write(RES / 'drawable/ic_tile.xml',
+          '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+          '    xmlns:tools="http://schemas.android.com/tools"\n'
+          '    android:width="24dp"\n'
+          '    android:height="24dp"\n'
+          '    android:viewportWidth="24"\n'
+          '    android:viewportHeight="24"\n'
+          '    tools:ignore="VectorPath">\n'
+          f'    <path android:pathData="{tile_path()}"\n'
+          '        android:fillColor="#FFFFFFFF" />\n'
+          '</vector>\n')
 
     # Tray icons; status_4 (safe mode) keeps its own artwork.
     def glyph_img(name: str, size: int, black: bool = False) -> Image.Image:

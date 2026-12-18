@@ -179,7 +179,13 @@ PNGs with Flutter `2.0x/`–`4.0x/` variants to `assets/images/tray/unix/`, mult
 `assets/images/tray/windows/`, and the black template `status_1` from `glyph.svg` to `assets/images/tray/macos/`
 (`status_4` there comes from `generate_status_icons.dart`). With the tray menu's monochrome icon turned off, macOS
 loads the color PNGs from `assets/images/tray/unix/`. The Android notification drawable `ic_service.xml` (running
-gradient) and tile drawable `ic.xml` (white) carry the cat path too. `glyph.svg` is also the site's favicon.
+gradient) carries the cat path too. `glyph.svg` is also the site's favicon.
+
+The quick settings tile draws `tile.svg` instead: the new artwork as one white silhouette 20 units wide in a 24 unit
+box, traced from the filled regions of the monochrome launcher art with the eyes, mouth and the lines between head,
+paws, box and flap cut out, because Android draws a tile icon by its alpha alone and the bare lines vanish at 24 dp.
+The script writes it to `android/app/src/main/res/drawable/ic_tile.xml`; `test/android/tile_icon_test.dart` checks
+that the two paths match and the manifest points at it. Redraw `tile.svg` when the artwork changes.
 `pubspec.yaml` declares the three tray directories with `platforms:` so each build only bundles the formats its
 tray loads.
 
