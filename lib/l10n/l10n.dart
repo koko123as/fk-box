@@ -5708,6 +5708,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{section} must be a list of JSON objects.'**
   String extendNotListTip(Object section);
+
+  /// No description provided for @addedRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Added rules'**
+  String get addedRules;
+
+  /// No description provided for @globalAdvancedSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all profiles'**
+  String get globalAdvancedSwitch;
+
+  /// No description provided for @globalAdvancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to every profile after its script runs and before the profile’s own Extend, which wins on the same tag. While off, nothing is added.'**
+  String get globalAdvancedDesc;
+
+  /// No description provided for @dnsNameservers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nameservers'**
+  String get dnsNameservers;
+
+  /// No description provided for @dnsNameserversDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate with commas: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto or local. The first becomes the final server; one given by domain is resolved through the bootstrap server.'**
+  String get dnsNameserversDesc;
+
+  /// No description provided for @dnsBootstrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Bootstrap server'**
+  String get dnsBootstrap;
+
+  /// No description provided for @dnsStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain strategy'**
+  String get dnsStrategy;
+
+  /// No description provided for @dnsDisableCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable cache'**
+  String get dnsDisableCache;
+
+  /// No description provided for @dnsDisableExpire.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable cache expiry'**
+  String get dnsDisableExpire;
+
+  /// No description provided for @dnsIndependentCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent cache'**
+  String get dnsIndependentCache;
+
+  /// No description provided for @dnsOptimistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimistic cache'**
+  String get dnsOptimistic;
+
+  /// No description provided for @dnsReverseMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse mapping'**
+  String get dnsReverseMapping;
+
+  /// No description provided for @dnsCacheCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache capacity'**
+  String get dnsCacheCapacity;
+
+  /// No description provided for @dnsClientSubnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Client subnet'**
+  String get dnsClientSubnet;
+
+  /// No description provided for @dnsOptionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Default keeps the profile’s own value. Independent cache is deprecated in sing-box 1.14, and optimistic cache conflicts with disabling the cache or its expiry.'**
+  String get dnsOptionsDesc;
+
+  /// No description provided for @fakeIpInet4Range.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv4 range'**
+  String get fakeIpInet4Range;
+
+  /// No description provided for @fakeIpInet6Range.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 range'**
+  String get fakeIpInet6Range;
+
+  /// No description provided for @fakeIpFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded domains'**
+  String get fakeIpFilter;
+
+  /// No description provided for @fakeIpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A and AAAA queries get a fake address from the range, except for domains ending in an excluded suffix. The profile still needs inbound sniffing and DNS hijacking.'**
+  String get fakeIpDesc;
+
+  /// No description provided for @editAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as JSON'**
+  String get editAsJson;
+
+  /// No description provided for @addedRulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Go ahead of the profile’s own route rules. A rule naming an outbound or rule set the profile lacks is skipped for that profile.'**
+  String get addedRulesDesc;
+
+  /// No description provided for @matchType.
+  ///
+  /// In en, this message translates to:
+  /// **'Match type'**
+  String get matchType;
+
+  /// No description provided for @joinSelectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to selector groups'**
+  String get joinSelectors;
+
+  /// No description provided for @customProxiesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'sing-box outbounds and endpoints added to every profile, replacing one with the same tag. Added to selector groups, they can be picked in each selector.'**
+  String get customProxiesDesc;
+
+  /// No description provided for @ruleSetFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get ruleSetFormat;
+
+  /// No description provided for @ruleSetPath.
+  ///
+  /// In en, this message translates to:
+  /// **'File path'**
+  String get ruleSetPath;
+
+  /// No description provided for @downloadDetour.
+  ///
+  /// In en, this message translates to:
+  /// **'Download via'**
+  String get downloadDetour;
+
+  /// No description provided for @tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get tag;
+
+  /// No description provided for @entryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get entryType;
+
+  /// No description provided for @ruleSetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to every profile, replacing one with the same tag. Reference the tag from Added rules or DNS rules; sing-box downloads a remote one itself.'**
+  String get ruleSetsDesc;
 }
 
 class _AppLocalizationsDelegate

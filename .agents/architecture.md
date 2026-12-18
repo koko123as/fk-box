@@ -163,6 +163,28 @@ editor stays open on a refusal and nothing is written. The add menu's Custom (`C
 `lib/views/profiles/custom.dart`) is SFA's Local > Create New: a name (asked for when the title is left blank) and a
 JSON editor, saved as a `file` profile only once sing-box accepts it.
 
+FlClash 0.9.6 keeps its global DNS, Added rules, custom proxies and rule providers on Tools > Advanced configuration,
+and MewBox keeps them there too: DNS (`DnsView`, `lib/views/config/dns.dart`) and Added rules (`AddedRulesView`,
+`added_rules.dart`) beside Network, Proxies (`CustomProxiesView`, `custom_proxies.dart`) and Rule sets (`RuleSetsView`,
+`rule_sets.dart`) under Custom. All four write one `SingBoxAdvanced` (`lib/core/singbox/advanced.dart`), kept as
+`global_advanced.json` in the home directory (`appPath.singBoxAdvancedPath`, backed up and restored with the profiles)
+and read afresh on each apply like the extension. `applySingBoxAdvanced` adds what it holds after the script and before
+the profile's extension, so the order is profile, override, script, these pages, extension: as FlClash puts a profile's
+added rules ahead of its global ones and both ahead of the profile's own, the extension's route and DNS rules come first
+and its entries win on a tag. Each page has its own `enabled` switch, and a page switched off adds nothing. DNS turns
+the nameserver list into sing-box 1.14 servers (`singBoxDnsServerOf`: a bare host or `udp`, `tcp`, `tls`, `quic`,
+`https`, `h3`, `dhcp://`, `local`) tagged `global-dns-<n>`, the first of them `dns.final`, with the bootstrap server as
+the `domain_resolver` of one given by domain; Fake-IP adds a `fakeip` server and an A/AAAA rule ahead, a logical rule
+leaving out the excluded suffixes; `strategy`, `disable_cache`, `disable_expire`, `optimistic`, `independent_cache`,
+`reverse_mapping`, `cache_capacity`, `timeout` and `client_subnet` are written over the profile's own only once set
+(false included); servers and rules typed as JSON are added like the extension's. FlClash's `listen`, hosts, fallback
+and its filter, `respect-rules`, the proxy-server and direct nameservers and its nameserver policy have no field of
+their own here: sing-box has no DNS listener or fallback, and the rest are DNS rules or servers written as JSON. An
+added route rule that names an outbound or rule set the profile lacks is left out of that profile's run, so one global
+rule never stops another profile; custom proxies are outbounds and endpoints by tag, optionally added to every
+`selector`. Each save goes through `ProfilesAction.saveSingBoxAdvanced`, which has sing-box check the current profile's
+run first and applies it after.
+
 `findClashModes` collects the `clash_mode` values of route and DNS rules, nested rules included; those are the modes
 the app can switch between, and a profile without any has no mode switch. `SingBoxBackend.validateProfile` runs the
 same parse and then sing-box's own check (`sing-box check` on desktop, libbox on Android). The counts the profile list

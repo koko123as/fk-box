@@ -3187,4 +3187,101 @@ class AppLocalizationsRu extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section должен быть массивом объектов JSON.';
   }
+
+  @override
+  String get addedRules => 'Добавленные правила';
+
+  @override
+  String get globalAdvancedSwitch => 'Применять ко всем профилям';
+
+  @override
+  String get globalAdvancedDesc =>
+      'Добавляется ко всем профилям после их скрипта и перед собственным расширением профиля, которое важнее при совпадении тега. Пока выключено, ничего не добавляется.';
+
+  @override
+  String get dnsNameservers => 'DNS-серверы';
+
+  @override
+  String get dnsNameserversDesc =>
+      'Через запятую: 223.5.5.5, tcp://, tls://, quic://, https://…/dns-query, h3://, dhcp://auto или local. Первый становится итоговым сервером; заданный доменом разрешается через загрузочный сервер.';
+
+  @override
+  String get dnsBootstrap => 'Загрузочный сервер';
+
+  @override
+  String get dnsStrategy => 'Стратегия доменов';
+
+  @override
+  String get dnsDisableCache => 'Отключить кэш';
+
+  @override
+  String get dnsDisableExpire => 'Отключить истечение кэша';
+
+  @override
+  String get dnsIndependentCache => 'Независимый кэш';
+
+  @override
+  String get dnsOptimistic => 'Оптимистичный кэш';
+
+  @override
+  String get dnsReverseMapping => 'Обратное сопоставление';
+
+  @override
+  String get dnsCacheCapacity => 'Ёмкость кэша';
+
+  @override
+  String get dnsClientSubnet => 'Подсеть клиента';
+
+  @override
+  String get dnsOptionsDesc =>
+      'По умолчанию сохраняется значение профиля. Независимый кэш устарел в sing-box 1.14, а оптимистичный кэш несовместим с отключением кэша или его истечения.';
+
+  @override
+  String get fakeIpInet4Range => 'Диапазон IPv4';
+
+  @override
+  String get fakeIpInet6Range => 'Диапазон IPv6';
+
+  @override
+  String get fakeIpFilter => 'Исключённые домены';
+
+  @override
+  String get fakeIpDesc =>
+      'Запросы A и AAAA получают поддельный адрес из диапазона, кроме доменов с исключённым суффиксом. Профилю по-прежнему нужны анализ входящих и перехват DNS.';
+
+  @override
+  String get editAsJson => 'Изменить как JSON';
+
+  @override
+  String get addedRulesDesc =>
+      'Идут перед собственными правилами маршрутизации профиля. Правило, указывающее исходящий или набор правил, которого нет в профиле, для него пропускается.';
+
+  @override
+  String get matchType => 'Тип совпадения';
+
+  @override
+  String get joinSelectors => 'Добавлять в группы выбора';
+
+  @override
+  String get customProxiesDesc =>
+      'Исходящие и конечные точки sing-box, добавляемые ко всем профилям вместо одноимённых по тегу. Добавленные в группы выбора, их можно выбрать в каждой группе.';
+
+  @override
+  String get ruleSetFormat => 'Формат';
+
+  @override
+  String get ruleSetPath => 'Путь к файлу';
+
+  @override
+  String get downloadDetour => 'Загружать через';
+
+  @override
+  String get tag => 'Тег';
+
+  @override
+  String get entryType => 'Тип';
+
+  @override
+  String get ruleSetsDesc =>
+      'Добавляется ко всем профилям вместо одноимённого по тегу. Указывайте тег в добавленных правилах или правилах DNS; удалённый набор sing-box загружает сам.';
 }

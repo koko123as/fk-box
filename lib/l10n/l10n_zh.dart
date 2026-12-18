@@ -3030,4 +3030,100 @@ class AppLocalizationsZh extends AppLocalizations {
   String extendNotListTip(Object section) {
     return '$section 必须是由 JSON 对象组成的数组';
   }
+
+  @override
+  String get addedRules => '附加规则';
+
+  @override
+  String get globalAdvancedSwitch => '应用到所有配置';
+
+  @override
+  String get globalAdvancedDesc =>
+      '在脚本之后、配置自身「扩展」之前加入所有配置，标签相同时以配置的扩展为准。关闭时不加入任何内容。';
+
+  @override
+  String get dnsNameservers => '上游服务器';
+
+  @override
+  String get dnsNameserversDesc =>
+      '用逗号分隔：223.5.5.5、tcp://、tls://、quic://、https://…/dns-query、h3://、dhcp://auto 或 local。第一个作为最终服务器；以域名填写的服务器经引导服务器解析。';
+
+  @override
+  String get dnsBootstrap => '引导服务器';
+
+  @override
+  String get dnsStrategy => '域名策略';
+
+  @override
+  String get dnsDisableCache => '禁用缓存';
+
+  @override
+  String get dnsDisableExpire => '禁用缓存过期';
+
+  @override
+  String get dnsIndependentCache => '独立缓存';
+
+  @override
+  String get dnsOptimistic => '乐观缓存';
+
+  @override
+  String get dnsReverseMapping => '反向映射';
+
+  @override
+  String get dnsCacheCapacity => '缓存容量';
+
+  @override
+  String get dnsClientSubnet => '客户端子网';
+
+  @override
+  String get dnsOptionsDesc =>
+      '「默认」保留配置自身的值。独立缓存在 sing-box 1.14 中已弃用；乐观缓存与禁用缓存、禁用缓存过期冲突。';
+
+  @override
+  String get fakeIpInet4Range => 'IPv4 范围';
+
+  @override
+  String get fakeIpInet6Range => 'IPv6 范围';
+
+  @override
+  String get fakeIpFilter => '排除域名';
+
+  @override
+  String get fakeIpDesc =>
+      'A 和 AAAA 查询从范围中分配虚假地址，以排除后缀结尾的域名除外。配置中仍需有入站嗅探和 DNS 劫持。';
+
+  @override
+  String get editAsJson => '以 JSON 编辑';
+
+  @override
+  String get addedRulesDesc => '排在配置自身路由规则之前。引用了配置中没有的出站或规则集的规则，在该配置中跳过。';
+
+  @override
+  String get matchType => '匹配类型';
+
+  @override
+  String get joinSelectors => '加入选择组';
+
+  @override
+  String get customProxiesDesc =>
+      '加入所有配置的 sing-box 出站和端点，替换标签相同的项。加入选择组后，可在每个选择组中选用。';
+
+  @override
+  String get ruleSetFormat => '格式';
+
+  @override
+  String get ruleSetPath => '文件路径';
+
+  @override
+  String get downloadDetour => '下载出站';
+
+  @override
+  String get tag => '标签';
+
+  @override
+  String get entryType => '类型';
+
+  @override
+  String get ruleSetsDesc =>
+      '加入所有配置，替换标签相同的项。在附加规则或 DNS 规则中引用其标签；远程规则集由 sing-box 自行下载。';
 }
