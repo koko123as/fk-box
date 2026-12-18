@@ -49,6 +49,9 @@
   `onStartCommand` 里先进前台、从服务内部停止的做法；FlClash 只绑定服务、不走 `startForegroundService`，没有这个问题。
 - Android 运行接管：会话开始后才由磁贴、通知、开机或始终开启的 VPN 拉起的运行，按服务实际在跑的配置的 Clash API
   端口和 secret 连接，连不上时最多重试三次（间隔递增），照 libbox `CommandClient` 连接服务自己命令服务器的做法。
+- Android 快捷操作：`${applicationId}.action.{START,STOP,TOGGLE}` 仍对外导出（Tasker 等自动化可用），但锁屏时外部调用
+  要先解锁才执行，照 SFA 导出的 `ShortcutActivity`；磁贴、通知和应用自己的快捷方式改走不导出的别名
+  `QuickActionInternal`，锁屏也立即执行。FlClash 的 `QuickActionActivity` 导出且不检查锁屏。
 
 ## CI 与发版
 

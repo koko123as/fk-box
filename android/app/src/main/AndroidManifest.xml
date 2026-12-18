@@ -98,6 +98,11 @@
             </intent-filter>
         </activity>
 
+        <activity-alias
+            android:name=".QuickActionInternal"
+            android:exported="false"
+            android:targetActivity=".QuickActionActivity" />
+
         <service
             android:name=".TileService"
             android:exported="true"

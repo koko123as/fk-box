@@ -35,7 +35,7 @@ val QuickAction.shortcutId: String
     get() = name.lowercase()
 
 val QuickAction.quickIntent: Intent
-    get() = Components.quickActionActivity.intent.apply {
+    get() = Components.quickActionInternal.intent.apply {
         action = this@quickIntent.action
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
     }

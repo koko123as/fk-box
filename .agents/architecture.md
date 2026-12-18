@@ -166,7 +166,10 @@ One platform surface is deliberately left as a documented exception rather than 
 - Android's `QuickActionActivity` (`${applicationId}.action.{START,STOP,TOGGLE}`) stays exported without a caller
   permission or per-install secret so third-party automation tools (Tasker, MacroDroid, external shortcut launchers) can
   start, stop or toggle the tunnel. Its reach is bounded to toggling the user's own configured profile through
-  `ServiceState`; it carries no configuration input and exposes no app data.
+  `ServiceState`; it carries no configuration input and exposes no app data. As SFA's exported `ShortcutActivity`
+  toggles only once `requestDismissKeyguard` succeeds, an outside caller acts only on an unlocked device. The tile, the
+  notification and the dynamic shortcuts open the unexported alias `QuickActionInternal` instead (`Components`,
+  `QuickAction.quickIntent`), which acts at once, locked or not: a shortcut and a `PendingIntent` start it as the app.
 
 ## Lifecycle Ownership And Convergence
 
