@@ -81,8 +81,11 @@
 
         <activity
             android:name=".QuickActionActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
             android:theme="@style/TransparentTheme">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
@@ -97,6 +100,11 @@
                 <action android:name="${applicationId}.action.TOGGLE" />
             </intent-filter>
         </activity>
+
+        <activity-alias
+            android:name=".QuickActionInternal"
+            android:exported="false"
+            android:targetActivity=".QuickActionActivity" />
 
         <service
             android:name=".TileService"

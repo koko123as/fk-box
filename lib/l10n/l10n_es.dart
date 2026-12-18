@@ -2684,6 +2684,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get vpnServiceStartFailed => 'No se pudo iniciar el servicio VPN.';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'No se pudo iniciar el servicio VPN: $reason';
+  }
+
+  @override
   String get statusCode => 'Código de estado';
 
   @override

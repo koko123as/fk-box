@@ -2645,6 +2645,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vpnServiceStartFailed => 'Не удалось запустить службу VPN.';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'Не удалось запустить службу VPN: $reason';
+  }
+
+  @override
   String get statusCode => 'Код ответа';
 
   @override

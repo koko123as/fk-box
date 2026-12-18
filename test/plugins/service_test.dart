@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:mew_box/common/constant.dart';
+import 'package:mew_box/enum/enum.dart';
 import 'package:mew_box/models/models.dart';
 import 'package:mew_box/plugins/service.dart';
 import 'package:flutter/services.dart';
@@ -94,6 +95,21 @@ void main() {
           'run': {'generation': 1, 'serial': 1},
           'actual': actual,
         }).actual!;
+
+    test('a service failure carries sing-box\'s own words', () {
+      final failed = ServiceObservation.fromSnapshot(1, {
+        'seq': 1,
+        'intent': 1,
+        'wanted': false,
+        'paused': false,
+        'settled': true,
+        'failure': 'service',
+        'failureReason': 'initial rule-set: geosite-cn: timeout',
+      });
+
+      expect(failed.failure, ServiceStartFailure.service);
+      expect(failed.failureReason, 'initial rule-set: geosite-cn: timeout');
+    });
 
     test('the observation supplies the actual options and start time', () {
       final actual = _options.copyWith(port: 7891);

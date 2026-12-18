@@ -1,5 +1,6 @@
 package com.season.box.service.modules
 
+import android.app.Notification
 import android.app.Notification.FOREGROUND_SERVICE_IMMEDIATE
 import android.app.Service
 import android.app.Service.STOP_FOREGROUND_REMOVE
@@ -113,12 +114,25 @@ internal class NotificationModule(
         )
     }
 
-    @Suppress("DEPRECATION")
-    override fun stop() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            service.stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            service.stopForeground(true)
-        }
+    override fun stop() = service.removeForeground()
+}
+
+/** What a service shows for the one `startForeground` it owes when its own notification could not be posted. */
+internal fun Service.placeholderNotification(): Notification {
+    ensureNotificationChannel()
+    return NotificationCompat.Builder(this, GlobalState.NOTIFICATION_CHANNEL)
+        .setSmallIcon(R.drawable.ic_service)
+        .setContentTitle("MewBox")
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setCategory(NotificationCompat.CATEGORY_SERVICE)
+        .build()
+}
+
+@Suppress("DEPRECATION")
+internal fun Service.removeForeground() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+    } else {
+        stopForeground(true)
     }
 }

@@ -83,6 +83,8 @@ season.us.ci.box.action.STOP
 season.us.ci.box.action.TOGGLE
 ```
 
+设备锁屏时会先等解锁再执行，与 sing-box for Android 的切换快捷方式相同。
+
 在电脑上也可以通过 adb 触发：
 
 ```bash

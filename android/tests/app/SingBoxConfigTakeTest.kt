@@ -16,8 +16,8 @@ class SingBoxConfigTakeTest {
             if (failReload) throw reloadFailure
         }
 
-        override fun fail() {
-            events += "fail"
+        override fun fail(reason: String?) {
+            events += "fail $reason"
         }
     }
 
@@ -44,7 +44,7 @@ class SingBoxConfigTakeTest {
 
         assertTrue(error is SingBoxConfigException)
         assertEquals("decode config: unknown field", error?.message)
-        assertEquals(listOf("fail"), events)
+        assertEquals(listOf("fail decode config: unknown field"), events)
     }
 
     @Test
@@ -63,6 +63,6 @@ class SingBoxConfigTakeTest {
         val error = take("b", run).exceptionOrNull()
 
         assertSame(reloadFailure, error)
-        assertEquals(listOf("reload b", "fail"), events)
+        assertEquals(listOf("reload b", "fail start inbound/tun[tun-in]: busy"), events)
     }
 }

@@ -42,6 +42,17 @@
 - 移除液态玻璃设置；悬浮底栏换成平面版 `PlainNavigationDock`（无阴影、无弹性动画，只能点击切换）。
 - 状态卡圆形国旗铺满整圆，下方加国家代码胶囊；预发布版不显示 PRE 角标。
 
+## 稳定性（与 FlClash 不同）
+
+- Android 前台服务：服务以 `startForegroundService` 拉起但还没调用 `startForeground` 时，应用不再直接 `stopService`（系统会
+  让整个应用崩溃），而是发 `EXTRA_APP_STOP` 让服务先发通知再自停；通知发不出时先发占位通知再停。照 SFA 在
+  `onStartCommand` 里先进前台、从服务内部停止的做法；FlClash 只绑定服务、不走 `startForegroundService`，没有这个问题。
+- Android 运行接管：会话开始后才由磁贴、通知、开机或始终开启的 VPN 拉起的运行，按服务实际在跑的配置的 Clash API
+  端口和 secret 连接，连不上时最多重试三次（间隔递增），照 libbox `CommandClient` 连接服务自己命令服务器的做法。
+- Android 快捷操作：`${applicationId}.action.{START,STOP,TOGGLE}` 仍对外导出（Tasker 等自动化可用），但锁屏时外部调用
+  要先解锁才执行，照 SFA 导出的 `ShortcutActivity`；磁贴、通知和应用自己的快捷方式改走不导出的别名
+  `QuickActionInternal`，锁屏也立即执行。FlClash 的 `QuickActionActivity` 导出且不检查锁屏。
+
 ## CI 与发版
 
 - 发版 job 只在 `koko123as/fk-box` 的 tag 推送时触发；Homebrew cask 为 `mewbox.rb`，F-Droid 推到

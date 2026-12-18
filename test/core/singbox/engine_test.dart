@@ -29,6 +29,7 @@ void main() {
             message: '此版本未包含 sing-box 内核',
           );
         }
+        if (call.method == 'runningConfig') return running ? '{"a":1}' : null;
         return {'available': true, 'selected': true, 'running': running};
       });
     });
@@ -54,6 +55,20 @@ void main() {
 
       expect(calls.map((call) => call.method), ['start', 'start', 'stop']);
       expect(calls.first.arguments, '{"a":1}');
+    });
+
+    test('the config a kept run runs comes back from the service', () async {
+      expect(await engine.runningConfig(), isNull);
+      running = true;
+      expect(await engine.runningConfig(), '{"a":1}');
+    });
+
+    test('a service that cannot answer has no run kept', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        throw PlatformException(code: 'unavailable');
+      });
+
+      expect(await engine.runningConfig(), isNull);
     });
 
     test('the VPN service starting sing-box reaches the listener', () async {

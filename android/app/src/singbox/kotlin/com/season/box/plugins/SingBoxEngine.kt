@@ -11,7 +11,10 @@ import com.season.box.service.models.VpnOptions
 import com.season.box.singbox.BoxService
 import com.season.box.singbox.LibboxPlatform
 import com.season.box.singbox.SingBoxCallException
+import com.season.box.singbox.SingBoxLogLine
+import com.season.box.singbox.StringArray
 import io.nekohasekai.libbox.Libbox
+import io.nekohasekai.libbox.OverrideOptions
 import java.io.File
 import android.net.VpnService as SystemVpnService
 
@@ -27,12 +30,13 @@ object SingBoxEngine : TunEngine {
     private var config: String? = null
     private var stored: File? = null
     private var attached: Attached? = null
+    private val reports = StatusReports()
 
     private class Attached(
         val box: BoxService,
         val options: VpnOptions,
         val ownPackage: String,
-        val fail: () -> Unit,
+        val fail: (String?) -> Unit,
     )
 
     val selected: Boolean
@@ -44,6 +48,9 @@ object SingBoxEngine : TunEngine {
     /** Told the status each time sing-box starts or stops with the VPN service. */
     @Volatile
     var onStatus: ((Map<String, Boolean>) -> Unit)? = null
+
+    @Volatile
+    var onLog: ((List<SingBoxLogLine>) -> Unit)? = null
 
     /** Takes every run from the start, with the config the last run left. */
     @Synchronized
@@ -78,14 +85,28 @@ object SingBoxEngine : TunEngine {
 
     /** Dart has no config left to run, so the run sing-box carries ends and takes the VPN service with it. */
     fun stop() {
-        synchronized(this) { attached?.let(::fail) }
+        synchronized(this) { attached?.let { fail(it, null) } }
         report()
     }
 
     fun status(): Map<String, Boolean> = singBoxStatus(available = true, selected = selected, running = running)
 
-    private fun forRun(config: String): String =
-        attached?.let { SingBoxRunConfig.of(config, it.options, it.ownPackage) } ?: config
+    /**
+     * The config the running sing-box took, Clash API controller and secret included, so a Flutter engine attached
+     * after the one that started the run reaches it; null while none runs.
+     */
+    @Synchronized
+    fun runningConfig(): String? = config.takeIf { attached?.box?.isRunning == true }
+
+    private fun forRun(config: String): String = attached?.let { SingBoxRunConfig.of(config, it.options) } ?: config
+
+    private fun overrides(options: VpnOptions, ownPackage: String): OverrideOptions {
+        val packages = SingBoxRunConfig.packages(options, ownPackage)
+        return OverrideOptions().also {
+            if (packages.include.isNotEmpty()) it.includePackage = StringArray(packages.include)
+            if (packages.exclude.isNotEmpty()) it.excludePackage = StringArray(packages.exclude)
+        }
+    }
 
     private fun refusal(config: String): String? = try {
         Libbox.checkConfig(config)
@@ -100,11 +121,12 @@ object SingBoxEngine : TunEngine {
             synchronized(this) {
                 val run = carried()?.let { current ->
                     object : CarriedRun {
-                        override fun reload(config: String) = current.box.reload(forRun(config))
+                        override fun reload(config: String) =
+                            current.box.reload(forRun(config), overrides(current.options, current.ownPackage))
 
-                        override fun fail() {
+                        override fun fail(reason: String?) {
                             ended = true
-                            this@SingBoxEngine.fail(current)
+                            this@SingBoxEngine.fail(current, reason)
                         }
                     }
                 }
@@ -118,10 +140,24 @@ object SingBoxEngine : TunEngine {
         }
     }
 
-    private fun fail(current: Attached) {
+    private fun fail(current: Attached, reason: String?) {
         current.box.stop()
         if (attached === current) attached = null
-        current.fail()
+        current.fail(reason)
+    }
+
+    /** What sing-box asks of its own service over the command socket, as SFA's `serviceStop` and `serviceReload`. */
+    private fun wire(box: BoxService) {
+        box.onLog = { lines -> onLog?.invoke(lines) }
+        box.onStopRequested = {
+            Thread {
+                synchronized(this) { attached?.takeIf { it.box === box }?.let { fail(it, null) } }
+                report()
+            }.start()
+        }
+        box.onReloadRequested = {
+            synchronized(this) { config }?.let { reload(it) }
+        }
     }
 
     private fun store(config: String) {
@@ -138,16 +174,17 @@ object SingBoxEngine : TunEngine {
     }
 
     private fun report() {
-        onStatus?.invoke(status())
+        val (tag, status) = synchronized(this) { reports.tag() to status() }
+        reports.tell(tag, status, onStatus)
     }
 
-    override fun open(service: SystemVpnService, options: VpnOptions, failed: () -> Unit): Tunnel =
+    override fun open(service: SystemVpnService, options: VpnOptions, failed: (String?) -> Unit): Tunnel =
         tunnel(service, options, failed)
 
-    override fun openProxy(service: Service, options: VpnOptions, failed: () -> Unit): Tunnel =
+    override fun openProxy(service: Service, options: VpnOptions, failed: (String?) -> Unit): Tunnel =
         tunnel(service, options, failed)
 
-    private fun tunnel(service: Service, options: VpnOptions, failed: () -> Unit): Tunnel = object : Tunnel {
+    private fun tunnel(service: Service, options: VpnOptions, failed: (String?) -> Unit): Tunnel = object : Tunnel {
         private var own: BoxService? = null
 
         override fun attach() {
@@ -161,14 +198,15 @@ object SingBoxEngine : TunEngine {
         }
     }
 
-    private fun start(service: Service, options: VpnOptions, failed: () -> Unit): BoxService {
+    private fun start(service: Service, options: VpnOptions, failed: (String?) -> Unit): BoxService {
         val next = synchronized(this) {
             val current = config ?: error("sing-box has no config to run")
             attached?.box?.stop()
             attached = null
             val platform = LibboxPlatform(service, service.getString(CommonR.string.app_name))
             BoxService(service, platform).also {
-                it.start(SingBoxRunConfig.of(current, options, service.packageName))
+                wire(it)
+                it.start(SingBoxRunConfig.of(current, options), overrides(options, service.packageName))
                 attached = Attached(it, options, service.packageName, failed)
             }
         }

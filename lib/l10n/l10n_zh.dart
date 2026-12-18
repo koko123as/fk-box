@@ -2508,6 +2508,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vpnServiceStartFailed => 'VPN 服务无法启动。';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'VPN 服务无法启动：$reason';
+  }
+
+  @override
   String get statusCode => '状态码';
 
   @override

@@ -773,6 +773,7 @@
   "tunStartFailed": "TUN을 시작하지 못했습니다. 이번 실행에서는 다시 시도하지 않습니다.",
   "vpnPermissionNotGranted": "VPN 권한이 허용되지 않아 VPN을 시작하지 않았습니다. 다른 앱이 상시 사용 VPN으로 설정되어 있어도 시작할 수 없습니다.",
   "vpnServiceStartFailed": "VPN 서비스를 시작하지 못했습니다.",
+  "vpnServiceStartFailedReason": "VPN 서비스를 시작하지 못했습니다: {reason}",
   "statusCode": "상태 코드",
   "meshNetworks": "메시 네트워크",
   "tailnetSettings": "Tailscale 설정",

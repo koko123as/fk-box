@@ -75,6 +75,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     );
     ref.listenManual(appVisibleProvider, (_, visible) {
       _setAway(!visible);
+      if (visible) _core.reattach();
       if (visible && _usageOn) {
         _collectUsage();
       }

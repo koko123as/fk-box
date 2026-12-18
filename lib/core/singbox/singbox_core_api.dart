@@ -503,9 +503,13 @@ final class SingBoxCoreApi implements CoreApi {
     }
   }
 
+  /// A stopped sing-box has nothing to count from; the next attach starts
+  /// the totals over.
   @override
   Future<void> resetTraffic() async {
-    final totals = await _clash.connections();
+    final clash = _running?.clash;
+    if (clash == null) return;
+    final totals = await clash.connections();
     _trafficBase = (
       up: totals['uploadTotal'] as int? ?? 0,
       down: totals['downloadTotal'] as int? ?? 0,

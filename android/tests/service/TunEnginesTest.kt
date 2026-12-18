@@ -10,10 +10,10 @@ import android.net.VpnService as SystemVpnService
 
 class TunEnginesTest {
     private val engine = object : TunEngine {
-        override fun open(service: SystemVpnService, options: VpnOptions, failed: () -> Unit): Tunnel =
+        override fun open(service: SystemVpnService, options: VpnOptions, failed: (String?) -> Unit): Tunnel =
             error("not opened in this test")
 
-        override fun openProxy(service: Service, options: VpnOptions, failed: () -> Unit): Tunnel =
+        override fun openProxy(service: Service, options: VpnOptions, failed: (String?) -> Unit): Tunnel =
             error("not opened in this test")
     }
 

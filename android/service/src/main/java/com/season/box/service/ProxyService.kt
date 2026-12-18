@@ -17,6 +17,7 @@ class ProxyService : Service(), ManagedService, RunResources {
         try {
             runs.end()
         } finally {
+            modules.stop()
             super.onDestroy()
         }
     }
@@ -27,6 +28,12 @@ class ProxyService : Service(), ManagedService, RunResources {
     }
 
     override fun onBind(intent: Intent): IBinder = binder
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = when {
+        intent.isAppStop() -> leaveForeground(modules, startId)
+        intent.isAppStart() -> enterForeground(modules)
+        else -> super.onStartCommand(intent, flags, startId)
+    }
 
     override fun start(run: RunId, options: VpnOptions, admitted: () -> Boolean) =
         runs.start(run, options, admitted)
@@ -46,8 +53,8 @@ class ProxyService : Service(), ManagedService, RunResources {
     override fun stopModules() = modules.stop()
 
     /** The selected engine runs as a proxy alone, with no tunnel. */
-    override fun openTunnel(options: VpnOptions, failed: () -> Unit): Tunnel? =
+    override fun openTunnel(options: VpnOptions, failed: (String?) -> Unit): Tunnel? =
         TunEngines.selected?.openProxy(this, options, failed)
 
-    override fun runFailed(run: RunId) = notifyRunFailed(run)
+    override fun runFailed(run: RunId, reason: String?) = notifyRunFailed(run, reason)
 }

@@ -20,6 +20,7 @@ final class ServiceObservation {
       settled = data['settled'] as bool,
       owner = data['owner'] as int?,
       failure = ServiceStartFailure.fromCode(data['failure']),
+      failureReason = data['failureReason'] as String?,
       failedControl = data['failedControl'] as int?,
       failedOperation = data['failedOperation'] as int?,
       run = data['run'] == null
@@ -42,6 +43,9 @@ final class ServiceObservation {
   final bool wanted, paused, settled;
   final int? owner, failedOperation, failedControl;
   final ServiceStartFailure? failure;
+
+  /// sing-box's own words for a [ServiceStartFailure.service], when it gave any.
+  final String? failureReason;
   final ServiceRunId? run;
   final ServiceRun? actual;
 }

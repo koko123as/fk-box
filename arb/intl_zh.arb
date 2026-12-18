@@ -773,6 +773,7 @@
   "tunStartFailed": "虚拟网卡启动失败，本次运行不再尝试。",
   "vpnPermissionNotGranted": "未获得 VPN 权限，VPN 没有启动。其他应用设为始终开启的 VPN 时也会如此。",
   "vpnServiceStartFailed": "VPN 服务无法启动。",
+  "vpnServiceStartFailedReason": "VPN 服务无法启动：{reason}",
   "statusCode": "状态码",
   "meshNetworks": "组网",
   "tailnetSettings": "Tailscale 设置",

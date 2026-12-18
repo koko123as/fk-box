@@ -1,6 +1,7 @@
 package com.season.box.plugins
 
 import android.app.Activity
+import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -77,8 +79,33 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             application = GlobalState.application,
             packageResolver = { packageResolver },
             currentActivity = { activity },
+            activityStarted = { activityStarted },
             onMainThread = ::onMainThread,
         )
+    }
+
+    private var activityStarted = false
+
+    private val activityLifecycle = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityStarted(started: Activity) {
+            if (started !== activity) return
+            activityStarted = true
+            permissions.onActivityStarted()
+        }
+
+        override fun onActivityStopped(stopped: Activity) {
+            if (stopped === activity) activityStarted = false
+        }
+
+        override fun onActivityCreated(created: Activity, savedInstanceState: Bundle?) {}
+
+        override fun onActivityResumed(resumed: Activity) {}
+
+        override fun onActivityPaused(paused: Activity) {}
+
+        override fun onActivitySaveInstanceState(saving: Activity, outState: Bundle) {}
+
+        override fun onActivityDestroyed(destroyed: Activity) {}
     }
 
     private val systemActions by lazy {
@@ -313,6 +340,8 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         detachFromActivity()
         activityBinding = binding
         activity = binding.activity
+        activityStarted = false
+        binding.activity.application.registerActivityLifecycleCallbacks(activityLifecycle)
         binding.addActivityResultListener(activityResultListener)
         binding.addRequestPermissionsResultListener(permissionsResultListener)
         if (isTelevision) {
@@ -330,7 +359,9 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             }
             reportFloatingIme(false)
         }
+        activity?.application?.unregisterActivityLifecycleCallbacks(activityLifecycle)
         activity = null
+        activityStarted = false
         val binding = activityBinding ?: return
         activityBinding = null
         binding.removeActivityResultListener(activityResultListener)

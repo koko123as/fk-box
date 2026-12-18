@@ -2601,6 +2601,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vpnServiceStartFailed => 'VPN 서비스를 시작하지 못했습니다.';
 
   @override
+  String vpnServiceStartFailedReason(Object reason) {
+    return 'VPN 서비스를 시작하지 못했습니다: $reason';
+  }
+
+  @override
   String get statusCode => '상태 코드';
 
   @override

@@ -11,6 +11,8 @@ import com.season.box.common.GlobalState
 import com.season.box.common.intent
 import com.season.box.service.ManagedService
 import com.season.box.service.ProxyService
+import com.season.box.service.startManagedService
+import com.season.box.service.stopManagedService
 import com.season.box.service.VpnService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,12 +46,7 @@ private fun createAndroidServiceSystem(): ServiceSystem = object : ServiceSystem
     }
 
     override fun stopServices() {
-        listOf(VpnService::class.intent, ProxyService::class.intent).forEach { intent ->
-            runCatching { GlobalState.application.stopService(intent) }
-                .onFailure { error ->
-                    GlobalState.log("Unable to stop ${intent.component?.className}: $error")
-                }
-        }
+        listOf(VpnService::class.intent, ProxyService::class.intent).forEach(GlobalState.application::stopManagedService)
     }
 
     // The engine listens once its tunnel or proxy opens.
@@ -68,17 +65,34 @@ private class ManagedServiceBinding(
     suspend fun bind() {
         withContext(Dispatchers.Main.immediate) {
             serviceState.value = null
+            startInForeground()
             isBound = GlobalState.application.bindService(
                 intent,
                 this@ManagedServiceBinding,
                 Context.BIND_AUTO_CREATE,
             )
-            check(isBound) { "bindService() failed" }
+            if (!isBound) {
+                stopStarted()
+                error("bindService() failed")
+            }
         }
     }
 
-    override suspend fun service(): ManagedService = withTimeout(CONNECTION_TIMEOUT_MILLIS) {
-        serviceState.filterNotNull().first().getOrThrow()
+    private fun startInForeground() {
+        GlobalState.application.startManagedService(intent)
+    }
+
+    private fun stopStarted() {
+        GlobalState.application.stopManagedService(intent)
+    }
+
+    override suspend fun service(): ManagedService = try {
+        withTimeout(CONNECTION_TIMEOUT_MILLIS) {
+            serviceState.filterNotNull().first().getOrThrow()
+        }
+    } catch (error: Exception) {
+        if (serviceState.value?.isSuccess != true) stopStarted()
+        throw error
     }
 
     override fun connectedService(): ManagedService? = serviceState.value?.getOrNull()
