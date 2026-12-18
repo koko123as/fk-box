@@ -271,6 +271,7 @@ final class SingBoxBackend extends CoreBackend implements SingBoxEngineHost {
 
   void _setConfig(SingBoxConfig? config) {
     _config = config;
+    api.stage(config);
     if (!_modes.isClosed) _modes.add(clashModes);
   }
 

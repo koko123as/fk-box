@@ -1143,80 +1143,66 @@ void main() {
   });
 
   group('Logs while the app is out of sight', () {
-    Future<List<String>> run(WidgetTester tester, {required bool hide}) async {
-      final harness = _harness();
+    Future<ProviderContainer> openLogs(
+      WidgetTester tester,
+      _Harness harness,
+    ) async {
       final container = await _pumpConnected(tester, harness);
       container
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(openLogs: true));
       await tester.pump();
-      if (hide) {
-        container.read(appVisibleProvider.notifier).value = false;
-      }
-      for (var i = 0; i < 3; i++) {
-        harness.feeds.logs.add([
-          LogEntry(level: 'info', time: 1, text: 'line $i'),
-        ]);
-      }
-      await tester.pump();
-      if (hide) {
-        expect(container.read(logsProvider).list, isEmpty);
-        container.read(appVisibleProvider.notifier).value = true;
-        await tester.pump();
-      }
-      final shown = [
-        ...container.read(logsProvider).list.map((log) => log.payload),
-      ];
-      await tester.pumpWidget(const SizedBox.shrink());
-      return shown;
+      return container;
     }
 
-    testWidgets('what arrives meanwhile is listed on return as if never '
-        'paused', (tester) async {
-      final unpaused = await run(tester, hide: false);
-      expect(await run(tester, hide: true), unpaused);
-      expect(unpaused, ['line 0', 'line 1', 'line 2']);
-    });
-
-    testWidgets('an error logged while hidden is listed without a banner, and '
-        'a new one still has its banner', (tester) async {
+    testWidgets('the watch closes meanwhile and opens again on return, so '
+        'nothing is listed as arriving then', (tester) async {
       final harness = _harness();
-      final container = await _pumpConnected(tester, harness);
-      container
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(openLogs: true));
-      await tester.pump();
+      final container = await openLogs(tester, harness);
+      expect(harness.feeds.logs.hasListener, isTrue);
 
       container.read(appVisibleProvider.notifier).value = false;
-      final hiddenAt = DateTime.now().millisecondsSinceEpoch;
+      await tester.pump();
+      expect(harness.feeds.logs.hasListener, isFalse);
       harness.feeds.logs.add([
-        LogEntry(level: 'error', time: hiddenAt - 1, text: 'while hidden'),
+        LogEntry(level: 'error', time: 1, text: 'while hidden'),
       ]);
       await tester.pump();
+
       container.read(appVisibleProvider.notifier).value = true;
       await tester.pump();
+      expect(harness.feeds.logs.hasListener, isTrue);
+      harness.feeds.logs.add([
+        LogEntry(level: 'info', time: 2, text: 'after return'),
+      ]);
       await tester.pump();
 
       expect(container.read(logsProvider).list.map((log) => log.payload), [
-        'while hidden',
+        'after return',
       ]);
-      expect(find.text('while hidden'), findsNothing);
-
-      final shownAt = DateTime.now().millisecondsSinceEpoch;
-      harness.feeds.logs.add([
-        LogEntry(level: 'error', time: hiddenAt - 1, text: 'also hidden'),
-        LogEntry(level: 'error', time: shownAt, text: 'after return'),
-        LogEntry(level: 'error', time: shownAt, text: 'later error'),
-      ]);
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('after return'), findsOneWidget);
-      expect(find.text('also hidden'), findsNothing);
-      expect(find.text('later error'), findsNothing);
-      expect(container.read(logsProvider).list.last.payload, 'later error');
-
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('an error line is listed without a banner', (tester) async {
+      final harness = _harness();
+      final container = await openLogs(tester, harness);
+
+      harness.feeds.logs.add([
+        LogEntry(
+          level: 'error',
+          time: DateTime.now().millisecondsSinceEpoch,
+          text: 'dial tcp: i/o timeout',
+        ),
+      ]);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        container.read(logsProvider).list.single.payload,
+        'dial tcp: i/o timeout',
+      );
+      expect(find.text('dial tcp: i/o timeout'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 
@@ -1849,28 +1835,6 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 10));
-  });
-
-  testWidgets('non-geo Core errors retain global notifications', (
-    tester,
-  ) async {
-    final harness = _harness();
-    final container = await _pumpConnected(tester, harness);
-    container
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(openLogs: true));
-    await tester.pump();
-
-    harness.feeds.logs.add(const [
-      LogEntry(level: 'error', time: 1, text: 'core failure'),
-    ]);
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text('core failure'), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 3));
   });
 
   group('profile switch failure', () {

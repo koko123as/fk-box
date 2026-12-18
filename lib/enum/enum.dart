@@ -236,7 +236,6 @@ enum FunctionTag {
   requests,
   saveSharedFile,
   suspend,
-  coreErrorNotifier,
   reloadPackages,
   networkChange,
 }

@@ -38,6 +38,12 @@ const _profile = {
   ],
 };
 
+const JsonMap _selector = {
+  'type': 'selector',
+  'outbounds': ['hk', 'jp'],
+  'default': 'jp',
+};
+
 JsonMap _connection(String id, {int upload = 0}) => {
   'id': id,
   'metadata': {
@@ -226,6 +232,77 @@ void main() {
     expect(reset.snapshot.connections, isEmpty);
     expect(listings.first.groups, isNotEmpty);
     expect(listings.last.groups, isEmpty);
+  });
+
+  group('while sing-box is stopped', () {
+    test('the listing is the staged config\'s, and a pick shows at once and '
+        'is made on the next run', () async {
+      api.stage(config());
+      final listings = <ProxyGroupsDto>[];
+      final proxies = api.watchProxies().listen(
+        (update) => listings.add((update as ProxiesReset).groups),
+      );
+      await eventually(() => listings.isNotEmpty);
+      final stopped = listings.last;
+      expect(stopped.order, ['Proxy', 'auto']);
+      expect(stopped.groups.first.type, 'select');
+      expect(stopped.groups.first.now, 'auto');
+      expect(stopped.groups.first.all, ['auto', 'hk', 'jp']);
+      expect(stopped.groups.last.type, 'url-test');
+      expect(stopped.groups.last.now, isNull);
+      expect(stopped.groups.last.testUrl, 'https://cp.cloudflare.com');
+      expect(
+        {for (final node in stopped.nodes) node.name: node.type},
+        {'hk': 'ss', 'jp': 'vless', 'direct': 'direct'},
+      );
+
+      final picked = await api.selectProxy('Proxy', 'jp');
+      expect(picked.changed, isFalse);
+      await eventually(() => listings.last.groups.first.now == 'jp');
+      await expectLater(
+        api.selectProxy('Proxy', 'nowhere'),
+        _failsWith('core_unavailable'),
+      );
+      await expectLater(
+        api.selectProxy('auto', 'hk'),
+        _failsWith('core_unavailable'),
+      );
+      expect(
+        await api.proxyDefinition('hk'),
+        containsPair('server', 'hk.example.com'),
+      );
+      expect(server.sent('PUT', '/proxies/Proxy'), isEmpty);
+
+      api.attach(config());
+      await eventually(() => selected == 'jp');
+      await proxies.cancel();
+    });
+
+    test('a selector starts on its default, and nothing staged lists '
+        'nothing', () async {
+      String? nowOf(Map<String, String> selection) => configProxyGroupsOf({
+        'Proxy': _selector,
+      }, selection: selection).groups.single.now;
+      expect(nowOf(const {}), 'jp');
+      expect(nowOf(const {'Proxy': 'hk'}), 'hk');
+      expect(nowOf(const {'Proxy': 'gone'}), 'jp');
+
+      api
+        ..stage(config())
+        ..stage(null);
+      final listings = <ProxyGroupsDto>[];
+      final proxies = api.watchProxies().listen(
+        (update) => listings.add((update as ProxiesReset).groups),
+      );
+      await eventually(() => listings.isNotEmpty);
+      await proxies.cancel();
+      expect(listings.single.groups, isEmpty);
+    });
+
+    test('usage takes nothing and asks sing-box nothing', () async {
+      expect((await api.takeUsage()).id, 0);
+      expect(server.sent('GET', '/connections'), isEmpty);
+    });
   });
 
   test('attach and detach drive the engine status', () async {

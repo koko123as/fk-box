@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:mew_box/core/api/core_api.dart';
@@ -115,6 +116,8 @@ final class SingBoxCoreApi implements CoreApi {
   final ProbeFetch _fetch;
   final bool Function(String url, String body) _acceptIp;
   _Running? _running;
+  SingBoxConfig? _staged;
+  Future<Map<String, JsonMap>>? _stagedOutbounds;
   int _epoch = 0;
   int _routeVersion = 0;
   String? _routeKey;
@@ -183,6 +186,13 @@ final class SingBoxCoreApi implements CoreApi {
     _settled = _settle(running);
     _engine.add(_status);
     _changed();
+  }
+
+  void stage(SingBoxConfig? config) {
+    if (identical(config, _staged)) return;
+    _staged = config;
+    _stagedOutbounds = null;
+    if (_running == null) _changed();
   }
 
   void detach() {
@@ -389,7 +399,7 @@ final class SingBoxCoreApi implements CoreApi {
   Future<List<IssueInfo>> validateConfig(String profilePath) async =>
       _host('validate a profile').validateProfile(profilePath);
 
-  /// The whole listing on listening, then each change; empty while stopped.
+  /// The whole listing, then each change; the staged config's while stopped.
   @override
   Stream<ProxyUpdate> watchProxies() {
     late final StreamController<ProxyUpdate> controller;
@@ -417,7 +427,8 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<SelectResult> selectProxy(String group, String proxy) async {
-    final running = _running ?? (throw _notRunning);
+    final running = _running;
+    if (running == null) return _selectStaged(group, proxy);
     await _settled;
     await running.clash.select(group, proxy);
     _selection = {..._selection, group: proxy};
@@ -431,8 +442,9 @@ final class SingBoxCoreApi implements CoreApi {
   /// The outbound or endpoint as the running config writes it.
   @override
   Future<JsonMap?> proxyDefinition(String name) async {
-    final running = _running ?? (throw _notRunning);
-    return running.outbounds[name];
+    if (_running case final running?) return running.outbounds[name];
+    final staged = _stagedOutbounds ?? _outboundsOfStaged();
+    return staged == null ? throw _notRunning : (await staged)[name];
   }
 
   @override
@@ -518,8 +530,12 @@ final class SingBoxCoreApi implements CoreApi {
 
   @override
   Future<UsageBatch> takeUsage() async {
+    final clash = _running?.clash;
+    if (clash == null && _usageOwed.isEmpty) return const UsageBatch();
     final now = DateTime.now();
-    final moved = _usage.take(await _clash.connections(), now);
+    final moved = clash == null
+        ? const <UsageEntry>[]
+        : _usage.take(await clash.connections(), now);
     if (moved.isEmpty && _usageOwed.isEmpty) return const UsageBatch();
     _usageOwed = [..._usageOwed, ...moved];
     _usageBatch = max(_usageBatch + 1, now.millisecondsSinceEpoch);
@@ -692,9 +708,14 @@ final class SingBoxCoreApi implements CoreApi {
   }
 
   ProbeRoute? _probeRoute(String proxy) {
-    final running = _running ?? (throw _notRunning);
     final direct = proxy == 'DIRECT';
-    if (proxy.isNotEmpty && !direct) return null;
+    if (proxy.isNotEmpty && !direct) {
+      return _running == null ? throw _notRunning : null;
+    }
+    final running = _running;
+    if (running == null) {
+      return ProbeRoute(fetch: _fetch, proxyPort: null, stamp: _stamp);
+    }
     return ProbeRoute(
       fetch: _fetch,
       proxyPort: direct
