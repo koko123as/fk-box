@@ -6,6 +6,7 @@ import 'clash_config.dart';
 import 'common.dart';
 import 'core.dart';
 import 'profile.dart';
+import 'tailscale.dart';
 
 part 'generated/state.freezed.dart';
 part 'generated/state.g.dart';
@@ -183,8 +184,10 @@ abstract class SharedState with _$SharedState {
 /// Everything the profile build takes from the settings.
 @freezed
 abstract class ConfigInputs with _$ConfigInputs {
-  const factory ConfigInputs({required PatchClashConfig patchConfig}) =
-      _ConfigInputs;
+  const factory ConfigInputs({
+    required PatchClashConfig patchConfig,
+    @Default(TailscaleSettings()) TailscaleSettings tailscale,
+  }) = _ConfigInputs;
 }
 
 @freezed

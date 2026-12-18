@@ -638,10 +638,13 @@ class SetupAction extends _$SetupAction
     }
   }
 
-  Future<BuiltProfile> getProfile({required SetupState setupState}) {
+  Future<BuiltProfile> getProfile({
+    required SetupState setupState,
+    TailscaleSettings? tailscale,
+  }) {
     return _profileBuilder.build(
       setupState: setupState,
-      tailscale: ref.read(tailscaleSettingProvider),
+      tailscale: tailscale ?? ref.read(tailscaleSettingProvider),
     );
   }
 

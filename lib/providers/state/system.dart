@@ -41,14 +41,20 @@ CoreOptions coreOptions(Ref ref) {
 
 @riverpod
 ConfigInputs configInputs(Ref ref) {
-  return ConfigInputs(patchConfig: ref.watch(patchClashConfigProvider));
+  return ConfigInputs(
+    patchConfig: ref.watch(patchClashConfigProvider),
+    tailscale: ref.watch(tailscaleSettingProvider),
+  );
 }
 
 @riverpod
 ConfigInputs setupPatch(Ref ref) {
   return ref.watch(
     configInputsProvider.select(
-      (inputs) => inputs.copyWith(patchConfig: inputs.patchConfig.setupOnly),
+      (inputs) => inputs.copyWith(
+        patchConfig: inputs.patchConfig.setupOnly,
+        tailscale: inputs.tailscale.copyWith(exitNode: ''),
+      ),
     ),
   );
 }

@@ -1335,6 +1335,27 @@ void main() {
     expect(container.read(setupPatchProvider), isNot(initial));
   });
 
+  test('the build inputs carry the Tailscale settings', () {
+    container.listen(configInputsProvider, (_, _) {});
+    container.listen(setupPatchProvider, (_, _) {});
+    final patch = container.read(setupPatchProvider);
+    final notifier = container.read(tailscaleSettingProvider.notifier);
+
+    notifier.update((state) => state.copyWith(exitNode: '100.64.0.2'));
+    expect(
+      container.read(configInputsProvider).tailscale.exitNode,
+      '100.64.0.2',
+    );
+    expect(container.read(setupPatchProvider), patch);
+
+    notifier.update((state) => state.copyWith(enable: true, hostname: 'box'));
+    expect(
+      container.read(configInputsProvider).tailscale,
+      container.read(tailscaleSettingProvider),
+    );
+    expect(container.read(setupPatchProvider), isNot(patch));
+  });
+
   test('shared state carries the notification stop action switch', () async {
     loadAppLocalizations(const Locale('en'));
     container.listen(sharedStateProvider, (_, _) {});
