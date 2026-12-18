@@ -25,7 +25,7 @@ class _SetupConfigApplier {
     required Future<void> Function(CoreRestart? restart) admit,
     required bool Function() admitsTun,
     required _BuildProfileFn buildProfile,
-    required Future<ProfileSources> Function(int? profileId) readSources,
+    required Future<ProfileSources> Function(SetupState setupState) readSources,
     required Profile? Function() recoverMissing,
   }) : _readRef = ref,
        _core = core,
@@ -40,7 +40,7 @@ class _SetupConfigApplier {
   final Future<void> Function(CoreRestart? restart) _admit;
   final bool Function() _admitsTun;
   final _BuildProfileFn _buildProfile;
-  final Future<ProfileSources> Function(int? profileId) _readSources;
+  final Future<ProfileSources> Function(SetupState setupState) _readSources;
   final Profile? Function() _recoverMissing;
 
   var lastPushDuration = Duration.zero;
@@ -81,7 +81,7 @@ class _SetupConfigApplier {
     final ProfileSources sources;
     try {
       setupState = await _ref.read(setupStateProvider(profileId).future);
-      sources = await _readSources(setupState.profileId);
+      sources = await _readSources(setupState);
     } catch (_) {
       return false;
     }

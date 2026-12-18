@@ -13,8 +13,13 @@ import 'enum/enum.dart';
 import 'models/models.dart';
 
 /// The files an apply reads beside the profile: its JSON override, its
-/// extension and the global advanced pages.
-typedef ProfileSources = ({String? override, String? extend, String? advanced});
+/// extension, the global advanced pages and the script it runs.
+typedef ProfileSources = ({
+  String? override,
+  String? extend,
+  String? advanced,
+  String? script,
+});
 
 typedef AppliedInputs = (SetupState, ConfigInputs, SetupParams, ProfileSources);
 

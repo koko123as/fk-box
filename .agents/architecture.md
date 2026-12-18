@@ -141,8 +141,9 @@ and DNS rules go ahead of the profile's own, so they match first; every other en
 replaces the one with its `tag`. The script never sees the extension and cannot drop it. The override, the script, the
 extension and the profile are read afresh on each apply, so the applied MD5 changes whenever any of them does; editing,
 deleting or picking a script, and saving an override or extension, call `applyProfileDebounce` for the current profile.
-An apply reads the override, the extension and `global_advanced.json` once, as `ProfileSources`, and keeps that text in
-the applied inputs, so a start finds one changed since and applies again (see `.agents/setting-changes.md`).
+An apply reads the override, the extension, `global_advanced.json` and the script once, as `ProfileSources`, and
+keeps that text in the applied inputs, so a start finds one changed since and applies again (see
+`.agents/setting-changes.md`).
 `buildSingBoxConfig` then writes what the app needs over the result, so neither an override, a script nor an
 extension can move these:
 

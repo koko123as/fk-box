@@ -84,9 +84,10 @@ update and JSON overrides once instead of watching them. Content is applied expl
   changing the config's MD5 is enough for the apply to go through.
 - A profile switch runs `fullSetup`.
 - A start applies again with `force` unless the last apply saw the same inputs (`inputsApplied`), the `CoreOptions`
-  in `SetupParams` included. The inputs hold the text of the profile's JSON override, its extension and
-  `global_advanced.json` as the build read them (`ProfileSources`, read before the build), so a start after one of
-  them was saved while stopped applies again instead of keeping the config built before the save.
+  in `SetupParams` included. The inputs hold the text of the profile's JSON override, its extension,
+  `global_advanced.json` and the script it runs as the build read them (`ProfileSources`, read before the build), so a
+  start after one of them was saved while stopped, or after a stop cancelled the apply a script edit had scheduled,
+  applies again instead of keeping the config built before the save.
 - Importing a local rule set on desktop only copies the file and fills the form's path; like any rule-set edit it reaches
   the run once the form is saved, which the Rule sets page writes through `saveSingBoxAdvanced`.
 
