@@ -31,4 +31,15 @@ class QuickActionManifestTest {
 
         assertEquals("true", activity.getAttributeNS(android, "exported"))
     }
+
+    @Test
+    fun `a repeated or locked-screen action reuses one instance instead of running again`() {
+        val activity = component("activity", ".QuickActionActivity")
+
+        assertEquals("singleTask", activity.getAttributeNS(android, "launchMode"))
+        assertEquals(true, activity.hasAttributeNS(android, "taskAffinity"))
+        assertEquals("", activity.getAttributeNS(android, "taskAffinity"))
+        val changes = activity.getAttributeNS(android, "configChanges").split('|').toSet()
+        assertEquals(true, changes.containsAll(setOf("orientation", "screenSize", "screenLayout", "uiMode")))
+    }
 }
